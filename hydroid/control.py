@@ -23,7 +23,7 @@ from .tasks import DT_C, SUB
 LAM_U = 0.01      # effort weight in the episode cost
 H_MPC = 20        # MPC horizon (control steps)
 IT_MPC = 30       # MPC iterations per step
-IT_LM = 8          # LM iterations per MPC step (default solver)
+IT_LM = 40         # LM iterations per MPC step (default solver; MVE-Q1: max gap <= 1.2 % vs reference)
 W_MAX = 3.0       # bound on the MPC decision variable (tanh(3) = 0.995)
 
 

@@ -158,7 +158,7 @@ experiments:
     p_changes_plan: 0.3
     importance: 4
     depends_on: [T4-DATA]
-    status: running
+    status: done
   - id: Q2-BUILD
     hypotheses: [P1, H3]
     decision_it_changes: builds primitive library, 6 baselines and the C2 prototype; exploratory info-proxy pilot and per-decision cost (Q4) before frozen Q2
@@ -185,4 +185,13 @@ experiments:
     p_changes_plan: 0.4
     importance: 4
     depends_on: [GEN-V0b]
+    status: running
+  - id: EST-MINE
+    hypotheses: [H4, H15]
+    decision_it_changes: which log segments are mined and what completion targets are handed to design; closed-loop bias of missed detections; D2 cross-bag prediction (T4 test of log pathway)
+    level: F1
+    est_cost: {usd: 0, local_cpu_hours: 1}
+    p_changes_plan: 0.4
+    importance: 4
+    depends_on: [EST-QUAL, MVE-Q0]
     status: running

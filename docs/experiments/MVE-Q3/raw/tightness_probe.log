@@ -1,0 +1,1 @@
+{'Pi1': 0.45, 'kappa': 0.2, 'Pi4': 25.0, 'o2_relsd_lb_gamma': np.float64(0.8459091784527121), 'o2_logdet_ub': np.float64(5.025663824340124), 'o3_relsd_lb_gamma': np.float64(2.1424012870321123), 'o3_logdet_ub': np.float64(2.6856634716074534), 'intensive_relsd_gamma': 4.242001175325532, 'intensive_logdet': 1.1110841393524256, 'secs': 65.75321888923645}

@@ -1,0 +1,13 @@
+{
+ "id": "EST-QUAL",
+ "valid": true,
+ "verdict": "qualification module validated on 80 synthetic logs (offset/bias/sag/deadband/NaN ~100% detection, 0-0.1% FP; tether 79%; closed-loop 65% when feedback>=5% variance, 19% below); qualified vs naive fit error 2-4x lower on surge ratios. Real data: D1 limited-cable mass consistent with unlimited after qualification (31.6+-1.3 vs 29.5+-1.7; previously negative). Thrust-scale null direction exact without anchor, removed by mass anchor. Installed/bench thrust ~0.5 on BlueROV2 (anchor mass assumed for D1).",
+ "hypotheses": {
+  "H4": "infrastructure",
+  "H5": "exploratory seed (non-physical D1 yaw D_rr/k)"
+ },
+ "by": "orchestrator",
+ "ts": "2026-12-01T22:20:00Z",
+ "exploratory": true,
+ "note": "one 10-s pytest ran at 1.87 GB MemAvailable before gating (minor breach)"
+}
