@@ -15,7 +15,7 @@ from __future__ import annotations
 import numpy as np
 
 from hydroid.gen import geom
-from hydroid.gen.geom import G
+from hydroid.gen.geom import gtype, G
 
 ORDER = ("pd", "passive", "stability", "trim", "speed", "timeconst", "control")
 
@@ -50,7 +50,7 @@ def check(d, card):
     out["passive"] = bool(pt and pp)
     met["passive_worst_truth"], met["passive_worst_prior"] = wt, wp
     # stability
-    if d.family in ("rov", "torpedo"):
+    if gtype(d) in ("parts", "rev"):
         bg = -t["marine6"]["rb"][2]
         met["BG"] = float(bg)
         out["stability"] = bool(bg >= 0.002)
@@ -58,10 +58,10 @@ def check(d, card):
         met["GMT"], met["GML"] = float(tr["extra"]["GMT"]), float(tr["extra"]["GML"])
         out["stability"] = bool(met["GMT"] >= 0.01 and met["GML"] > 0)
     # trim
-    if d.family == "rov":
+    if gtype(d) == "parts":
         out["trim"] = bool(d.tags["foam_h_over_Lz"] <= 0.6)
         met["foam_h_over_Lz"] = d.tags["foam_h_over_Lz"]
-    elif d.family == "torpedo":
+    elif gtype(d) == "rev":
         dx = tr["cg"][0] - tr["cb"][0]
         ang = np.degrees(np.arctan2(abs(dx), max(met["BG"], 1e-6)))
         met["pitch_trim_deg"] = float(ang)
@@ -74,11 +74,11 @@ def check(d, card):
     # speed: pure-surge capacity from the healthy truth allocation
     T6 = t["marine6"]["Tfull"]
     fx = float(np.sum(np.maximum(T6[0], 0) * tr["fmax"] + np.maximum(-T6[0], 0) * (-tr["fmin"])))
-    if d.family == "torpedo" and d.layout == "stern":
+    if gtype(d) == "rev" and d.layout == "stern":
         fx = float(tr["fmax"][0])
     dl, dq = tr["Dl"][0], tr["Dq"][0]
     U = (-dl + np.sqrt(dl * dl + 4 * dq * fx)) / (2 * dq) if dq > 0 else fx / max(dl, 1e-9)
-    if d.family in ("mono", "multi"):
+    if gtype(d) == "hull":
         # use the resistance curve itself (wave hump included)
         Us, R = tr["extra"]["U_fit"], tr["extra"]["Rx"]
         U = float(np.interp(fx, R, Us)) if fx < R[-1] else np.inf
@@ -98,7 +98,7 @@ def check(d, card):
     out["timeconst"] = bool(0.05 <= tau_u <= 120 and 0.05 <= tau_r <= 120)
     # controllability
     dofs = list(d.intended_dofs)
-    if d.family == "torpedo" and d.layout == "stern":
+    if gtype(d) == "rev" and d.layout == "stern":
         Gd = tr["Gd"]
         Bm = np.array([[tr["fmax"][0], 0.0], [0.0, Gd[2]]])
         rank, need = np.linalg.matrix_rank(Bm, tol=1e-9), 2

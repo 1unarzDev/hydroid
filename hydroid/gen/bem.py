@@ -22,7 +22,7 @@ import time
 import numpy as np
 
 from hydroid.gen import geom
-from hydroid.gen.geom import mass_props, myring_table, wigley_section
+from hydroid.gen.geom import gtype, mass_props, myring_table, wigley_section
 
 CACHE = pathlib.Path(os.path.expanduser("~/.cache/marine-runs/2026-12/hydroid/gen_l2/bem_cache"))
 TFLIP = np.diag([1.0, -1.0, -1.0, 1.0, -1.0, -1.0])
@@ -158,10 +158,10 @@ def _hull_mesh(h, cpt, nx=36, nz=8):
 def build_mesh(d, h=None, jitter=0.0):
     """jitter (m): random per-part offset to break exactly coincident panels of touching parts (retry path)."""
     cpt = _cpt()
-    if d.family == "torpedo":
+    if gtype(d) == "rev":
         h = h or d.hull["d"] / 5
         meshes = _torpedo_mesh(d, h, cpt, gap=0.002 + 3 * jitter)
-    elif d.family == "rov":
+    elif gtype(d) == "parts":
         lo, hi = geom.bounding_box(d.prims)
         h = h or float(np.max(hi - lo)) / 12
         meshes = []
@@ -194,7 +194,7 @@ def _fix_orientation(mesh, cpt):
 def solve(d, mesh=None, omega=None):
     cpt = _cpt()
     mesh = mesh if mesh is not None else build_mesh(d)
-    surface = d.family in ("mono", "multi")
+    surface = gtype(d) == "hull"
     if not surface:
         mesh = _fix_orientation(mesh, cpt)
     cg = mass_props(d.prims)["cg"]
@@ -226,7 +226,7 @@ def added_mass(d, cache=True, omega=None):
     try:
         A, nf = solve(d, omega=omega)
     except Exception as e:                      # coincident panels of touching parts -> NaN Green function
-        if d.family not in ("rov", "torpedo"):
+        if gtype(d) not in ("parts", "rev"):
             raise
         retried = True
         A, nf = solve(d, mesh=build_mesh(d, jitter=0.001), omega=omega)

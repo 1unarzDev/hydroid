@@ -34,7 +34,7 @@ from __future__ import annotations
 import numpy as np
 
 from hydroid.gen import geom
-from hydroid.gen.geom import G, mass_props, myring_table, wigley_section, hull_block_coef, hull_displacement, \
+from hydroid.gen.geom import gtype, G, mass_props, myring_table, wigley_section, hull_block_coef, hull_displacement, \
     hull_waterplane, hull_wetted_area, allocation6
 
 NU = 1.0e-6
@@ -215,9 +215,9 @@ def thrust_truth(d, cg, catalog):
                     hits += 1
             return min(0.02 + 0.05 * hits, 0.25)
 
-        if d.family == "torpedo":
+        if gtype(d) == "rev":
             tf_, tr_ = 0.10, 0.15
-        elif d.family in ("mono", "multi"):
+        elif gtype(d) == "hull":
             tf_ = tr_ = 0.06
             vent = float(np.clip(t.depth / max(D, 1e-3), 0.0, 1.5))
             vf = 1.0 if vent >= 1.0 else max(0.4, np.sqrt(vent))
@@ -349,9 +349,10 @@ def _torpedo(d, mp, catalog):
         pv = 1.0 if f.orient == "v" else (0.0 if f.orient == "h" else 0.5)
         S_fin_v += pv * S
         S_fin_h += (1 - pv) * S
-        xf_m = f.pos[0] - cg[0]
-        rf_m = float(np.interp(f.pos[0], (x + cg[0])[::-1], r[::-1]))
-        sp_m, ch_m = f.span, f.chord
+        if pv > 0 or not xf_m:      # yaw-plane lift parameters from vertical-plane fins (wings are 'h')
+            xf_m = f.pos[0] - cg[0]
+            rf_m = float(np.interp(f.pos[0], (x + cg[0])[::-1], r[::-1]))
+            sp_m, ch_m = f.span, f.chord
     for p in d.prims:
         if p.role == "appendage":
             Fx = Fx + 0.5 * rho * Us ** 2 * 0.8 * p.extents()[1] * p.extents()[2]
@@ -380,7 +381,7 @@ def _torpedo(d, mp, catalog):
     if d.fins:
         elems.append((np.array([xf_m, 0.0, 0.0]), np.array([0.0, 1.17 * S_fin_v, 1.17 * S_fin_h]), np.zeros(3)))
         # roll damping of fins as plates rotating about x
-        kp = 0.5 * rho * 1.17 * ch_m * ((rf_m + sp_m) ** 4 - rf_m ** 4) / 4 * len(d.fins)
+        kp = sum(0.5 * rho * 1.17 * f.chord * ((0.5 * D + f.span) ** 4 - (0.5 * D) ** 4) / 4 for f in d.fins)
     else:
         kp = 0.0
     extra = dict(lift=lift, Gd=Gd, roll_q=kp, cla=cla, U_fit=Us)
@@ -577,17 +578,17 @@ def _asv(d, mp, catalog):
 def coefficients(d, catalog):
     """Truth coefficients of a design (see coeffs.assemble for the output layout)."""
     mp = mass_props(d.prims)
-    if d.family == "rov":
+    if gtype(d) == "parts":
         Ma, elems, extra = _rov(d, mp, catalog)
-    elif d.family == "torpedo":
+    elif gtype(d) == "rev":
         Ma, elems, extra = _torpedo(d, mp, catalog)
     else:
         Ma, elems, extra = _asv(d, mp, catalog)
     Dq, Dl = element_diag(elems, d.rho)
-    if d.family == "torpedo":
+    if gtype(d) == "rev":
         Dq[3] += extra["roll_q"]
         Dl[3] += 0.1 * extra["roll_q"]
-    if d.family in ("mono", "multi"):
+    if gtype(d) == "hull":
         Gm = extra["G"]
         Mt = mp["m"] + Ma[2, 2]
         Dl[2] = 2 * 0.25 * np.sqrt(Gm[2, 2] * Mt)

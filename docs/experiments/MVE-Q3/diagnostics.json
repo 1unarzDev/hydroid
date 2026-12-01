@@ -1,8 +1,8 @@
 {
- "n_cells_1dof": 13,
- "n_cells_band": 10,
- "n_random_admissible_1dof": 65477,
- "n_optimised_admissible_1dof": 187,
+ "n_cells_1dof": 56,
+ "n_cells_band": 53,
+ "n_random_admissible_1dof": 254778,
+ "n_optimised_admissible_1dof": 730,
  "violations_1dof_strict": [
   {
    "cell": [
@@ -41,35 +41,90 @@
  "n_violations_1dof_strict": 3,
  "n_violations_1dof_beyond_tol": 0,
  "violations_3dof": [],
- "n_cells_3dof": 0,
+ "n_cells_3dof": 2,
  "tightness_1dof": {
-  "median_gap_D_perdim": 1.5219328782541408,
-  "median_gap_D_perdim_band": 1.4295340729244193,
-  "frac_cells_gap_D_le_2": 0.9230769230769231,
+  "median_gap_D_perdim": 1.5112022765065318,
+  "median_gap_D_perdim_band": 1.48076918272142,
+  "frac_cells_gap_D_le_2": 0.8928571428571429,
   "median_tight_beta": 0.9999732832995599,
-  "median_tight_kappa": 0.719288689503811,
-  "median_tight_gamma": 0.6034037715353596,
+  "median_tight_kappa": 0.7561471043580703,
+  "median_tight_gamma": 0.6147829740798972,
   "median_tight_beta_band": 0.9999732712961829,
-  "median_tight_kappa_band": 0.7982744471663181,
-  "median_tight_gamma_band": 0.6741578987682719,
+  "median_tight_kappa_band": 0.775701104786994,
+  "median_tight_gamma_band": 0.6282928414998784,
   "min_tight_beta": 0.9634830002723732,
-  "min_tight_kappa": 0.49809647015832015,
-  "min_tight_gamma": 0.3420770347229326
+  "min_tight_kappa": 0.41080573865325004,
+  "min_tight_gamma": 0.250648372502593
  },
  "solver_status_counts": {
   "status_beta": {
    "optimal_inaccurate": 4
   },
   "status_kappa": {
-   "optimal_inaccurate": 12,
+   "optimal_inaccurate": 55,
    "optimal": 1
   },
   "status_gamma": {
-   "optimal_inaccurate": 13
+   "optimal_inaccurate": 56
   },
   "logdet_status": {
-   "optimal_inaccurate": 13
+   "optimal_inaccurate": 55,
+   "optimal": 1
   }
  },
- "opt_minus_rand_logdet_median": 0.17137919899311038
+ "opt_minus_rand_logdet_median": 0.4704073311661403,
+ "rov_3dof_partial": {
+  "cell": [
+   "rov",
+   18.0,
+   12.0,
+   30.0
+  ],
+  "logdet_ub": 13.412,
+  "logdet_status": "optimal_inaccurate",
+  "logdet_best": 3.356,
+  "gap_D_perdim": 2.31,
+  "note": "c-opt SDPs for this cell not run (killed to free the shared box); random 10000/10000 admissible, 4 optimised designs, no violation of the logdet bound"
+ },
+ "tightness_probe": [
+  {
+   "Pi1": 0.45,
+   "kappa": 0.2,
+   "Pi4": 25.0,
+   "o2_relsd_lb_gamma": 0.8459091784527121,
+   "o2_logdet_ub": 5.025663824340124,
+   "o3_relsd_lb_gamma": 2.1424012870321123,
+   "o3_logdet_ub": 2.6856634716074534,
+   "intensive_relsd_gamma": 4.242001175325532,
+   "intensive_logdet": 1.1110841393524256,
+   "secs": 65.75321888923645
+  },
+  {
+   "Pi1": 1.0,
+   "kappa": 0.2,
+   "Pi4": 25.0,
+   "o2_relsd_lb_gamma": 0.8132309028450225,
+   "o2_logdet_ub": 5.444321932774904,
+   "o3_relsd_lb_gamma": 1.5415199727905702,
+   "o3_logdet_ub": 4.076429984583552,
+   "intensive_relsd_gamma": 2.4467032360468597,
+   "intensive_logdet": 2.914517393406611,
+   "secs": 82.6864686012268
+  },
+  {
+   "Pi1": 2.2,
+   "kappa": 0.2,
+   "Pi4": 25.0,
+   "o2_relsd_lb_gamma": 0.8132308295166502,
+   "o2_logdet_ub": 5.448636261477429,
+   "o3_relsd_lb_gamma": 1.4508372859525072,
+   "o3_logdet_ub": 4.2905430974598655,
+   "intensive_relsd_gamma": 1.801881148533302,
+   "intensive_logdet": 3.5677085070921226,
+   "secs": 95.74205374717712
+  }
+ ],
+ "probe_reading": "order-2 bound is arena-blind (relSD_gamma lb 0.85/0.81/0.81 at Pi1 0.45/1/2.2); order 3 sees the arena (2.14/1.54/1.45); intensive optimiser (K=120,10 restarts) improves the grid optimiser by <=2%, so the remaining gap is relaxation looseness, not optimiser weakness",
+ "strict_violation_explanation": "3 entries are F_bb support (= int a^2 <= T, exact) where chattering random trajectories attain T exactly and the SDP returned T(1-4e-8): solver tolerance on a tight bound, not a bound failure; covered by the declared 1e-6 relative reporting margin",
+ "coverage": "1-DOF: 56/99 cells with SDP (53/54 in-band cells; out-of-band context cells only at Pi4=8 partially); trajectories for all 99 cells. 3-DOF: cat Lx=1 (Pi1~0.53) and Lx=6 (Pi1~3.2) full; ROV 18x12 logdet only"
 }

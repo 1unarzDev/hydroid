@@ -36,7 +36,9 @@ Known principles are controls (§3).
 ## 2. Hypotheses
 | ID | RQ | C | Claim (short) | Status |
 |---|---|---|---|---|
-| H1 | RQ1 | C1 | The certified bound predicts the achieved information, and its infeasibility verdicts beat the one-line Π rule within the hard band 0.3 ≤ Π₁ ≤ 3 | draft |
+| H1 | RQ1 | C1 | The certified bound predicts the achieved information, and its infeasibility verdicts beat the one-line Π rule within the hard band 0.3 ≤ Π₁ ≤ 3 | split 2026-12-01 (D0023) into H1a/H1b; 1-DOF predictive part failed (MVE-Q3) |
+| H1a | RQ1 | C1 | The finite-horizon occupation-measure bound is valid (zero dominance violations vs random + optimised designs) and tight within log 2 per dimension; upgraded to a rounding-safe certificate | 1-DOF supported numerically (MVE-Q3), not yet certified; 3-DOF loose |
+| H1b | RQ1 | C1 | In coupled multi-DOF cases (e.g. underactuated sway-through-yaw), the bound's infeasibility verdicts beat a fitted Π regression in 0.3 ≤ Π₁ ≤ 3 | untested (needs order ≥ 3 3-DOF via sparsity) |
 | H2 | RQ1 | C1 | In coupled 3/6-DOF truth, ≤ k nondimensional groups explain ≥ 90 % of the variance of log relative-SD across families | draft |
 | H3 | RQ2 | C2 | Vehicle-informed, control-aimed adaptive characterization reaches readiness in less water time than the strongest optimal-design and practitioner baselines (given the same H_R and primitive library), on unseen vehicles of every family | draft |
 | H4 | RQ3 | C3 | Log qualification + Fisher-scored mining + completion beats naive-LS-on-logs-as-prior + our design, measured as a curve over log richness | draft |

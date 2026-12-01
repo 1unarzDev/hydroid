@@ -1,0 +1,40 @@
+{
+ "experiment": "MVE-Q3",
+ "worker": "theory-c1",
+ "date": "2026-12-01",
+ "git_sha": "cf49ccd203c3a7544751cf9d575a37ab25e6b7a8",
+ "git_dirty": true,
+ "dirty_note": "tree dirty from other workers' uncommitted edits; hydroid/theory/ and docs/experiments/MVE-Q3/ are new and uncommitted",
+ "code": [
+  "hydroid/theory/moments.py",
+  "hydroid/theory/surge1d.py",
+  "hydroid/theory/planar3.py",
+  "hydroid/theory/common.py",
+  "docs/experiments/MVE-Q3/scripts/*.py"
+ ],
+ "seeds": {
+  "traj_1dof": "numpy default_rng([20261201, cell_id]) cell_id = 1..99 in (Pi4, kappa, Pi1) loop order",
+  "traj_3dof": "default_rng([20261202, cell_index])",
+  "tightness_probe": "default_rng([7, int(100*Pi1)])",
+  "energy_bound": "default_rng(0)"
+ },
+ "software": {
+  "python": "3.12.15",
+  "cvxpy": "1.9.4",
+  "clarabel": "0.11.1",
+  "scs": "3.3.2",
+  "jax": "0.12.1",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1"
+ },
+ "environment": "local shared box, nice -n 15, OMP_NUM_THREADS 2-4, JAX_PLATFORMS=cpu; no rented compute",
+ "cost": {
+  "usd": 0.0,
+  "wall_seconds_logged": 8927.0,
+  "cpu_hours_est": 4.96,
+  "note": "sum of per-cell wall seconds x ~2 threads; excludes development runs (~0.5 CPU-h)"
+ },
+ "cost_usd": 0.0,
+ "truth_tier": "F0 (identifier-class model; theory)",
+ "vehicle_set_hash": "1-DOF nondimensional grid + planar cat/rov"
+}

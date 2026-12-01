@@ -1,0 +1,25 @@
+{
+ "experiment": "MVE-Q3",
+ "proposed_by": "theory-c1",
+ "date": "2026-12-01",
+ "success_criteria": {
+  "zero_dominance_violations": "MET (0 beyond solver tolerance; 3 at 4e-8 rel on an exactly tight analytic bound, reported)",
+  "bound_separates_better_than_Pi_rule_in_band": "NOT MET (1-DOF: SDP geometry-AUC 0.963 gamma / 0.996 kappa vs fitted Pi rule 0.977 / 0.998; parameter-free Pi rule 0.961 / 0.998)"
+ },
+ "H1": "kill-rule branch: SDP retained as a certificate only (zero false-infeasible verdicts in band, false-feasible 35% gamma / 14% kappa at uncalibrated threshold); Pi rule is the predictor in 1-DOF. Multi-DOF predictive claim untested: order-2 3-DOF bound is valid but arena-blind (tightness 0.07-0.51 in SD).",
+ "H1_prediction_median_perdim_gap_le_2": "MET in 1-DOF (median 1.51, 89% of cells <=2); FAILED in 3-DOF (3.1-6.1 cat, 2.3 rov)",
+ "status_proposal": "bound: [sketch] -> [checked numerically, not rounding-certified] for 1-DOF order 3; 3-DOF [approx, loose]",
+ "next": [
+  "sparse/term-sparsity hierarchy to reach order>=3 in 3-DOF (only route to an arena-aware multi-DOF bound)",
+  "rounding-safe dual certificate",
+  "actuator lag in model+relaxation",
+  "theta-robust version with theta in the measure support",
+  "re-test H1b in coupled 3-DOF against fitted Pi regression"
+ ],
+ "confidence": "medium-high for validity (1-DOF), high for 'no 1-DOF predictive gain', low for anything 3-DOF",
+ "valid": true,
+ "by": "orchestrator",
+ "final": true,
+ "ts": "2026-12-01T21:50:00Z",
+ "orchestrator_verdict": "H1a (validity + 1-DOF tightness) supported numerically (not rounding-certified). H1 predictive part FAILED in 1-DOF per pre-registered kill rule -> bound is a certificate only, Pi rule is the 1-DOF predictor. H1b (multi-DOF prediction) untested: order-2 3-DOF bound arena-blind."
+}

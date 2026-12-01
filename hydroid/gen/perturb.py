@@ -43,7 +43,8 @@ def factors(d, enabled=True, l2=False):
         return dict(ma=np.ones(6), dl=np.ones(6), dq=np.ones(6), lift=np.ones(4), gd=1.0, z_vehicle=0.0)
     from hydroid.gen.grammar import FAMILY_CODE
     rng = np.random.default_rng([FAMILY_CODE[d.family], int(d.seed), 77])
-    sp = SPEC[d.family]
+    from hydroid.gen.geom import gtype
+    sp = SPEC.get(d.family, SPEC[{"parts": "rov", "rev": "torpedo", "hull": "mono"}[gtype(d)]])
     zv = rng.standard_normal()
     z = lambda n: np.sqrt(RHO_CORR) * zv + np.sqrt(1 - RHO_CORR) * rng.standard_normal(n)
     mu_ma, s_t, s_r = sp["ma"]

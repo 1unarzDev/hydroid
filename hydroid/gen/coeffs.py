@@ -17,7 +17,7 @@ from __future__ import annotations
 import numpy as np
 
 from hydroid.gen import geom, perturb, prior, truth
-from hydroid.gen.geom import G
+from hydroid.gen.geom import gtype, G
 from hydroid.gen.grammar import CATALOG
 
 BASIS = ["u", "v", "r", "u|u|", "v|v|", "r|r|", "vr", "ur", "uv", "rr", "|v|r", "|r|v", "uu"]
@@ -37,9 +37,9 @@ def phi(nu):
 
 
 def speed_scales(d):
-    if d.family == "rov":
+    if gtype(d) == "parts":
         U = 1.0
-    elif d.family == "torpedo":
+    elif gtype(d) == "rev":
         U = 2.0
     else:
         U = 0.6 * np.sqrt(G * max(h["L"] for h in d.hull["hulls"]))
@@ -91,7 +91,7 @@ def assemble(d, c):
     T6 = geom.allocation6(d.thrusters, cg)
     n = len(d.thrusters)
     W = m * G
-    floating = d.family in ("mono", "multi")
+    floating = gtype(d) == "hull"
     Bf = W if floating else d.rho * G * c["V"]
     rb = np.zeros(3) if floating else np.asarray(c["cb"]) - cg
     m6 = dict(Mrb=Mrb, Ma=Ma, Dl=np.diag(c["Dl"]), Dq=np.asarray(c["Dq"]), rg=np.zeros(3), rb=rb, W=W, B=Bf,
@@ -122,7 +122,7 @@ def assemble(d, c):
         th_damp[k, IDX[b]] += v
     pl = dict(M=M3, Theta=th_cons + th_damp, Theta_cons=th_cons, Theta_damp=th_damp, proj_r2=r2,
               mrb=np.diag([m, m, I[2, 2]]), scales=np.array(scales))
-    stern_fin = d.family == "torpedo" and d.layout == "stern"
+    stern_fin = gtype(d) == "rev" and d.layout == "stern"
     if stern_fin:
         pl.update(kind="fin", kf=c["fmax"][:1], kr=-c["fmin"][:1], Gd=np.asarray(c["Gd"]), lag=np.r_[c["tc"][:1], 0.1],
                   B=np.zeros((3, 0)))

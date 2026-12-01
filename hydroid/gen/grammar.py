@@ -16,8 +16,10 @@ import numpy as np
 from hydroid.gen.geom import (Design, Fin, Prim, Thruster, G, RHO_FRESH, RHO_SEA, hull_displacement,
                               mass_props, myring_table)
 
-FAMILIES = ("rov", "torpedo", "mono", "multi")
-FAMILY_CODE = {"rov": 11, "torpedo": 12, "mono": 13, "multi": 14}
+FAMILIES = ("rov", "torpedo", "mono", "multi")                 # core (DEV / ID / UNUSUAL)
+UNSEEN = ("sphere", "glider", "workclass")                     # held-out families (UNSEEN-FAM split only)
+ALL_FAMILIES = FAMILIES + UNSEEN
+FAMILY_CODE = {"rov": 11, "torpedo": 12, "mono": 13, "multi": 14, "sphere": 21, "glider": 22, "workclass": 23}
 
 # Thruster catalog. Truth-chain fields: Kt0/Kt_rev (bollard open-water thrust coefficients, T = Kt rho n^2 D^4),
 # n_nom (rev/s at V_nom). Prior-chain fields: P_e (rated electrical power at V_nom, W; datasheet-class number) and
@@ -35,6 +37,8 @@ CATALOG = {
                      mass=0.75, vol=4.2e-4, tau=0.08, db=0.06),
     "auv_prop": dict(D=0.086, n_nom=25.0, V_nom=30.0, Kt0=0.30, Kt_rev=0.15, P_e=60.0, T_sheet=10.0, rev_ratio_sheet=0.5,
                      mass=0.6, vol=3.0e-4, tau=0.30, db=0.03),
+    "hyd":      dict(D=0.38, n_nom=25.0, V_nom=1.0, Kt0=0.35, Kt_rev=0.25, P_e=15000.0, T_sheet=4500.0,
+                     rev_ratio_sheet=0.7, mass=40.0, vol=0.02, tau=0.3, db=0.05),     # work-class hydraulic (generic)
     "trolling": dict(D=0.20, n_nom=15.0, V_nom=12.0, Kt0=0.35, Kt_rev=0.21, P_e=360.0, T_sheet=133.0, rev_ratio_sheet=0.6,
                      mass=4.5, vol=1.5e-3, tau=0.30, db=0.05),
     "outboard": dict(D=0.18, n_nom=25.0, V_nom=24.0, Kt0=0.30, Kt_rev=0.165, P_e=1000.0, T_sheet=200.0, rev_ratio_sheet=0.55,
@@ -229,7 +233,7 @@ def build_rov(p, seed=0, name=None):
         prims.append(Prim("skid", "box", (0.0, 0.0, hz + dims[2] / 2), dims, 1800 * vol, vol, role="skid",
                           porosity=0.6))
     V_est = sum(q.disp for q in prims) * rho
-    model = "bilge" if V_est < 2.5 else ("T200" if V_est < 45 else "T500")
+    model = "bilge" if V_est < 2.5 else ("T200" if V_est < 45 else ("T500" if V_est < 400 else "hyd"))
     cat = CATALOG[model]
     thr, dofs = _rov_thrusters(p, model)
     prims += [_thr_prim(t, cat) for t in thr]
@@ -280,6 +284,20 @@ def sample_torpedo(rng):
     return p
 
 
+def rf_mid(x, r, xq):
+    return float(np.interp(xq, x[::-1], r[::-1]))
+
+
+def _retrim_keel(prims, L):
+    """Move the keel so that x_G = x_B with every part present (static pitch trim)."""
+    mp_ = mass_props(prims)
+    k_i = [i for i, q in enumerate(prims) if q.name == "keel"][0]
+    kq = prims[k_i]
+    xk_new = kq.pos[0] + (mp_["m"] * (mp_["cb"][0] - mp_["cg"][0])) / kq.mass
+    prims[k_i] = Prim("keel", "box", (float(np.clip(xk_new, -0.4 * L, 0.4 * L)), 0.0, kq.pos[2]), kq.dims, kq.mass,
+                      0.0, role="ballast", wet=False)
+
+
 def build_torpedo(p, seed=0, name=None):
     rho = p["rho"]
     h = dict(a=p["a"], b=p["b"], c=p["c"], d=p["D"], n=p["n"], theta=p["theta"])
@@ -326,13 +344,15 @@ def build_torpedo(p, seed=0, name=None):
     for i in range(p["appendages"]):
         prims.append(Prim(f"app{i}", "box", (float(jr.uniform(-0.3, 0.3) * L), 0.0, -0.5 * p["D"] - 0.01),
                           (0.06 * p["D"] + 0.02, 0.03, 0.03 + 0.05 * p["D"]), 0.05, 2e-5, role="appendage"))
-    # re-trim: move the keel so that x_G = x_B with every part present
-    mp_ = mass_props(prims)
-    k_i = [i for i, q in enumerate(prims) if q.name == "keel"][0]
-    kq = prims[k_i]
-    xk_new = kq.pos[0] + (mp_["m"] * (mp_["cb"][0] - mp_["cg"][0])) / kq.mass
-    prims[k_i] = Prim("keel", "box", (float(np.clip(xk_new, -0.4 * L, 0.4 * L)), 0.0, kq.pos[2]), kq.dims, kq.mass,
-                      0.0, role="ballast", wet=False)
+    if p.get("wings"):
+        w = p["wings"]
+        for sy in (1, -1):
+            fins.append(Fin(f"wing_{sy}", (w["x"] * L, sy * rf_mid(x, r, w["x"] * L), 0.0), w["span"], w["chord"],
+                            0.12, "h", movable=False))
+            fm = 1500 * w["span"] * w["chord"] * 0.12 * w["chord"] * 0.7
+            prims.append(Prim(f"fin_wing_{sy}", "box", (w["x"] * L, sy * (0.5 * p["D"] + 0.5 * w["span"]), 0.0),
+                              (w["chord"], w["span"], 0.01), fm, fm / 1500, role="fin", wet=False))
+    _retrim_keel(prims, L)
     Dp = CATALOG["auv_prop"]["D"] * (p["D"] / 0.19) * p["prop_scale"]
     Dp = float(np.clip(Dp, 0.04, 0.25))
     thr = [Thruster("prop", "auv_prop", (-L / 2 - 0.03, 0.0, 0.0), (1.0, 0.0, 0.0), prop_d=Dp)]
@@ -518,7 +538,76 @@ def build_asv(family, p, seed=0, name=None):
 
 
 # =============================================================================================================== #
-SAMPLERS = {"rov": sample_rov, "torpedo": sample_torpedo, "mono": sample_mono, "multi": sample_multi}
+# Held-out families (UNSEEN-FAM). Same parts / revolution physics types, different morphology grammar.
+# =============================================================================================================== #
+def sample_sphere(rng):
+    p = dict(D=_lu(rng, 0.3, 1.2), shell_frac=rng.uniform(0.25, 0.4), batt_frac=rng.uniform(0.2, 0.35),
+             n_eq=int(rng.choice([4, 6, 8])), n_vert=int(rng.choice([2, 4])), vec_angle=rng.uniform(20, 70),
+             net_buoy=rng.uniform(0.005, 0.02), voltage=float(rng.choice([16.0, 24.0])), rho=RHO_FRESH)
+    p["fault"], p["health"] = _faults(rng, 0.10, 0.10)
+    p["fault_idx_u"] = rng.random()
+    return p
+
+
+def build_sphere(p, seed=0, name=None):
+    rho, D = p["rho"], p["D"]
+    R = D / 2
+    V = 4 / 3 * np.pi * R ** 3
+    model = "T200" if D < 0.6 else "T500"
+    cat = CATALOG[model]
+    thr = []
+    for i in range(p["n_eq"]):
+        th = 2 * np.pi * i / p["n_eq"]
+        a = np.deg2rad(p["vec_angle"]) * (1 if i % 2 == 0 else -1)
+        pos = ((R + 0.6 * cat["D"]) * np.cos(th), (R + 0.6 * cat["D"]) * np.sin(th), 0.0)
+        tang = np.array([-np.sin(th), np.cos(th), 0.0])
+        rad = np.array([np.cos(th), np.sin(th), 0.0])
+        d_ = np.cos(a) * tang + np.sin(a) * rad
+        thr.append(Thruster(f"E{i}", model, pos, tuple(d_ / np.linalg.norm(d_))))
+    vy = [(0.0, s * 0.6 * R) for s in (1, -1)] if p["n_vert"] == 2 else \
+        [(sx * 0.5 * R, sy * 0.5 * R) for sx in (1, -1) for sy in (1, -1)]
+    for j, (x, y) in enumerate(vy):
+        thr.append(Thruster(f"V{j}", model, (x, y, -R - 0.6 * cat["D"]), (0.0, 0.0, 1.0)))
+    if p["fault"] != "none":
+        thr[int(p["fault_idx_u"] * len(thr)) % len(thr)].health = p["health"]
+    m_tot = rho * (V + len(thr) * cat["vol"]) / (1 + p["net_buoy"])
+    m_thr = len(thr) * cat["mass"]
+    m_shell = p["shell_frac"] * m_tot
+    m_batt = p["batt_frac"] * m_tot
+    m_rest = max(m_tot - m_thr - m_shell - m_batt, 0.01 * m_tot)
+    prims = [Prim("hull", "sph", (0.0, 0.0, 0.0), (R,), m_shell, V, role="hull"),
+             Prim("batt", "box", (0.0, 0.0, 0.45 * R), (0.6 * R, 0.6 * R, 0.3 * R), m_batt, 0.0, role="battery", wet=False),
+             Prim("elec", "box", (0.0, 0.0, -0.1 * R), (0.8 * R, 0.8 * R, 0.4 * R), m_rest, 0.0, role="payload", wet=False)]
+    prims += [_thr_prim(t, cat) for t in thr]
+    dofs = (0, 1, 2, 5) if p["n_vert"] == 2 else (0, 1, 2, 3, 4, 5)
+    tags = dict(layout=f"eq{p['n_eq']}v{p['n_vert']}", fault=p["fault"], thruster_model=model, foam_h_over_Lz=0.0)
+    return Design("sphere", seed, name or f"sphere_{seed}", rho, p["voltage"], prims, thr, [], {}, [], "sphere", dofs,
+                  tags)
+
+
+def sample_glider(rng):
+    p = sample_torpedo(rng)
+    D = _lu(rng, 0.15, 0.35)
+    L = rng.uniform(8.0, 14.0) * D
+    fa, fc = rng.uniform(0.12, 0.2), rng.uniform(0.25, 0.4)
+    p.update(D=D, a=fa * L, c=fc * L, b=(1 - fa - fc) * L, fin_span=rng.uniform(0.25, 0.45) * D,
+             fin_chord=rng.uniform(0.3, 0.5) * D, fin_cfg="cruciform",
+             actuation=str(rng.choice(["stern", "hover"], p=[0.6, 0.4])),
+             wings=dict(span=rng.uniform(0.25, 0.45) * L, chord=rng.uniform(0.6, 1.2) * D, x=rng.uniform(-0.1, 0.05)))
+    return p
+
+
+def sample_workclass(rng):
+    p = sample_rov(rng)
+    Lx = _lu(rng, 1.5, 3.0)
+    p.update(Lx=Lx, Ly=Lx * rng.uniform(0.6, 0.9), Lz=Lx * rng.uniform(0.5, 0.8), frame="tubes",
+             rail_r=rng.uniform(0.03, 0.06), tube_D=rng.uniform(0.25, 0.45), manipulator=True, asym=True, skid=True,
+             layout=str(rng.choice(["vectored6", "heavy8"])), voltage=1.0, ballast_frac=rng.uniform(0.04, 0.1))
+    return p
+
+
+SAMPLERS = {"rov": sample_rov, "torpedo": sample_torpedo, "mono": sample_mono, "multi": sample_multi,
+            "sphere": sample_sphere, "glider": sample_glider, "workclass": sample_workclass}
 
 
 def sample_params(family, seed):
@@ -526,13 +615,18 @@ def sample_params(family, seed):
 
 
 def build(family, p, seed=0, name=None):
-    if family == "rov":
+    if family in ("rov", "workclass"):
         d = build_rov(p, seed, name)
-    elif family == "torpedo":
+    elif family in ("torpedo", "glider"):
         d = build_torpedo(p, seed, name)
+    elif family == "sphere":
+        d = build_sphere(p, seed, name)
     else:
         d = build_asv(family, p, seed, name)
-    d.sensors = _sensors(_rng(family, seed, 1), family in ("rov", "torpedo"))
+    if family in ("workclass", "glider"):
+        d.family = family
+        d.name = name or f"{family}_{seed}"
+    d.sensors = _sensors(_rng(family, seed, 1), family not in ("mono", "multi"))
     return d
 
 

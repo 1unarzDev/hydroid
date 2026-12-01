@@ -17,6 +17,7 @@ Profiles (all logged with a "pilot" stream: joystick axes for manual, planner se
               skill = novice / intermediate / expert (reaction delay, gain, noise, smoothness);
               a share of time (20 s blocks) in assisted mode: yaw stick = heading-rate command, heading held by
               the autopilot (closed loop on yaw; the pilot stream still shows the stick)
+  scripted    state-independent stick steps (classical open-loop excitation block)        open loop
 Richness low / med / high scales setpoint variety, speed range and turn rate (and for manual the target spread).
 
 Defects are drawn at the rates and magnitudes measured on D1/D2 (T4-DATA, EST-QUAL); see DEFECT_MODEL.
@@ -231,12 +232,17 @@ def simulate(v, profile="manual", richness="med", seed=0, T=600.0, skill="interm
     nC = int(T / DT_C)
     delay_sub = int(round(v.delay_s / DT))
     ap = Autopilot(v)
+    if profile == "scripted":                                       # open-loop excitation, state-independent
+        nseg = int(T / {"low": 8, "med": 4, "high": 2}[richness]) + 2
+        steps = rng.uniform(-1, 1, (nseg, 3)) * {"low": 0.4, "med": 0.7, "high": 1.0}[richness]
+        if v.kind != "thr":
+            steps[:, 0] = np.abs(steps[:, 0])
     if profile == "manual":
         tgt = _manual_targets(v, richness, rng, T)
         sk = SKILL[skill]
         cs = rng.uniform(0.2, 0.6) if closed_share is None else closed_share
         hold_blocks = rng.random(int(T / 20) + 2) < cs            # 20 s blocks of assisted heading hold
-    else:
+    elif profile != "scripted":
         ref = _ref_fn(v, profile, richness, rng, T)
     # tether interval
     teth = None
@@ -267,7 +273,11 @@ def simulate(v, profile="manual", richness="med", seed=0, T=600.0, skill="interm
         t = kc * DT_C
         # ---- controller / driver
         closed = False
-        if profile == "manual":
+        if profile == "scripted":
+            stick = steps[min(int(t // {"low": 8, "med": 4, "high": 2}[richness]), len(steps) - 1)]
+            c = mixer(v, stick)
+            pil = stick.copy()
+        elif profile == "manual":
             ut, vt, rt = tgt(t)
             want = np.array([ut - x[3], vt - x[4], rt - x[5]])
             raw = np.clip(sk["gain"] * want / np.array([max(v.speeds["pool"], 0.2), max(v.speeds["pool"], 0.2), 0.5]), -1, 1)
@@ -360,7 +370,7 @@ def simulate(v, profile="manual", richness="med", seed=0, T=600.0, skill="interm
             "vehicle": v.name, "n_thrusters": n, "cmd_kind": "normalized", "thrusters": thr,
             "frames": {"body": "FRD-planar", "world": "NED-planar"}, "licence": "-", "source": "hydroid.est.logsim",
             "has_dvl": False, "tether_attached": bool(dfx["tether"]),
-            "pilot_axes": ["forward", "lateral", "yaw"] if profile == "manual" else ["u_ref", "v_ref", "psi_ref"],
+            "pilot_axes": ["forward", "lateral", "yaw"] if profile in ("manual", "scripted") else ["u_ref", "v_ref", "psi_ref"],
             "profile": profile, "richness": richness, "skill": skill}
     truth = {"defects": dfx, "tether": teth, "disarm": disarm, "closed": np.array(rec["closed"]), "tc": tc,
              "sub_t": ts, "sub_x": X, "sub_a": np.array(sub["a"]), "sub_nudot": np.array(sub["nudot"]),

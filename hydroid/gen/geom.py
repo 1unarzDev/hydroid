@@ -17,6 +17,13 @@ from dataclasses import dataclass, field, asdict
 import numpy as np
 
 G = 9.81
+# geometry type drives which physics the chains use; held-out families reuse a type, never their name
+GEOM_TYPE = {"rov": "parts", "sphere": "parts", "workclass": "parts", "torpedo": "rev", "glider": "rev",
+             "mono": "hull", "multi": "hull"}
+
+
+def gtype(d):
+    return GEOM_TYPE[d.family]
 RHO_FRESH = 1000.0
 RHO_SEA = 1025.0
 

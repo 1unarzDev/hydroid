@@ -173,6 +173,7 @@ def make_arms(truth_v, card, which=None):
         "c2_noHR": lambda: C2Planner("c2_noHR", crit="D", use_prior=True, lag_aware=True),
         "c2_nolag": lambda: C2Planner("c2_nolag", crit="A_HR", use_prior=True, lag_aware=False),
         "oracle": lambda: oracle(truth_v, card),
+        "c2_la": lambda: C2Planner("c2_la", crit="A_HR", use_prior=True, lag_aware=True, lookahead=1),
     }
     which = which or list(arms)
     return {k: arms[k]() for k in which}

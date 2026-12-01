@@ -111,7 +111,12 @@ def part_a():
                     lc = Q.corrected_log(log, rep.summary)
                     fq = MN.log_features(log, spec, t, rep, sg_win=SGW)
                     wq = rep.sample_weights(t) * fq["ok"]
-                    wq2, adm = closed_admission(spec, fq, rep, wq, lc, t)
+                    wcl = np.zeros(len(t))                       # closed-loop-flagged segments (no other hard reason)
+                    for s_ in rep.segments:
+                        if "closed_loop" in s_["reasons"] and not (Q.HARD - {"closed_loop"}) & set(s_["reasons"]):
+                            wcl[(t >= s_["t0"]) & (t < s_["t1"])] = 1.0
+                    wq2 = np.maximum(wq, wcl * fq["ok"])
+                    adm = {"admitted": None, "p": None}
                     fn_ = MN.log_features(log, spec, t, naive=True, sg_win=SGW)
                     base = dict(vehicle=vn, profile=prof, skill=sk, richness=rc, seed=seed,
                                 usable_frac=rep.summary["usable_frac"], closed_true=float(tr["closed"].mean()),
@@ -121,11 +126,16 @@ def part_a():
                                 nan=tr["defects"]["nan"])
                     res = {}
                     res["naive"] = (MN.fit_rows(spec, fn_, fn_["ok"].astype(float)), False, 1.0)
-                    for lab, w in (("qualified_all", wq2),):
+                    for lab, w in (("qualified_open", wq), ("qualified_open+closed", wq2)):
                         if (w > 0).sum() > 10 * spec.p:
                             res[lab] = (MN.fit_rows(spec, fq, w), True, float((w > 0).mean()))
-                    if "qualified_all" in res:
-                        mi = MN.mine(spec, fq, wq2, rep.segments, res["qualified_all"][0])
+                    base["fallback_closed"] = "qualified_open" not in res
+                    pool = "qualified_open" if "qualified_open" in res else "qualified_open+closed"
+                    if pool in res:
+                        wpool = wq if pool == "qualified_open" else wq2
+                        segs_pool = rep.segments if pool == "qualified_open" else [
+                            dict(s_, usable=True, weight=1.0) for s_ in rep.segments]
+                        mi = MN.mine(spec, fq, wpool, segs_pool, res[pool][0])
                         if (mi["weights"] > 0).sum() > 10 * spec.p:
                             res["qualified_mined"] = (MN.fit_rows(spec, fq, mi["weights"]), True,
                                                       float((mi["weights"] > 0).mean()))
@@ -133,7 +143,7 @@ def part_a():
                             base["mined_of"] = mi["n_candidates"]
                             base["screened"] = len(mi["screened"])
                         if prof == "manual" and rc == "low" and sd == seeds[0] and sk == "intermediate":
-                            tg = MN.completion_target(spec, res["qualified_all"][0], m=5)
+                            tg = MN.completion_target(spec, res[pool][0], m=5)
                             comp[vn] = (spec, tg, ps)
                     for lab, (fr, bench, frac) in res.items():
                         ev = evaluate(spec, fr, ps, hold, bench)

@@ -27,10 +27,10 @@ ARENAS = {"pool18x12": (18.0, 12.0), "basin40x25": (40.0, 25.0)}
 FAM_ID = {"rov": 1, "cat": 2, "torpedo": 3}
 ARENA_ID = {"pool18x12": 1, "basin40x25": 2}
 ARMS = ["protocol", "multisine", "random", "ljung_D", "ljung_HR", "rhD", "rhD_HR", "c2", "c2_noHR", "c2_nolag",
-        "oracle"]
+        "oracle", "c2_la"]
 ARM_ID = {a: i + 1 for i, a in enumerate(ARMS)}
 BUDGET = 900.0              # water-time budget per run (s)
-L_DEC = 2.0                 # charged decision latency for adaptive arms (s)
+L_DEC = 1.0                 # charged decision latency for adaptive arms (s); checked against measured p99
 GRID = np.arange(60.0, BUDGET + 1e-9, 60.0)
 REGRET_GRID = (300.0, 600.0, 900.0)
 
@@ -72,6 +72,12 @@ def metrics(cell, post):
     d = phi - cell.phi_star
     return dict(logdet=post.logdet(True), a_hr=post.a_hr(True), perr=float(np.sqrt(np.mean((d / card.sd0) ** 2))),
                 hr_err=float(0.5 * d @ card.H_R @ d)), phi
+
+
+def _prior_metrics(cell):
+    BL, I, M, PR, S, C, F, P, T = _imports()
+    m, _ = metrics(cell, M.Posterior(cell.card))
+    return m["logdet"], m["a_hr"], m["perr"], m["hr_err"]
 
 
 def run_arm(cell, arm, budget=BUDGET):
@@ -164,13 +170,13 @@ def regret(cell, phi, recipe="ctpid", _cache={}):
     p_hat = M.sanitize(cell.card, M.assemble(v, cell.card, phi))
     Jh = J(p_hat)
     w = 1.0 / len(tasks)
-    return float(sum(w * max(Jh[k] - Js[k], 0.0) for k in tasks)), {k: Jh[k] - Js[k] for k in tasks}
+    return (float(sum(w * max(Jh[k] - Js[k], 0.0) for k in tasks)), float(sum(w * (Jh[k] - Js[k]) for k in tasks)),
+            {k: Jh[k] - Js[k] for k in tasks})
 
 
 # ------------------------------------------------------------------------------------------------ pilot driver
 def run_family(args):
     fam, seeds, arms, budget, do_regret = args
-    os.nice(0)
     BL, I, M, PR, S, C, F, P, T = _imports()
     steps_rows, grid_rows, dec_rows, lib_rows = [], [], [], []
     for an in ARENAS:
@@ -182,6 +188,12 @@ def run_family(args):
                                      types=dict(Counter(p.type for p in cell.lib.prims)), margin=cell.lib.margin,
                                      tr_HR_prior=float(np.trace(M.H_psi(cell.card))),
                                      hr_info=cell.card.hr_info))
+            if do_regret:
+                r0, d0, _ = regret(cell, cell.card.mu0)
+                grid_rows.append(dict(fam=fam, arena=an, seed=seed, arm="prior", t=0.0, n_prims=0,
+                                      **{m: v0 for m, v0 in zip(("logdet", "a_hr", "perr", "hr_err"),
+                                                               _prior_metrics(cell))}, regret=r0, dJ_raw=d0,
+                                      incidents=0))
             for an_arm, arm in BL.make_arms(cell.truth, cell.card, arms).items():
                 t0 = time.time()
                 log, phis, dec = run_arm(cell, arm, budget)
@@ -190,9 +202,10 @@ def run_family(args):
                 ks = on_grid(log, GRID)
                 for tg, k in zip(GRID, ks):
                     row = dict(fam=fam, arena=an, seed=seed, arm=an_arm, t=tg, n_prims=k,
-                               **{m: log[k][m] for m in ("logdet", "a_hr", "perr", "hr_err")}, regret=np.nan)
+                               **{m: log[k][m] for m in ("logdet", "a_hr", "perr", "hr_err")}, regret=np.nan,
+                               dJ_raw=np.nan, incidents=log[k]["incidents"])
                     if do_regret and tg in REGRET_GRID:
-                        row["regret"] = regret(cell, phis[k])[0]
+                        row["regret"], row["dJ_raw"], _ = regret(cell, phis[k])
                     grid_rows.append(row)
                 for d in dec:
                     dec_rows.append(dict(fam=fam, arena=an, seed=seed, arm=an_arm, dec_s=d))

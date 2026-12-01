@@ -1,0 +1,71 @@
+{
+ "n_cells_1dof": 56,
+ "n_cells_band": 53,
+ "n_random_admissible_1dof": 254778,
+ "n_optimised_admissible_1dof": 730,
+ "n_violations_1dof_strict": 3,
+ "n_violations_1dof_beyond_tol": 0,
+ "n_cells_3dof": 2,
+ "tightness_1dof": {
+  "median_gap_D_perdim": 1.5112022765065318,
+  "median_gap_D_perdim_band": 1.48076918272142,
+  "frac_cells_gap_D_le_2": 0.8928571428571429,
+  "median_tight_beta": 0.9999732832995599,
+  "median_tight_kappa": 0.7561471043580703,
+  "median_tight_gamma": 0.6147829740798972,
+  "median_tight_beta_band": 0.9999732712961829,
+  "median_tight_kappa_band": 0.775701104786994,
+  "median_tight_gamma_band": 0.6282928414998784,
+  "min_tight_beta": 0.9634830002723732,
+  "min_tight_kappa": 0.41080573865325004,
+  "min_tight_gamma": 0.250648372502593
+ },
+ "solver_status_counts": {
+  "status_beta": {
+   "optimal_inaccurate": 4
+  },
+  "status_kappa": {
+   "optimal_inaccurate": 55,
+   "optimal": 1
+  },
+  "status_gamma": {
+   "optimal_inaccurate": 56
+  },
+  "logdet_status": {
+   "optimal_inaccurate": 55,
+   "optimal": 1
+  }
+ },
+ "opt_minus_rand_logdet_median": 0.4704073311661403
+}
+    param  rstar            predictor  n_cells  n_labels  frac_feasible  auc_pooled  auc_geometry_mean  n_noise_levels_mixed  balanced_acc  false_infeasible_rate  false_feasible_rate  spearman_vs_achieved
+0   gamma   0.05            SDP_bound       53      2173       0.479521    0.976711           0.962803                    41      0.823165               0.000000             0.353669              0.864296
+1   gamma   0.05    SDP_calibrated_cv       53      2173       0.479521    0.976560           0.962803                    41      0.918374               0.063340             0.099912              0.864296
+2   gamma   0.05    Pi_rule_A_oneline       53      2173       0.479521    0.978575           0.960637                    41      0.511936               0.000000             0.976127              0.858441
+3   gamma   0.05  Pi_rule_B_loglin_cv       53      2173       0.479521    0.986124           0.977142                    41      0.934176               0.066219             0.065429              0.913965
+4   gamma   0.05             Pi1_only       53      2173       0.479521    0.731676           0.850881                    41           NaN                    NaN                  NaN              0.667109
+5   gamma   0.10            SDP_bound       53      2173       0.479521    0.976711           0.962803                    41      0.823165               0.000000             0.353669              0.864296
+6   gamma   0.10    SDP_calibrated_cv       53      2173       0.479521    0.976560           0.962803                    41      0.918374               0.063340             0.099912              0.864296
+7   gamma   0.10    Pi_rule_A_oneline       53      2173       0.479521    0.978575           0.960637                    41      0.511936               0.000000             0.976127              0.858441
+8   gamma   0.10  Pi_rule_B_loglin_cv       53      2173       0.479521    0.986124           0.977142                    41      0.934176               0.066219             0.065429              0.913965
+9   gamma   0.10             Pi1_only       53      2173       0.479521    0.731676           0.850881                    41           NaN                    NaN                  NaN              0.667109
+10  gamma   0.20            SDP_bound       53      2173       0.479521    0.976711           0.962803                    41      0.823165               0.000000             0.353669              0.864296
+11  gamma   0.20    SDP_calibrated_cv       53      2173       0.479521    0.976560           0.962803                    41      0.918374               0.063340             0.099912              0.864296
+12  gamma   0.20    Pi_rule_A_oneline       53      2173       0.479521    0.978575           0.960637                    41      0.511936               0.000000             0.976127              0.858441
+13  gamma   0.20  Pi_rule_B_loglin_cv       53      2173       0.479521    0.986124           0.977142                    41      0.934176               0.066219             0.065429              0.913965
+14  gamma   0.20             Pi1_only       53      2173       0.479521    0.731676           0.850881                    41           NaN                    NaN                  NaN              0.667109
+15  kappa   0.05            SDP_bound       53      2173       0.526921    0.995430           0.994669                    40      0.928502               0.000000             0.142996              0.990163
+16  kappa   0.05    SDP_calibrated_cv       53      2173       0.526921    0.995058           0.993785                    40      0.957479               0.030568             0.054475              0.988308
+17  kappa   0.05    Pi_rule_A_oneline       53      2173       0.526921    0.997584           0.998210                    40      0.676556               0.000000             0.646887              0.996533
+18  kappa   0.05  Pi_rule_B_loglin_cv       53      2173       0.526921    0.998164           0.997994                    40      0.976100               0.024454             0.023346              0.996533
+19  kappa   0.05             Pi1_only       53      2173       0.526921    0.598039           0.613661                    40           NaN                    NaN                  NaN              0.171889
+20  kappa   0.10            SDP_bound       53      2173       0.526461    0.995517           0.995518                    39      0.928086               0.000000             0.143829              0.990163
+21  kappa   0.10    SDP_calibrated_cv       53      2173       0.526461    0.995151           0.994612                    39      0.957929               0.029720             0.054422              0.988308
+22  kappa   0.10    Pi_rule_A_oneline       53      2173       0.526461    0.997452           0.998164                    39      0.676385               0.000000             0.647230              0.996533
+23  kappa   0.10  Pi_rule_B_loglin_cv       53      2173       0.526461    0.998075           0.997942                    39      0.975615               0.024476             0.024295              0.996533
+24  kappa   0.10             Pi1_only       53      2173       0.526461    0.597347           0.605234                    39           NaN                    NaN                  NaN              0.171889
+25  kappa   0.20            SDP_bound       53      2173       0.526461    0.995517           0.995518                    39      0.928086               0.000000             0.143829              0.990163
+26  kappa   0.20    SDP_calibrated_cv       53      2173       0.526461    0.995151           0.994612                    39      0.957929               0.029720             0.054422              0.988308
+27  kappa   0.20    Pi_rule_A_oneline       53      2173       0.526461    0.997452           0.998164                    39      0.676385               0.000000             0.647230              0.996533
+28  kappa   0.20  Pi_rule_B_loglin_cv       53      2173       0.526461    0.998075           0.997942                    39      0.975615               0.024476             0.024295              0.996533
+29  kappa   0.20             Pi1_only       53      2173       0.526461    0.597347           0.605234                    39           NaN                    NaN                  NaN              0.171889

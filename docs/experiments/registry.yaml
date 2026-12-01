@@ -59,7 +59,7 @@ experiments:
     p_changes_plan: 0.4
     importance: 5
     depends_on: [MVE-Q0]
-    status: running
+    status: done
   - id: LIT-CLOSE
     hypotheses: []
     decision_it_changes: R7 prior art (occupation-measure / moment OED) and open searches; may move C1 novelty framing
@@ -203,4 +203,13 @@ experiments:
     p_changes_plan: 0.3
     importance: 4
     depends_on: [GEN-L2]
+    status: running
+  - id: C1-SPARSE
+    hypotheses: [H1a, H1b, H2]
+    decision_it_changes: whether C1 becomes a formally certified, arena-aware multi-DOF bound and whether it predicts better than Pi groups where coupling matters
+    level: F0
+    est_cost: {usd: 0, local_cpu_hours: 4}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: [MVE-Q3]
     status: running

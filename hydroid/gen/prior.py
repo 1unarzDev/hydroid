@@ -33,6 +33,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from hydroid.gen.geom import gtype
+
 G = 9.81
 SIGMA = dict(m=0.0, I=0.15, Ma_t=0.30, Ma_r=0.45, Dq=0.55, Dl=1.0, lift=0.35, thrust=0.25, tc=0.4)
 SIGMA_FAMILY = {"torpedo": dict(Ma_t=0.15, Ma_r=0.25, Dq=0.40, lift=0.30),
@@ -235,15 +237,15 @@ def _asv(d, m, V):
 
 def coefficients(d, catalog):
     m, V = _weighed(d)
-    if d.family == "rov":
+    if gtype(d) == "parts":
         I, Ma, Dq, Dl, lift, Gd = _rov(d, m, V)
-    elif d.family == "torpedo":
+    elif gtype(d) == "rev":
         I, Ma, Dq, Dl, lift, Gd = _torpedo(d, m, V)
     else:
         I, Ma, Dq, Dl, lift, Gd = _asv(d, m, V)
     fmax, fmin, tc = _momentum_thrust(d, catalog)
     sig = dict(SIGMA)
-    sig.update(SIGMA_FAMILY.get(d.family, {}))
+    sig.update(SIGMA_FAMILY.get(d.family, SIGMA_FAMILY.get({"rev": "torpedo", "hull": "mono"}.get(gtype(d), ""), {})))
     cg = sum(p.mass * np.asarray(p.pos, float) for p in d.prims) / m
     cb = sum(p.disp * np.asarray(p.pos, float) for p in d.prims) / V
     return dict(chain="prior", m=m, I=np.diag(I), cg=cg, cb=cb, V=V, Ma=Ma, Dl=Dl, Dq=Dq, lift=lift, Gd=Gd, G=None,
