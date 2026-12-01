@@ -167,7 +167,7 @@ experiments:
     p_changes_plan: 0.4
     importance: 5
     depends_on: [MVE-Q0]
-    status: running
+    status: done
   - id: K9-TRUTH
     hypotheses: [K9, H5]
     decision_it_changes: whether the truth is rich enough (beyond identifier class) to expose parametric undercoverage; gates UQ/model-form claims; first F2 HydroTruth element
@@ -212,4 +212,13 @@ experiments:
     p_changes_plan: 0.5
     importance: 5
     depends_on: [MVE-Q3]
+    status: running
+  - id: Q2-R2
+    hypotheses: [P1, H3]
+    decision_it_changes: whether C2 with model-form bias term + independent prior beats equally-tuned baselines; regret ceiling for headroom
+    level: F1
+    est_cost: {usd: 0, local_cpu_hours: 2}
+    p_changes_plan: 0.6
+    importance: 5
+    depends_on: [Q2-BUILD]
     status: running

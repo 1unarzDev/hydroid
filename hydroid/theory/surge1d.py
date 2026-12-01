@@ -26,7 +26,7 @@ from __future__ import annotations
 import numpy as np
 import cvxpy as cp
 
-from .moments import Space, Measure, liouville, test_monomials
+from .moments import Space, Measure, Poly, liouville, test_monomials
 
 THETA_NAMES = ("beta", "kappa", "gamma")
 
@@ -368,3 +368,107 @@ def optimise(Pi1, kappa, T, which, rng, K=60, sub=4, restarts=6, inits=None, max
     if best is not None:
         best["designs"], best["nrej"] = designs, nrej
     return best
+
+
+# --------------------------------------------------------------------------------------------------------------- #
+# Exact (rational) formulation for certification, with optional first-order actuator lag
+# --------------------------------------------------------------------------------------------------------------- #
+def ubar_rational(kappa: "Fraction"):
+    """Smallest dyadic r with kappa r + r^2 >= 1 checked exactly (so |u| <= r is a valid outer bound)."""
+    from fractions import Fraction
+    r = Fraction(int(np.ceil(ubar(float(kappa)) * 2 ** 30)) + 1, 2 ** 30)
+    assert kappa * r + r * r >= 1
+    return r
+
+
+def build_exact(Pi1, kappa, T, order=3, lag=None):
+    """Exact 1-DOF relaxation. Inputs are converted with Fraction(str(x)) so decimal grid values are exact.
+    lag=None: thrust a is the input (relaxed controls = chattering admissible).
+    lag=t_a (nondim): thrust is a state tau with tau' = (c - tau)/t_a, |c| <= 1, tau(0) = 0; |tau| <= 1 is invariant.
+    Returns (ExactProblem, psi polys (list of Poly), measure mu, mi of mu, theta)."""
+    from fractions import Fraction
+    from .certify import ExactProblem
+    F_ = lambda x: x if isinstance(x, Fraction) else Fraction(str(x))
+    Pi1, kappa, T = F_(Pi1), F_(kappa), F_(T)
+    ub = ubar_rational(kappa)
+    one = Fraction(1)
+    if lag is None:
+        S = Space(["t", "p", "u", "s", "a"])
+        t, p, u, s, a = (S.v(n) for n in S.names)
+        mu = Measure(S, S.names, order, name="mu", rules={"s": u * u},
+                     ineq=[t * (one - t), p * (one - p), ub * ub - u * u, s, ub - s, one - a * a])
+        mu0 = Measure(S, ["p"], order, fixed={"t": 0, "u": 0}, name="mu0", ineq=[p * (one - p)])
+        muT = Measure(S, ["p", "u"], order, fixed={"t": 1}, name="muT", ineq=[p * (one - p), ub * ub - u * u])
+        f = {"p": u * (one / Pi1), "u": a - kappa * u - u * s}
+        gens = test_monomials(S, ["t", "p", "u"], 2 * order - 1)
+        psi = [a, -u, -(u * s)]
+        bnd = dict(t=1, p=1, u=ub, s=ub, a=1)
+        bnd0 = dict(p=1)
+        bndT = dict(p=1, u=ub)
+    else:
+        ta = F_(lag)
+        S = Space(["t", "p", "u", "s", "q", "c"])       # q = actual thrust (state), c = command (input)
+        t, p, u, s, q, c = (S.v(n) for n in S.names)
+        mu = Measure(S, S.names, order, name="mu", rules={"s": u * u},
+                     ineq=[t * (one - t), p * (one - p), ub * ub - u * u, s, ub - s, one - q * q, one - c * c])
+        mu0 = Measure(S, ["p"], order, fixed={"t": 0, "u": 0, "q": 0}, name="mu0", ineq=[p * (one - p)])
+        muT = Measure(S, ["p", "u", "q"], order, fixed={"t": 1}, name="muT",
+                      ineq=[p * (one - p), ub * ub - u * u, one - q * q])
+        f = {"p": u * (one / Pi1), "u": q - kappa * u - u * s, "q": (c - q) * (one / ta)}
+        gens = test_monomials(S, ["t", "p", "u", "q"], 2 * order - 1)
+        psi = [q, -u, -(u * s)]
+        bnd = dict(t=1, p=1, u=ub, s=ub, q=1, c=1)
+        bnd0 = dict(p=1)
+        bndT = dict(p=1, u=ub, q=1)
+    P = ExactProblem()
+    mi = P.add_measure(mu, bnd)
+    P.add_measure(mu0, bnd0)
+    P.add_measure(muT, bndT)
+    P.add_liouville(mu, mu0, muT, gens, f, T)
+    return P, psi, mu, mi, np.array([1.0, float(kappa), 1.0]), T
+
+
+def certified_var_lb(Pi1, kappa, T, i, order=3, lag=None, solver="CLARABEL", w=None, **kw):
+    """Certified lower bound on (F^-1)_ii (unit noise) for every admissible trajectory.
+    Step 1 (float): c-optimal SDP -> F*; w = F*^-1 e_i (direction of the supporting hyperplane), rounded to dyadic.
+    Step 2: maximise w^T (F/T) w on the same constraint set; certify beta exactly; var_i >= w_i^2 / (T beta)."""
+    from fractions import Fraction
+    from .certify import dyadic
+    P, psi, mu, mi, theta, Tf = build_exact(Pi1, kappa, T, order, lag)
+    n = len(psi)
+    if w is None:
+        cons = P.build()
+        Fexpr = cp.bmat([[P.y[mi] @ _dense_row(mu, psi[a] * psi[b]) for b in range(n)] for a in range(n)])
+        Fexpr = (Fexpr + Fexpr.T) / 2
+        e = np.zeros(n); e[i] = 1
+        pr = cp.Problem(cp.Minimize(cp.matrix_frac(e, Fexpr)), cons)
+        pr.solve(solver=solver, **kw)
+        Fstar = Fexpr.value
+        wf = np.linalg.solve(Fstar, e)
+        wf = wf / np.abs(wf).max()
+        num_var = pr.value / float(Tf)
+    else:
+        wf, num_var = np.asarray(w, float), np.nan
+    wq = [dyadic(x) for x in wf]
+    # objective w^T (F/T) w = sum_ab w_a w_b E[psi_a psi_b]
+    poly = None
+    for a in range(n):
+        for b in range(n):
+            term = (psi[a] * psi[b]) * Poly.const(mu.S.n, wq[a] * wq[b])
+            poly = term if poly is None else poly + term
+    obj = {(mi, c): v for c, v in mu.row_exact(poly).items()}
+    val, st = P.solve_linear(obj, solver=solver, **kw)
+    cert = P.certify()
+    beta = cert["beta"]
+    var_lb = wq[i] * wq[i] / (Tf * beta)                    # exact Fraction
+    rel_lb = float(np.sqrt(float(var_lb))) / theta[i]
+    return dict(var_lb_cert=var_lb, relsd_lb_cert=rel_lb, var_lb_numeric=num_var,
+                relsd_lb_numeric=float(np.sqrt(num_var)) / theta[i] if num_var == num_var else np.nan,
+                lin_value=val, lin_status=st, beta=float(beta), w=[float(x) for x in wq], **{k: (float(v) if isinstance(v, Fraction) else v) for k, v in cert.items() if k != "beta"})
+
+
+def _dense_row(mu, poly):
+    r = np.zeros(len(mu.mon))
+    for c, v in mu.row_exact(poly).items():
+        r[c] += float(v)
+    return r

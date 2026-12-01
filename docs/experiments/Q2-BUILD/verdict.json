@@ -1,0 +1,12 @@
+{
+ "id": "Q2-BUILD",
+ "valid": true,
+ "verdict": "design infrastructure valid (0 boundary incidents, deterministic, equal grids). Exploratory pilot: C2 ties catamaran, ~4x better torpedo-basin (but prior alone comparable), loses ROV (model-form bias from H_R concentration). H3 seed (C2 >= 1.2x best non-oracle) NOT met in pilot. P1 unreadable (oracle-theta is not a regret ceiling). Known fairness gaps listed in REPORT; prior/truth not independent.",
+ "hypotheses": {
+  "H3": "exploratory: not met in pilot",
+  "P1": "unreadable"
+ },
+ "by": "orchestrator",
+ "ts": "2026-12-01T22:05:00Z",
+ "exploratory": true
+}

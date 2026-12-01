@@ -17,6 +17,7 @@ a theta-dependent INNER constraint voids it.
 from __future__ import annotations
 
 import itertools
+from fractions import Fraction
 from math import ceil
 
 import cvxpy as cp
@@ -45,13 +46,13 @@ class Poly:
 
     @staticmethod
     def const(n, c):
-        return Poly(n, {(0,) * n: float(c)})
+        return Poly(n, {(0,) * n: c if isinstance(c, Fraction) else float(c)})
 
     @staticmethod
     def var(n, i):
         e = [0] * n
         e[i] = 1
-        return Poly(n, {tuple(e): 1.0})
+        return Poly(n, {tuple(e): Fraction(1)})
 
     def _co(self, o):
         return o if isinstance(o, Poly) else Poly.const(self.n, o)
@@ -168,7 +169,7 @@ class Measure:
         self.S = space
         self.name = name
         self.free = [space.ix[f] for f in free]
-        self.fixed = {space.ix[k]: float(v) for k, v in (fixed or {}).items()}
+        self.fixed = {space.ix[k]: Fraction(v) for k, v in (fixed or {}).items()}   # exact (keeps exact paths exact)
         self.d = order
         self.rules = {space.ix[k]: v for k, v in (rules or {}).items()}
         loc = monos(len(self.free), 2 * order)
@@ -194,8 +195,21 @@ class Measure:
                 bad = [self.S.names[i] for i, e in enumerate(k) if e and i not in self.free]
                 raise ValueError(f"{self.name}: monomial {k} (deg {sum(k)}) outside moment vector; bad vars {bad}")
             cols.append(self.idx[k])
-            vals.append(v)
+            vals.append(float(v))
         return sp.csr_matrix((vals, ([0] * len(cols), cols)), shape=(1, len(self.mon)))
+
+    def row_exact(self, p: Poly):
+        """Exact sparse row as dict col -> coefficient (Fractions if the polynomial data are Fractions)."""
+        q = reduce_poly(p.subs(self.fixed), self.rules)
+        out = {}
+        for k, v in q.t.items():
+            if k not in self.idx:
+                raise ValueError(f"{self.name}: monomial {k} outside moment vector")
+            out[self.idx[k]] = out.get(self.idx[k], 0) + v
+        return {c: v for c, v in out.items() if v != 0}
+
+    def basis(self, dd):
+        return [m for m in (self._glob(e) for e in monos(len(self.free), dd)) if all(m[i] <= 1 for i in self.rules)]
 
     def E(self, p: Poly):
         return self.row(p) @ self.y

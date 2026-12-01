@@ -1,0 +1,182 @@
+"""Rounding-safe certificates for the occupation-measure bounds (C1-SPARSE task 3).
+
+Primal (moment side), for a LINEAR objective c^T y:
+    max c^T y   s.t.   A y = b,   M_k(y) = sum_a y_a G_{k,a}  >= 0   (moment / localizing blocks)
+Weak duality with ANY lambda and ANY PSD Z_k: for every y satisfying the constraints,
+    c^T y = b^T lambda + r^T y - sum_k <Z_k, M_k(y)>  <=  b^T lambda + r^T y,
+    r := c - A^T lambda + sum_k G_k^*(Z_k),     G_k^*(Z)_a = <Z, G_{k,a}>.
+For the moment vector y of a TRUE admissible trajectory, |y_a| <= B_a (sup of |x^a| over the compact support set,
+mass 1), hence
+    c^T y_traj  <=  beta := b^T lambda + sum_a |r_a| B_a.
+beta is computed in exact rational arithmetic from rounded duals: lambda is rounded to dyadic rationals, and
+Z_k := Q_k Q_k^T with Q_k a dyadic rounding of V sqrt(max(eig, 0)), so Z_k is PSD *by construction*. The solver's
+accuracy only affects how small r is (tightness), never validity. Data (T, Pi1, kappa, bounds) are exact Fractions.
+
+Information certificates derived from a certified linear bound wFw <= beta (w rational):
+    var_i = (F^-1)_ii >= w_i^2 / (w^T F w) >= w_i^2 / beta        (Cauchy-Schwarz)
+so relSD_i >= |w_i| / (theta_i sqrt(beta)): a certified lower bound on the achievable CRB.
+"""
+from __future__ import annotations
+
+from fractions import Fraction
+from math import ceil
+
+import cvxpy as cp
+import numpy as np
+import scipy.sparse as sp
+
+from .moments import Poly
+
+SCALE = 2 ** 40
+
+
+def dyadic(x):
+    return Fraction(int(round(float(x) * SCALE)), SCALE)
+
+
+class ExactProblem:
+    def __init__(self):
+        self.ms = []          # measures
+        self.eqs = []         # (dict (mi, col) -> coef, rhs)
+        self.blocks = []      # (mi, nb, G: dict (i, j) -> dict col -> coef), i <= j
+        self.B = []           # per measure: list of moment bounds (Fraction)
+
+    def add_measure(self, mu, var_bounds: dict, mass=Fraction(1)):
+        mi = len(self.ms)
+        self.ms.append(mu)
+        S = mu.S
+        one = Poly.const(S.n, Fraction(1))
+        self.eqs.append(({(mi, c): v for c, v in mu.row_exact(one).items()}, Fraction(mass)))
+        for g, dd in [(one, mu.d)] + [(g, mu.d - ceil(g.deg() / 2)) for g in mu.ineq]:
+            if dd < 0:
+                continue
+            bas = mu.basis(dd)
+            G = {}
+            for i, a in enumerate(bas):
+                for j in range(i, len(bas)):
+                    m = Poly(S.n, {tuple(x + z for x, z in zip(a, bas[j])): Fraction(1)})
+                    G[(i, j)] = mu.row_exact(g * m)
+            self.blocks.append((mi, len(bas), G))
+        for h in mu.eq:
+            for m in mu.basis(2 * mu.d - h.deg()):
+                self.eqs.append(({(mi, c): v for c, v in mu.row_exact(h * Poly(S.n, {m: Fraction(1)})).items()},
+                                 Fraction(0)))
+        Bm = []
+        for mon in mu.mon:
+            b = Fraction(1)
+            for i, e in enumerate(mon):
+                if e:
+                    b *= Fraction(var_bounds[S.names[i]]) ** e
+            Bm.append(b)
+        self.B.append(Bm)
+        return mi
+
+    def add_liouville(self, mu, mu0, muT, gens, f, T, tname="t"):
+        S = mu.S
+        it = S.ix[tname]
+        im, i0, iT = (self.ms.index(x) for x in (mu, mu0, muT))
+        for g in gens:
+            Lg = g.diff(it)
+            for nm, fx in f.items():
+                dg = g.diff(S.ix[nm])
+                if dg.t:
+                    Lg = Lg + Poly.const(S.n, Fraction(T)) * (dg * fx)
+            row = {}
+            for (mi, sgn, p) in ((iT, 1, g), (i0, -1, g), (im, -1, Lg)):
+                for c, v in self.ms[mi].row_exact(p).items():
+                    row[(mi, c)] = row.get((mi, c), 0) + sgn * v
+            self.eqs.append(({k: v for k, v in row.items() if v != 0}, Fraction(0)))
+
+    # ------------------------------------------------------------------ float solve
+    def build(self):
+        self.y = [cp.Variable(len(m.mon), name=m.name) for m in self.ms]
+        off = np.cumsum([0] + [len(m.mon) for m in self.ms])
+        self.off = off
+        N = off[-1]
+        self.yall = cp.hstack(self.y)
+        r, c, v, b = [], [], [], []
+        for e, (row, rhs) in enumerate(self.eqs):
+            for (mi, col), val in row.items():
+                r.append(e); c.append(off[mi] + col); v.append(float(val))
+            b.append(float(rhs))
+        self.A = sp.csr_matrix((v, (r, c)), shape=(len(self.eqs), N))
+        self.b = np.array(b)
+        self.eqc = self.A @ self.yall == self.b
+        self.psd = []
+        for (mi, nb, G) in self.blocks:
+            rr, cc, vv = [], [], []
+            for (i, j), d in G.items():
+                for col, val in d.items():
+                    for (p, q) in {(i, j), (j, i)}:
+                        rr.append(p * nb + q); cc.append(col); vv.append(float(val))
+            Ab = sp.csr_matrix((vv, (rr, cc)), shape=(nb * nb, len(self.ms[mi].mon)))
+            self.psd.append(cp.reshape(Ab @ self.y[mi], (nb, nb), order="C") >> 0)
+        return [self.eqc] + self.psd
+
+    def solve_linear(self, obj: dict, solver="CLARABEL", **kw):
+        """obj: dict (mi, col) -> coef (exact). Maximises; returns float value and status."""
+        cons = self.build()
+        cvec = np.zeros(self.off[-1])
+        for (mi, col), val in obj.items():
+            cvec[self.off[mi] + col] += float(val)
+        pr = cp.Problem(cp.Maximize(cvec @ self.yall), cons)
+        pr.solve(solver=solver, **kw)
+        self.obj = obj
+        return pr.value, pr.status
+
+    # ------------------------------------------------------------------ exact certificate
+    def certify(self):
+        lam_f = np.asarray(self.eqc.dual_value, float)
+        Zs_f = [np.asarray(c.dual_value, float) for c in self.psd]
+        N = self.off[-1]
+        # determine sign conventions from the float residual (cvxpy's dual signs differ by constraint form)
+        cvec = np.zeros(N)
+        for (mi, col), val in self.obj.items():
+            cvec[self.off[mi] + col] += float(val)
+        Gstar = []
+        for (mi, nb, G), Z in zip(self.blocks, Zs_f):
+            g = np.zeros(N)
+            for (i, j), d in G.items():
+                w = Z[i, j] if i == j else Z[i, j] + Z[j, i]
+                for col, val in d.items():
+                    g[self.off[mi] + col] += w * float(val)
+            Gstar.append(g)
+        best = None
+        for sl in (1, -1):
+            for sz in (1, -1):
+                r = cvec - sl * (self.A.T @ lam_f) + sz * sum(Gstar)
+                nr = np.abs(r).max()
+                if best is None or nr < best[0]:
+                    best = (nr, sl, sz)
+        _, sl, sz = best
+        lam = [dyadic(sl * x) for x in lam_f]
+        # exact residual
+        r = {}
+        for (k, v) in self.obj.items():
+            r[k] = r.get(k, 0) + v
+        for e, (row, rhs) in enumerate(self.eqs):
+            if lam[e] == 0:
+                continue
+            for k, v in row.items():
+                r[k] = r.get(k, 0) - lam[e] * v
+        min_eig = []
+        for (mi, nb, G), Zf in zip(self.blocks, Zs_f):
+            Z = sz * (Zf + Zf.T) / 2
+            ev, V = np.linalg.eigh(Z)
+            min_eig.append(float(ev.min()))
+            Qf = V * np.sqrt(np.clip(ev, 0, None))[None]
+            Qi = [[int(round(x * SCALE)) for x in rowq] for rowq in Qf]     # integers; Z = Qi Qi^T / SCALE^2
+            den = SCALE * SCALE
+            for (i, j), d in G.items():
+                zij = sum(a * b for a, b in zip(Qi[i], Qi[j]))
+                if zij == 0:
+                    continue
+                w = Fraction(zij if i == j else 2 * zij, den)
+                for col, val in d.items():
+                    k = (mi, col)
+                    r[k] = r.get(k, 0) + w * val
+        beta = sum(l * rhs for l, (row, rhs) in zip(lam, self.eqs))
+        slack = sum(abs(v) * self.B[mi][col] for (mi, col), v in r.items())
+        return dict(beta=beta + slack, dual_obj=beta, residual_slack=slack,
+                    max_abs_residual=float(max((abs(v) for v in r.values()), default=0)),
+                    float_residual=float(best[0]), signs=(sl, sz), min_eig_dual=min(min_eig))

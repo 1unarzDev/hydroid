@@ -153,16 +153,21 @@ def pack_marine6(m6):
     return np.concatenate(out)
 
 
-def vehicle_card(d, perturbed=True, l2=False):
+def vehicle_card(d, perturbed=True, l2=False, damping_shift=None):
     """Both chains assembled. ``perturbed``: truth-only perturbation layer (GEN-V0b default). ``l2``: replace the
-    truth chain's added mass by Capytaine BEM (bem.py, cached); the prior chain is never changed."""
+    truth chain's added mass by Capytaine BEM (bem.py, cached); the prior chain is never changed.
+    ``damping_shift``: P2b stress layer on the TRUTH damping only (perturb.shift_factors: fixed dict, ranges or
+    "sample")."""
     from hydroid.gen import filters
     tb = truth.coefficients(d, CATALOG)
     if l2:
         from hydroid.gen import bem
         A, meta = bem.added_mass(d)
         tb = dict(tb, Ma=A, Ma_L0L1=tb["Ma"], l2_meta=meta)
-    tc = perturb.apply(tb, perturb.factors(d, perturbed, l2=l2))
+    f = perturb.factors(d, perturbed, l2=l2)
+    if damping_shift is not None:
+        f = perturb.with_shift(f, perturb.shift_factors(d, damping_shift))
+    tc = perturb.apply(tb, f)
     pc = prior.coefficients(d, CATALOG)
     card = dict(design=d, truth_base_raw=tb, truth_raw=tc, prior_raw=pc, truth=assemble(d, tc), prior=assemble(d, pc))
     card["filters"], card["metrics"] = filters.check(d, card)

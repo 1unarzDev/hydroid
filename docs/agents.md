@@ -6,4 +6,4 @@
 | 1 | lit-close | knowledge/lit/LIT_E_close.md | R7 novelty, threats, datasets | done: C1 novel as combination; threats IMBUE/COPEx, decision-oriented stopping; D1–D3 BlueROV2 datasets (D0017) |
 | 1 | hydrogen | hydroid/gen/ | HydroGen v0 | done: infra valid, P2 failed (D0018) → GEN-V0b, GEN-L2 done (D0020, D0022) → GEN-V1 running |
 | 1 | t4-data | hydroid/data/ | D1+D2 loaders, quality, sanity fit | done (D0018) → EST-QUAL done (D0021) → EST-MINE running |
-| 3 | design-c2 | hydroid/design/, experiments/Q2-BUILD/ | primitives, baselines, C2 prototype, pilot | running |
+| 3 | design-c2 | hydroid/design/ | Q2-BUILD | done (D0024) → Q2-R2 running |

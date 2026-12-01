@@ -250,3 +250,55 @@ def test_asv_hull_mesh_outward():
     m = bem.build_mesh(grammar.generate("mono", 1))
     c, n = np.asarray(m.faces_centers), np.asarray(m.faces_normals)
     assert np.mean(np.sign(c[:, 1]) * n[:, 1]) > 0.5
+
+
+# ---------------------------------------------------------------- GEN-V1
+def test_damping_shift_truth_only_fixed_and_sampled():
+    from hydroid.gen import perturb
+    d = grammar.generate("torpedo", 3)
+    c0 = coeffs.vehicle_card(d)
+    c1 = coeffs.vehicle_card(d, damping_shift={"yaw": 3, "surge": 3})
+    np.testing.assert_array_equal(c0["prior"]["planar"]["Theta"], c1["prior"]["planar"]["Theta"])
+    np.testing.assert_allclose(c1["truth_raw"]["Dq"][[0, 5]], 3 * c0["truth_raw"]["Dq"][[0, 5]])
+    np.testing.assert_allclose(c1["truth_raw"]["Dq"][[1, 2, 3, 4]], c0["truth_raw"]["Dq"][[1, 2, 3, 4]])
+    i = coeffs.IDX["r|r|"]
+    assert np.isclose(c1["truth"]["planar"]["Theta_damp"][2, i], 3 * c0["truth"]["planar"]["Theta_damp"][2, i])
+    s1, s2 = perturb.shift_factors(d, "sample"), perturb.shift_factors(d, "sample")
+    np.testing.assert_array_equal(s1, s2)
+    assert 1 <= s1[5] <= 10 and 1 <= s1[0] <= 5
+
+
+def test_shift_vehicle_planar():
+    pytest.importorskip("jax")
+    from hydroid import planar
+    from hydroid.gen import perturb
+    v = planar.catamaran()
+    w = perturb.shift_vehicle(v, {"yaw": 3})
+    i, j = planar.IDX["r|r|"], planar.IDX["uv"]
+    assert np.isclose(w.params["Theta"][2, i], 3 * v.params["Theta"][2, i])
+    assert w.params["Theta"][2, j] == v.params["Theta"][2, j]          # Coriolis/lift untouched
+    assert v.params["Theta"][2, i] == planar.catamaran().params["Theta"][2, i]
+
+
+@pytest.mark.parametrize("fam", grammar.UNSEEN)
+def test_unseen_families_generate(fam):
+    ok = 0
+    for s in range(8):
+        card = coeffs.vehicle_card(grammar.generate(fam, s))
+        assert card["design"].family == fam
+        ok += all(card["filters"].values())
+    assert ok >= 4
+
+
+def test_export_roundtrip_and_flags():
+    pytest.importorskip("jax")
+    from hydroid.gen import export
+    for fam in grammar.FAMILIES:
+        card = coeffs.vehicle_card(grammar.generate(fam, 2))
+        ex = export.export_card(card)
+        v = ex["vehicle"]
+        assert v.name in ("rov", "cat", "torpedo") and v.params["Theta"].shape == (3, coeffs.K)
+        z = export._de(export._ser(v))
+        np.testing.assert_allclose(z.params["M"], v.params["M"])
+    d = grammar.build("torpedo", dict(grammar.sample_params("torpedo", 1), actuation="hover"), 1)
+    assert export.flags_of(coeffs.vehicle_card(d))["mixed_thr_fin"]

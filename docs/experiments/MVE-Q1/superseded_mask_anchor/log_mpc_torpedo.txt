@@ -1,0 +1,1 @@
+15:39:33 torpedo heading mpc: h=[30.0, 0.03] edge=['effort', 'dist_gain'] tune 190s eval 422s

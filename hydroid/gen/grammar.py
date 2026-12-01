@@ -233,7 +233,8 @@ def build_rov(p, seed=0, name=None):
         prims.append(Prim("skid", "box", (0.0, 0.0, hz + dims[2] / 2), dims, 1800 * vol, vol, role="skid",
                           porosity=0.6))
     V_est = sum(q.disp for q in prims) * rho
-    model = "bilge" if V_est < 2.5 else ("T200" if V_est < 45 else ("T500" if V_est < 400 else "hyd"))
+    model = p.get("thruster_model") or \
+        ("bilge" if V_est < 2.5 else ("T200" if V_est < 45 else ("T500" if V_est < 400 else "hyd")))
     cat = CATALOG[model]
     thr, dofs = _rov_thrusters(p, model)
     prims += [_thr_prim(t, cat) for t in thr]
@@ -602,7 +603,8 @@ def sample_workclass(rng):
     Lx = _lu(rng, 1.5, 3.0)
     p.update(Lx=Lx, Ly=Lx * rng.uniform(0.6, 0.9), Lz=Lx * rng.uniform(0.5, 0.8), frame="tubes",
              rail_r=rng.uniform(0.03, 0.06), tube_D=rng.uniform(0.25, 0.45), manipulator=True, asym=True, skid=True,
-             layout=str(rng.choice(["vectored6", "heavy8"])), voltage=1.0, ballast_frac=rng.uniform(0.04, 0.1))
+             layout=str(rng.choice(["vectored6", "heavy8"])), voltage=1.0, ballast_frac=rng.uniform(0.04, 0.1),
+             thruster_model="hyd")
     return p
 
 

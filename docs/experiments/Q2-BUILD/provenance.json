@@ -1,0 +1,78 @@
+{
+ "experiment": "Q2-BUILD",
+ "label": "exploratory (pilot; not the frozen Q2 task suite)",
+ "git_sha": "41102d9664cd45cdba0f0ed8054588ffeee41ca3",
+ "dirty": true,
+ "truth_tier": "F1-planar: hydroid.planar truth with truth-only Theta terms, perturbed lag, small unknown current; prior and truth drawn from the same nominal card (NOT goal.md \u00a76 independent; not T1)",
+ "vehicle_set_hash": "a5c2e41051115e65",
+ "vehicles": [
+  "rov",
+  "cat",
+  "torpedo"
+ ],
+ "arenas": {
+  "pool18x12": [
+   18.0,
+   12.0
+  ],
+  "basin40x25": [
+   40.0,
+   25.0
+  ]
+ },
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "arms": [
+  "protocol",
+  "multisine",
+  "random",
+  "ljung_D",
+  "ljung_HR",
+  "rhD",
+  "rhD_HR",
+  "c2",
+  "c2_noHR",
+  "c2_nolag",
+  "oracle",
+  "c2_la"
+ ],
+ "budget_s": 900.0,
+ "L_dec_s": 1.0,
+ "grid_s": [
+  60.0,
+  120.0,
+  180.0,
+  240.0,
+  300.0,
+  360.0,
+  420.0,
+  480.0,
+  540.0,
+  600.0,
+  660.0,
+  720.0,
+  780.0,
+  840.0,
+  900.0
+ ],
+ "regret_grid_s": [
+  300.0,
+  600.0,
+  900.0
+ ],
+ "recipe_HR": "ctpid",
+ "cost_usd": 0.0,
+ "cost": {
+  "wall_s": 188.9,
+  "cpu_s_parent": 0.4,
+  "where": "local CPU, nice 15"
+ },
+ "jax": "0.12.1",
+ "numpy": "2.5.5",
+ "command": "/home/lunarz/hydroid/hydroid/design/run.py --out docs/experiments/Q2-BUILD --procs 3"
+}

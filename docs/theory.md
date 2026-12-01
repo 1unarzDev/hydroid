@@ -48,7 +48,8 @@ review (reviews/G0_review.md R1–R8; replies in reviews/G0_replies.md).
 - occupation-measure relaxations of optimal control: Lasserre, Henrion, Prieur, Trélat 2008.
 
 **What we add:**
-1. arena-constrained dynamic occupation measures with a **certified upper bound** that is valid at finite T;
+1. arena-constrained dynamic occupation measures with an upper bound that is valid at finite T, **certified** in
+   exact arithmetic where so labelled (see "Certification status");
 2. robustness over the prior set Θ₀;
 3. its use as a **directional infeasibility certificate** for a physical test space;
 4. the nondimensional scaling law.
@@ -58,6 +59,11 @@ floor Σ_ε on measured (ν, ν̇):
 F_T(θ) = ∫₀ᵀ φ(x, u)ᵀ Σ_ε⁻¹ φ(x, u) dt = T ∫ Φ dμ_T,
 where φ is the regressor (the dynamics are linear in θ for the Fossen class) and μ_T is the normalised occupation
 measure.
+- **Parameterisation (MVE-Q3, D0023).** The bound is stated in the identifiable ratio form of §3:
+  ν̇ = Θ_r φ(ν) + G_r τ + w, with w white of intensity Σ_a (acceleration equation error), and
+  F_T = ∫₀ᵀ ψᵀ Σ_a⁻¹ ψ dt with ψ = (τ, φ(ν)) the regressor of (G_r, Θ_r). Then Φ = ψᵀ Σ_a⁻¹ ψ is a fixed polynomial
+  in (ν, |ν|, τ) that does **not** depend on θ; θ enters only through the dynamics in the Liouville equation. (In
+  force-error form with m as a parameter, Φ contains ν̇ and depends on θ; still valid at fixed θ, but less clean.)
 - **[sketch → prove] Garbling lemma.** Any sensor suite whose observations are a (noisy) function of the full state
   at no better than the stated noise floor yields Fisher information ≤ F_T in the Loewner order. So the bound holds
   for Case P and Case I sensing (§3).
@@ -68,17 +74,43 @@ occupation measure μ. Require, for all polynomial g up to degree 2d:
 ∫ g dμ_T − ∫ g dμ₀ = T ∫ ∇g · f(x, u; θ) dμ.
 - **Supports use outer sets only:** X_A × {|ν| ≤ ν_max(Θ₀)} × U, with ν_max taken as the loosest value over Θ₀.
   Stopping-distance constraints are either dropped or replaced by their loosest envelope over Θ₀.
-- **Rule written into the code:** relaxing constraints loosens the bound; any θ-dependent inner constraint voids it.
-- **Robust over Θ₀:** C̄ = max over θ ∈ Θ₀ of the relaxation, obtained by gridding or treating θ as a decision
-  variable with support Θ₀. For an infeasibility certificate the bound must exceed every achievable value, so the
-  maximum over Θ₀ is the conservative choice.
+- **Rule written into the code (reworded, MVE-Q3, D0023):** at a fixed θ the bound is valid if every support
+  constraint is implied by the dynamics at that θ for every admissible trajectory (an invariant outer set), e.g.
+  |u| ≤ u_term(θ) from u(0) = 0, or an energy level set E ≤ E*(θ) (Coriolis does no work, so dE/dt < 0 outside it).
+  Constraints that hold only for a nominal θ different from the evaluation θ, braking-feasibility sets and chance
+  constraints void the bound. Relaxing a constraint only loosens the bound.
+- **Robust over Θ₀:** C̄ = max over θ ∈ Θ₀ of the relaxation. For an infeasibility certificate the bound must exceed
+  every achievable value, so the maximum over Θ₀ is the conservative choice. **(MVE-Q3, D0023):** gridding θ is
+  **not** a bound unless a proven Lipschitz or monotonicity argument covers the gaps, so a gridded C̄ is [approx].
+  The valid route is θ as a static state in the measure support (θ̇ = 0, μ₀ supported on Θ₀), which is an outer
+  relaxation.
 - **Disturbances:**
   - (i) bounded disturbance inputs as extra decision variables (keeps the bound); or
   - (ii) certificates claimed only for calm arenas, with the disturbed case reported empirically.
 - **Non-polynomial terms:** |ν|ν is handled by lifting s = |ν| (s² = ν², s ≥ 0). Attitude is lifted to (c, s) with
-  c² + s² = 1.
+  c² + s² = 1. **(MVE-Q3, D0023):** impose these by quotient reduction (s² → ν², c² → 1 − s²), not by equality
+  localizers. Equality localizers put a kernel into every moment matrix, so there is no strict interior and the
+  solvers return inaccurate solutions; the reduction is exact on the variety.
+- **Relaxed controls and actuator bandwidth (MVE-Q3, D0023).** The relaxation contains chattering (relaxed) controls.
+  With an ideal thrust input they are also physically admissible, so the gain information is trivially
+  F_bb = ∫τ² ≤ T τ_max² (relSD_b ≥ 1/√T at unit noise, attained by bang-bang chattering and reproduced by the SDP to
+  4·10⁻⁸). This is a modelling artefact. Actuator lag (τ as a state, τ̇ = (c − τ)/t_a, c ∈ U) is added to both the
+  admissible set and the relaxation before any gain-direction capacity is quoted; it costs one moment variable.
+- **Certification status (MVE-Q3, D0023).** A floating-point SDP optimum is a *numerical* outer bound, not a
+  certified one (MVE-Q3: 1-DOF order 3 was mostly "optimal_inaccurate", gap ~3·10⁻⁵). "Certified" is used only for
+  values verified in exact arithmetic: rational dual multipliers Z_k = Q_k Q_kᵀ (PSD by construction), an exact
+  residual r, and the bound bᵀλ + Σ_α |r_α| B_α, with B_α a bound on the moments over the compact support. Until such
+  a certificate is attached, values carry an explicit relative margin and are labelled numerical.
+- **Hierarchy order (MVE-Q3, D0023).** Order d ≥ 2 is needed to represent the information moments (degree 4), but
+  order 2 is **arena-blind**: the 1-DOF relSD_γ bound is 0.85 / 0.81 / 0.81 at Π₁ = 0.45 / 1 / 2.2, compared with
+  2.14 / 1.54 / 1.45 at order 3 and 4.24 / 2.45 / 1.80 achieved. In 3-DOF (15 moment variables) only dense order 2
+  fits in memory, and it is loose (tightness 0.07–0.51 in SD) and nearly arena-independent. Multi-DOF capacity
+  therefore needs a sparse hierarchy at order ≥ 3 (C1-SPARSE) and is [approx, loose] until then.
 - **Unit test (ships with the code):** on 1-DOF and 3-DOF, the SDP value ≥ the information of ≥ 10⁴ random feasible
-  finite-T trajectories and of the best directly optimised trajectory. A single violation is a bug.
+  finite-T trajectories and of the best directly optimised trajectory. A single violation is a bug. **MVE-Q3
+  (D0023):** passed. 2.5·10⁵ random and 730 optimised 1-DOF trajectories, and 2.6·10⁴ random and 12 optimised 3-DOF
+  trajectories, gave 0 violations beyond solver tolerance; three hits at 4·10⁻⁸ fell on the exactly tight
+  F_bb ≤ T bound.
 
 **Two kinds of certificate (R2):**
 - **Envelope certificate [def, trivially valid].** If the arena cannot reach a task's operating region (speed,
@@ -86,6 +118,10 @@ occupation measure μ. Require, for all polynomial g up to degree 2d:
   certify it.
 - **Information certificate [sketch].** For in-envelope directions, if ½ tr(H_R (F₀ + T_rem · C̄)⁻¹) > ε for every
   remaining budget, readiness is unreachable from data in this arena.
+- **Role (MVE-Q3, D0023).** In 1-DOF the bound is a certificate, not a predictor. It made zero false-infeasible
+  verdicts in 0.3 ≤ Π₁ ≤ 3, but a fitted Π regression ranked feasibility as well or better (geometry AUC 0.977
+  vs 0.963 for γ). This is expected, because the 1-DOF label is a smooth function of the groups. The predictive
+  question is H1b (coupled multi-DOF).
 
 **Nondimensional groups [sketch, corrected per R4].** For surge, m_e u̇ = τ − d₁u − d₂u|u|, with travel L that must
 include braking:
@@ -93,10 +129,15 @@ include braking:
 |---|---|---|
 | Π₁ | L / ℓ_D, with drag length ℓ_D = m_e / d₂ | the peak drag-to-thrust ratio is ≈ Π₁ when Π₁ ≪ 1 (the acceleration run is about L/2) |
 | Π₂ | u_c / U_reach, with crossover speed u_c = d₁ / d₂ | which drag term the arena can resolve; linear skin friction dominates streamlined bodies at pool Re ~ 10⁵ |
-| Π₃ | τ_max / σ_force | noise level |
+| Π₃ | τ_max / σ_force; continuous-time form Π₃,eff = Π₃ √(t₀/Δt) (MVE-Q3, D0023) | noise level |
 | Π₄ | T √(τ_max d₂) / m_e | time budget in natural time units |
 | Π₅ | R_min / W_A, with minimum turning radius R_min (or minimum controllable speed) over arena width W_A | binding for torpedo AUVs without hover thrusters |
 
+- **Noise and target scaling (MVE-Q3, D0023).** With force-noise std σ_f at sample interval Δt and time unit
+  t₀ = m_e/√(τ_max d₂), the nondimensional acceleration-noise intensity is q = (Δt/t₀)/Π₃², and every relSD scales
+  exactly as √q. So in 1-DOF relSD = g(Π₁, κ, Π₄)/Π₃,eff exactly, and the readiness target r* is absorbed: the
+  feasibility boundary is the level set g = r* Π₃,eff. The group that enters the dynamics is κ = u_c/U_term with
+  U_term = √(τ_max/d₂); Π₂ = u_c/U_reach is derived from it, because U_reach depends on Π₁.
 - Checked orders of magnitude (G0 R4): ℓ_D ≈ 19 m for REMUS, 0.22 m for Epsilon, 0.14 m for BlueROV2 Heavy.
 - For 1-DOF quadratic drag, the nondimensionalised ODE is parameter-free, so 1-DOF collapse is exact and is **not** a
   finding (R16).
@@ -115,6 +156,8 @@ Absolute values need a **scale anchor**:
 - known net buoyancy in heave;
 - BG restoring in roll/pitch with weighed mass;
 - a weighed mass plus an added-mass prior.
+
+The C1 information object (§2) is written in these ratios (MVE-Q3, D0023).
 
 Controllers need B·T/M and M⁻¹D, i.e. the ratios. This favours the control-ready objective, and the model card
 reports anchors explicitly.

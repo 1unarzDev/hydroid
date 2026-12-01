@@ -69,3 +69,66 @@ def apply(raw, f):
         out["Gd"] = np.asarray(raw["Gd"]) * f["gd"]
     out["perturb"] = f
     return out
+
+
+# --------------------------------------------------------------------------------------------------------------- #
+# P2b stress layer: truth-only damping shifts (the prior chain never sees them)
+# --------------------------------------------------------------------------------------------------------------- #
+DOF_KEYS = {"surge": 0, "sway": 1, "heave": 2, "roll": 3, "pitch": 4, "yaw": 5}
+# sampled default, anchored to the recurring deficits seen in GEN-V0b/L2: yaw damping 3-10x low (REMUS printed
+# N_r|r|, owner catamaran), surge 3-5x low against Fossen-style Otter / top-speed-calibrated sets
+SAMPLED_DEFAULT = {"surge": (1.0, 5.0), "yaw": (1.0, 10.0)}
+
+
+def shift_factors(d, damping_shift):
+    """6-vector of multipliers on truth damping (linear and quadratic) of each DOF.
+    damping_shift: None | {"yaw": 3, "surge": 3, ...} (fixed) | {"yaw": (lo, hi), ...} (log-uniform per vehicle,
+    deterministic from (family, seed)) | "sample" (SAMPLED_DEFAULT)."""
+    s = np.ones(6)
+    if damping_shift is None:
+        return s
+    spec = SAMPLED_DEFAULT if damping_shift == "sample" else damping_shift
+    from hydroid.gen.grammar import FAMILY_CODE
+    rng = np.random.default_rng([FAMILY_CODE[d.family], int(d.seed), 91])
+    for k, v in sorted(spec.items()):
+        if isinstance(v, (tuple, list)):
+            v = float(np.exp(rng.uniform(np.log(v[0]), np.log(v[1]))))
+        s[DOF_KEYS[k]] *= float(v)
+    return s
+
+
+def with_shift(f, shift):
+    out = dict(f)
+    out["dl"] = np.asarray(f["dl"]) * shift
+    out["dq"] = np.asarray(f["dq"]) * shift
+    out["shift"] = shift
+    return out
+
+
+PLANAR_ROWS = {"surge": 0, "sway": 1, "yaw": 2}
+PLANAR_DAMP_BASES = ["u", "v", "r", "u|u|", "v|v|", "r|r|", "|v|r", "|r|v"]
+
+
+def shift_vehicle(v, damping_shift, seed=0):
+    """Copy of a hydroid.planar.Vehicle with truth damping columns of each planar force row multiplied (lift and
+    Coriolis entries untouched). For named/handwritten vehicles used by the Q1/Q2 runners. Sampled specs use
+    ``seed``."""
+    import copy
+    from hydroid.planar import IDX
+    spec = SAMPLED_DEFAULT if damping_shift == "sample" else damping_shift
+    rng = np.random.default_rng([99, int(seed)])
+    out = copy.deepcopy(v)
+    th = np.array(out.params["Theta"], float)
+    cols = [IDX[b] for b in PLANAR_DAMP_BASES]
+    applied = {}
+    for k, val in sorted(spec.items()):
+        if k not in PLANAR_ROWS:
+            continue
+        if isinstance(val, (tuple, list)):
+            val = float(np.exp(rng.uniform(np.log(val[0]), np.log(val[1]))))
+        th[PLANAR_ROWS[k], cols] *= float(val)
+        applied[k] = float(val)
+    out.params = dict(out.params, Theta=th)
+    out.notes = (out.notes + f" | damping_shift={applied}").strip(" |")
+    return out
+

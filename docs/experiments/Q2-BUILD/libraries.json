@@ -1,0 +1,214 @@
+[
+ {
+  "fam": "rov",
+  "arena": "pool18x12",
+  "n_feasible": 111,
+  "n_rejected": 2,
+  "types": {
+   "step": 58,
+   "doublet": 12,
+   "zigzag": 4,
+   "spin": 8,
+   "multisine": 12,
+   "decay": 12,
+   "nullspace": 4,
+   "bollard": 1
+  },
+  "margin": 1.4300000000000002,
+  "tr_HR_prior": 770.1223147582139,
+  "hr_info": {
+   "recipe": "ctpid",
+   "tasks": [
+    "station",
+    "step",
+    "eight"
+   ],
+   "weights": {
+    "station": 0.3333333333333333,
+    "step": 0.3333333333333333,
+    "eight": 0.3333333333333333
+   },
+   "tr_HR_prior_per_task": {
+    "station": 7.6174162452302525,
+    "step": 80.72567257656178,
+    "eight": 2222.02385545285
+   },
+   "note": "Gauss-Newton Hessian of the mean stage cost wrt the design model, at the prior mean"
+  }
+ },
+ {
+  "fam": "rov",
+  "arena": "basin40x25",
+  "n_feasible": 113,
+  "n_rejected": 0,
+  "types": {
+   "step": 60,
+   "doublet": 12,
+   "zigzag": 4,
+   "spin": 8,
+   "multisine": 12,
+   "decay": 12,
+   "nullspace": 4,
+   "bollard": 1
+  },
+  "margin": 1.4300000000000002,
+  "tr_HR_prior": 770.1223147582139,
+  "hr_info": {
+   "recipe": "ctpid",
+   "tasks": [
+    "station",
+    "step",
+    "eight"
+   ],
+   "weights": {
+    "station": 0.3333333333333333,
+    "step": 0.3333333333333333,
+    "eight": 0.3333333333333333
+   },
+   "tr_HR_prior_per_task": {
+    "station": 7.6174162452302525,
+    "step": 80.72567257656178,
+    "eight": 2222.02385545285
+   },
+   "note": "Gauss-Newton Hessian of the mean stage cost wrt the design model, at the prior mean"
+  }
+ },
+ {
+  "fam": "cat",
+  "arena": "pool18x12",
+  "n_feasible": 65,
+  "n_rejected": 48,
+  "types": {
+   "step": 39,
+   "doublet": 9,
+   "spin": 8,
+   "multisine": 4,
+   "decay": 4,
+   "bollard": 1
+  },
+  "margin": 1.9000000000000001,
+  "tr_HR_prior": 60.39468266834494,
+  "hr_info": {
+   "recipe": "ctpid",
+   "tasks": [
+    "station",
+    "step",
+    "eight"
+   ],
+   "weights": {
+    "station": 0.3333333333333333,
+    "step": 0.3333333333333333,
+    "eight": 0.3333333333333333
+   },
+   "tr_HR_prior_per_task": {
+    "station": 21.54417547237109,
+    "step": 33.516930702186116,
+    "eight": 126.12294183047764
+   },
+   "note": "Gauss-Newton Hessian of the mean stage cost wrt the design model, at the prior mean"
+  }
+ },
+ {
+  "fam": "cat",
+  "arena": "basin40x25",
+  "n_feasible": 100,
+  "n_rejected": 13,
+  "types": {
+   "step": 55,
+   "doublet": 11,
+   "zigzag": 2,
+   "spin": 8,
+   "multisine": 11,
+   "decay": 10,
+   "nullspace": 2,
+   "bollard": 1
+  },
+  "margin": 1.9000000000000001,
+  "tr_HR_prior": 60.39468266834494,
+  "hr_info": {
+   "recipe": "ctpid",
+   "tasks": [
+    "station",
+    "step",
+    "eight"
+   ],
+   "weights": {
+    "station": 0.3333333333333333,
+    "step": 0.3333333333333333,
+    "eight": 0.3333333333333333
+   },
+   "tr_HR_prior_per_task": {
+    "station": 21.54417547237109,
+    "step": 33.516930702186116,
+    "eight": 126.12294183047764
+   },
+   "note": "Gauss-Newton Hessian of the mean stage cost wrt the design model, at the prior mean"
+  }
+ },
+ {
+  "fam": "torpedo",
+  "arena": "pool18x12",
+  "n_feasible": 5,
+  "n_rejected": 60,
+  "types": {
+   "prop_step": 2,
+   "decay": 2,
+   "bollard": 1
+  },
+  "margin": 2.0,
+  "tr_HR_prior": 12.448773794741728,
+  "hr_info": {
+   "recipe": "ctpid",
+   "tasks": [
+    "heading",
+    "speed",
+    "line"
+   ],
+   "weights": {
+    "heading": 0.3333333333333333,
+    "speed": 0.3333333333333333,
+    "line": 0.3333333333333333
+   },
+   "tr_HR_prior_per_task": {
+    "heading": 5.680351440382394,
+    "speed": 2.2832425612494602,
+    "line": 29.382727382593334
+   },
+   "note": "Gauss-Newton Hessian of the mean stage cost wrt the design model, at the prior mean"
+  }
+ },
+ {
+  "fam": "torpedo",
+  "arena": "basin40x25",
+  "n_feasible": 16,
+  "n_rejected": 49,
+  "types": {
+   "prop_step": 4,
+   "turn": 4,
+   "doublet": 4,
+   "decay": 3,
+   "bollard": 1
+  },
+  "margin": 2.0,
+  "tr_HR_prior": 12.448773794741728,
+  "hr_info": {
+   "recipe": "ctpid",
+   "tasks": [
+    "heading",
+    "speed",
+    "line"
+   ],
+   "weights": {
+    "heading": 0.3333333333333333,
+    "speed": 0.3333333333333333,
+    "line": 0.3333333333333333
+   },
+   "tr_HR_prior_per_task": {
+    "heading": 5.680351440382394,
+    "speed": 2.2832425612494602,
+    "line": 29.382727382593334
+   },
+   "note": "Gauss-Newton Hessian of the mean stage cost wrt the design model, at the prior mean"
+  }
+ }
+]

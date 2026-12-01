@@ -1,0 +1,134 @@
+{
+ "boundary_incidents_total": 0,
+ "zero_boundary_violations": true,
+ "equal_water_time_budget": {
+  "budget_s": 900.0,
+  "identical_grid_all_runs": true,
+  "grid_max_s": 900.0,
+  "credited_only_completed_by_grid_time": true,
+  "runs": 360,
+  "max_last_completion_s": 917.1027084467282,
+  "note": "a primitive completing after the budget is executed but never credited (fixed arms schedule on prior-predicted cost)"
+ },
+ "decision_latency": {
+  "charged_s": 1.0,
+  "measured_p50": 0.06747917598113418,
+  "measured_p95": 0.08528510378673673,
+  "measured_p99": 0.09880136765073984,
+  "measured_max": 0.12985288101481274,
+  "charged_covers_p99": true,
+  "per_family_arm": {
+   "cat/c2": {
+    "p50": 0.06512207101332024,
+    "p95": 0.08058422827161849,
+    "n": 266
+   },
+   "cat/c2_la": {
+    "p50": 0.062324911006726325,
+    "p95": 0.0803313314972911,
+    "n": 276
+   },
+   "cat/c2_noHR": {
+    "p50": 0.06029838148970157,
+    "p95": 0.07833595239790156,
+    "n": 262
+   },
+   "cat/c2_nolag": {
+    "p50": 0.06002603401429951,
+    "p95": 0.07772641199408098,
+    "n": 273
+   },
+   "cat/oracle": {
+    "p50": 0.061229868966620415,
+    "p95": 0.08232213300070725,
+    "n": 283
+   },
+   "cat/rhD": {
+    "p50": 0.06037626997567713,
+    "p95": 0.07742444479372353,
+    "n": 269
+   },
+   "cat/rhD_HR": {
+    "p50": 0.062019952485570684,
+    "p95": 0.0748086671665078,
+    "n": 282
+   },
+   "rov/c2": {
+    "p50": 0.07874487299704924,
+    "p95": 0.09738537361845373,
+    "n": 239
+   },
+   "rov/c2_la": {
+    "p50": 0.08032097446266562,
+    "p95": 0.09365707250253763,
+    "n": 236
+   },
+   "rov/c2_noHR": {
+    "p50": 0.07723985650227405,
+    "p95": 0.08844303606892935,
+    "n": 200
+   },
+   "rov/c2_nolag": {
+    "p50": 0.07438622150220908,
+    "p95": 0.0883677579840878,
+    "n": 236
+   },
+   "rov/oracle": {
+    "p50": 0.07927940948866308,
+    "p95": 0.09529447724344209,
+    "n": 206
+   },
+   "rov/rhD": {
+    "p50": 0.07459352997830138,
+    "p95": 0.08754629818722606,
+    "n": 197
+   },
+   "rov/rhD_HR": {
+    "p50": 0.07578985550208017,
+    "p95": 0.09111321983800731,
+    "n": 230
+   },
+   "torpedo/c2": {
+    "p50": 0.021082462480990216,
+    "p95": 0.03447595956677105,
+    "n": 142
+   },
+   "torpedo/c2_la": {
+    "p50": 0.01885484403464943,
+    "p95": 0.03261500102235004,
+    "n": 141
+   },
+   "torpedo/c2_noHR": {
+    "p50": 0.01983144649420865,
+    "p95": 0.03355694950732868,
+    "n": 146
+   },
+   "torpedo/c2_nolag": {
+    "p50": 0.019302136992337182,
+    "p95": 0.03078615871781949,
+    "n": 142
+   },
+   "torpedo/oracle": {
+    "p50": 0.019547460513422266,
+    "p95": 0.032837603855296035,
+    "n": 140
+   },
+   "torpedo/rhD": {
+    "p50": 0.020728205476189032,
+    "p95": 0.030561256731743924,
+    "n": 146
+   },
+   "torpedo/rhD_HR": {
+    "p50": 0.018302201002370566,
+    "p95": 0.031857787026092405,
+    "n": 145
+   }
+  }
+ },
+ "determinism_rerun_matches_csv": {
+  "rov/pool18x12/s1/c2": true,
+  "cat/basin40x25/s2/random": true,
+  "torpedo/basin40x25/s0/ljung_HR": true
+ },
+ "truth_tier": "F1-planar: hydroid.planar truth with truth-only Theta terms, perturbed lag, small unknown current; prior and truth drawn from the same nominal card (NOT goal.md \u00a76 independent; not T1)"
+}
