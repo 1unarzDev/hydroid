@@ -1,2 +1,0 @@
-vehicle,tier,seed,dist_p,dist_flag,dist_p_rows,pred_p_linquad,pred_flag_linquad,pred_relgain_linquad,pred_p_lin,pred_flag_lin,any_flag,w_mask,w_lin,w_linquad
-rov,mis,20000,1.5791e-28,True,"[0.0, 0.0, 0.0]",2.3242e-05,True,0.18384,0.021944,True,True,2.3753e-195,9.6362e-130,1

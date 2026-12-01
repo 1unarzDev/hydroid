@@ -24,9 +24,9 @@ from multiprocessing import get_context
 
 import numpy as np
 
-ARENAS = {"pool18x12": (18.0, 12.0), "basin40x25": (40.0, 25.0)}
+ARENAS = {"pool18x12": (18.0, 12.0), "pool25x12": (25.0, 12.0), "basin40x25": (40.0, 25.0)}
 FAM_ID = {"rov": 1, "cat": 2, "torpedo": 3}
-ARENA_ID = {"pool18x12": 1, "basin40x25": 2}
+ARENA_ID = {"pool18x12": 1, "basin40x25": 2, "pool25x12": 3}
 ARMS = ["protocol", "multisine", "random", "ljung_D", "ljung_HR", "rhD", "rhD_HR", "c2", "c2_noHR", "c2_nolag",
         "oracle", "c2_la"]
 ARM_ID = {a: i + 1 for i, a in enumerate(ARMS)}
@@ -172,7 +172,7 @@ def model_params(cell, phi):
     return M.sanitize(cell.card, M.assemble(cell.truth, cell.card, phi))
 
 
-def regret_q1(cell, phis, recipes=None, n_var=2):
+def regret_q1(cell, phis, recipes=None, n_var=3):
     """MVE-Q1 frozen relative regret for a list of phi (dict recipe -> array, 'primary' = mean of lqr, mpc)."""
     from . import q1regret as Q
     key = ("q1", n_var)

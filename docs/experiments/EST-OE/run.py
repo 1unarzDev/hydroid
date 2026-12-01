@@ -311,7 +311,7 @@ def part5():
         X0T = np.column_stack([np.nan_to_num(dT.pos[stT]), np.nan_to_num(dT.psi[stT]), vel[stT]])
         YT = np.stack([vel[s:s + L + 1] for s in stT])
         scale = YT.reshape(-1, 3).std(0) + 1e-9
-        med = np.median(UQ.predictive_draws(res, dT, stT, L, X0T, 50, np.random.default_rng(0), True, False), 0)
+        med = UQ.predictive_draws(res, dT, stT, L, X0T, 1, np.random.default_rng(0), False, False)[0]
         nr = np.sqrt(np.nanmean((med[:, 1:] - YT[:, 1:]) ** 2, axis=(0, 1))) / scale
         rows.append(dict(train=tr_k, test=te_k, method="oe_planar", n_seg=res["prob"].S, wall_s=res["wall_s"],
                          os_surge=EM.predict_block(fxo, qxB, w_eval), os_yaw=EM.predict_block(fyo, qyB, w_eval),
@@ -327,11 +327,12 @@ def part5():
         train = d.t < d.t[0] + 0.7 * span
         cal = ~train
         fits = {}
-        for c in classes:
+        for i, c in enumerate(classes):
             oc = OE.wrench_spec(OE.class_extras(c), label=c)
-            ph0 = OE.project_to_spec(res["phi"], res["names"], oc)
-            fits[c] = OE.fit_oe(d, oc, ph0, noise=res["noise"], mask=train, iota0=res["theta"][res["prob"].pm.n:],
-                                delay_starts=())
+            prev = res if i == 0 else fits[classes[i - 1]]
+            ph0 = OE.project_to_spec(prev["phi"], prev["names"], oc)
+            fits[c] = OE.fit_oe(d, oc, ph0, noise=res["noise"], mask=train, iota0=prev["theta"][prev["prob"].pm.n:],
+                                delay_starts=(), warm=None if i == 0 else prev, maxit=80 if i else 40)
         sms = {c: OE.smooth_frozen(fits[c], d, mask=cal, noise=fits["mask"]["noise"]) for c in classes}
         wts = UQ.pseudo_bma([sms[c]["cost"] if sms[c] is not None else np.inf for c in classes])
         ds = AD.disturbance_score(fits["mask"])
@@ -413,10 +414,11 @@ def mean(xs):
     return float(np.mean(xs)) if xs else np.nan
 
 
-def merge(campaigns):
+def merge(camp_p1, camp_p23):
+    campaigns = camp_p1 + camp_p23
     diag = {}
     # ---- item 1
-    p1 = [r for r in gather(("p1", "rows"), campaigns) if r.get("method") != "oracle_floor"]
+    p1 = [r for r in gather(("p1", "rows"), camp_p1) if r.get("method") != "oracle_floor"]
     orc = read_csv(PARTS / "oracle_floor.csv") if (PARTS / "oracle_floor.csv").exists() else []
     tuned = {}
     for vn in VEH:
@@ -462,8 +464,8 @@ def merge(campaigns):
                          delay_err_med=med([abs(r["delay"] - r["true_delay"]) for r in p1 if r["method"] == "oe"
                                             and isinstance(r.get("delay"), float)]))
     # ---- items 2 + 3
-    p23 = gather(("p23", "rows"), campaigns)
-    adq = gather(("p23", "adq"), campaigns)
+    p23 = gather(("p23", "rows"), camp_p23)
+    adq = gather(("p23", "adq"), camp_p23)
     write_csv(HERE / "uq_coverage_runs.csv", p23)
     write_csv(HERE / "adequacy_runs.csv", adq)
     cov = []
@@ -540,7 +542,7 @@ if __name__ == "__main__":
     elif part == "p5":
         part5()
     elif part == "merge":
-        merge(sys.argv[2].split(",") if len(sys.argv) > 2 else [])
+        merge(sys.argv[2].split(","), sys.argv[3].split(","))
     elif part == "cells":
         jdump(PARTS / "cells.json", cells())
     elif part == "oracle":

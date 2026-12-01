@@ -45,7 +45,7 @@ def tune_cells(split):
                 k = split if n == 10 else 1
                 for j in range(k):
                     cells.append(dict(kind="tune", family=fam, task=t, recipe="mpc", stress=stress, grid=n,
-                                      idx=idx[j::k], seeds=[1000, 1001], chunk=25,
+                                      idx=idx[j::k], seeds=[1000, 1001], chunk=10,
                                       tag=f"tune_{fam}_{t}_mpc_s{stress}_p{j}"))
     return cells
 
@@ -71,7 +71,7 @@ def eval_cells(mpc_hyper, mchunk):
                 for j in range(0, len(MODELS), mc):
                     ms = MODELS[j:j + mc]
                     cells.append(dict(kind="eval", family=fam, task=t, recipe="mpc", stress=stress, hyper=h,
-                                      models=ms, seeds=SEEDS, chunk=20,
+                                      models=ms, seeds=SEEDS, chunk=10,
                                       tag=f"eval_{fam}_{t}_mpc_s{stress}_m{j // mc}"))
     return cells
 

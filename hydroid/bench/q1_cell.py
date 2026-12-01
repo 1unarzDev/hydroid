@@ -27,12 +27,53 @@ import time
 STRESS_SPEC = {"yaw": 3.0, "surge": 3.0}
 
 
+_LOCKS = []
+
+
 def _threads():
-    n = os.environ.get("HYDROID_THREADS")
-    if n:
-        os.environ.setdefault("XLA_FLAGS", f"--xla_cpu_multi_thread_eigen={'true' if int(n) > 1 else 'false'} "
-                                           f"intra_op_parallelism_threads={n}")
-        os.environ.setdefault("OMP_NUM_THREADS", n)
+    """Bound the thread count BEFORE jax is imported. XLA sizes its CPU client and compile pools by the schedulable
+    CPU count (env NPROC overrides the client pool), so on a many-core box each job spawned hundreds of threads and
+    concurrent jobs hit the pids limit ("LLVM ERROR: pthread_create failed", hydroid-q1b-tune-1, incident 176).
+    Fix: NPROC = threads, and pin the process to `threads` cores claimed through per-core flock files in the
+    directory shared by the box's jobs (the venv dir: /workspace or the XDG cache). Local pilot: 142 -> 9 threads."""
+    import fcntl
+    n = int(os.environ.get("HYDROID_THREADS") or 1)
+    os.environ.setdefault("XLA_FLAGS", f"--xla_cpu_multi_thread_eigen={'true' if n > 1 else 'false'} "
+                                       f"intra_op_parallelism_threads={n}")
+    os.environ.setdefault("OMP_NUM_THREADS", str(n))
+    os.environ["NPROC"] = str(n)
+    try:
+        cpus = sorted(os.sched_getaffinity(0))
+    except (AttributeError, OSError):
+        return None
+    if len(cpus) <= n:
+        return cpus
+    W = "/workspace" if os.path.isdir("/workspace") and os.access("/workspace", os.W_OK) else \
+        os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")), "hydroid-cluster")
+    d = os.path.join(W, "hydroid-cores")
+    got = []
+    try:
+        os.makedirs(d, exist_ok=True)
+        for c in cpus:
+            fd = os.open(os.path.join(d, f"cpu{c}.lock"), os.O_CREAT | os.O_RDWR, 0o644)
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                os.close(fd)
+                continue
+            _LOCKS.append(fd)
+            got.append(c)
+            if len(got) == n:
+                break
+    except OSError:
+        pass
+    if len(got) < n:   # every core claimed: share, spread by pid
+        got = [cpus[(os.getpid() + i) % len(cpus)] for i in range(n)]
+    try:
+        os.sched_setaffinity(0, got)
+    except OSError:
+        pass
+    return got
 
 
 _CACHE = {}
@@ -90,7 +131,7 @@ def run_part(cell, out, log):
     fam, tname, recipe, stress = cell["family"], cell["task"], cell["recipe"], int(cell.get("stress", 0))
     v, tp, mp_star, models = vehicle_and_models(fam, stress)
     task = T.tasks_for(v)[tname]
-    chunk = int(cell.get("chunk", 16 if recipe == "mpc" else 100))
+    chunk = int(cell.get("chunk", 10 if recipe == "mpc" else 100))  # MPC chunk 25 peaked at ~6 GB RSS (local); 10: ~0.8 GB
     runner = Runner(v, recipe, chunk)
     tag = cell.get("tag") or f"{cell['kind']}_{fam}_{tname}_{recipe}_s{stress}"
     info = dict(cell=cell, tag=tag)

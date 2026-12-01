@@ -1,8 +1,8 @@
 """Parameter + model-form uncertainty for the OE core (C3; EST-OE item 2; H5, K9).
 
 Three layers, all computed from data a team would have (position / heading / gyro, no DVL):
-  1. parametric: Gauss-Newton (FIM) covariance of the fitted structure, propagated by sampling theta ~ N(theta_hat,
-     Sigma) through the model, optionally with the model's own process noise (the fitted AR(1) disturbance knots and
+  1. parametric: Gauss-Newton (FIM) covariance of the fitted structure, propagated by sampling the C coordinates
+     ~ N(phi_hat, Sigma) (projected onto the sign constraints) through the model, optionally with the model's own process noise (the fitted AR(1) disturbance knots and
      the continuity jitter): the model's full self-assessed predictive distribution;
   2. structure ensemble: the same OE fit for several plausible structure classes (oe.class_extras: identifier mask,
      + full linear coupling, + Fossen cross-flow quadratic coupling); pseudo-BMA weights from the held-out
@@ -31,16 +31,20 @@ def predictive_draws(res, data, starts, L, X0, n_draw=200, rng=None, param=True,
     npm = pm.n
     th = res["theta"][:npm]
     B = n_draw
+    phi = pm.phi(th)
     if param:
-        C = res["cov_theta"][:npm, :npm]
-        C = 0.5 * (C + C.T)
+        # sample in C coordinates (delta-method covariance) and project onto the sign constraints: sampling theta
+        # directly explodes when a squared-sign coordinate sits at its boundary (d phi / d theta = 0 there)
+        C = 0.5 * (res["cov"] + res["cov"].T)
         ew, ev = np.linalg.eigh(C)
         ew = np.clip(ew, 0, None)
-        Z = rng.standard_normal((B, npm))
-        ths = th[None] + (Z * np.sqrt(ew)) @ ev.T
+        Z = rng.standard_normal((B, len(phi)))
+        phis = phi[None] + (Z * np.sqrt(ew)) @ ev.T
+        sg = pm.sg
+        phis = np.where(sg[None] != 0, sg[None] * np.maximum(sg[None] * phis, 0.0), phis)
     else:
-        ths = np.repeat(th[None], B, 0)
-    Cb = np.stack([pm.C(pm.phi(t)) for t in ths])
+        phis = np.repeat(phi[None], B, 0)
+    Cb = np.stack([pm.C(p_) for p_ in phis])
     io = res["theta"][npm:]
     if data.inp is not None and len(io):
         e1, e2 = data.inp(io)

@@ -179,10 +179,11 @@ def cell_p23(vn, tier, sd):
         oc = OE.from_mine_spec(spec, OE.class_extras(c, spec.kind), label=c)
         if c == "mask":
             fits[c] = OE.fit_oe(d, oc, fp["phi"], noise=nz, mask=train)
-        else:
-            ph0 = OE.project_to_spec(fits["mask"]["phi"], fits["mask"]["names"], oc)
-            fits[c] = OE.fit_oe(d, oc, ph0, noise=fits["mask"]["noise"], mask=train,
-                                iota0=fits["mask"]["theta"][fits["mask"]["prob"].pm.n:], delay_starts=())
+        else:                                    # nested classes: warm start from the previous (smaller) class
+            prev = fits[classes[classes.index(c) - 1]]
+            ph0 = OE.project_to_spec(prev["phi"], prev["names"], oc)
+            fits[c] = OE.fit_oe(d, oc, ph0, noise=fits["mask"]["noise"], mask=train, maxit=80,
+                                iota0=prev["theta"][prev["prob"].pm.n:], delay_starts=(), warm=prev)
     # calibration split: frozen-parameter smoothers with the mask fit's noise model (common)
     nzA = fits["mask"]["noise"]
     sms = {c: OE.smooth_frozen(fits[c], d, mask=cal, noise=nzA) for c in classes}

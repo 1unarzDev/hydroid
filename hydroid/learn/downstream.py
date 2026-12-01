@@ -208,6 +208,22 @@ def run_vehicle(it, priors, design_arms=("protocol", "c2"), budget=BUDGET, log=p
     return rows
 
 
+def _free_memory():
+    """Per-vehicle JIT caches and design-module caches grow without bound across vehicles (earlyoom kill at
+    4.6 GB after ~3 vehicles locally): clear them between vehicles."""
+    import gc
+    import jax
+    try:
+        R = _design()[4]
+        R.Cell._cards.clear()
+        R.Cell._libs.clear()
+        R.regret.__defaults__[-1].clear() if R.regret.__defaults__ else None
+    except Exception:                                    # noqa: BLE001
+        pass
+    jax.clear_caches()
+    gc.collect()
+
+
 def main(argv=None):
     warnings.simplefilter("ignore", RuntimeWarning)
     ap = argparse.ArgumentParser()
@@ -236,6 +252,7 @@ def main(argv=None):
         except Exception as e:                           # noqa: BLE001  (card/H_R construction failure)
             rows = [dict(family=cell["family"], seed=cell["seed"], prior="-", design="-", error=repr(e)[:300])]
         allrows += rows
+        _free_memory()
         json.dump(allrows, open(os.path.join(a.out, f"downstream_{a.job:04d}.json"), "w"), indent=1, default=float)
     met = {}
     for r in allrows:
@@ -248,6 +265,8 @@ def main(argv=None):
     met["n_rows"] = float(len(allrows))
     met["n_errors"] = float(sum("error" in r for r in allrows))
     met["wall_s"] = time.time() - t0
+    import resource
+    met["maxrss_mb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
     json.dump({k: v for k, v in met.items() if np.isfinite(v)}, open(os.path.join(a.out, "metrics.json"), "w"))
 
 

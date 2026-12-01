@@ -805,7 +805,7 @@ def _update_noise(prob, x, r, nom):
 
 
 def fit_oe(data, o, phi0, seg_s=1.0, noise=None, n_pass=2, maxit=40, meas_every=4, mask=None, verbose=False,
-           nk=4, est_input=True, iota0=None, delay_starts=(-0.05, -0.025, 0.0), start_iters=6):
+           nk=4, est_input=True, iota0=None, delay_starts=(-0.05, -0.025, 0.0), start_iters=6, warm=None):
     """Fit the OE / disturbance-state model. phi0: initial C coordinates (e.g. an equation-error fit; projected onto
     the constraints). Returns dict(phi, cov (FIM, C coords), theta, cov_theta, noise, x, prob, ...)."""
     t0 = time.time()
@@ -818,6 +818,11 @@ def fit_oe(data, o, phi0, seg_s=1.0, noise=None, n_pass=2, maxit=40, meas_every=
     if iota0 is not None and prob.nio:
         data.iota0 = np.asarray(iota0, float)
     x = prob.init_x(phi0)
+    if warm is not None and warm["X0"].shape == (prob.S, 6) and warm["D"].shape == (prob.S, prob.nk, 3):
+        # warm start (e.g. a richer structure class from the identifier-class solution on the same segments)
+        x[prob.Pt - 1] = warm["bias"]
+        x[prob.Pt:prob.oD] = warm["X0"].ravel()
+        x[prob.oD:] = warm["D"].ravel()
     hist_all, iters = [], 0
     if prob.nio and delay_starts:
         # the delay is a non-convex direction (local minima ~ one actuator lag apart): short multi-start
