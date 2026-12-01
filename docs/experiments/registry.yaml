@@ -131,4 +131,31 @@ experiments:
     p_changes_plan: 0.3
     importance: 4
     depends_on: []
+    status: done
+  - id: T4-DATA
+    hypotheses: [H5]
+    decision_it_changes: which public logs serve T4-data; qualification requirements for C3
+    level: T4
+    est_cost: {usd: 0, local_cpu_hours: 0.3}
+    p_changes_plan: 0.3
+    importance: 3
+    depends_on: [LIT-CLOSE]
+    status: done
+  - id: GEN-V0b
+    hypotheses: [P2]
+    decision_it_changes: whether generator support covers named vehicles (truth-only perturbation layer, independent ASV lift); P2 second pass
+    level: L0
+    est_cost: {usd: 0, local_cpu_hours: 0.5}
+    p_changes_plan: 0.3
+    importance: 4
+    depends_on: [GEN-V0]
+    status: running
+  - id: EST-QUAL
+    hypotheses: [H4, H5]
+    decision_it_changes: which data segments the core uses (qualification) and which directions it reports as identifiable (thrust-scale reparameterisation)
+    level: F0
+    est_cost: {usd: 0, local_cpu_hours: 0.3}
+    p_changes_plan: 0.3
+    importance: 4
+    depends_on: [T4-DATA]
     status: running

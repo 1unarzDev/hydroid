@@ -1,0 +1,62 @@
+{
+ "experiment": "T4-DATA",
+ "date": "2026-12-01",
+ "worker": "t4-data",
+ "hydroid_git_sha": "d96f9547210af6f92d78ac0cdd57b196c291b305",
+ "hydroid_dirty": true,
+ "dirty_note": "worktree has uncommitted changes from concurrent workers; T4-DATA code (hydroid/data/, tests/test_data.py, docs/experiments/T4-DATA/run.py) is untracked/new",
+ "command": "cd ~/hydroid && OMP_NUM_THREADS=4 nice -n 15 python3 -I docs/experiments/T4-DATA/run.py",
+ "python": "3.14.10, numpy 2.5.5 (no scipy/pandas available; npz used instead of parquet)",
+ "datasets": [
+  {
+   "id": "D1",
+   "name": "DFKI/Genoa BlueROV2 + tether tracking (Khanmeh et al., Sci. Data 13:35, 2026)",
+   "url": "https://zenodo.org/records/17360027",
+   "doi": "10.5281/zenodo.17360027",
+   "licence": "CC BY 4.0",
+   "file": "rov_tether_dataset_v3.zip",
+   "bytes": 223124667,
+   "md5": "f357044a1d6d1f76164c8c94048ef2ae",
+   "sha256": "2d0ec620dc32a307107fdda9f44684dd28f7b1e3a03fef41d6c35d815bf804e7",
+   "local": "/home/lunarz/.cache/marine-runs/2026-12/hydroid/t4/d1_dfki_genoa/raw",
+   "converted": "/home/lunarz/.cache/marine-runs/2026-12/hydroid/t4/d1_dfki_genoa/converted"
+  },
+  {
+   "id": "D2",
+   "name": "KTH Marinarium BlueROV2 Heavy (bluerov2_dynamics; Torroba et al. 2026 arXiv:2602.23053)",
+   "url": "https://github.com/ViktorNfa/bluerov2_dynamics",
+   "licence": "MIT",
+   "git_commit": "5843178f831e6c10ee9158eaffd7774e3ea83a7a",
+   "files": {
+    "rosbags/rosbag2_2025_10_30/rosbag2_2025_10_30-16_31_20/rosbag2_2025_10_30-16_31_20_0.db3": "7c1dcc8e36404828784ec5c05ea80ed2c6eea11b9e5ac5d929e1bd1eab9c500a",
+    "rosbags/rosbag2_2025_11_06/rosbag2_2025_11_06-manual/rosbag2_2025_11_06-17_48_10_0.db3": "cf50618a34bde9177926f2c47c58b372cdb0c1beccd77bc41aa57003bed55a6c",
+    "rosbags/rosbag2_2025_11_06/rosbag2_2025_11_06-stabilized/rosbag2_2025_11_06-18_04_15_0.db3": "925435310348a781eccc01b532bc22408b34c018ab27c61b31d5c93c134193f4"
+   },
+   "t200_xlsx_sha256": "1399b76df7a176cfbb08760c11731199053336e7d92182dece11824c73285085",
+   "local": "/home/lunarz/.cache/marine-runs/2026-12/hydroid/t4/d2_marinarium/raw",
+   "converted": "/home/lunarz/.cache/marine-runs/2026-12/hydroid/t4/d2_marinarium/converted"
+  },
+  {
+   "id": "D3",
+   "used": false,
+   "reason": "no licence (all rights reserved)"
+  }
+ ],
+ "reference_sources_checked": [
+  "von Benzon et al., J. Mar. Sci. Eng. 10(12):1898 (2022), doi:10.3390/jmse10121898, Table A1 (mdpi.com)",
+  "Wu, C.-J., 6-DoF Modelling and Control of a ROV, M.Eng. thesis, Flinders Univ. 2018, Tables 5.1-5.3 (flex.flinders.edu.au ThesisWu2018.pdf)",
+  "Khanmeh et al. Sci. Data 2026 PDF (frames, sync method)"
+ ],
+ "safety": "downloads never executed; read via python -I from scripts outside the data dirs; git hooks disabled for clone/checkout/lfs",
+ "cost": {
+  "usd": 0.0,
+  "compute": "local CPU, ~2 min wall per full run, peak RSS ~0.6 GB",
+  "rented_compute": false,
+  "download_GB": 0.81
+ },
+ "cost_usd": 0.0,
+ "git_sha": "d96f954",
+ "seeds": [],
+ "truth_tier": "T4-data",
+ "vehicle_set_hash": "D1+D2 sha256 (see datasets)"
+}

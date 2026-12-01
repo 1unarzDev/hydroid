@@ -88,10 +88,13 @@ class Surge1DBound:
         pr = self._solve(cp.Maximize(c @ (self.F / self.T) @ c))
         return (pr.value * self.T) if pr.value is not None else np.nan, pr.status
 
-    def all(self, dirs=()):
+    def all(self, dirs=(), params=(0, 1, 2)):
         out = {}
         out["logdet_ub"], out["logdet_status"] = self.logdet()
         for i, nm in enumerate(THETA_NAMES):
+            if i not in params:
+                out[f"var_lb_{nm}"] = out[f"relsd_lb_{nm}"] = out[f"var_status_{nm}"] = np.nan
+                continue
             v, st = self.var_lb(i)
             out[f"var_lb_{nm}"] = v
             out[f"relsd_lb_{nm}"] = float(np.sqrt(max(v, 0.0)) / self.theta[i]) if v is not None else np.nan
@@ -260,20 +263,22 @@ def random_admissible(rng, B, Pi1, kappa, T, K=400, sub=1, margin_steps=3.0):
 # --------------------------------------------------------------------------------------------------------------- #
 # Direct optimisation of the design criterion (JAX + SLSQP)
 # --------------------------------------------------------------------------------------------------------------- #
-def make_optimizer(Pi1, kappa, T, K, sub=2):
+def make_optimizer(K, sub=4, margin=2e-3):
+    """JIT-compiled objective/constraint functions; physical cell parameters prm = (Pi1, kappa, T) are runtime
+    arguments so one compilation serves the whole grid."""
     import jax
     jax.config.update("jax_enable_x64", True)
     import jax.numpy as jnp
 
     n = 2 * sub
-    h = T / (K * n)
 
-    def f(x, a):
-        p, u = x
-        return jnp.array([u / Pi1, a - kappa * u - u * jnp.abs(u)])
-
-    def rollout(z):
+    def rollout(z, prm):
+        Pi1, kappa, T = prm[0], prm[1], prm[2]
+        h = T / (K * n)
         a_seg, p0 = z[:K], z[K]
+
+        def f(x, a):
+            return jnp.array([x[1] / Pi1, a - kappa * x[1] - x[1] * jnp.abs(x[1])])
 
         def seg(x, a):
             def step(x, _):
@@ -283,16 +288,14 @@ def make_optimizer(Pi1, kappa, T, K, sub=2):
                 k4 = f(x + h * k3, a)
                 xn = x + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
                 return xn, xn
-            x_end, xs = jax.lax.scan(step, x, None, length=n)
-            return x_end, xs
+            return jax.lax.scan(step, x, None, length=n)
         x0 = jnp.array([p0, 0.0])
         _, xs = jax.lax.scan(seg, x0, a_seg)
-        xs = xs.reshape(-1, 2)
-        xs = jnp.concatenate([x0[None], xs], 0)
-        return xs, a_seg
+        xs = jnp.concatenate([x0[None], xs.reshape(-1, 2)], 0)
+        return xs, a_seg, h
 
-    def info(z):
-        xs, a_seg = rollout(z)
+    def info(z, prm):
+        xs, a_seg, h = rollout(z, prm)
         u = xs[:, 1]
         us = u * jnp.abs(u)
         w = jnp.ones(u.shape[0]).at[1:-1:2].set(4.0).at[2:-1:2].set(2.0) * h / 3
@@ -309,58 +312,59 @@ def make_optimizer(Pi1, kappa, T, K, sub=2):
         F22 = (us * us) @ w
         return jnp.array([[F00, F01, F02], [F01, F11, F12], [F02, F12, F22]])
 
-    theta = jnp.array([1.0, kappa, 1.0])
-
-    def obj(z, which):
-        F = info(z) + 1e-12 * jnp.eye(3)
+    def obj(z, prm, which):
+        F = info(z, prm) + 1e-12 * jnp.eye(3)
         if which == "logdet":
             return -jnp.linalg.slogdet(F)[1]
         e = jnp.zeros(3).at[which].set(1.0)
-        return jnp.log(e @ jnp.linalg.solve(F, e)) - 2 * jnp.log(theta[which])
+        return jnp.log(e @ jnp.linalg.solve(F, e))
 
-    def pos(z):
-        xs, _ = rollout(z)
+    def pos(z, prm):
+        xs, _, _ = rollout(z, prm)
         p = xs[:, 0]
-        return jnp.concatenate([p, 1.0 - p]) - 1e-4   # small inner margin so the finer-grid check passes
+        return jnp.concatenate([p, 1.0 - p]) - margin   # inner margin so the finer-grid check passes
 
-    obj_j = jax.jit(obj, static_argnums=1)
-    gobj = jax.jit(jax.grad(obj), static_argnums=1)
-    pos_j = jax.jit(pos)
-    jpos = jax.jit(jax.jacfwd(pos))
-    return obj_j, gobj, pos_j, jpos
+    return (jax.jit(obj, static_argnums=2), jax.jit(jax.grad(obj), static_argnums=2), jax.jit(pos),
+            jax.jit(jax.jacfwd(pos)))
 
 
-def optimise(Pi1, kappa, T, which, rng, K=60, sub=2, restarts=6, inits=None, maxiter=300, fns=None):
+def optimise(Pi1, kappa, T, which, rng, K=60, sub=4, restarts=6, inits=None, maxiter=300, fns=None):
     """Direct transcription with piecewise-constant thrust; SLSQP; position constraints at every RK4 node.
     Returns the best design (a_seg, p0) by the criterion after admissibility verification on a finer grid."""
     from scipy.optimize import minimize
-    obj, gobj, pos, jpos = fns or make_optimizer(Pi1, kappa, T, K, sub)
+    obj, gobj, pos, jpos = fns or make_optimizer(K, sub)
+    prm = np.array([Pi1, kappa, T], float)
     cands = list(inits or [])
     while len(cands) < restarts:
         cands.append(np.concatenate([random_controls(rng, 1, K)[0] * 0.9, [rng.uniform(0.05, 0.95)]]))
-    best = None
+    best, designs, nrej = None, [], 0
     bounds = [(-1, 1)] * K + [(0, 1)]
     for z0 in cands:
         z0 = np.asarray(z0, float)
         try:
-            r = minimize(lambda z: float(obj(z, which)), z0, jac=lambda z: np.asarray(gobj(z, which)),
+            r = minimize(lambda z: float(obj(z, prm, which)), z0, jac=lambda z: np.asarray(gobj(z, prm, which)),
                          bounds=bounds, method="SLSQP",
-                         constraints=[{"type": "ineq", "fun": lambda z: np.asarray(pos(z)),
-                                       "jac": lambda z: np.asarray(jpos(z))}],
+                         constraints=[{"type": "ineq", "fun": lambda z: np.asarray(pos(z, prm)),
+                                       "jac": lambda z: np.asarray(jpos(z, prm))}],
                          options={"maxiter": maxiter, "ftol": 1e-10})
             z = r.x
-        except Exception:
+        except Exception as ex:  # noqa: BLE001  (a failed restart is skipped and counted)
+            print("optimise: restart failed:", repr(ex)[:200])
+            nrej += 1
             continue
         a_seg = np.clip(z[:K], -1, 1)
         p0 = float(np.clip(z[K], 0, 1))
         # verification on a 4x finer grid; admissibility = stays in [0,1] everywhere on that grid
         p, u, F = simulate(a_seg[None], p0, Pi1, kappa, T, sub=4 * sub)
         viol = max(0.0, -p.min(), p.max() - 1)
-        if viol > 0:
-            # make it admissible by shrinking the excursion: shift/scale is not exact, so retry with a margin
+        if viol > 0:      # not admissible on the fine grid: rejected (never clipped into the test set)
+            nrej += 1
             continue
         ld, rel = crit(F, np.array([1.0, kappa, 1.0]))
+        designs.append(dict(a=a_seg, p0=p0, F=F[0]))
         val = -ld[0] if which == "logdet" else np.log(rel[0, which])
         if best is None or val < best["val"]:
             best = dict(val=val, a=a_seg, p0=p0, F=F[0], logdet=ld[0], rel=rel[0], nit=r.nit)
+    if best is not None:
+        best["designs"], best["nrej"] = designs, nrej
     return best

@@ -23,19 +23,21 @@ FAMILY_CODE = {"rov": 11, "torpedo": 12, "mono": 13, "multi": 14}
 # n_nom (rev/s at V_nom). Prior-chain fields: P_e (rated electrical power at V_nom, W; datasheet-class number) and
 # rev_ratio_sheet (datasheet reverse/forward ratio). Mass/volume/lag/deadband are shared datasheet facts.
 # T200/T500 numbers: Blue Robotics product pages (T200 16 V 5.25/4.10 kgf; ~390 W) [vendor, cite facts only];
-# Kt0 back-solved once from the T200 16 V forward value and reused for the family (truth-only).
+# Kt0 back-solved once from the T200 16 V forward value and reused for the family (truth-only). T_sheet
+# (datasheet bollard thrust at V_nom) is used ONLY by the grammar to size propulsion (thrust-to-weight rule).
+# auv_prop: constant tip speed when the grammar scales the diameter (n ~ 1/D).
 CATALOG = {
-    "bilge":    dict(D=0.035, n_nom=50.0, V_nom=12.0, Kt0=0.25, Kt_rev=0.15, P_e=45.0, rev_ratio_sheet=0.6,
+    "bilge":    dict(D=0.035, n_nom=50.0, V_nom=12.0, Kt0=0.25, Kt_rev=0.15, P_e=24.0, T_sheet=1.2, rev_ratio_sheet=0.6,
                      mass=0.30, vol=1.6e-4, tau=0.15, db=0.10),
-    "T200":     dict(D=0.076, n_nom=63.3, V_nom=16.0, Kt0=0.384, Kt_rev=0.30, P_e=390.0, rev_ratio_sheet=0.78,
+    "T200":     dict(D=0.076, n_nom=63.3, V_nom=16.0, Kt0=0.384, Kt_rev=0.30, P_e=390.0, T_sheet=51.5, rev_ratio_sheet=0.78,
                      mass=0.344, vol=1.9e-4, tau=0.05, db=0.06),
-    "T500":     dict(D=0.105, n_nom=58.3, V_nom=24.0, Kt0=0.38, Kt_rev=0.285, P_e=1100.0, rev_ratio_sheet=0.75,
+    "T500":     dict(D=0.105, n_nom=58.3, V_nom=24.0, Kt0=0.38, Kt_rev=0.285, P_e=1100.0, T_sheet=157.0, rev_ratio_sheet=0.75,
                      mass=0.75, vol=4.2e-4, tau=0.08, db=0.06),
-    "auv_prop": dict(D=0.086, n_nom=25.0, V_nom=30.0, Kt0=0.30, Kt_rev=0.15, P_e=60.0, rev_ratio_sheet=0.5,
+    "auv_prop": dict(D=0.086, n_nom=25.0, V_nom=30.0, Kt0=0.30, Kt_rev=0.15, P_e=60.0, T_sheet=10.0, rev_ratio_sheet=0.5,
                      mass=0.6, vol=3.0e-4, tau=0.30, db=0.03),
-    "trolling": dict(D=0.20, n_nom=15.0, V_nom=12.0, Kt0=0.35, Kt_rev=0.21, P_e=360.0, rev_ratio_sheet=0.6,
+    "trolling": dict(D=0.20, n_nom=15.0, V_nom=12.0, Kt0=0.35, Kt_rev=0.21, P_e=360.0, T_sheet=133.0, rev_ratio_sheet=0.6,
                      mass=4.5, vol=1.5e-3, tau=0.30, db=0.05),
-    "outboard": dict(D=0.18, n_nom=25.0, V_nom=24.0, Kt0=0.30, Kt_rev=0.165, P_e=1000.0, rev_ratio_sheet=0.55,
+    "outboard": dict(D=0.18, n_nom=25.0, V_nom=24.0, Kt0=0.30, Kt_rev=0.165, P_e=1000.0, T_sheet=200.0, rev_ratio_sheet=0.55,
                      mass=6.0, vol=2.0e-3, tau=0.30, db=0.05),
 }
 
@@ -270,7 +272,7 @@ def sample_torpedo(rng):
              fin_cfg=str(rng.choice(["cruciform", "x"], p=[0.75, 0.25])), fin_span=rng.uniform(0.3, 0.6) * D,
              fin_chord=rng.uniform(0.3, 0.6) * D, fin_tc=rng.uniform(0.08, 0.15), fin_x=rng.uniform(0.04, 0.10),
              actuation=str(rng.choice(["stern", "hover"], p=[0.7, 0.3])), prop_scale=rng.uniform(0.8, 1.1),
-             mass_jitter=int(rng.integers(1 << 30)), keel_frac=rng.uniform(0.03, 0.08),
+             mass_jitter=int(rng.integers(1 << 30)), keel_frac=rng.uniform(0.03, 0.08), bg_frac=rng.uniform(0.02, 0.08),
              net_buoy=rng.uniform(0.003, 0.02), voltage=float(rng.choice([24.0, 30.0])), rho=RHO_FRESH,
              appendages=int(rng.integers(0, 4)))
     p["fault"], p["health"] = _faults(rng, 0.08, 0.10)
@@ -289,14 +291,23 @@ def build_torpedo(p, seed=0, name=None):
     vol = np.pi * rm ** 2 * dx
     V = vol.sum()
     m_tot = rho * V / (1 + p["net_buoy"])
-    keel = p["keel_frac"] * m_tot
     jr = np.random.default_rng(p["mass_jitter"])
     w = vol * jr.uniform(0.6, 1.4, len(vol))
+    xB = float(np.sum(vol * xm) / V)
+    # keel/trim ballast: placed to give the target BG and zero static pitch trim (x_G = x_B), within the hull
+    bg = p["bg_frac"] * p["D"]
+    keel = p["keel_frac"] * m_tot
+    zk = bg * m_tot / keel
+    if zk > 0.42 * p["D"]:
+        zk = 0.42 * p["D"]
+        keel = bg * m_tot / zk
     w = w / w.sum() * (m_tot - keel)
+    xk = (m_tot * xB - float(np.sum(w * xm))) / keel
+    xk = float(np.clip(xk, -0.4 * L, 0.4 * L))
     prims = [Prim(f"seg{i}", "cyl", (float(xm[i]), 0.0, 0.0), (max(float(rm[i]), 1e-4), dx), float(w[i]),
                   float(vol[i]), axis=0, role="hull", wet=False) for i in range(len(vol))]
-    prims.append(Prim("keel", "box", (float(jr.uniform(-0.05, 0.05) * L), 0.0, 0.3 * p["D"]),
-                      (0.2 * L, 0.2 * p["D"], 0.05 * p["D"]), keel, 0.0, role="ballast", wet=False))
+    prims.append(Prim("keel", "box", (xk, 0.0, zk), (0.1 * L, 0.2 * p["D"], 0.05 * p["D"]), keel, 0.0,
+                      role="ballast", wet=False))
     fins = []
     xf = -L / 2 + p["fin_x"] * L + 0.25 * p["fin_chord"]
     rf = float(np.interp(xf, x[::-1], r[::-1]))
@@ -315,6 +326,13 @@ def build_torpedo(p, seed=0, name=None):
     for i in range(p["appendages"]):
         prims.append(Prim(f"app{i}", "box", (float(jr.uniform(-0.3, 0.3) * L), 0.0, -0.5 * p["D"] - 0.01),
                           (0.06 * p["D"] + 0.02, 0.03, 0.03 + 0.05 * p["D"]), 0.05, 2e-5, role="appendage"))
+    # re-trim: move the keel so that x_G = x_B with every part present
+    mp_ = mass_props(prims)
+    k_i = [i for i, q in enumerate(prims) if q.name == "keel"][0]
+    kq = prims[k_i]
+    xk_new = kq.pos[0] + (mp_["m"] * (mp_["cb"][0] - mp_["cg"][0])) / kq.mass
+    prims[k_i] = Prim("keel", "box", (float(np.clip(xk_new, -0.4 * L, 0.4 * L)), 0.0, kq.pos[2]), kq.dims, kq.mass,
+                      0.0, role="ballast", wet=False)
     Dp = CATALOG["auv_prop"]["D"] * (p["D"] / 0.19) * p["prop_scale"]
     Dp = float(np.clip(Dp, 0.04, 0.25))
     thr = [Thruster("prop", "auv_prop", (-L / 2 - 0.03, 0.0, 0.0), (1.0, 0.0, 0.0), prop_d=Dp)]
@@ -344,10 +362,10 @@ def sample_mono(rng):
     B = L * rng.uniform(0.18, 0.35)
     p = dict(hulls=[dict(L=L, B=B, T=B * rng.uniform(0.15, 0.45), p=rng.uniform(1.6, 5.0), q=rng.uniform(1.5, 8.0),
                          y=0.0)],
-             freeboard_k=rng.uniform(0.5, 1.2), super_h=rng.uniform(0.05, 0.15) * L, struct_frac=rng.uniform(0.3, 0.5),
+             freeboard_k=rng.uniform(0.5, 1.2), super_h=rng.uniform(0.05, 0.15) * L, struct_frac=rng.uniform(0.3, 0.5), inhull_frac=rng.uniform(0.4, 0.8),
              batt_frac=rng.uniform(0.15, 0.3), payload_y=rng.uniform(-0.1, 0.1) if rng.random() < 0.3 else 0.0,
              actuation=str(rng.choice(["twin", "azimuth", "diff_bow"], p=[0.45, 0.3, 0.25])),
-             voltage=float(rng.choice([12.0, 14.8, 16.0, 24.0])), rho=RHO_FRESH if rng.random() < 0.6 else RHO_SEA)
+             voltage=12.0, tw=_lu(rng, 0.05, 0.25), rho=RHO_FRESH if rng.random() < 0.6 else RHO_SEA)
     p["fault"], p["health"] = _faults(rng, 0.08, 0.12)
     p["fault_idx_u"] = rng.random()
     return p
@@ -367,10 +385,10 @@ def sample_multi(rng):
         hulls = [dict(L=L, B=Bh, T=T, p=pp, q=qq, y=s * yh) for s in (1, -1)]
         kind = "catamaran"
     p = dict(hulls=hulls, kind=kind, freeboard_k=rng.uniform(0.8, 1.6), super_h=rng.uniform(0.05, 0.15) * L,
-             struct_frac=rng.uniform(0.3, 0.5), batt_frac=rng.uniform(0.15, 0.3),
+             struct_frac=rng.uniform(0.3, 0.5), batt_frac=rng.uniform(0.15, 0.3), inhull_frac=rng.uniform(0.2, 0.6),
              payload_y=rng.uniform(-0.1, 0.1) if rng.random() < 0.3 else 0.0,
              actuation=str(rng.choice(["x4", "twin", "azimuth"], p=[0.4, 0.4, 0.2])),
-             voltage=float(rng.choice([12.0, 14.8, 16.0, 24.0])), rho=RHO_FRESH if rng.random() < 0.6 else RHO_SEA)
+             voltage=12.0, tw=_lu(rng, 0.05, 0.25), rho=RHO_FRESH if rng.random() < 0.6 else RHO_SEA)
     p["fault"], p["health"] = _faults(rng, 0.08, 0.12)
     p["fault_idx_u"] = rng.random()
     return p
@@ -380,6 +398,24 @@ def _asv_model(L, voltage):
     if L < 1.6:
         return "T200"
     return "outboard" if (L > 2.3 and voltage >= 24) else "trolling"
+
+
+def _asv_propulsion(m, n_thr, tw):
+    """(model, voltage) whose datasheet bollard thrust gives installed thrust/weight closest to ``tw``
+    (grammar sizing rule; real small ASVs sit around 0.05-0.25)."""
+    best = None
+    for model in ("T200", "trolling", "outboard"):
+        c = CATALOG[model]
+        for v in (12.0, 14.8, 16.0, 24.0):
+            if v > 1.6 * c["V_nom"]:
+                continue
+            tw_ = n_thr * c["T_sheet"] * (v / c["V_nom"]) ** 1.2 / (m * G)
+            err = abs(np.log(tw_ / tw))
+            if best is None or err < best[0]:
+                best = (err, model, v)
+    c = CATALOG[best[1]]
+    tw_ = n_thr * c["T_sheet"] * (best[2] / c["V_nom"]) ** 1.2 / (m * G)
+    return best[1], best[2], float(min(1.0, tw / tw_))
 
 
 def build_asv(family, p, seed=0, name=None):
@@ -405,7 +441,8 @@ def build_asv(family, p, seed=0, name=None):
                               (dx, h["B"], h["T"] + fb), float(ms * vol[i] / vol.sum()), 0.0, role="hull", wet=False))
             prims.append(Prim(f"h{j}v{i}", "box", (float(xm[i]), h["y"], h["T"] * (h["q"] + 1) / (2 * h["q"] + 4)),
                               (dx, h["B"], 1e-3), 0.0, float(vol[i]), role="hullvol", wet=False))
-    model = _asv_model(L, p["voltage"])
+    n_thr = {"twin": 2, "azimuth": 2, "diff_bow": 2, "x4": 4}[p["actuation"]]
+    model, volt, cap = _asv_propulsion(m, n_thr, p["tw"])
     cat = CATALOG[model]
     act = p["actuation"]
     thr = []
@@ -457,14 +494,22 @@ def build_asv(family, p, seed=0, name=None):
     if rest <= 0:
         rest = 0.02 * m
     sh = p["super_h"]
-    prims.append(Prim("deck", "box", (0.0, p["payload_y"] * span, -fb - sh / 2), (0.5 * L, 1.2 * span, sh), rest, 0.0,
-                      role="payload", wet=False))
+    inner = p["inhull_frac"] * rest
+    for j, h in enumerate(hulls):
+        share = inner * hull_displacement(h) / Vtot
+        prims.append(Prim(f"inner{j}", "box", (0.05 * L, h["y"], 0.15 * h["T"]), (0.3 * L, 0.5 * h["B"], 0.3 * h["T"]),
+                          share, 0.0, role="payload", wet=False))
+    prims.append(Prim("deck", "box", (0.0, p["payload_y"] * span, -fb - sh / 2), (0.5 * L, 1.2 * span, sh),
+                      rest - inner, 0.0, role="payload", wet=False))
+    for t_ in thr:
+        if t_.model == model:
+            t_.limit = cap
     if p["fault"] != "none" and thr:
         k = int(p["fault_idx_u"] * len(thr)) % len(thr)
         thr[k].health = p["health"]
     hull = dict(hulls=hulls, freeboard=fb, kind=p.get("kind", "mono"))
     tags = dict(layout=act, fault=p["fault"], kind=hull["kind"], thruster_model=model, mass_closure=m)
-    return Design(family, seed, name or f"{family}_{seed}", rho, p["voltage"], prims, thr, [], hull, [], act, dofs, tags)
+    return Design(family, seed, name or f"{family}_{seed}", rho, volt, prims, thr, [], hull, [], act, dofs, tags)
 
 
 # =============================================================================================================== #

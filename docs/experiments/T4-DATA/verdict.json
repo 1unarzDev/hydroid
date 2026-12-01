@@ -1,0 +1,1 @@
+{"id": "T4-DATA", "valid": true, "verdict": "infrastructure pass: D1+D2 loaded, 8 qualification requirements measured; exploratory sanity fit shows thrust-scale ambiguity and run-to-run spread >> CI (H5 seed)", "hypotheses": {"H5": "exploratory support (seed)"}, "by": "orchestrator", "ts": "2026-12-01T21:10:00Z", "exploratory": true}

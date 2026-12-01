@@ -1,0 +1,9 @@
+{
+ "invariants": {
+  "tests_test_data_pass": true,
+  "checksums_verified": true,
+  "no_code_executed_from_downloads": true
+ },
+ "ok": true,
+ "note": "written by orchestrator from worker report"
+}

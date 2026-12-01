@@ -139,13 +139,15 @@ def nomodel_fin(mp, g, x, ref, cs, lo, hi):
 
 # ---------------------------------------------------------------- MPC
 def _model_step(mp, kind, x, a, c, dhat):
-    a = P.lag_update(mp, a, c, DT_C)
+    """Model prediction over one control period; actuator lag solved exactly at the RK4 stage times."""
+    a_h = c + (a - c) * jnp.exp(-0.5 * DT_C / mp["lag"])
+    a_f = c + (a - c) * jnp.exp(-DT_C / mp["lag"])
+    acc_d = jnp.linalg.solve(mp["M"], dhat)
 
-    def der(xx):
-        d = P.deriv(mp, kind, xx, a, jnp.zeros(2))
-        return d.at[3:6].add(jnp.linalg.solve(mp["M"], dhat))
-    k1 = der(x); k2 = der(x + 0.5 * DT_C * k1); k3 = der(x + 0.5 * DT_C * k2); k4 = der(x + DT_C * k3)
-    return x + DT_C / 6 * (k1 + 2 * k2 + 2 * k3 + k4), a
+    def der(xx, aa):
+        return P.deriv(mp, kind, xx, aa, jnp.zeros(2)).at[3:6].add(acc_d)
+    k1 = der(x, a); k2 = der(x + 0.5 * DT_C * k1, a_h); k3 = der(x + 0.5 * DT_C * k2, a_h); k4 = der(x + DT_C * k3, a_f)
+    return x + DT_C / 6 * (k1 + 2 * k2 + 2 * k3 + k4), a_f
 
 
 def _stage_cost(kind, g, x, ref):
@@ -208,6 +210,7 @@ def mpc_make(kind, lo, hi, delay_c):
         xpred, a_next = _model_step(mp, kind, x, cs["a"], applied, dhat)
         buf = jnp.concatenate([cs["buf"][1:], c[None]], 0) if delay_c > 0 else cs["buf"]
         return c, dict(cs, w=w, dhat=dhat, xpred=xpred, a=a_next, buf=buf, k=cs["k"] + 1)
+    ctrl.rollout_cost, ctrl.to_cmd, ctrl.grad = rollout_cost, to_cmd, grad      # for diagnostics (solver residual)
     return ctrl
 
 
@@ -311,8 +314,7 @@ def make_episode(v, recipe, traj=False):
             full = jnp.concatenate([hist, c[None]], 0)       # (dct+2, n)
             for j in range(SUB):
                 applied = full[-2 - dct] if j < rem else full[-1 - dct]
-                a = P.lag_update(tp, a, applied, DT_C / SUB)
-                x = P.rk4(tp, kind, x, a, cur[k], DT_C / SUB)
+                x, a = P.rk4_lag(tp, kind, x, a, applied, cur[k], DT_C / SUB)
             hist = full[1:]
             stage = _stage_cost(kind, g, x, refpad[k + 1]) + LAM_U * jnp.sum(c ** 2) / n
             bad = ~jnp.all(jnp.isfinite(x))

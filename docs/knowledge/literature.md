@@ -158,3 +158,5 @@ mid-review; open searches are in §5.
 - first learned prior over a ship population; first cross-vessel transfer;
 - first onboard-sysID autotune (claim only underwater/surface in a confined arena);
 - first open BlueROV2 sysID dataset; CFD truth as error-free.
+- T4-DATA correction (D0018): D2's physics model reuses von Benzon 2022 → not an independent coefficient set; Wu 2018
+  (M.Eng. thesis) values were estimated, not identified. D1 is a standard 6-thruster BlueROV2 (not Heavy).

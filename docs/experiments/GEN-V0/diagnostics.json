@@ -1,0 +1,194 @@
+{
+ "invariants": {
+  "pd_all_accepted": true,
+  "theta_nan_fraction": 0.0,
+  "determinism": true,
+  "unique_card_hashes": true,
+  "prior_imports_truth": false
+ },
+ "pass_rates": {
+  "rov": {
+   "accepted": 200,
+   "attempts": 206,
+   "pass_rate": 0.970873786407767,
+   "fail_counts": {
+    "control": 6
+   },
+   "fail_rates": {
+    "control": 0.02912621359223301
+   }
+  },
+  "torpedo": {
+   "accepted": 200,
+   "attempts": 209,
+   "pass_rate": 0.9569377990430622,
+   "fail_counts": {
+    "control": 6,
+    "speed": 2,
+    "trim": 1
+   },
+   "fail_rates": {
+    "control": 0.028708133971291867,
+    "speed": 0.009569377990430622,
+    "trim": 0.004784688995215311
+   }
+  },
+  "mono": {
+   "accepted": 200,
+   "attempts": 319,
+   "pass_rate": 0.6269592476489029,
+   "fail_counts": {
+    "stability": 95,
+    "trim": 38,
+    "control": 29,
+    "speed": 1
+   },
+   "fail_rates": {
+    "stability": 0.29780564263322884,
+    "trim": 0.11912225705329153,
+    "control": 0.09090909090909091,
+    "speed": 0.003134796238244514
+   }
+  },
+  "multi": {
+   "accepted": 200,
+   "attempts": 224,
+   "pass_rate": 0.8928571428571429,
+   "fail_counts": {
+    "speed": 5,
+    "control": 11,
+    "stability": 5,
+    "trim": 5
+   },
+   "fail_rates": {
+    "speed": 0.022321428571428572,
+    "control": 0.049107142857142856,
+    "stability": 0.022321428571428572,
+    "trim": 0.022321428571428572
+   }
+  }
+ },
+ "truth_projection_r2_p5_p50": {
+  "rov": [
+   [
+    0.999,
+    0.999,
+    0.814
+   ],
+   [
+    1.0,
+    1.0,
+    0.869
+   ]
+  ],
+  "torpedo": [
+   [
+    1.0,
+    0.997,
+    0.994
+   ],
+   [
+    1.0,
+    0.998,
+    0.996
+   ]
+  ],
+  "mono": [
+   [
+    1.0,
+    0.998,
+    0.995
+   ],
+   [
+    1.0,
+    0.999,
+    0.997
+   ]
+  ],
+  "multi": [
+   [
+    1.0,
+    0.998,
+    0.995
+   ],
+   [
+    1.0,
+    0.999,
+    0.997
+   ]
+  ]
+ },
+ "named_support": {
+  "bluerov2_heavy|encoded:truth": {
+   "inside_all": true,
+   "n_inside": 6,
+   "n": 6
+  },
+  "bluerov2_heavy|published:vonbenzon2022": {
+   "inside_all": false,
+   "n_inside": 4,
+   "n": 6
+  },
+  "bluerov2_heavy|published:wu2018": {
+   "inside_all": false,
+   "n_inside": 3,
+   "n": 6
+  },
+  "remus100|encoded:truth": {
+   "inside_all": true,
+   "n_inside": 6,
+   "n": 6
+  },
+  "remus100|published:prestero2001": {
+   "inside_all": true,
+   "n_inside": 6,
+   "n": 6
+  },
+  "otter|encoded:truth": {
+   "inside_all": true,
+   "n_inside": 6,
+   "n": 6
+  },
+  "otter|published:fossen_pvs": {
+   "inside_all": false,
+   "n_inside": 4,
+   "n": 5
+  }
+ },
+ "named_filters": {
+  "bluerov2_heavy": {
+   "pd": true,
+   "passive": true,
+   "stability": true,
+   "trim": true,
+   "speed": true,
+   "timeconst": true,
+   "control": true
+  },
+  "remus100": {
+   "pd": true,
+   "passive": true,
+   "stability": true,
+   "trim": true,
+   "speed": true,
+   "timeconst": true,
+   "control": true
+  },
+  "otter": {
+   "pd": true,
+   "passive": true,
+   "stability": true,
+   "trim": true,
+   "speed": false,
+   "timeconst": true,
+   "control": true
+  }
+ },
+ "corpus_size": {
+  "rov": 200,
+  "torpedo": 200,
+  "mono": 200,
+  "multi": 200
+ },
+ "ok": true
+}

@@ -1,0 +1,41 @@
+{
+ "experiment": "MVE-Q0",
+ "git_sha": "d96f9547210af6f92d78ac0cdd57b196c291b305",
+ "dirty": true,
+ "truth_tier": "external references (marine6_ref, PythonVehicleSimulator) + analytic; not a hydroid truth tier",
+ "fidelity_level": "F1 (3-DOF) and F0 analytic",
+ "vehicle_set_hash": "445707582d300365",
+ "vehicles": [
+  "cat_m6",
+  "otter_pvs",
+  "remus100_pvs",
+  "rov_m6",
+  "torpedo_m6"
+ ],
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "cost": {
+  "wall_s": 114.3,
+  "cpu_s": 132.6,
+  "usd": 0.0,
+  "where": "local CPU, nice 15"
+ },
+ "references": {
+  "marine6_ref": {
+   "path": "/home/lunarz/crane_ml/engine/kernels/marine6_ref.py",
+   "sha256_16": "14db64d28ee17458"
+  },
+  "python_vehicle_simulator": {
+   "git": "a93d1938ba1f78f2580c24c73f003091b2f03cd0",
+   "url": "https://github.com/cybergalactic/PythonVehicleSimulator"
+  }
+ },
+ "dt": 0.02,
+ "hold": 0.1,
+ "jax": "0.12.1",
+ "numpy": "2.5.5",
+ "command": "/home/lunarz/hydroid/hydroid/bench/q0.py docs/experiments/MVE-Q0"
+}

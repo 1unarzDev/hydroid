@@ -1,0 +1,51 @@
+{
+ "summary": {
+  "traj_worst_pos_ratio": {
+   "float32": 2.4675366261353027e-06,
+   "float64": 2.34066007650458e-06
+  },
+  "traj_worst_psi_ratio": {
+   "float32": 4.8704157266007866e-06,
+   "float64": 4.4651104528130915e-06
+  },
+  "analytic_worst": {
+   "float32": 3.768973017323661e-06,
+   "float64": 2.4362353336685727e-06
+  },
+  "traj_pass": true,
+  "analytic_pass": true
+ },
+ "mapping_notes": {
+  "marine6/rov": {
+   "unmapped": "|v|r (sway) and |r|v (yaw) coupling dropped: not in marine6",
+   "dropped_vs_card": {
+    "|v|r": -3.0,
+    "|r|v": -1.0
+   }
+  },
+  "marine6/cat": {
+   "unmapped": "|v|r and |r|v coupling dropped: not in marine6",
+   "dropped_vs_card": {
+    "|v|r": -6.0,
+    "|r|v": -4.0
+   }
+  },
+  "marine6/torpedo": {
+   "unmapped": "Fossen-form torpedo: card M and quadratic damping; Prestero lift terms and the rudder actuator are not representable in marine6; body force injected via B = I",
+   "dropped_vs_card": null
+  },
+  "pvs/remus100": [
+   "crossFlowDrag -> 0 (strip integral of (v+xr)|v+xr| is not a finite combination of the basis)",
+   "forceLiftDrag -> 0 (drag ~ U_r^2 = u^2+v^2 has a v^2 surge term; lift needs alpha)",
+   "math.exp -> 1 in remus100 (linear surge/sway damping scaled by exp(-3 U_r), speed-dependent)",
+   "r_bg z 0.02 -> 0 and M_RB rebuilt (CG offset couples sway/yaw into roll: not planar)",
+   "propeller and fins off (advance-ratio thrust term, U_rh^2 rudder lift, delta^2 rudder drag, K_prop roll torque are outside the class); body force injected through the gvect hook"
+  ],
+  "pvs/otter": [
+   "crossFlowDrag -> 0 (strip integral, not in the basis)",
+   "CG and payload z offsets -> 0 (rg_z, rp_z couple planar motion into roll/pitch); M_RB, Ig, M_A, D rebuilt with PVS formulas",
+   "payload restoring g_0 -> 0 (mp = 0 after the inertia build; pitch moment from payload x offset)",
+   "hydrostatics G eta vanishes identically in the planar subspace (z = phi = theta = 0)"
+  ]
+ }
+}

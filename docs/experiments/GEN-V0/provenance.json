@@ -1,0 +1,95 @@
+{
+ "experiment": "GEN-V0",
+ "git_sha": "d96f9547210af6f92d78ac0cdd57b196c291b305",
+ "dirty": true,
+ "dirty_note": "hydroid/gen/* and tests/test_gen.py are uncommitted worker output; other dirty files belong to other workers",
+ "truth_tier": "none (generator experiment; L0/L1 truth chain = HydroGen v0, P2 compared to T4-coef published sets)",
+ "vehicle_set_hash": "9fe0865694545de4",
+ "n_vehicles": 800,
+ "seeds": {
+  "mono/shard_000": [
+   0,
+   76
+  ],
+  "mono/shard_001": [
+   100000,
+   100079
+  ],
+  "mono/shard_002": [
+   200000,
+   200080
+  ],
+  "mono/shard_003": [
+   300000,
+   300084
+  ],
+  "multi/shard_000": [
+   0,
+   52
+  ],
+  "multi/shard_001": [
+   100000,
+   100059
+  ],
+  "multi/shard_002": [
+   200000,
+   200060
+  ],
+  "multi/shard_003": [
+   300000,
+   300053
+  ],
+  "rov/shard_000": [
+   0,
+   50
+  ],
+  "rov/shard_001": [
+   100000,
+   100052
+  ],
+  "rov/shard_002": [
+   200000,
+   200051
+  ],
+  "rov/shard_003": [
+   300000,
+   300053
+  ],
+  "torpedo/shard_000": [
+   0,
+   51
+  ],
+  "torpedo/shard_001": [
+   100000,
+   100051
+  ],
+  "torpedo/shard_002": [
+   200000,
+   200050
+  ],
+  "torpedo/shard_003": [
+   300000,
+   300057
+  ]
+ },
+ "seed_rule": "shard k scans seeds [k*100000, ...) in order, keeps the first 50 passing all filters; rng = default_rng([family_code, seed, salt])",
+ "named": [
+  "bluerov2_heavy",
+  "remus100",
+  "otter"
+ ],
+ "corpus_path": "/home/lunarz/.cache/marine-runs/2026-12/hydroid/gen_v0",
+ "cost": {
+  "usd": 0,
+  "local_cpu_seconds": 522.9,
+  "local_cpu_hours": 0.145,
+  "note": "final corpus run, 4 procs nice 15; ~2x this including the discarded first run and tests"
+ },
+ "env": "~/.cache/hydroid-venv python3.12, numpy 2.5.5; OMP_NUM_THREADS=1-2, nice -n 15",
+ "commands": [
+  "python -m hydroid.gen.shard --out <corpus> --per-family 200 --shard 50 --procs 4",
+  "python -m hydroid.gen.p2 --corpus <corpus> --out docs/experiments/GEN-V0",
+  "pytest -q tests/test_gen.py (20 passed)"
+ ],
+ "cost_usd": 0.0
+}

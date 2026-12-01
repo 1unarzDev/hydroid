@@ -107,6 +107,21 @@ def rk4(p, kind, x, a, cur_n, dt):
     return x + dt / 6.0 * (k1 + 2 * k2 + 2 * k3 + k4)
 
 
+def rk4_lag(p, kind, x, a, c, cur_n, dt):
+    """One RK4 step with the first-order actuator lag solved exactly inside the step: the actuator state at stage
+    time s is c + (a - c) exp(-s / lag). Returns (x_next, a_next). Fourth order in dt for the coupled system.
+    (``lag_update`` followed by ``rk4`` holds the end-of-step actuator state over the whole step, which is only
+    first order in dt; fixed 2026-12-01 after the MVE-Q0 Otter comparison exposed it.)"""
+    a = jnp.where(p["lag"] > 0, a, c)              # lag = 0: instantaneous actuator (no stale first stage)
+    a_half = c + (a - c) * jnp.exp(-0.5 * dt / p["lag"])
+    a_full = c + (a - c) * jnp.exp(-dt / p["lag"])
+    k1 = deriv(p, kind, x, a, cur_n)
+    k2 = deriv(p, kind, x + 0.5 * dt * k1, a_half, cur_n)
+    k3 = deriv(p, kind, x + 0.5 * dt * k2, a_half, cur_n)
+    k4 = deriv(p, kind, x + dt * k3, a_full, cur_n)
+    return x + dt / 6.0 * (k1 + 2 * k2 + 2 * k3 + k4), a_full
+
+
 def lag_update(p, a, c, dt):
     alpha = jnp.exp(-dt / p["lag"])
     return c + (a - c) * alpha

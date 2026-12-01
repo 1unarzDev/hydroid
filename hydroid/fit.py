@@ -87,6 +87,26 @@ def _true_value(v, nm):
 def fit_ls(v, nu, a, ph, nudot, anchor="bollard", return_info=False, weights=None):
     """Equation-error least squares of the identifier class on given samples (nu, a, phi(nu_r), nudot).
     Anchored entries are taken from the vehicle card (their 'calibrated' values) and moved to the right side."""
+    Af, bf, names, known, free, sol_known = regressor(v, nu, a, ph, nudot, anchor)
+    N = len(nu)
+    if weights is not None:
+        w = np.repeat(np.asarray(weights, float), 3)
+        Af, bf = Af * w[:, None], bf * w
+    sol_f, _, rank, sv = np.linalg.lstsq(Af, bf, rcond=None)
+    sol = np.zeros(len(names))
+    sol[free] = sol_f
+    for nm, val in zip(known, sol_known):
+        sol[names.index(nm)] = val
+    p = _assemble(v, names, sol)
+    if return_info:
+        return p, names, dict(n_free=len(free), rank=int(rank), null_dim=len(free) - int(rank),
+                              cond=float(sv[0] / sv[-1]) if sv[-1] > 0 else float("inf"), known=known)
+    return p, names
+
+
+def regressor(v, nu, a, ph, nudot, anchor="bollard"):
+    """Equation-error regressor of the identifier class. Returns (A_free (3N, p), b (3N,), names, known names,
+    free column indices into names, known values). Rows are sample-major: [s0 surge, s0 sway, s0 yaw, s1 ...]."""
     ph = np.asarray(ph, dtype=float)
     N = len(nu)
     mask = v.mask
@@ -134,19 +154,7 @@ def fit_ls(v, nu, a, ph, nudot, anchor="bollard", return_info=False, weights=Non
         b = b - A[:, :, j] * _true_value(v, nm)
     Af = A[:, :, free].reshape(N * 3, -1)
     bf = b.reshape(-1)
-    if weights is not None:
-        w = np.repeat(np.asarray(weights, float), 3)
-        Af, bf = Af * w[:, None], bf * w
-    sol_f, _, rank, sv = np.linalg.lstsq(Af, bf, rcond=None)
-    sol = np.zeros(len(names))
-    sol[free] = sol_f
-    for nm in known:
-        sol[names.index(nm)] = _true_value(v, nm)
-    p = _assemble(v, names, sol)
-    if return_info:
-        return p, names, dict(n_free=len(free), rank=int(rank), null_dim=len(free) - int(rank),
-                              cond=float(sv[0] / sv[-1]) if sv[-1] > 0 else float("inf"), known=known)
-    return p, names
+    return Af, bf, names, known, free, [_true_value(v, nm) for nm in known]
 
 
 def _assemble(v, names, sol):

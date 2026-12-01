@@ -41,10 +41,11 @@ Start every session and every loop iteration here: read `goal.md` (GOAL ANCHOR),
 
 ## Orchestration (loop phase, from 2026-12-01)
 - One orchestrator (the /loop session) owns `state.md`, `plan.md`, `decisions.jsonl`, `claims.yaml`, `registry.yaml`,
-  `findings.md` and git commits. Workers never commit and never edit those files; they report in
-  `experiments/<ID>/REPORT.md` (≤ 60 lines: what was done, numbers, failures, proposed verdict, proposed decisions).
+  `findings.md` and git commits. Workers never commit and never edit those files; their report (≤ 60 lines: what was done, numbers,
+  failures, proposed verdict, proposed decisions) comes in their final reply (subagents cannot write .md files here);
+  the orchestrator saves it as `experiments/<ID>/REPORT.md` and writes verdict.json.
 - Workers get: the GOAL ANCHOR (goal.md lines 19–48), a file-ownership list, a deliverable, and a stop condition.
   One owner per module; everything else read-only. Shared-interface changes go through the orchestrator.
 - Local machine is shared with other studies: `nice -n 15`, `OMP_NUM_THREADS=4`, `JAX_PLATFORMS=cpu`,
-  `XLA_PYTHON_CLIENT_PREALLOCATE=false`, ≤ 1.5 GB RAM per worker; check `free -g` before heavy runs.
+  `XLA_PYTHON_CLIENT_PREALLOCATE=false`, ≤ 1.5 GB RAM per worker; run only if MemAvailable > 2 GB (other studies' jobs must not be disturbed).
 - Agent log: `docs/agents.md` (who ran what, when, outcome).

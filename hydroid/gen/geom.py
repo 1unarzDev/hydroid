@@ -83,6 +83,7 @@ class Thruster:
     steer: tuple = (0.0, 0.0)   # azimuth range about body z (rad); (0,0) = fixed
     prop_d: float = 0.0         # propeller diameter (m); catalog default if 0
     depth: float = 0.0          # immersion of the prop axis below the waterline (ASV), m
+    limit: float = 1.0          # software thrust cap as a fraction of full thrust (known configuration)
 
 
 @dataclass
