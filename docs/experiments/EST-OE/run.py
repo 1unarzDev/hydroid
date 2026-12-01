@@ -267,29 +267,52 @@ def d2_to_mine(phi, o):
     return out
 
 
-def part5():
+def part5(dataset="d2"):
     EM = estmine()
     from hydroid.data.t200 import T200Map
     from hydroid.est import reparam as R
     tmap = T200Map.from_xlsx(EM.CACHE / "d2_marinarium/raw/repo/rosbags/T200/T200-Public-Performance-Data-10-20V-September-2019.xlsx")
-    bags = {"A_1030": EM.CACHE / "d2_marinarium/converted/rosbag2_2025_10_30-16_31_20.npz",
-            "B_1106m": EM.CACHE / "d2_marinarium/converted/rosbag2_2025_11_06-manual.npz"}
-    data, oed = {}, {}
+    if dataset == "d2":
+        bags = {"A_1030": EM.CACHE / "d2_marinarium/converted/rosbag2_2025_10_30-16_31_20.npz",
+                "B_1106m": EM.CACHE / "d2_marinarium/converted/rosbag2_2025_11_06-manual.npz"}
+        pairs = (("A_1030", "B_1106m"), ("B_1106m", "A_1030"))
+        tag = "p5"
+    else:                                              # D1 (DFKI Genoa) unlimited-cable runs (limited: tethered)
+        base = EM.CACHE / "d1_dfki_genoa/converted"
+        bags = {k: base / f"unlimited_cable__{k}.npz" for k in ("circle", "serpentine", "random")}
+        pairs = (("circle", "serpentine"), ("serpentine", "circle"), ("circle", "random"), ("serpentine", "random"))
+        tag = "p5d1"
+    data, oed, ndb = {}, {}, {}
     nom = OE.Noise(meas=np.array([0.001, 0.001, 0.002, 0.005]))
+    from hydroid.data.quality import gap_mask
     for k, pth in bags.items():
-        memgate(f"p5 load {k}")
+        memgate(f"{tag} load {k}")
         data[k] = EM.d2_blocks(pth, tmap, False)
         log, rep, t, qx, qy = data[k]
         oed[k] = OE.oe_data_wrench(log, rep, tmap, rep.summary.get("lag_surge_s", 0.0) or 0.0)
+        # same-sensor equation-error comparator: blocks on pose-derived velocity (no velocity stream)
+        lnd = OE.derive_nodvl_log(log, pos_sd=0.0, yaw_sd=0.0, win=25)
+        lcn = Q.corrected_log(lnd, rep.summary)
+        okn = ~gap_mask(lnd["gt_vel"].t, t, 0.1)
+        okn &= ~(np.convolve((~okn).astype(float), np.ones(27), mode="same") > 0)
+        lags = (rep.summary.get("lag_surge_s", 0.0) or 0.0, rep.summary.get("lag_yaw_s", 0.0) or 0.0)
+        ndb[k] = R.surge_yaw_blocks(lcn, tmap, t, rep.sample_weights(t) * okn, lags, smooth_f=True)
     rows, uqrows = [], []
     classes = ["mask", "lin", "linquad"]
     H = {"1s": 1.0, "2.5s": 2.5, "5s": 5.0}
-    for tr_k, te_k in (("A_1030", "B_1106m"), ("B_1106m", "A_1030")):
-        memgate(f"p5 {tr_k}->{te_k}")
+    for tr_k, te_k in pairs:
+        memgate(f"{tag} {tr_k}->{te_k}")
         log, rep, t, qx, qy = data[tr_k]
         _, repB, tB, qxB, qyB = data[te_k]
         w_eval = qxB.w > 0
-        fx, fy = R.fit_scale_free(qx), R.fit_scale_free(qy)            # init only (EE on qualified blocks)
+        fx, fy = R.fit_scale_free(ndb[tr_k][0]), R.fit_scale_free(ndb[tr_k][1])   # EE on pose-derived velocity
+        fxg, fyg = R.fit_scale_free(qx), R.fit_scale_free(qy)          # oracle reference (mocap velocity, DVL-like)
+        for lab, (ax, ay) in (("ee_pos", (fx, fy)), ("ee_gtvel_oracle_ref", (fxg, fyg))):
+            rows.append(dict(train=tr_k, test=te_k, method=lab, os_surge=EM.predict_block(ax, qxB, w_eval),
+                             os_yaw=EM.predict_block(ay, qyB, w_eval), ms_surge=EM.multistep_block(ax, qxB, tB, w_eval),
+                             ms_yaw=EM.multistep_block(ay, qyB, tB, w_eval),
+                             **{f"phi_{n}": val for n, val in zip(["M_u/k", "D_u/k", "D_uu/k", "b_X/k"], ax["phi"])},
+                             **{f"phi_{n}": val for n, val in zip(["M_r/k", "D_r/k", "D_rr/k", "b_N/k"], ay["phi"])}))
 
         def row(f):
             M, D1, D2, b = f["phi"]
@@ -321,7 +344,7 @@ def part5():
                          **{f"phi_{n}": val for n, val in zip(["M_u/k", "D_u/k", "D_uu/k", "b_X/k"], m[0])},
                          **{f"phi_{n}": val for n, val in zip(["M_r/k", "D_r/k", "D_rr/k", "b_N/k"], m[2])},
                          **{f"oe_{n}": val for n, val in zip(o.flat_names, res["phi"])}))
-        print("p5", rows[-1], flush=True)
+        print(tag, {k: rows[-1][k] for k in ("train", "method", "os_surge", "os_yaw", "ms_surge", "ms_yaw")}, flush=True)
         # UQ: classes on the first 70 % of the training bag, calibration on the last 30 %, coverage on the test bag
         span = d.t[-1] - d.t[0]
         train = d.t < d.t[0] + 0.7 * span
@@ -363,8 +386,8 @@ def part5():
             r["cov_mean"] = float(np.mean(list(cv.values())))
             uqrows.append(r)
         print("p5 uq", [(r["method"], round(r["cov_mean"], 3)) for r in uqrows[-5:]], "w", np.round(wts, 3), flush=True)
-        write_csv(PARTS / "p5.csv", rows)
-        write_csv(PARTS / "p5_uq.csv", uqrows)
+        write_csv(PARTS / f"{tag}.csv", rows)
+        write_csv(PARTS / f"{tag}_uq.csv", uqrows)
 
 
 
@@ -542,6 +565,8 @@ if __name__ == "__main__":
         part4()
     elif part == "p5":
         part5()
+    elif part == "p5d1":
+        part5("d1")
     elif part == "merge":
         merge(sys.argv[2].split(","), sys.argv[3].split(","))
     elif part == "cells":

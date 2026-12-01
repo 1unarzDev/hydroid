@@ -250,7 +250,8 @@ def derive_nodvl_log(log, pos_sd=0.002, yaw_sd=0.003, win=25, seed=0):
     rng = np.random.default_rng([7, int(seed)])
     g = log["gt_pose"]
     tg = g.t
-    pos = np.asarray(g["pos"], float)[:, :2] + pos_sd * rng.standard_normal((len(tg), 2))
+    pk = "pos_ned" if "pos_ned" in g.data else "pos"
+    pos = np.asarray(g[pk], float)[:, :2] + pos_sd * rng.standard_normal((len(tg), 2))
     yaw = np.unwrap(np.asarray(g["yaw"], float)) + yaw_sd * rng.standard_normal(len(tg))
     dt = float(np.median(np.diff(tg)))
     tu = np.arange(tg[0], tg[-1], dt)
@@ -269,7 +270,7 @@ def derive_nodvl_log(log, pos_sd=0.002, yaw_sd=0.003, win=25, seed=0):
     tk = tu[keep]
     n = int(keep.sum())
     streams = dict(log.streams)
-    streams["gt_pose"] = Stream(tg, {"pos": np.column_stack([pos, np.zeros(len(tg))]), "yaw": yaw})
+    streams["gt_pose"] = Stream(tg, {"pos": np.column_stack([pos, np.asarray(g[pk], float)[:, 2]]), "yaw": yaw})
     streams["gt_vel"] = Stream(tk, {"lin_body": np.column_stack([ub[keep], vb[keep], np.zeros(n)]),
                                     "ang_body": np.column_stack([np.zeros(n), np.zeros(n), Pd[keep, 2]])})
     meta = dict(log.meta)
@@ -386,7 +387,7 @@ def oe_data_wrench(log, rep, tmap, lag, dt=0.025, weights=None, tau0=0.05, kin3d
         att = lc.interp("attitude", "rpy", t, angle=True)
         q = lc.interp("imu", "gyro", t)[:, 1]
         g = log["gt_pose"]
-        z = np.interp(t, g.t, g["pos"][:, 2])
+        z = np.interp(t, g.t, g["pos_ned" if "pos_ned" in g.data else "pos"][:, 2])
         zd = sg_filter(z, int(round(0.5 / dt)) | 1, 2, 1, dt)
         d.kin = np.column_stack([att[:, 0], att[:, 1], q, zd])
     return d
@@ -394,8 +395,9 @@ def oe_data_wrench(log, rep, tmap, lag, dt=0.025, weights=None, tau0=0.05, kin3d
 
 def _pose_part(log_nd, lc, t, exo, exu, rep, weights, meta, heading="gt"):
     g = log_nd["gt_pose"]
+    pk = "pos_ned" if "pos_ned" in g.data else "pos"          # D1: mocap world is z-up; NED copy provided
     miss = gap_mask(g.t, t, 0.1)
-    pos = np.column_stack([np.interp(t, g.t, g["pos"][:, j]) for j in range(2)])
+    pos = np.column_stack([np.interp(t, g.t, g[pk][:, j]) for j in range(2)])
     yaw = np.interp(t, g.t, np.unwrap(np.asarray(g["yaw"], float)))
     pos[miss] = np.nan
     if heading == "att_fused" and "attitude" in lc:
@@ -419,12 +421,18 @@ def _pose_part(log_nd, lc, t, exo, exu, rep, weights, meta, heading="gt"):
         yaw = np.where(miss, np.nan, yaw)
     gyro = lc.interp("imu", "gyro", t)[:, 2]
     w = (rep.sample_weights(t) if weights is None else np.asarray(weights, float)) > 0
-    if "gt_vel" in log_nd:
-        gv = log_nd["gt_vel"]
-        vel0 = np.column_stack([np.interp(t, gv.t, gv["lin_body"][:, 0]), np.interp(t, gv.t, gv["lin_body"][:, 1]),
-                                np.interp(t, gv.t, gv["ang_body"][:, 2])])
-    else:
-        vel0 = np.zeros((len(t), 3))
+    # initial-guess velocity from the pose itself (never a velocity stream): SG derivative rotated into the body
+    dt = t[1] - t[0]
+    ii = np.arange(len(t))
+    okp = np.isfinite(pos[:, 0])
+    pf = np.column_stack([np.interp(ii, ii[okp], pos[okp, j]) for j in range(2)]) if okp.any() else np.zeros((len(t), 2))
+    okh = np.isfinite(yaw)
+    hf = np.interp(ii, ii[okh], yaw[okh]) if okh.any() else np.zeros(len(t))
+    win = int(round(0.5 / dt)) | 1
+    dp = sg_filter(pf, win, 2, 1, dt)
+    c, s_ = np.cos(hf), np.sin(hf)
+    gz = np.nan_to_num(gyro)
+    vel0 = np.column_stack([c * dp[:, 0] + s_ * dp[:, 1], -s_ * dp[:, 0] + c * dp[:, 1], gz])
     return OEData(t, pos, yaw, gyro, exo, exu, w, vel0, meta)
 
 

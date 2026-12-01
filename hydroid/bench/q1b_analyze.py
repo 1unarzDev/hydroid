@@ -35,6 +35,32 @@ def tci(x):
     return m, m - h, m + h
 
 
+def p_above(x, thr):
+    """Two-sided-CI-equivalent p-value for 'mean(x) > thr': the lower (1 - p) two-sided t-bound equals thr."""
+    x = np.asarray(x, float)
+    n = len(x)
+    se = x.std(ddof=1) / np.sqrt(n)
+    if se == 0:
+        return 0.0 if x.mean() > thr else 1.0
+    return float(min(1.0, 2 * tdist.sf((x.mean() - thr) / se, n - 1)))
+
+
+def holm(pvals, alpha=0.05):
+    """dict key -> p  ->  (dict key -> rejected, dict key -> Holm-adjusted p)."""
+    keys = sorted(pvals, key=pvals.get)
+    m = len(keys)
+    rej, adj, run, stop = {}, {}, 0.0, False
+    for i, k in enumerate(keys):
+        run = max(run, min(1.0, (m - i) * pvals[k]))
+        adj[k] = run
+        if not stop and pvals[k] <= alpha / (m - i):
+            rej[k] = True
+        else:
+            stop = True
+            rej[k] = False
+    return rej, adj
+
+
 def rows_of(res, pat):
     out = []
     for f in sorted(glob.glob(os.path.join(res, "*", "artifacts", pat))):
@@ -111,9 +137,10 @@ def paired(J, km, kb):
 def evaluate(J, nf, env, stress):
     """Per-cell tables for one truth tier. Returns (regret rows, nomodel rows, suite dict, summaries)."""
     cells = sorted({k[1:4] for k in J if k[0] == stress and k[3] != "nomodel"})
+    dvec = {}
     reg, regd = [], {}
     for fam, t, r in cells:
-        ko = (stress, fam, t, r, "oracle")
+        ko = (stress, fam, t, r.replace("_retune", ""), "oracle")
         if ko not in J:
             continue
         jo = float(np.mean(list(J[ko].values())))
@@ -122,7 +149,9 @@ def evaluate(J, nf, env, stress):
         for m in models:
             d, n = paired(J, (stress, fam, t, r, m), ko)
             mean, lo, hi = tci(d)
-            regd[(fam, t, r, m)] = dict(mean=mean, lo=lo, hi=hi, n=n, regret=max(mean, 0.0),
+            dvec[(fam, t, r, m)] = d
+            regd[(fam, t, r, m)] = dict(mean=mean, lo=lo, hi=hi, n=n, regret=max(mean, 0.0), p3=p_above(d, 3 * EPS),
+                                       frac_seed_neg=float(np.mean(d < 0)),
                                        J=float(np.mean(list(J[(stress, fam, t, r, m)].values()))))
             reg.append(dict(stress=stress, family=fam, task=t, env=env[(fam, t)], recipe=r, model=m, n_seeds=n,
                             J_model=regd[(fam, t, r, m)]["J"], J_oracle=jo, regret=max(mean, 0.0), mean_rel_diff=mean,
@@ -145,40 +174,77 @@ def evaluate(J, nf, env, stress):
         b = min(prim, key=lambda r: np.mean(list(J[(stress, fam, t, r, "oracle")].values())))
         g, n = paired(J, kn, (stress, fam, t, b, "oracle"))
         m, lo, hi = tci(g)
+        pg = p_above(g, EPS)
         each = {}
         for r in ("ctpid", "lqr", "mpc"):
             if (stress, fam, t, r, "oracle") in J:
                 each[r] = tci(paired(J, kn, (stress, fam, t, r, "oracle"))[0])
-        nmd[(fam, t)] = dict(best=b, mean=m, lo=lo, hi=hi, n=n)
+        nmd[(fam, t)] = dict(best=b, mean=m, lo=lo, hi=hi, n=n, p=pg)
         nm.append(dict(stress=stress, family=fam, task=t, env=env[(fam, t)], best_primary_oracle=b,
                        J_best_oracle=float(np.mean(list(J[(stress, fam, t, b, "oracle")].values()))),
                        J_nomodel=float(np.mean(list(J[kn].values()))), rel_gap=m, ci_lo=lo, ci_hi=hi, n_seeds=n,
                        gap_lo95_gt_eps=bool(lo > EPS), within_eps_point=bool(m <= EPS),
                        nomodel_better_than_oracle=bool(hi < 0),
                        rel_gap_vs_each=json.dumps({r: [round(x, 4) for x in v] for r, v in each.items()})))
-    # frozen rule
+    # frozen rule (D0028) + D0029: Holm over task x primary recipe within each family (alpha_FW 0.05), separately for
+    # each CI condition and separately for the in-envelope and extrapolation sets; oracle-floor flag.
     suite = {}
     for fam in sorted({c[0] for c in cells}):
-        det, q_in, q_ex = {}, [], []
-        for t in sorted({c[1] for c in cells if c[0] == fam}):
+        det, q_in, q_ex, q_in_unc, ttr = {}, [], [], [], []
+        tasks = sorted({c[1] for c in cells if c[0] == fam})
+        hres = {}
+        for envk in ("in", "ex"):
+            pa, pb = {}, {}
+            for t in tasks:
+                if env[(fam, t)] != envk:
+                    continue
+                for r in PRIMARY:
+                    x = regd.get((fam, t, r, "prior"))
+                    if x is None or (fam, t) not in nmd:
+                        continue
+                    pa[(t, r)] = x["p3"]
+                    pb[(t, r)] = nmd[(fam, t)]["p"]
+            ra, aa = holm(pa)
+            rb, ab = holm(pb)
+            for k in pa:
+                hres[k] = (ra[k], rb[k], aa[k], ab[k])
+        for t in tasks:
             nmx = nmd.get((fam, t))
             d = dict(env=env[(fam, t)], nomodel_gap=nmx, recipes={})
-            ok_any = False
+            ok_any = ok_unc = False
+            floor_ok = False
             for r in PRIMARY:
                 x = regd.get((fam, t, r, "prior"))
-                if x is None:
+                if x is None or (t, r) not in hres:
                     d["recipes"][r] = None
                     continue
-                a = x["lo"] >= 3 * EPS
-                b = nmx is not None and nmx["lo"] > EPS
-                d["recipes"][r] = dict(prior_regret=x["regret"], prior_ci=[x["lo"], x["hi"]], prior_lo_ge_3eps=bool(a),
-                                       nomodel_lo_gt_eps=bool(b), qualifies=bool(a and b))
-                ok_any |= a and b
+                a_unc = x["lo"] >= 3 * EPS
+                b_unc = nmx is not None and nmx["lo"] > EPS
+                ha, hb, pa_adj, pb_adj = hres[(t, r)]
+                om = regd.get((fam, t, r, "oracle_mask"), {}).get("regret", np.nan)
+                floor = bool(om > EPS / 3)
+                q = bool(ha and hb)
+                d["recipes"][r] = dict(prior_regret=x["regret"], prior_mean_two_sided=x["mean"],
+                                       prior_ci=[x["lo"], x["hi"]], prior_lo_ge_3eps=bool(a_unc),
+                                       nomodel_lo_gt_eps=bool(b_unc), qualifies_uncorrected=bool(a_unc and b_unc),
+                                       p_prior=x["p3"], p_prior_holm=pa_adj, p_nomodel=nmx["p"], p_nomodel_holm=pb_adj,
+                                       prior_holm_reject=bool(ha), nomodel_holm_reject=bool(hb), qualifies=q,
+                                       oracle_mask_regret=om, floor_limited=floor)
+                ok_any |= q
+                ok_unc |= a_unc and b_unc
+                floor_ok |= q and not floor
             d["qualifies"] = bool(ok_any)
+            d["qualifies_uncorrected"] = bool(ok_unc)
+            d["floor_limited"] = bool(ok_any and not floor_ok)
             det[t] = d
             if ok_any:
                 (q_in if env[(fam, t)] == "in" else q_ex).append(t)
-        suite[fam] = dict(in_envelope=q_in, extrapolation=q_ex, family_kept=bool(q_in), detail=det)
+                if env[(fam, t)] == "in" and floor_ok:
+                    ttr.append(t)
+            if ok_unc and env[(fam, t)] == "in":
+                q_in_unc.append(t)
+        suite[fam] = dict(in_envelope=q_in, extrapolation=q_ex, ttr_tasks=ttr, family_kept=bool(q_in),
+                          in_envelope_uncorrected=q_in_unc, detail=det)
     return reg, nm, suite, regd, nmd
 
 
@@ -238,12 +304,32 @@ def rule(res, outdir):
     wcsv(os.path.join(outdir, "regret_table.csv"), reg0 + reg1)
     wcsv(os.path.join(outdir, "nomodel_vs_oracle.csv"), nm0 + nm1)
     stress = p2b(J, regd0, regd1, suite0, suite1)
+    curves = []
+    groups = defaultdict(list)
+    for (f, t, r, m), x in regd0.items():
+        if m in ("oracle", "truth"):
+            continue
+        g = m.split("_")[0] if m.startswith("pert") else m
+        groups[(f, t, r, g)].append(x["regret"])
+    for (f, t, r, g), v in sorted(groups.items()):
+        row = dict(family=f, task=t, env=env[(f, t)], recipe=r, model_group=g, n_models=len(v))
+        for e in (0.05, 0.1, 0.2, 0.3):
+            row[f"ready_frac_eps{e}"] = float(np.mean(np.array(v) <= e))
+        curves.append(row)
+    wcsv(os.path.join(outdir, "readiness_curves.csv"), curves)
+    retune = [x for x in reg0 if x["recipe"].endswith("_retune") and x["model"] in ("prior", "oracle", "oracle_mask",
+                                                                                   "pert25_dirs", "pert50_dirs",
+                                                                                   "pert100_dirs")]
     out = dict(rule=json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "docs", "experiments",
                                                 "MVE-Q1", "frozen_tasks.json")))["suite_rule"],
                eps=EPS, primary=list(PRIMARY), n_eval_seeds=20, suite=suite0,
+               amendment="D0029: eval seeds 100-119; Holm over task x primary recipe per family (alpha_FW 0.05) on both "
+                         "conditions (in-envelope and extrapolation sets separately; the no-model p-value is shared by "
+                         "both recipes of a task); floor-limited if every qualifying recipe has oracle_mask regret > eps/3",
                suite_summary={f: dict(in_envelope=s["in_envelope"], extrapolation=s["extrapolation"],
-                                      family_kept=s["family_kept"]) for f, s in suite0.items()},
-               p2b=stress,
+                                      ttr_tasks=s["ttr_tasks"], family_kept=s["family_kept"],
+                                      in_envelope_uncorrected=s["in_envelope_uncorrected"]) for f, s in suite0.items()},
+               p2b=stress, retune_secondary=retune,
                stressed_suite_summary={f: dict(in_envelope=s["in_envelope"], extrapolation=s["extrapolation"])
                                        for f, s in suite1.items()},
                hyperparameters={"/".join(map(str, k)): v for k, v in sorted(hyper.items())})
@@ -257,7 +343,7 @@ def rule(res, outdir):
     exp_keys = []
     for s in (0, 1):
         for (f, t) in env:
-            for r in ("ctpid", "lqr", "mpc"):
+            for r in ("ctpid", "lqr", "mpc") + (("lqr_retune", "ctpid_retune") if s == 0 else ()):
                 for m in ["truth", "oracle", "oracle_mask", "prior"] + [f"pert{L}_{d}" for L in (25, 50, 100)
                                                                        for d in range(10)]:
                     exp_keys.append((s, f, t, r, m))
@@ -265,7 +351,10 @@ def rule(res, outdir):
     missing = [k for k in exp_keys if len(J.get(k, {})) < 20]
     o_vs_t = {f"{k[1]}/{k[2]}/{k[3]}/s{k[0]}": round(tci(paired(J, (*k[:4], "truth"), (*k[:4], "oracle"))[0])[0], 6)
               for k in J if k[4] == "oracle" and (*k[:4], "truth") in J}
-    diag = dict(n_episodes=int(sum(len(v) for v in J.values())), seeds_per_arm=dict(cnt),
+    arms = [x for k, x in regd0.items() if k[3] not in ("oracle", "truth") and not k[2].endswith("_retune")]
+    clipped = dict(frac_arms_mean_negative_clipped=float(np.mean([x["mean"] < 0 for x in arms])),
+                   frac_paired_seed_diffs_negative=float(np.mean([x["frac_seed_neg"] for x in arms])), n_arms=len(arms))
+    diag = dict(clipping=clipped, n_episodes=int(sum(len(v) for v in J.values())), seeds_per_arm=dict(cnt),
                 missing_or_short_arms=["/".join(map(str, k)) for k in missing],
                 nonfinite_reference_arms=nfo, nonfinite_all=int(nfa),
                 oracle_vs_truth_mean_rel=o_vs_t, max_abs_oracle_vs_truth=float(max(map(abs, o_vs_t.values()))),
@@ -274,13 +363,15 @@ def rule(res, outdir):
     json.dump(diag, open(os.path.join(outdir, "diagnostics_eval.json"), "w"), indent=1, default=float)
     # console
     for f, s in suite0.items():
-        print(f"== {f}: in={s['in_envelope']} ex={s['extrapolation']} kept={s['family_kept']}")
+        print(f"== {f}: in={s['in_envelope']} ex={s['extrapolation']} ttr={s['ttr_tasks']} kept={s['family_kept']} "
+              f"uncorrected_in={s['in_envelope_uncorrected']}")
         for t, d in s["detail"].items():
             g = d["nomodel_gap"]
             line = f"  {t:9s} {d['env']} NM gap {g['mean']:.3f} [{g['lo']:.3f},{g['hi']:.3f}] vs {g['best']}"
             for r, x in d["recipes"].items():
                 if x:
-                    line += f" | {r} prior {x['prior_regret']:.3f} [{x['prior_ci'][0]:.3f},{x['prior_ci'][1]:.3f}]"
+                    line += (f" | {r} prior {x['prior_mean_two_sided']:.3f} [{x['prior_ci'][0]:.3f},{x['prior_ci'][1]:.3f}]"
+                             f" pH {x['p_prior_holm']:.3g} om {x['oracle_mask_regret']:.3f}")
             print(line, "QUAL" if d["qualifies"] else "")
     print("stressed suite:", out["stressed_suite_summary"])
     print("P2b:", {k: stress[k] for k in ("verdict_cells", "verdict_unchanged_frac", "recipe_tau_min",

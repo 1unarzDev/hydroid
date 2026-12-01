@@ -61,7 +61,9 @@ Workers (roster docs/agents.md; reports saved by orchestrator to experiments/<ID
 - q1b → MVE-Q1b on cluster (MPC tuning wave, 20-seed eval wave, frozen suite rule, P2b stress on qualifying cells).
 - CORE-CARD DONE: ModelCard (scale-free φ, anchors, envelope_check, uncertainty sets, JAX/ROS exports) + ROS 2 pkgs
   built in jazzy container; recommend node waits for a design planner API.
-- est-oe → EST-OE (output-error/PEM without DVL, model-form UQ + K9 re-check, adequacy test, CL detector, D2).
+- est-oe → EST-OE. Checkpoint (exploratory, F1/T0-like): same sensors (pose+IMU) OE vs EE φ err rov 0.050 vs 0.26,
+  cat 0.033 vs 0.22, torpedo 0.45 vs 0.53; 5-s ms NRMSE 0.07 vs 0.35–0.47. Heading-PID CL detector 0.87–0.95 detect,
+  ≤ 0.01 FA; missed-segment bias 0.25 → 0.045. UQ wave + D1/D2 band coverage running.
 Done (key results; details in experiments/<ID>/REPORT.md):
 - MVE-Q0 PASS; DIAG-0 K9 FAIL (gates UQ claims) (D0019). MVE-Q3: bound valid, 1-DOF kill branch (D0023).
 - Q2-BUILD: C2 pilot not better than baselines (ROV model-form bias) (D0024).

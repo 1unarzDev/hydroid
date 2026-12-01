@@ -21,7 +21,7 @@ TASKS = {"rov": ["step", "eight"], "cat": ["station", "step", "eight", "line_fas
          "torpedo": ["heading", "speed", "line_fast"]}
 MODELS = (["truth", "oracle", "oracle_mask", "prior"] +
           [f"pert{L}_{d}" for L in (25, 50, 100) for d in range(10)])
-SEEDS = list(range(20))
+SEEDS = list(range(100, 120))   # D0029 amendment: eval seeds 100-119 (0-4 were exploratory)
 # models per MPC eval job (pilot: thr ~8 s/episode at 400 steps, ~15 s at 815-905 steps; torpedo ~2.5 s)
 MCHUNK = {"eight": 3}
 
@@ -64,6 +64,10 @@ def eval_cells(mpc_hyper, mchunk):
                                                                        "vel_weight", "force_scale"].index(k))]
                     parts.append(dict(kind="eval", family=fam, task=t, recipe=r, stress=stress, hyper=h, grid=10,
                                       models="all", seeds=SEEDS, tag=f"eval_{fam}_{t}_{r}_s{stress}"))
+            if not stress:   # D0029 item 5 (secondary): recipe re-tuned on each M-hat, cheap recipes only (~30 s each)
+                parts += [dict(kind="eval", family=fam, task=t, recipe=r, stress=0, hyper="per_model", grid=10,
+                               models="all", seeds=SEEDS, tag=f"eval_{fam}_{t}_{r}retune_s0")
+                          for t in ts for r in ("lqr", "ctpid")]
             cells.append(dict(parts=parts, tag=f"fast_{fam}_s{stress}"))
             for t in ts:
                 h = mpc_hyper[f"s{stress}"][fam][t]["h"]

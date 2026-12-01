@@ -150,22 +150,46 @@ def truth_X(tr, t):
     return np.column_stack([np.interp(t, tr["sub_t"], tr["sub_x"][:, j]) for j in range(6)])
 
 
-def cell_p23(vn, tier, sd):
-    """One item-2/3 cell: returns (coverage/point rows, adequacy rows)."""
+def logsim_truth(vn, tier, seed):
+    """Default truth factory (F1 logsim tiers). A truth factory returns dict(vehicle = the identifier-side planar
+    Vehicle (mask, actuator geometry, deadband key), simulate = f(profile, richness, seed, T, skill, defects,
+    disturbance) -> (VehicleLog, truth with sub_t / sub_x / tc / volt), phi_true = identifier-coordinate truth or
+    None (out-of-class), label). F1b (hydroid/truth/) plugs in via the cell key "truth_factory": "module:function"."""
     v = P.FAMILIES[vn]()
-    spec = MN.make_spec(v, db=LS.DEADBAND[vn])
-    tmap = LS.QuadMap(LS.DEADBAND[vn])
     tp = tier_params(v, tier)
-    phi_true = MN.oracle_phi(v, spec, tp)
+    spec = MN.make_spec(v, db=LS.DEADBAND[vn])
+
+    def sim(profile, richness, seed, T, skill, defects, disturbance):
+        return LS.simulate(v, profile, richness, seed=seed, T=T, skill=skill, defects=defects, truth_params=tp,
+                           disturbance=disturbance)
+    return dict(vehicle=v, simulate=sim, phi_true=MN.oracle_phi(v, spec, tp) if tier == "in" else None,
+                label=f"F1-logsim-{tier}")
+
+
+def _factory(name):
+    if not name:
+        return logsim_truth
+    import importlib
+    mod, fn = name.split(":")
+    return getattr(importlib.import_module(mod), fn)
+
+
+def cell_p23(vn, tier, sd, truth_factory=None):
+    """One item-2/3 cell: returns (coverage/point rows, adequacy rows)."""
+    seed = 20000 + 100 * VEH.index(vn) + sd
+    TF = _factory(truth_factory)(vn, tier, seed)
+    v = TF["vehicle"]
+    spec = MN.make_spec(v, db=LS.DEADBAND.get(vn, 0.07))
+    tmap = LS.QuadMap(LS.DEADBAND.get(vn, 0.07))
+    phi_true = TF.get("phi_true")
+    if phi_true is None:
+        phi_true = MN.oracle_phi(v, spec, tier_params(v, tier)) if not truth_factory else np.full(spec.p, np.nan)
     classes = ["mask", "lin", "linquad"]
     H = {"1s": 1.0, "2.5s": 2.5, "5s": 5.0}
     rows, adq = [], []
-    seed = 20000 + 100 * VEH.index(vn) + sd
     t_run = time.time()
-    log, tr = LS.simulate(v, "manual", "med", seed=seed, T=400.0, skill="intermediate", defects=False,
-                          truth_params=tp, disturbance=0.03)
-    logT, trT = LS.simulate(v, "manual", "med", seed=seed + 50, T=300.0, skill="intermediate", defects=False,
-                            truth_params=tp, disturbance=0.03)
+    log, tr = TF["simulate"]("manual", "med", seed, 400.0, "intermediate", False, 0.03)
+    logT, trT = TF["simulate"]("manual", "med", seed + 50, 300.0, "intermediate", False, 0.03)
     t = np.arange(log.t_span[0] + 2, log.t_span[1] - 2, 0.02)
     lnd, rep, fn = ee_pos_fit(log, spec, tmap, t, seed, 25)
     fp = MN.fit_rows(spec, fn, rep.sample_weights(t) * fn["ok"])
@@ -272,7 +296,7 @@ def run_cell(cell):
         return out
     if cell["part"] == "p1":
         return {"rows": cell_p1(cell["vehicle"], cell["profile"], cell["skill"], int(cell["sd"]))}
-    rows, adq = cell_p23(cell["vehicle"], cell["tier"], int(cell["sd"]))
+    rows, adq = cell_p23(cell["vehicle"], cell["tier"], int(cell["sd"]), cell.get("truth_factory"))
     return {"rows": rows, "adq": adq}
 
 

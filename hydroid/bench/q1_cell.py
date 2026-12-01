@@ -166,11 +166,26 @@ def run_part(cell, out, log):
         h = [float(ht[0]), float(ht[1])]
         info["inline_tune"] = dict(h=h, **{k: tinfo[k] for k in ("budget_truth_evals", "best_cost", "edge")},
                                    wall_s=time.time() - t0)
-    info["hyper"] = list(map(float, h))
     names = [m for m in models] if cell.get("models", "all") == "all" else list(cell["models"])
+    hm = {}
+    if h == "per_model":
+        # SECONDARY variant (D0029 item 5): the recipe's two hyperparameters re-tuned with each model M-hat
+        # controlling the truth (same grid and tune seeds), instead of frozen at the M* optimum. Rows are labelled
+        # recipe "<recipe>_retune".
+        from hydroid.bench.q1 import tune
+        n = int(cell.get("grid", 10))
+        info["per_model_tune"] = {}
+        for m in names:
+            ht, tinfo = tune(v, recipe, runner, tp, C.prep_model(v, models[m]), task, tname, n)
+            hm[m] = [float(ht[0]), float(ht[1])]
+            info["per_model_tune"][m] = dict(h=hm[m], budget=tinfo["budget_truth_evals"], edge=tinfo["edge"])
+        label = recipe + "_retune"
+    else:
+        info["hyper"] = list(map(float, h))
+        label = recipe
     if recipe == "nomodel":
         names = ["nomodel"]
-    seeds = cell.get("seeds") or list(range(20))
+    seeds = cell.get("seeds") or list(range(100, 120))   # D0029: eval seeds 100-119
     path = os.path.join(out, tag + ".csv")
     done = _done(path, lambda r: (r["model"], int(r["seed"])))
     todo = [(m, s) for m in names for s in seeds if (m, s) not in done]
@@ -183,11 +198,11 @@ def run_part(cell, out, log):
         for m, s in part:
             if m not in prepped:
                 mp = None if m == "nomodel" else C.prep_model(v, models[m])
-                prepped[m] = C.recipe_setup(v, mp, task, tname, recipe, h)
+                prepped[m] = C.recipe_setup(v, mp, task, tname, recipe, hm.get(m, h))
             items.append((*prepped[m], variants[s]))
         c, b = runner(tp, items, task)
-        _append(path, [dict(family=fam, task=tname, env=task["env"], recipe=recipe, stress=stress, model=m, seed=s,
-                            cost=float(cc), nonfinite=bool(bb), h1=float(h[0]), h2=float(h[1]))
+        _append(path, [dict(family=fam, task=tname, env=task["env"], recipe=label, stress=stress, model=m, seed=s,
+                            cost=float(cc), nonfinite=bool(bb), h1=float(hm.get(m, h)[0]), h2=float(hm.get(m, h)[1]))
                        for (m, s), cc, bb in zip(part, c, b)])
         log(f"{tag}: {j + len(part)}/{len(todo)} {time.time() - t1:.0f}s")
     info.update(n_eval=len(todo), wall_s=time.time() - t0, wall_s_eval=time.time() - t1)
