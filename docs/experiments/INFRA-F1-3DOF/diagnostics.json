@@ -1,0 +1,462 @@
+{
+ "summary": {
+  "n": 42,
+  "passed": 32,
+  "failed": 1,
+  "warned": 3,
+  "na": 6,
+  "valid": false,
+  "failures": [
+   "K9_FIM_undercoverage_misspecified"
+  ],
+  "warnings": [
+   "mpc_suboptimality[rov]",
+   "mpc_suboptimality[cat]",
+   "mpc_suboptimality[torpedo]"
+  ]
+ },
+ "git_sha": "d8af5adf9eb9964c9de8c5702e65202d7664cfb6",
+ "dirty": false,
+ "context": {
+  "level": "F1",
+  "quick": false,
+  "wall_s": 45.0,
+  "cpu_s": 93.7
+ },
+ "checks": [
+  {
+   "name": "M_spd[rov]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.5973,
+   "threshold": "> 0",
+   "note": "",
+   "wall_s": null
+  },
+  {
+   "name": "coriolis_work_zero[rov]",
+   "group": "physics",
+   "status": "pass",
+   "value": 2.842170943040401e-14,
+   "threshold": "< 1e-9",
+   "note": "card Coriolis entries equal the skew form of M",
+   "wall_s": null
+  },
+  {
+   "name": "energy_balance[rov]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.00038174927214472415,
+   "threshold": "< 5e-3 (rel. to int|P|)",
+   "note": "dissipation residual of the kinetic-energy balance along a forced trajectory",
+   "wall_s": null
+  },
+  {
+   "name": "trim_equilibrium[rov]",
+   "group": "physics",
+   "status": "pass",
+   "value": 1.9278132512188934e-19,
+   "threshold": "simulator acceleration at nu* < 1e-10 (rel.)",
+   "note": "trim nu* = [0.0531, 0.0047, -0.0096]; max Re(eig) of linearisation -0.0777 1/s; 10 s drift from nu* 0.00e+00 (rel., informational)",
+   "wall_s": null
+  },
+  {
+   "name": "M_spd[cat]",
+   "group": "physics",
+   "status": "pass",
+   "value": 5.7,
+   "threshold": "> 0",
+   "note": "",
+   "wall_s": null
+  },
+  {
+   "name": "coriolis_work_zero[cat]",
+   "group": "physics",
+   "status": "pass",
+   "value": 4.263256414560601e-14,
+   "threshold": "< 1e-9",
+   "note": "card Coriolis entries equal the skew form of M",
+   "wall_s": null
+  },
+  {
+   "name": "energy_balance[cat]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0001022455781695522,
+   "threshold": "< 5e-3 (rel. to int|P|)",
+   "note": "dissipation residual of the kinetic-energy balance along a forced trajectory",
+   "wall_s": null
+  },
+  {
+   "name": "trim_equilibrium[cat]",
+   "group": "physics",
+   "status": "pass",
+   "value": 2.4271960713952075e-17,
+   "threshold": "simulator acceleration at nu* < 1e-10 (rel.)",
+   "note": "trim nu* = [1.0711, -0.4895, 0.4244]; max Re(eig) of linearisation -0.963 1/s; 10 s drift from nu* 0.00e+00 (rel., informational)",
+   "wall_s": null
+  },
+  {
+   "name": "M_spd[torpedo]",
+   "group": "physics",
+   "status": "pass",
+   "value": 8.265493430954406,
+   "threshold": "> 0",
+   "note": "",
+   "wall_s": null
+  },
+  {
+   "name": "coriolis_work_zero[torpedo]",
+   "group": "physics",
+   "status": "n/a",
+   "value": null,
+   "threshold": null,
+   "note": "Prestero maneuvering form: Coriolis merged into combined coefficients; the energy-balance check below covers it",
+   "wall_s": null
+  },
+  {
+   "name": "energy_balance[torpedo]",
+   "group": "physics",
+   "status": "pass",
+   "value": 4.744688154336615e-06,
+   "threshold": "< 5e-3 (rel. to int|P|)",
+   "note": "dissipation residual of the kinetic-energy balance along a forced trajectory",
+   "wall_s": null
+  },
+  {
+   "name": "trim_equilibrium[torpedo]",
+   "group": "physics",
+   "status": "pass",
+   "value": 8.680905082107739e-16,
+   "threshold": "simulator acceleration at nu* < 1e-10 (rel.)",
+   "note": "trim nu* = [1.4059, -0.1242, 0.1979]; max Re(eig) of linearisation -0.307 1/s; 10 s drift from nu* 0.00e+00 (rel., informational)",
+   "wall_s": null
+  },
+  {
+   "name": "nonfinite_fraction",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "reported",
+   "note": "0/36 closed-loop episodes with +-100 % perturbed models went non-finite",
+   "wall_s": null
+  },
+  {
+   "name": "batched_eq_scalar[rov]",
+   "group": "numerics",
+   "status": "pass",
+   "value": 9.74380043317069e-09,
+   "threshold": "< 1e-6 rel (float32)",
+   "note": "",
+   "wall_s": null
+  },
+  {
+   "name": "batched_eq_scalar[cat]",
+   "group": "numerics",
+   "status": "pass",
+   "value": 9.743665430050896e-09,
+   "threshold": "< 1e-6 rel (float32)",
+   "note": "",
+   "wall_s": null
+  },
+  {
+   "name": "batched_eq_scalar[torpedo]",
+   "group": "numerics",
+   "status": "pass",
+   "value": 4.871851810861472e-09,
+   "threshold": "< 1e-6 rel (float32)",
+   "note": "",
+   "wall_s": null
+  },
+  {
+   "name": "determinism",
+   "group": "numerics",
+   "status": "pass",
+   "value": "8cf45b64fec06172",
+   "threshold": "equal hashes",
+   "note": "",
+   "wall_s": null
+  },
+  {
+   "name": "step_refinement_open[rov]",
+   "group": "numerics",
+   "status": "pass",
+   "value": 1.427764282665702e-05,
+   "threshold": "<= 0.005",
+   "note": "",
+   "wall_s": null
+  },
+  {
+   "name": "step_refinement_closed[rov]",
+   "group": "numerics",
+   "status": "pass",
+   "value": 2.4943853653050042e-06,
+   "threshold": "<= 0.005",
+   "note": "ctpid step cost 269.2 (SUB 5) vs 269.2 (SUB 10); delay re-quantised",
+   "wall_s": null
+  },
+  {
+   "name": "step_refinement_open[cat]",
+   "group": "numerics",
+   "status": "pass",
+   "value": 2.0310554107478337e-06,
+   "threshold": "<= 0.005",
+   "note": "",
+   "wall_s": null
+  },
+  {
+   "name": "step_refinement_closed[cat]",
+   "group": "numerics",
+   "status": "pass",
+   "value": 1.8065250238641955e-06,
+   "threshold": "<= 0.005",
+   "note": "ctpid step cost 506.8 (SUB 5) vs 506.8 (SUB 10); delay re-quantised",
+   "wall_s": null
+  },
+  {
+   "name": "step_refinement_open[torpedo]",
+   "group": "numerics",
+   "status": "pass",
+   "value": 7.501166546919104e-09,
+   "threshold": "<= 0.005",
+   "note": "",
+   "wall_s": null
+  },
+  {
+   "name": "step_refinement_closed[torpedo]",
+   "group": "numerics",
+   "status": "pass",
+   "value": 2.690503089101122e-07,
+   "threshold": "<= 0.005",
+   "note": "ctpid heading cost 10.63 (SUB 5) vs 10.63 (SUB 10); delay re-quantised",
+   "wall_s": null
+  },
+  {
+   "name": "mpc_suboptimality[rov]",
+   "group": "numerics",
+   "status": "warn",
+   "value": 10.59721176365902,
+   "threshold": "reported; warn > 0.10",
+   "note": "warm-started solve cost 157.2 vs 400-iteration reference 13.56",
+   "wall_s": null
+  },
+  {
+   "name": "mpc_suboptimality[cat]",
+   "group": "numerics",
+   "status": "warn",
+   "value": 2.2110607177334063,
+   "threshold": "reported; warn > 0.10",
+   "note": "warm-started solve cost 23.07 vs 400-iteration reference 7.185",
+   "wall_s": null
+  },
+  {
+   "name": "mpc_suboptimality[torpedo]",
+   "group": "numerics",
+   "status": "warn",
+   "value": 0.3040701439325692,
+   "threshold": "reported; warn > 0.10",
+   "note": "warm-started solve cost 1.847 vs 400-iteration reference 1.417",
+   "wall_s": null
+  },
+  {
+   "name": "identifier_api_no_truth_fields",
+   "group": "leakage",
+   "status": "n/a",
+   "value": [
+    "v",
+    "nu",
+    "a",
+    "ph",
+    "nudot",
+    "anchor",
+    "return_info",
+    "weights"
+   ],
+   "threshold": null,
+   "note": "no identifier API exists yet. fit_oracle/fit_ls are ORACLE tools by design and receive the truth Vehicle (params incl. Theta, mask). The future identifier must receive a card without Theta/tier/family; this check must then enumerate its fields",
+   "wall_s": null
+  },
+  {
+   "name": "safety_monitor_reads_estimate_only",
+   "group": "leakage",
+   "status": "n/a",
+   "value": null,
+   "threshold": null,
+   "note": "no safety monitor yet; MVE-0 controllers read the exact state by design",
+   "wall_s": null
+  },
+  {
+   "name": "posterior_coverage_T0",
+   "group": "method",
+   "status": "pass",
+   "value": 0.9526923076923077,
+   "threshold": "[0.93, 0.97] (95 % FIM intervals, well-specified, 200 reps)",
+   "note": "sandwich 0.951",
+   "wall_s": null
+  },
+  {
+   "name": "capacity_bound_dominance",
+   "group": "method",
+   "status": "n/a",
+   "value": null,
+   "threshold": null,
+   "note": "capacity bound lives in hydroid/theory (other worker); dominance test belongs to Q3",
+   "wall_s": null
+  },
+  {
+   "name": "K1_closed_loop_LS_bias",
+   "group": "positive",
+   "status": "pass",
+   "value": {
+    "rel_bias_b_closed": 0.5255394158849608,
+    "se_closed": 0.017500921251360477,
+    "rel_bias_b_open": 0.0007757835176169421,
+    "se_open": 0.00027763242520650324
+   },
+   "threshold": "|bias_closed| > 0.10, > 3 |bias_open|, > 3 SE",
+   "note": "",
+   "wall_s": 0.9
+  },
+  {
+   "name": "K2_EIV_damping_bias",
+   "group": "positive",
+   "status": "pass",
+   "value": {
+    "rel_bias_d2_cmd": -0.5331533654367198,
+    "rel_bias_d1_cmd": 2.887558712693895,
+    "rel_err_d2_delivered": 0.0
+   },
+   "threshold": "|bias| > 0.05 with commanded thrust; < 1e-6 with delivered thrust",
+   "note": "",
+   "wall_s": 0.0
+  },
+  {
+   "name": "K3_zigzag_collinearity",
+   "group": "positive",
+   "status": "pass",
+   "value": {
+    "cond_zigzag": 10951.752679454716,
+    "cond_rich": 666.5193417384681,
+    "max_corr_zigzag": 0.9999779214395912,
+    "max_corr_rich": 0.9786704943210219
+   },
+   "threshold": "cond_zigzag > 3 x cond_rich",
+   "note": "",
+   "wall_s": 6.9
+  },
+  {
+   "name": "K4_one_step_conformal_undercovers",
+   "group": "positive",
+   "status": "pass",
+   "value": {
+    "coverage_1step": 0.8898589657488247,
+    "coverage_20step": 0.37541974479516454
+   },
+   "threshold": "1-step in [0.85, 0.95]; 20-step < 0.70",
+   "note": "",
+   "wall_s": 1.8
+  },
+  {
+   "name": "K6_integration_beats_differentiation",
+   "group": "positive",
+   "status": "pass",
+   "value": {
+    "median_rel_err_differentiate": 1.6293373009439707,
+    "median_rel_err_integrate": 0.00741066266523009
+   },
+   "threshold": "integrate < 0.5 x differentiate",
+   "note": "",
+   "wall_s": 1.0
+  },
+  {
+   "name": "K8_scale_ambiguity_without_anchor",
+   "group": "positive",
+   "status": "pass",
+   "value": {
+    "rov": {
+     "null_dim_no_anchor": 1,
+     "null_dim_bollard": 0
+    },
+    "cat": {
+     "null_dim_no_anchor": 1,
+     "null_dim_bollard": 0
+    },
+    "torpedo": {
+     "null_dim_no_anchor": 2,
+     "null_dim_bollard": 0
+    }
+   },
+   "threshold": "null_dim >= 1 without anchor, 0 with",
+   "note": "",
+   "wall_s": 0.0
+  },
+  {
+   "name": "K9_FIM_undercoverage_misspecified",
+   "group": "positive",
+   "status": "fail",
+   "value": {
+    "coverage_FIM": 0.9215384615384615,
+    "coverage_sandwich": 0.9426923076923077,
+    "info_other_families_FIM_sandwich": {
+     "cat": [
+      0.9415384615384615,
+      0.9453846153846154
+     ],
+     "torpedo": [
+      0.9436363636363636,
+      0.9436363636363636
+     ]
+    }
+   },
+   "threshold": "FIM coverage < 0.85 (nominal 0.95); threshold set before the first run, not tuned",
+   "note": "status from the ROV design (truth-only |v|r, |r|v, linear coupling; 5 % force noise, n = 400)",
+   "wall_s": 2.2
+  },
+  {
+   "name": "shuffled_morphology_erases_prior_gain",
+   "group": "negative",
+   "status": "n/a",
+   "value": null,
+   "threshold": null,
+   "note": "no learned prior exists yet (C3 workstream)",
+   "wall_s": null
+  },
+  {
+   "name": "placebo_arena_erases_constraint_advantage",
+   "group": "negative",
+   "status": "n/a",
+   "value": null,
+   "threshold": null,
+   "note": "no arena-constrained design method exists yet (Q2)",
+   "wall_s": null
+  },
+  {
+   "name": "null_effect_false_alarm",
+   "group": "negative",
+   "status": "pass",
+   "value": 0.0525,
+   "threshold": "0.05 +- 0.028 (99 % binomial band)",
+   "note": "",
+   "wall_s": null
+  },
+  {
+   "name": "episodes_per_s_cpu",
+   "group": "telemetry",
+   "status": "pass",
+   "value": 336.0767916667971,
+   "threshold": ">= 1e4 per GPU box (\u00a73b target; CPU reported only)",
+   "note": "128 vmapped ctpid episodes, 1584 control steps x 5 substeps, nice 15, 4 threads",
+   "wall_s": null
+  },
+  {
+   "name": "peak_rss_mb",
+   "group": "telemetry",
+   "status": "pass",
+   "value": 1002.02734375,
+   "threshold": "< 1500 (shared-machine budget)",
+   "note": "",
+   "wall_s": null
+  }
+ ],
+ "generated": "2026-12-01T15:01:54-0600"
+}

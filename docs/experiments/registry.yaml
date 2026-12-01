@@ -11,7 +11,7 @@ experiments:
     p_changes_plan: 0.2
     importance: 5
     depends_on: []
-    status: running
+    status: done
   - id: DIAG-0
     hypotheses: [K1, K2, K3, K4, K6, K8, K9]
     decision_it_changes: validates the backend and pipeline (positive/negative controls as automated checks, not studies)
@@ -20,7 +20,7 @@ experiments:
     p_changes_plan: 0.2
     importance: 4
     depends_on: [INFRA-F1-3DOF]
-    status: running
+    status: done
   - id: MVE-Q0
     hypotheses: []
     decision_it_changes: benchmark gate for F0/F1 (marine6_ref, PythonVehicleSimulator REMUS/Otter, analytic); blocks everything if failed
@@ -29,7 +29,7 @@ experiments:
     p_changes_plan: 0.3
     importance: 5
     depends_on: [INFRA-F1-3DOF]
-    status: running
+    status: done
   - id: MVE-Q1
     hypotheses: [P4]
     decision_it_changes: which tasks/families have readiness dynamic range; fixes task suite, weights and epsilon before any comparison
@@ -39,7 +39,7 @@ experiments:
     p_changes_plan: 0.5
     importance: 5
     depends_on: [MVE-Q0]
-    status: proposed
+    status: running
   - id: MVE-Q2
     hypotheses: [P1, H3, H11, H12]
     decision_it_changes: whether vehicle-informed adaptive design uses the headroom (>= 1.3x headroom, prototype >= 1.2x); per-decision cost (Q4)
@@ -159,3 +159,21 @@ experiments:
     importance: 4
     depends_on: [T4-DATA]
     status: running
+  - id: Q2-BUILD
+    hypotheses: [P1, H3]
+    decision_it_changes: builds primitive library, 6 baselines and the C2 prototype; exploratory info-proxy pilot and per-decision cost (Q4) before frozen Q2
+    level: F1
+    est_cost: {usd: 0, local_cpu_hours: 1}
+    p_changes_plan: 0.4
+    importance: 5
+    depends_on: [MVE-Q0]
+    status: running
+  - id: K9-TRUTH
+    hypotheses: [K9, H5]
+    decision_it_changes: whether the truth is rich enough (beyond identifier class) to expose parametric undercoverage; gates UQ/model-form claims; first F2 HydroTruth element
+    level: F2
+    est_cost: {usd: 0, local_cpu_hours: 0.5}
+    p_changes_plan: 0.4
+    importance: 4
+    depends_on: [DIAG-0]
+    status: proposed

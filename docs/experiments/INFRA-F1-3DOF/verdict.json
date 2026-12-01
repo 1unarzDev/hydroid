@@ -1,0 +1,7 @@
+{
+ "id": "INFRA-F1-3DOF",
+ "valid": true,
+ "verdict": "harness runs end to end; 41 harness tests pass (71 total); 7 bugs fixed (unanchored scale, float32 regressor, LQR sign, MPC zero gradient, delay rounding, first-order lag integration, missing nomodel)",
+ "by": "orchestrator",
+ "ts": "2026-12-01T21:40:00Z"
+}

@@ -443,6 +443,8 @@ def build_asv(family, p, seed=0, name=None):
                               (dx, h["B"], 1e-3), 0.0, float(vol[i]), role="hullvol", wet=False))
     n_thr = {"twin": 2, "azimuth": 2, "diff_bow": 2, "x4": 4}[p["actuation"]]
     model, volt, cap = _asv_propulsion(m, n_thr, p["tw"])
+    if "model" in p:          # named-vehicle overrides (known hardware)
+        model, volt, cap = p["model"], p["volt"], p.get("cap", 1.0)
     cat = CATALOG[model]
     act = p["actuation"]
     thr = []
@@ -469,8 +471,11 @@ def build_asv(family, p, seed=0, name=None):
             c45 = np.cos(np.pi / 4)
             for i, (sx, sy) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
                 y = sy * abs(outer[0]["y"])
+                xt = sx * 0.35 * L
+                if "thr_xy" in p:
+                    xt, y = sx * p["thr_xy"][0], sy * p["thr_xy"][1]
                 d = (c45, -sy * c45 * sx, 0.0)
-                thr.append(Thruster(f"X{i}", model, (sx * 0.35 * L, y, dep), d, depth=dep))
+                thr.append(Thruster(f"X{i}", model, (xt, y, dep), d, depth=dep))
             dofs = (0, 1, 5)
         elif act == "twin":
             thr = [Thruster(f"T{i}", model, (xs_, h["y"], dep), (1.0, 0.0, 0.0), depth=dep) for i, h in enumerate(outer)]

@@ -1,6 +1,6 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-01 15:05 CST, loop iteration 2 (orchestrator).
+**Last updated:** 2026-12-01 15:45 CST, loop iteration 3 (orchestrator).
 **Phase:** loop started (D0016). G0 passed with fixes; G1 foundations + MVE in progress. All tracks build in parallel (D0015); local runs: INFRA-F1-3DOF → DIAG-0 → Q0 → {Q1,Q3,Q5} → Q2.
 **Budget:** $30 additional rented compute; free workers first. Compute never limits scope (D0002). Machine RAM is tight (other study's jobs): MemAvailable > 2 GB gate per run. Envelope not set
 yet; set it with `research study set -p hydroid` at the first rented campaign (CFD pilot).
@@ -46,14 +46,16 @@ yet; set it with `research study set -p hydroid` at the first rented campaign (C
 
 ## Active work
 Workers (roster docs/agents.md; reports saved by orchestrator to experiments/<ID>/REPORT.md):
-- harness: INFRA-F1-3DOF → MVE-Q0 (benchmark gate) → DIAG-0; also verifying REMUS Nrr (-94 vs -9.40). Blocks Q1/Q2/Q5.
+- harness → MVE-Q1 (P4): equal-budget recipe tuning (oracle-tuned hyperparameters frozen; nomodel equal budget), MPC
+  convergence fix, regret table, proposes ε/tasks (orchestrator freezes frozen_tasks.json).
 - theory-c1: MVE-Q3 (moment-SDP bound, dominance test, Π-rule comparison).
-- hydrogen: GEN-V0b (truth-only perturbation layer, independent ASV lift, Nvv sign, named vehicles, P2 rerun).
-- t4-data → EST-QUAL: hydroid/est/{qualify,reparam}.py on the VehicleLog schema, synthetic-defect validation, D1/D2.
-Done: LIT-CLOSE (D0017); GEN-V0 (D0018: infra valid, P2 FAILED first pass); T4-DATA (D0018: D2 manual = primary
-T4 log; 8 qualification requirements; thrust-scale ambiguity visible; run-to-run spread ≫ CI = H5 seed).
-Next once harness reports: MVE-Q1 (fix tasks/ε → frozen_tasks.json), C2 prototype + baselines (MVE-Q2), log
-pathway (H4 generator from T4 stats, MVE-Q5), MVE-3-LOGS on D2.
+- hydrogen: GEN-V0b (truth-only perturbation layer, independent ASV lift, named vehicles, P2 rerun).
+- EST-QUAL (t4-data worker): hydroid/est/{qualify,reparam}.py; synthetic-defect validation; D1/D2.
+- design-c2: Q2-BUILD (primitives, 6 baselines, C2 prototype + recommendation mode; exploratory info-proxy pilot, Q4 cost).
+Done: LIT-CLOSE (D0017); GEN-V0 (infra ok, P2 FAILED 1st pass); T4-DATA (D0018); INFRA-F1-3DOF, MVE-Q0 PASS,
+DIAG-0 (K9 FAIL → gates UQ claims) (D0019).
+Next: freeze Q1 → MVE-Q2 formal; K9-TRUTH (F2 HydroTruth: unmodelled effects so truth ≠ identifier class);
+H4 log generator from T4 stats → MVE-Q5; MVE-3-LOGS on D2 once EST-QUAL lands.
 
 ## Blockers / owner decisions pending
 - Decided (D0011–D0013): sim + published data only (no own corpus); no LLM component; proceed to MVEs.
@@ -64,5 +66,5 @@ pathway (H4 generator from T4 stats, MVE-Q5), MVE-3-LOGS on D2.
 1. 2026-12-01: owner: sim + published data only, LLM work separate, plan MVE/exploration/formal design, reusable
    multi-fidelity backends (F0–F3) with benchmark gates, diagnostics and positive controls as sim checks,
    hypothesis-driven scheduling, Vast waves after pilots. design/mve.md written; sim_architecture §3b/3c/6/7 added.
-2. 2026-12-01 13:45 loop iter 1: git init (baseline ab6fe68); orchestration protocol in README; 4 workers launched (D0016). 14:27: session restart killed workers before any output; all 4 resumed from transcripts.
-3. 2026-12-01 15:05 loop iter 2: LIT-CLOSE, GEN-V0, T4-DATA done and recorded (D0017, D0018); GEN-V0b and EST-QUAL launched.
+2. 2026-12-01 15:05 loop iter 2: LIT-CLOSE, GEN-V0, T4-DATA done and recorded (D0017, D0018); GEN-V0b and EST-QUAL launched.
+3. 2026-12-01 15:45 loop iter 3: harness/Q0/DIAG-0 recorded (D0019; Q0 PASS, K9 FAIL); Q1 + Q2-BUILD launched.

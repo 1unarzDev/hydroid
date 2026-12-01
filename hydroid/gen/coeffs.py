@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from hydroid.gen import geom, prior, truth
+from hydroid.gen import geom, perturb, prior, truth
 from hydroid.gen.geom import G
 from hydroid.gen.grammar import CATALOG
 
@@ -105,6 +105,13 @@ def assemble(d, c):
     scales = speed_scales(d)
     if c["elems"] is not None:
         th_damp, r2 = _project_elements(c["elems"], d.rho, scales, seed=d.seed)
+        f = c.get("perturb")
+        if f is not None:      # truth perturbation layer: scale each force row's linear / quadratic columns
+            lin = [IDX[b] for b in ("u", "v", "r")]
+            quad = [IDX[b] for b in DAMP_BASES if b not in ("u", "v", "r")]
+            for k, dof in enumerate(sel):
+                th_damp[k, lin] *= f["dl"][dof]
+                th_damp[k, quad] *= f["dq"][dof]
     else:
         th_damp, r2 = np.zeros((3, K)), np.ones(3)
         for k, (bl, bq) in enumerate((("u", "u|u|"), ("v", "v|v|"), ("r", "r|r|"))):
@@ -146,10 +153,12 @@ def pack_marine6(m6):
     return np.concatenate(out)
 
 
-def vehicle_card(d):
+def vehicle_card(d, perturbed=True):
+    """Both chains assembled. ``perturbed``: apply the truth-only perturbation layer (GEN-V0b default)."""
     from hydroid.gen import filters
-    tc = truth.coefficients(d, CATALOG)
+    tb = truth.coefficients(d, CATALOG)
+    tc = perturb.apply(tb, perturb.factors(d, perturbed))
     pc = prior.coefficients(d, CATALOG)
-    card = dict(design=d, truth_raw=tc, prior_raw=pc, truth=assemble(d, tc), prior=assemble(d, pc))
+    card = dict(design=d, truth_base_raw=tb, truth_raw=tc, prior_raw=pc, truth=assemble(d, tc), prior=assemble(d, pc))
     card["filters"], card["metrics"] = filters.check(d, card)
     return card

@@ -76,7 +76,7 @@ if mode == "traj":
         designs = []
         nrej = 0
         for which in ["logdet", (0, 2), (1, 2), (2, 2)]:
-            b = optimise3(veh, Lx, Ly, T, V, which, rng, K=K, sub=6, restarts=3, maxiter=400, fb=fb)
+            b = optimise3(veh, Lx, Ly, T, V, which, rng, K=K, sub=6, restarts=4, maxiter=600, fb=fb)
             if b is None:
                 nrej += 3
                 continue

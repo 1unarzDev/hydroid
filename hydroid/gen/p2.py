@@ -17,6 +17,9 @@ import numpy as np
 from hydroid.gen import coeffs, grammar, named, shard
 
 FEATURES = ["a_u", "a_v", "a_r", "q_u", "q_v", "q_r"]
+N_DRAWS = 40
+CORE = ["A_u", "A_v", "A_w", "A_r", "Dq_u", "Dq_v", "Dq_r", "F_u_ref", "F_v_ref", "N_r_ref", "Yuv", "Nuv", "Yur_noRB",
+        "Nur", "Yuudr", "Nuudr", "Tf"]
 
 
 def features_from_vals(v, length):
@@ -51,11 +54,18 @@ def ratio_table():
     pub = named.published()
     rows, cards = [], {}
     for nm in named.NAMED:
-        card = coeffs.vehicle_card(named.design(nm))
+        d = named.design(nm)
+        card = coeffs.vehicle_card(d, perturbed=False)       # point estimate = unperturbed truth chain
         cards[nm] = card
         refs = named.REF_SPEED[nm]
         t = named.add_ref_forces(named.chain_values(card, "truth"), refs)
         p = named.add_ref_forces(named.chain_values(card, "prior"), refs)
+        # the generator's truth DISTRIBUTION for this exact geometry: perturbation draws (seed only drives them)
+        draws = []
+        for k in range(N_DRAWS):
+            d.seed = 1000 + k
+            draws.append(named.add_ref_forces(named.chain_values(coeffs.vehicle_card(d), "truth"), refs))
+        d.seed = 0
         sets = {s: named.add_ref_forces(v, refs) for s, v in pub[nm].items()}
         keys = sorted(set().union(*[set(v) for v in sets.values()]))
         for k in keys:
@@ -69,7 +79,12 @@ def ratio_table():
                 pv = v[k]
                 rt = t.get(k, np.nan) / pv if pv != 0 else np.nan
                 rp = p.get(k, np.nan) / pv if pv != 0 else np.nan
-                rows.append(dict(vehicle=nm, source=s, coef=k, published=pv, truth=t.get(k, np.nan),
+                band = np.array([dr.get(k, np.nan) for dr in draws])
+                lo5, hi95 = (np.nanpercentile(band, 5), np.nanpercentile(band, 95)) if np.isfinite(band).any() \
+                    else (np.nan, np.nan)
+                rows.append(dict(vehicle=nm, source=s, coef=k, core=k in CORE, published=pv, truth=t.get(k, np.nan),
+                                 truth_p5=lo5, truth_p95=hi95,
+                                 pub_in_truth_band=bool(min(lo5, hi95) <= pv <= max(lo5, hi95)) if np.isfinite(lo5) else False,
                                  prior=p.get(k, np.nan), ratio_truth=rt, ratio_prior=rp,
                                  truth_in_spread=bool(min(lo, hi) <= t.get(k, np.nan) <= max(lo, hi)),
                                  prior_in_spread=bool(min(lo, hi) <= p.get(k, np.nan) <= max(lo, hi)),
@@ -78,6 +93,7 @@ def ratio_table():
 
 
 def support_table(Z, cards):
+    """Published sets of each named vehicle vs the (thinned) corpus distribution of its family."""
     pub = named.published()
     rows = []
     for nm, (fam, _) in named.NAMED.items():
@@ -111,6 +127,8 @@ def chain_table(Z):
              ("Dl_u", lambda c: Z[f"{c}_Dl6"][:, 0]), ("Theta_Yuv", lambda c: Z[f"{c}_Theta"][:, 1, coeffs.IDX["uv"]]),
              ("Theta_Nur", lambda c: Z[f"{c}_Theta"][:, 2, coeffs.IDX["ur"]]),
              ("fmax0", lambda c: Z[f"{c}_fmax"][:, 0])]
+    base = {"A_u": Z["truthbase_Ma6"][:, 0, 0], "A_v": Z["truthbase_Ma6"][:, 1, 1], "A_r": Z["truthbase_Ma6"][:, 5, 5],
+            "Dq_u": Z["truthbase_Dq6"][:, 0], "Dq_v": Z["truthbase_Dq6"][:, 1], "Dq_r": Z["truthbase_Dq6"][:, 5]}
 
     def rank(x):
         r = np.empty(len(x))
@@ -127,10 +145,29 @@ def chain_table(Z):
                 continue
             lr = np.log(p[ok] / t[ok])
             rho = float(np.corrcoef(rank(t[ok]), rank(p[ok]))[0, 1])
-            rows.append(dict(family=fam, coef=name, n=int(ok.sum()), median_ratio=float(np.exp(np.median(lr))),
+            extra = {}
+            if name in base:          # same statistics against the UNPERTURBED truth (what V0 had)
+                tb = base[name][sel][ok]
+                lb = np.log(p[ok] / tb)
+                extra = dict(base_median_ratio=float(np.exp(np.median(lb))), base_sd_log_ratio=float(lb.std()))
+            rows.append(dict(family=fam, coef=name, n=int(ok.sum()), **extra, median_ratio=float(np.exp(np.median(lr))),
                              q25_ratio=float(np.exp(np.percentile(lr, 25))), q75_ratio=float(np.exp(np.percentile(lr, 75))),
                              sd_log_ratio=float(lr.std()), spearman=rho))
     return rows
+
+
+def _core_summary(rows):
+    out = {}
+    for nm in named.NAMED:
+        rr = [r for r in rows if r["vehicle"] == nm and r["core"]]
+        res = {}
+        for ch in ("truth", "prior"):
+            lr = [abs(np.log(r[f"ratio_{ch}"])) for r in rr if np.isfinite(r[f"ratio_{ch}"]) and r[f"ratio_{ch}"] > 0]
+            res[ch] = dict(n=len(rr), n_valid=len(lr), median_factor=float(np.exp(np.median(lr))) if lr else None,
+                           within_2x=int(sum(x < np.log(2) for x in lr)), in_spread=int(sum(r[f"{ch}_in_spread"] for r in rr)))
+        res["pub_in_truth_band"] = int(sum(r["pub_in_truth_band"] for r in rr))
+        out[nm] = res
+    return out
 
 
 def _imports_truth():
@@ -148,12 +185,14 @@ def _write_csv(path, rows):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--corpus", default=os.path.expanduser("~/.cache/marine-runs/2026-12/hydroid/gen_v0"))
-    ap.add_argument("--out", default=os.path.expanduser("~/hydroid/docs/experiments/GEN-V0"))
+    ap.add_argument("--corpus", default=os.path.expanduser("~/.cache/marine-runs/2026-12/hydroid/gen_v0b"))
+    ap.add_argument("--out", default=os.path.expanduser("~/hydroid/docs/experiments/GEN-V0b"))
     a = ap.parse_args(argv)
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     Z = shard.load(a.corpus)
+    keep, thin_stats = shard.thin(Z)
+    Z = {k: v[keep] for k, v in Z.items()}
     rows, cards = ratio_table()
     _write_csv(out / "results.csv", rows)
     sup = support_table(Z, cards)
@@ -198,7 +237,9 @@ def main(argv=None):
                         prior_imports_truth=_imports_truth()),
         pass_rates=pass_rates, truth_projection_r2_p5_p50=r2, named_support=sup_named,
         named_filters={nm: c["filters"] for nm, c in cards.items()},
-        corpus_size={fam: int(np.sum(Z["family"] == fam)) for fam in grammar.FAMILIES})
+        corpus_size={fam: int(np.sum(Z["family"] == fam)) for fam in grammar.FAMILIES}, thinning=thin_stats,
+        semi_planing_fraction={fam: float(np.mean(Z["semi_planing"][Z["family"] == fam])) for fam in grammar.FAMILIES},
+        p2_core_summary=_core_summary(rows))
     diag["ok"] = bool(pd_ok and nan_frac == 0 and all(det) and diag["invariants"]["unique_card_hashes"]
                       and not diag["invariants"]["prior_imports_truth"])
     (out / "diagnostics.json").write_text(json.dumps(diag, indent=1, default=float))

@@ -1,0 +1,61 @@
+MVE-Q3 proposed edits to docs/theory.md (theory-c1, 2026-12-01). Not applied; for the orchestrator.
+Numbers quoted are from results_1dof.csv / results_3dof.csv / diagnostics.json in this directory.
+
+P1. §2 "Information object": fix the parameterisation and say where theta enters.
+  Replace the definition by the ratio (identifiable) form of §3:
+      nu_dot = Theta_r phi(nu) + G_r tau + w,  w white with intensity Sigma_a  (acceleration equation error)
+      F_T = int_0^T psi(x,u)^T Sigma_a^-1 psi(x,u) dt,  psi = regressor of (G_r, Theta_r) = (tau, phi(nu)).
+  Then Phi = psi^T Sigma_a^-1 psi is a fixed polynomial in (nu, |nu|, tau) and does NOT depend on theta; theta
+  enters only through the dynamics in the Liouville equation. (With force-error and m as a parameter, Phi contains
+  nu_dot and depends on theta; still valid at fixed theta but less clean.)
+
+P2. §2 "Supports use outer sets only": the current rule ("any theta-dependent inner constraint voids it") is
+  too strong as written and is not what the code needs. Proposed wording:
+  "At a fixed theta the bound is valid if every support constraint is implied by the dynamics at that theta for
+  every admissible trajectory (an invariant outer set), e.g. |u| <= u_term(theta) from u(0)=0, or an energy level
+  set E <= E*(theta) (Coriolis does no work; dE/dt < 0 outside it). Constraints that only hold for a nominal theta
+  different from the evaluation theta, braking-feasibility sets, or chance constraints void the bound."
+  The robust bound C_bar = max_{theta in Theta0} C(theta) is NOT obtained by gridding unless a Lipschitz/monotonicity
+  argument covers the gaps; either (a) put theta in the measure's support (theta as a static state with
+  d theta/dt = 0, mu0 over Theta0), which is a valid outer relaxation, or (b) state a cell-wise bound with a proven
+  Lipschitz constant. Mark the gridded version as [approx].
+
+P3. §2 "Non-polynomial terms": impose s = |u| by quotient reduction (s^2 -> u^2, s >= 0) rather than by equality
+  localizers. Equality localizers put a kernel into every moment matrix (no strict interior) and Clarabel then
+  returned "inaccurate" on most solves; the reduction is exact on the variety. Same for (c, s) attitude:
+  c^2 -> 1 - s^2.
+
+P4. §2 new paragraph "Relaxed controls and actuator bandwidth": the occupation-measure relaxation contains
+  chattering (relaxed) controls; in a model with an ideal thrust input they are also physically admissible, so the
+  thrust-gain information is trivially F_bb = int tau^2 <= T tau_max^2 (relSD_b >= 1/sqrt(T) at q = 1, attained
+  by bang-bang chattering; reproduced by the SDP to 4e-8). This is a modelling artefact. Add actuator lag
+  (tau as a state, tau_dot = (c - tau)/t_a, c in U) to both the admissible set and the relaxation before quoting
+  gain-direction capacities; the lag adds one moment variable.
+
+P5. §2 "certified upper bound": downgrade to "numerical outer bound" until a rounding-safe certificate exists.
+  Observed: 1-DOF order 3 with Clarabel is mostly "optimal_inaccurate" (gap ~3e-5 rel, residual ~1e-6); 3-DOF
+  order 2 needs SCS (Clarabel exceeded the RAM cap) at eps 1e-7. Certification route: take the dual SOS
+  certificate, project it onto exact feasibility (rational rounding or interval arithmetic, e.g. VSDP-style
+  error bounds) and report the dual objective. Until then the code applies an explicit relative margin
+  (1e-6 for Clarabel 'optimal', 1e-4 for 'optimal_inaccurate'/SCS) and says so.
+
+P6. §2 hierarchy order: state that order d >= 2 is required to represent the information moments (degree 4) and
+  that order 2 is loose (1-DOF: relSD_gamma bound 0.91 at order 2 vs 1.72 at order 3 vs 2.7 achieved at
+  Pi1=1, kappa=0.2, Pi4=20). Order 4 in 1-DOF exceeded memory with Clarabel. For 3-DOF (15 moment variables) only
+  order 2 fits; the 3-DOF bound is therefore loose (see results_3dof.csv) and needs correlative/term sparsity
+  (TSSOS / chordal decomposition of the (position, heading) vs (velocity, thrust) blocks) before it can be
+  informative. Mark the 3-DOF capacity as [approx, loose] until then.
+
+P7. §2 nondimensional groups: Pi3 = tau_max / sigma_force is incomplete for continuous-time information.
+  With force-noise std sigma_f at sample interval dt, the nondimensional acceleration-noise intensity is
+  q = (dt / t0) / Pi3^2, and every relSD scales exactly as sqrt(q). Define Pi3_eff = Pi3 sqrt(t0 / dt). With this,
+  1-DOF relSD = g(Pi1, kappa, Pi4) / Pi3_eff exactly, and the readiness target r* is absorbed by Pi3_eff (the
+  feasibility boundary is the level set g = r* Pi3_eff). Note kappa (= u_c / U_term) is the group that enters
+  the dynamics; Pi2 = u_c / U_reach is a derived quantity (U_reach depends on Pi1).
+
+P8. hypotheses.md H1 / mve.md Q3 (for the orchestrator; I do not edit them): in 1-DOF the label is a deterministic
+  smooth function of (Pi1, kappa, Pi4, Pi3_eff), so ANY monotone predictor in the groups reaches AUC ~ 1 and the
+  "beats the Pi rule" test has no headroom there (R16 already says 1-DOF collapse is not a finding). The H1
+  comparison is only meaningful in coupled 3/6-DOF; it needs an informative (sparse, order >= 3) 3-DOF bound first.
+  Suggest splitting H1 into H1a (validity + tightness, 1-DOF and 3-DOF; testable now) and H1b (predictive gain
+  over the Pi rule in coupled multi-DOF; blocked on P6).

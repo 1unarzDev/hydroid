@@ -1,0 +1,432 @@
+{
+ "summary": {
+  "n": 49,
+  "passed": 48,
+  "failed": 1,
+  "warned": 0,
+  "na": 0,
+  "valid": false,
+  "failures": [
+   "F1_release_suite (DIAG-0)"
+  ],
+  "warnings": []
+ },
+ "git_sha": "d8af5adf9eb9964c9de8c5702e65202d7664cfb6",
+ "dirty": true,
+ "context": {
+  "release_suite": "../DIAG-0/diagnostics.json",
+  "release_suite_summary": {
+   "n": 42,
+   "passed": 32,
+   "failed": 1,
+   "warned": 3,
+   "na": 6,
+   "valid": false,
+   "failures": [
+    "K9_FIM_undercoverage_misspecified"
+   ],
+   "warnings": [
+    "mpc_suboptimality[rov]",
+    "mpc_suboptimality[cat]",
+    "mpc_suboptimality[torpedo]"
+   ]
+  }
+ },
+ "checks": [
+  {
+   "name": "traj_rms_over_excursion[marine6_planar/cat/float32]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 8.168015436638673e-07,
+   "threshold": "<= 0.01",
+   "note": "3 seeds; max of position and heading ratios"
+  },
+  {
+   "name": "planar_subspace_invariant[marine6_planar/cat/float32]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "< 1e-9",
+   "note": "reference heave/roll/pitch stayed zero"
+  },
+  {
+   "name": "traj_rms_over_excursion[marine6_planar/cat/float64]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 6.76209036022653e-10,
+   "threshold": "<= 0.01",
+   "note": "3 seeds; max of position and heading ratios"
+  },
+  {
+   "name": "planar_subspace_invariant[marine6_planar/cat/float64]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "< 1e-9",
+   "note": "reference heave/roll/pitch stayed zero"
+  },
+  {
+   "name": "traj_rms_over_excursion[marine6_planar/rov/float32]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 8.94915255900322e-07,
+   "threshold": "<= 0.01",
+   "note": "3 seeds; max of position and heading ratios"
+  },
+  {
+   "name": "planar_subspace_invariant[marine6_planar/rov/float32]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "< 1e-9",
+   "note": "reference heave/roll/pitch stayed zero"
+  },
+  {
+   "name": "traj_rms_over_excursion[marine6_planar/rov/float64]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 1.0342563202878926e-09,
+   "threshold": "<= 0.01",
+   "note": "3 seeds; max of position and heading ratios"
+  },
+  {
+   "name": "planar_subspace_invariant[marine6_planar/rov/float64]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "< 1e-9",
+   "note": "reference heave/roll/pitch stayed zero"
+  },
+  {
+   "name": "traj_rms_over_excursion[marine6_planar/torpedo/float32]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 9.034973441224701e-07,
+   "threshold": "<= 0.01",
+   "note": "3 seeds; max of position and heading ratios"
+  },
+  {
+   "name": "planar_subspace_invariant[marine6_planar/torpedo/float32]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "< 1e-9",
+   "note": "reference heave/roll/pitch stayed zero"
+  },
+  {
+   "name": "traj_rms_over_excursion[marine6_planar/torpedo/float64]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 4.465187801658985e-11,
+   "threshold": "<= 0.01",
+   "note": "3 seeds; max of position and heading ratios"
+  },
+  {
+   "name": "planar_subspace_invariant[marine6_planar/torpedo/float64]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "< 1e-9",
+   "note": "reference heave/roll/pitch stayed zero"
+  },
+  {
+   "name": "traj_rms_over_excursion[pvs/otter/float32]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 4.8704157266007866e-06,
+   "threshold": "<= 0.01",
+   "note": "3 seeds; max of position and heading ratios"
+  },
+  {
+   "name": "planar_subspace_invariant[pvs/otter/float32]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "< 1e-9",
+   "note": "reference heave/roll/pitch stayed zero"
+  },
+  {
+   "name": "pvs_integrator_error_removed[otter/float32]",
+   "group": "numerics",
+   "status": "pass",
+   "value": 4.471456637546484e-05,
+   "threshold": "< 0.001",
+   "note": "gap between Richardson reference and the dt=5e-4 Euler run"
+  },
+  {
+   "name": "traj_rms_over_excursion[pvs/otter/float64]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 4.4651104528130915e-06,
+   "threshold": "<= 0.01",
+   "note": "3 seeds; max of position and heading ratios"
+  },
+  {
+   "name": "planar_subspace_invariant[pvs/otter/float64]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "< 1e-9",
+   "note": "reference heave/roll/pitch stayed zero"
+  },
+  {
+   "name": "pvs_integrator_error_removed[otter/float64]",
+   "group": "numerics",
+   "status": "pass",
+   "value": 4.471456637546484e-05,
+   "threshold": "< 0.001",
+   "note": "gap between Richardson reference and the dt=5e-4 Euler run"
+  },
+  {
+   "name": "traj_rms_over_excursion[pvs/remus100/float32]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 9.384296031057419e-07,
+   "threshold": "<= 0.01",
+   "note": "3 seeds; max of position and heading ratios"
+  },
+  {
+   "name": "planar_subspace_invariant[pvs/remus100/float32]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "< 1e-9",
+   "note": "reference heave/roll/pitch stayed zero"
+  },
+  {
+   "name": "pvs_integrator_error_removed[remus100/float32]",
+   "group": "numerics",
+   "status": "pass",
+   "value": 2.4717794018967645e-05,
+   "threshold": "< 0.001",
+   "note": "gap between Richardson reference and the dt=5e-4 Euler run"
+  },
+  {
+   "name": "traj_rms_over_excursion[pvs/remus100/float64]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 1.1656448930163743e-08,
+   "threshold": "<= 0.01",
+   "note": "3 seeds; max of position and heading ratios"
+  },
+  {
+   "name": "planar_subspace_invariant[pvs/remus100/float64]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "< 1e-9",
+   "note": "reference heave/roll/pitch stayed zero"
+  },
+  {
+   "name": "pvs_integrator_error_removed[remus100/float64]",
+   "group": "numerics",
+   "status": "pass",
+   "value": 2.4717794018967645e-05,
+   "threshold": "< 0.001",
+   "note": "gap between Richardson reference and the dt=5e-4 Euler run"
+  },
+  {
+   "name": "analytic_surge[rov/accel/float32]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 1.0583163451813817e-06,
+   "threshold": "<= 0.001",
+   "note": "max of u RMS, x(t_end), x RMS relative errors"
+  },
+  {
+   "name": "analytic_surge_lateral_zero[rov/accel/float32]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "== 0",
+   "note": ""
+  },
+  {
+   "name": "analytic_surge[rov/brake/float32]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 3.768973017323661e-06,
+   "threshold": "<= 0.001",
+   "note": "max of u RMS, x(t_end), x RMS relative errors"
+  },
+  {
+   "name": "analytic_surge_lateral_zero[rov/brake/float32]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "== 0",
+   "note": ""
+  },
+  {
+   "name": "analytic_surge[cat/accel/float32]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 1.3763284488752217e-07,
+   "threshold": "<= 0.001",
+   "note": "max of u RMS, x(t_end), x RMS relative errors"
+  },
+  {
+   "name": "analytic_surge_lateral_zero[cat/accel/float32]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "== 0",
+   "note": ""
+  },
+  {
+   "name": "analytic_surge[cat/brake/float32]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 1.6832026990522069e-06,
+   "threshold": "<= 0.001",
+   "note": "max of u RMS, x(t_end), x RMS relative errors"
+  },
+  {
+   "name": "analytic_surge_lateral_zero[cat/brake/float32]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "== 0",
+   "note": ""
+  },
+  {
+   "name": "analytic_surge[torpedo/accel/float32]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 2.371476375785928e-07,
+   "threshold": "<= 0.001",
+   "note": "max of u RMS, x(t_end), x RMS relative errors"
+  },
+  {
+   "name": "analytic_surge_lateral_zero[torpedo/accel/float32]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "== 0",
+   "note": ""
+  },
+  {
+   "name": "analytic_surge[torpedo/brake/float32]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 3.556719821988163e-07,
+   "threshold": "<= 0.001",
+   "note": "max of u RMS, x(t_end), x RMS relative errors"
+  },
+  {
+   "name": "analytic_surge_lateral_zero[torpedo/brake/float32]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "== 0",
+   "note": ""
+  },
+  {
+   "name": "analytic_surge[rov/accel/float64]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 1.0462372400112382e-06,
+   "threshold": "<= 0.001",
+   "note": "max of u RMS, x(t_end), x RMS relative errors"
+  },
+  {
+   "name": "analytic_surge_lateral_zero[rov/accel/float64]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "== 0",
+   "note": ""
+  },
+  {
+   "name": "analytic_surge[rov/brake/float64]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 2.4362353336685727e-06,
+   "threshold": "<= 0.001",
+   "note": "max of u RMS, x(t_end), x RMS relative errors"
+  },
+  {
+   "name": "analytic_surge_lateral_zero[rov/brake/float64]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "== 0",
+   "note": ""
+  },
+  {
+   "name": "analytic_surge[cat/accel/float64]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 7.306384338754614e-09,
+   "threshold": "<= 0.001",
+   "note": "max of u RMS, x(t_end), x RMS relative errors"
+  },
+  {
+   "name": "analytic_surge_lateral_zero[cat/accel/float64]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "== 0",
+   "note": ""
+  },
+  {
+   "name": "analytic_surge[cat/brake/float64]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 5.839212175269836e-10,
+   "threshold": "<= 0.001",
+   "note": "max of u RMS, x(t_end), x RMS relative errors"
+  },
+  {
+   "name": "analytic_surge_lateral_zero[cat/brake/float64]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "== 0",
+   "note": ""
+  },
+  {
+   "name": "analytic_surge[torpedo/accel/float64]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 3.5117308978397585e-13,
+   "threshold": "<= 0.001",
+   "note": "max of u RMS, x(t_end), x RMS relative errors"
+  },
+  {
+   "name": "analytic_surge_lateral_zero[torpedo/accel/float64]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "== 0",
+   "note": ""
+  },
+  {
+   "name": "analytic_surge[torpedo/brake/float64]",
+   "group": "benchmark",
+   "status": "pass",
+   "value": 1.6027286615211385e-13,
+   "threshold": "<= 0.001",
+   "note": "max of u RMS, x(t_end), x RMS relative errors"
+  },
+  {
+   "name": "analytic_surge_lateral_zero[torpedo/brake/float64]",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "== 0",
+   "note": ""
+  },
+  {
+   "name": "F1_release_suite (DIAG-0)",
+   "group": "release",
+   "status": "fail",
+   "value": [
+    "K9_FIM_undercoverage_misspecified"
+   ],
+   "threshold": "no failures",
+   "note": "physics/numerics/controls of the same backend version"
+  }
+ ],
+ "generated": "2026-12-01T15:04:54-0600"
+}

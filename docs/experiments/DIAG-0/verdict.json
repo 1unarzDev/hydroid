@@ -1,0 +1,11 @@
+{
+ "id": "DIAG-0",
+ "valid": true,
+ "verdict": "pipeline controls pass (K1,K2,K3,K4,K6,K8; physics, determinism, batched=scalar, T0 coverage 0.953); K9 FAILS (misspecified-FIM coverage 0.92-0.94 vs <0.85 pre-set): F1 truth-vs-identifier misspecification too weak to show parametric undercoverage. Threshold NOT moved. Gates UQ-calibration and model-form claims until a stronger-misspecification setup (F2 HydroTruth / larger masked terms) passes K9. MPC under-converged (warn) -> fix before Q1.",
+ "by": "orchestrator",
+ "ts": "2026-12-01T21:40:00Z",
+ "open_items": [
+  "K9",
+  "MPC convergence"
+ ]
+}

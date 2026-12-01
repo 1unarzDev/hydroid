@@ -1,49 +1,49 @@
 family,recipe,task,env,cost,nonfinite,sat_frac,wall_s,note
-rov,ctpid,station,in,24.037086486816406,False,0.0,0.59,
-rov,ctpid,step,in,258.3180236816406,False,0.188,0.47,
-rov,ctpid,eight,in,59.58277130126953,False,0.0,0.45,
-rov,ctpid,line_fast,ex,7364.61181640625,False,1.0,0.0,
-rov,lqr,station,in,1.335259199142456,False,0.723,0.94,
-rov,lqr,step,in,134.57086181640625,False,0.748,0.53,
-rov,lqr,eight,in,2.12870192527771,False,0.902,0.65,
-rov,lqr,line_fast,ex,7913.224609375,False,1.0,0.02,
-rov,mpc,station,in,4.202790260314941,False,0.0,2.89,
-rov,mpc,step,in,74.0447998046875,False,0.0,2.18,
-rov,mpc,eight,in,4.655785083770752,False,0.0,6.18,
-rov,mpc,line_fast,ex,7776.3017578125,False,0.0,1.36,
-rov,nomodel,station,in,0.0015894131502136588,False,0.0,1.43,"grid_best=(6.0, 2.0)"
-rov,nomodel,step,in,119.97733306884766,False,0.144,1.3,"grid_best=(1.5, 8.0)"
-rov,nomodel,eight,in,0.004914331715553999,False,0.0,2.02,"grid_best=(6.0, 2.0)"
-rov,nomodel,line_fast,ex,7880.607421875,False,0.998,0.91,"grid_best=(1.5, 6.0)"
-cat,ctpid,station,in,10.897261619567871,False,0.0,0.45,
-cat,ctpid,step,in,491.6119689941406,False,0.14,0.44,
-cat,ctpid,eight,in,67.7158203125,False,0.0,0.46,
-cat,ctpid,line_fast,ex,1085.427734375,False,0.495,0.01,
-cat,lqr,station,in,3.6131439208984375,False,0.963,0.51,
-cat,lqr,step,in,41.46903991699219,False,0.916,0.57,
-cat,lqr,eight,in,4.065857887268066,False,0.949,0.51,
-cat,lqr,line_fast,ex,7.097015380859375,False,0.985,0.01,
-cat,mpc,station,in,0.21862943470478058,False,0.0,2.76,
-cat,mpc,step,in,0.4805794954299927,False,0.0,2.34,
-cat,mpc,eight,in,0.16908104717731476,False,0.0,6.69,
-cat,mpc,line_fast,ex,0.4762396514415741,False,0.0,1.39,
-cat,nomodel,station,in,0.012937624007463455,False,0.0,1.28,"grid_best=(4.5, 1.0)"
-cat,nomodel,step,in,35.37173843383789,False,0.712,1.23,"grid_best=(4.5, 2.0)"
-cat,nomodel,eight,in,0.021082358434796333,False,0.0,2.14,"grid_best=(6.0, 0.5)"
-cat,nomodel,line_fast,ex,1.0229036808013916,False,0.0,0.84,"grid_best=(6.0, 1.0)"
-torpedo,ctpid,heading,in,10.580292701721191,False,0.196,0.52,
-torpedo,ctpid,speed,in,4.636521339416504,False,0.0,0.52,
-torpedo,ctpid,line,in,67.04664611816406,False,0.02,0.57,
-torpedo,ctpid,line_fast,ex,719.5262451171875,False,0.027,0.53,
-torpedo,lqr,heading,in,6.9309587478637695,False,0.275,0.49,
-torpedo,lqr,speed,in,0.15220235288143158,False,0.0,0.56,
-torpedo,lqr,line,in,18.07183837890625,False,0.364,0.48,
-torpedo,lqr,line_fast,ex,37.419700622558594,False,0.08,0.48,
-torpedo,mpc,heading,in,2.6813652515411377,False,0.0,2.42,
-torpedo,mpc,speed,in,0.04942866787314415,False,0.0,2.33,
-torpedo,mpc,line,in,73.63763427734375,False,0.0,2.45,
-torpedo,mpc,line_fast,ex,36.96210861206055,False,0.0,2.61,
-torpedo,nomodel,heading,in,8.834418296813965,False,0.133,1.27,"grid_best=(1.5, 8.0)"
-torpedo,nomodel,speed,in,0.2163551300764084,False,0.0,1.19,"grid_best=(6.0, 8.0)"
-torpedo,nomodel,line,in,16.810514450073242,False,0.412,1.19,"grid_best=(6.0, 8.0)"
-torpedo,nomodel,line_fast,ex,36.987735748291016,False,0.043,1.37,"grid_best=(0.75, 8.0)"
+rov,ctpid,station,in,24.135454177856445,False,0.0,0.79,
+rov,ctpid,step,in,269.15985107421875,False,0.192,0.64,
+rov,ctpid,eight,in,60.45458221435547,False,0.0,0.76,
+rov,ctpid,line_fast,ex,7954.4775390625,False,1.0,0.02,
+rov,lqr,station,in,1.4258630275726318,False,0.797,1.01,
+rov,lqr,step,in,158.06214904785156,False,0.84,0.66,
+rov,lqr,eight,in,1.86152982711792,False,0.929,1.06,
+rov,lqr,line_fast,ex,7919.3486328125,False,1.0,0.02,
+rov,mpc,station,in,1.6206765174865723,False,0.0,3.65,
+rov,mpc,step,in,63.57840347290039,False,0.0,2.86,
+rov,mpc,eight,in,1.4476981163024902,False,0.0,7.91,
+rov,mpc,line_fast,ex,7781.07177734375,False,0.0,1.5,
+rov,nomodel,station,in,0.0023498828522861004,False,0.0,2.09,"grid_best=(6.0, 1.5)"
+rov,nomodel,step,in,120.45481872558594,False,0.148,2.06,"grid_best=(1.5, 8.0)"
+rov,nomodel,eight,in,0.006834657862782478,False,0.0,4.03,"grid_best=(6.0, 1.5)"
+rov,nomodel,line_fast,ex,7890.3369140625,False,0.998,1.58,"grid_best=(1.5, 6.0)"
+cat,ctpid,station,in,10.926483154296875,False,0.0,0.75,
+cat,ctpid,step,in,506.79010009765625,False,0.14,0.74,
+cat,ctpid,eight,in,67.96841430664062,False,0.0,0.74,
+cat,ctpid,line_fast,ex,1014.2330322265625,False,0.477,0.01,
+cat,lqr,station,in,3.8920059204101562,False,0.925,0.72,
+cat,lqr,step,in,50.436676025390625,False,0.9,0.69,
+cat,lqr,eight,in,3.861361503601074,False,0.917,0.86,
+cat,lqr,line_fast,ex,7.5501227378845215,False,0.98,0.03,
+cat,mpc,station,in,0.03912622109055519,False,0.0,3.45,
+cat,mpc,step,in,0.24556952714920044,False,0.0,2.89,
+cat,mpc,eight,in,0.035322241485118866,False,0.0,11.25,
+cat,mpc,line_fast,ex,0.1148383766412735,False,0.0,1.44,
+cat,nomodel,station,in,0.013167564757168293,False,0.0,2.19,"grid_best=(4.5, 1.0)"
+cat,nomodel,step,in,39.115867614746094,False,0.712,1.8,"grid_best=(4.5, 2.0)"
+cat,nomodel,eight,in,0.021361852064728737,False,0.0,3.57,"grid_best=(6.0, 0.5)"
+cat,nomodel,line_fast,ex,2.1006782054901123,False,0.048,1.64,"grid_best=(6.0, 1.0)"
+torpedo,ctpid,heading,in,10.633781433105469,False,0.192,0.95,
+torpedo,ctpid,speed,in,4.639599323272705,False,0.0,0.71,
+torpedo,ctpid,line,in,67.0968017578125,False,0.02,0.66,
+torpedo,ctpid,line_fast,ex,719.79248046875,False,0.027,0.61,
+torpedo,lqr,heading,in,6.991367340087891,False,0.275,0.67,
+torpedo,lqr,speed,in,0.15864281356334686,False,0.0,0.69,
+torpedo,lqr,line,in,18.179330825805664,False,0.376,0.76,
+torpedo,lqr,line_fast,ex,37.47323989868164,False,0.083,0.65,
+torpedo,mpc,heading,in,3.206749677658081,False,0.0,3.56,
+torpedo,mpc,speed,in,0.014661350287497044,False,0.0,3.58,
+torpedo,mpc,line,in,73.23345947265625,False,0.0,4.25,
+torpedo,mpc,line_fast,ex,36.63562774658203,False,0.0,4.62,
+torpedo,nomodel,heading,in,8.868436813354492,False,0.142,1.92,"grid_best=(1.5, 8.0)"
+torpedo,nomodel,speed,in,0.21899965405464172,False,0.0,1.86,"grid_best=(6.0, 8.0)"
+torpedo,nomodel,line,in,16.873769760131836,False,0.416,2.0,"grid_best=(6.0, 8.0)"
+torpedo,nomodel,line_fast,ex,37.04981231689453,False,0.047,2.07,"grid_best=(0.75, 8.0)"

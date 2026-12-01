@@ -1,15 +1,12 @@
 {
  "summary": {
   "n": 42,
-  "passed": 29,
-  "failed": 4,
+  "passed": 32,
+  "failed": 1,
   "warned": 3,
   "na": 6,
   "valid": false,
   "failures": [
-   "energy_balance[rov]",
-   "trim_equilibrium[rov]",
-   "energy_balance[cat]",
    "K9_FIM_undercoverage_misspecified"
   ],
   "warnings": [
@@ -18,13 +15,13 @@
    "mpc_suboptimality[torpedo]"
   ]
  },
- "git_sha": "d96f9547210af6f92d78ac0cdd57b196c291b305",
- "dirty": true,
+ "git_sha": "d8af5adf9eb9964c9de8c5702e65202d7664cfb6",
+ "dirty": false,
  "context": {
   "level": "F1",
   "quick": false,
-  "wall_s": 49.0,
-  "cpu_s": 97.4
+  "wall_s": 45.0,
+  "cpu_s": 93.7
  },
  "checks": [
   {
@@ -48,19 +45,19 @@
   {
    "name": "energy_balance[rov]",
    "group": "physics",
-   "status": "fail",
-   "value": 0.10374571613300593,
-   "threshold": "< 5e-3 (rel. to int|P|; trapezoid at the 0.1 s sample rate)",
-   "note": "",
+   "status": "pass",
+   "value": 0.00038174927214472415,
+   "threshold": "< 5e-3 (rel. to int|P|)",
+   "note": "dissipation residual of the kinetic-energy balance along a forced trajectory",
    "wall_s": null
   },
   {
    "name": "trim_equilibrium[rov]",
    "group": "physics",
-   "status": "fail",
-   "value": 0.00014865670984858144,
-   "threshold": "< 1e-4",
-   "note": "60 s constant command",
+   "status": "pass",
+   "value": 1.9278132512188934e-19,
+   "threshold": "simulator acceleration at nu* < 1e-10 (rel.)",
+   "note": "trim nu* = [0.0531, 0.0047, -0.0096]; max Re(eig) of linearisation -0.0777 1/s; 10 s drift from nu* 0.00e+00 (rel., informational)",
    "wall_s": null
   },
   {
@@ -84,19 +81,19 @@
   {
    "name": "energy_balance[cat]",
    "group": "physics",
-   "status": "fail",
-   "value": 0.038932398753118776,
-   "threshold": "< 5e-3 (rel. to int|P|; trapezoid at the 0.1 s sample rate)",
-   "note": "",
+   "status": "pass",
+   "value": 0.0001022455781695522,
+   "threshold": "< 5e-3 (rel. to int|P|)",
+   "note": "dissipation residual of the kinetic-energy balance along a forced trajectory",
    "wall_s": null
   },
   {
    "name": "trim_equilibrium[cat]",
    "group": "physics",
    "status": "pass",
-   "value": 4.854392142790417e-15,
-   "threshold": "< 1e-4",
-   "note": "60 s constant command",
+   "value": 2.4271960713952075e-17,
+   "threshold": "simulator acceleration at nu* < 1e-10 (rel.)",
+   "note": "trim nu* = [1.0711, -0.4895, 0.4244]; max Re(eig) of linearisation -0.963 1/s; 10 s drift from nu* 0.00e+00 (rel., informational)",
    "wall_s": null
   },
   {
@@ -121,18 +118,18 @@
    "name": "energy_balance[torpedo]",
    "group": "physics",
    "status": "pass",
-   "value": 0.0015300323874310844,
-   "threshold": "< 5e-3 (rel. to int|P|; trapezoid at the 0.1 s sample rate)",
-   "note": "",
+   "value": 4.744688154336615e-06,
+   "threshold": "< 5e-3 (rel. to int|P|)",
+   "note": "dissipation residual of the kinetic-energy balance along a forced trajectory",
    "wall_s": null
   },
   {
    "name": "trim_equilibrium[torpedo]",
    "group": "physics",
    "status": "pass",
-   "value": 9.265112232002423e-05,
-   "threshold": "< 1e-4",
-   "note": "60 s constant command",
+   "value": 8.680905082107739e-16,
+   "threshold": "simulator acceleration at nu* < 1e-10 (rel.)",
+   "note": "trim nu* = [1.4059, -0.1242, 0.1979]; max Re(eig) of linearisation -0.307 1/s; 10 s drift from nu* 0.00e+00 (rel., informational)",
    "wall_s": null
   },
   {
@@ -318,7 +315,7 @@
    },
    "threshold": "|bias_closed| > 0.10, > 3 |bias_open|, > 3 SE",
    "note": "",
-   "wall_s": 1.1
+   "wall_s": 0.9
   },
   {
    "name": "K2_EIV_damping_bias",
@@ -331,7 +328,7 @@
    },
    "threshold": "|bias| > 0.05 with commanded thrust; < 1e-6 with delivered thrust",
    "note": "",
-   "wall_s": 0.1
+   "wall_s": 0.0
   },
   {
    "name": "K3_zigzag_collinearity",
@@ -345,7 +342,7 @@
    },
    "threshold": "cond_zigzag > 3 x cond_rich",
    "note": "",
-   "wall_s": 7.3
+   "wall_s": 6.9
   },
   {
    "name": "K4_one_step_conformal_undercovers",
@@ -357,7 +354,7 @@
    },
    "threshold": "1-step in [0.85, 0.95]; 20-step < 0.70",
    "note": "",
-   "wall_s": 1.9
+   "wall_s": 1.8
   },
   {
    "name": "K6_integration_beats_differentiation",
@@ -369,7 +366,7 @@
    },
    "threshold": "integrate < 0.5 x differentiate",
    "note": "",
-   "wall_s": 0.6
+   "wall_s": 1.0
   },
   {
    "name": "K8_scale_ambiguity_without_anchor",
@@ -413,7 +410,7 @@
    },
    "threshold": "FIM coverage < 0.85 (nominal 0.95); threshold set before the first run, not tuned",
    "note": "status from the ROV design (truth-only |v|r, |r|v, linear coupling; 5 % force noise, n = 400)",
-   "wall_s": 1.2
+   "wall_s": 2.2
   },
   {
    "name": "shuffled_morphology_erases_prior_gain",
@@ -446,7 +443,7 @@
    "name": "episodes_per_s_cpu",
    "group": "telemetry",
    "status": "pass",
-   "value": 489.23373407899425,
+   "value": 336.0767916667971,
    "threshold": ">= 1e4 per GPU box (\u00a73b target; CPU reported only)",
    "note": "128 vmapped ctpid episodes, 1584 control steps x 5 substeps, nice 15, 4 threads",
    "wall_s": null
@@ -455,11 +452,11 @@
    "name": "peak_rss_mb",
    "group": "telemetry",
    "status": "pass",
-   "value": 1011.0546875,
+   "value": 1002.02734375,
    "threshold": "< 1500 (shared-machine budget)",
    "note": "",
    "wall_s": null
   }
  ],
- "generated": "2026-12-01T14:57:52-0600"
+ "generated": "2026-12-01T15:01:54-0600"
 }

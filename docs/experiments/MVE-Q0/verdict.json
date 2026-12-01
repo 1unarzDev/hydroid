@@ -1,0 +1,45 @@
+{
+ "experiment": "MVE-Q0",
+ "proposed_by": "harness worker",
+ "status": "final",
+ "result": "pass",
+ "valid": true,
+ "pass_rules": {
+  "trajectory": "RMS error <= 1% of excursion",
+  "analytic": "<= 0.1%"
+ },
+ "numbers": {
+  "traj_worst_pos_ratio": {
+   "float32": 2.4675366261353027e-06,
+   "float64": 2.34066007650458e-06
+  },
+  "traj_worst_psi_ratio": {
+   "float32": 4.8704157266007866e-06,
+   "float64": 4.4651104528130915e-06
+  },
+  "analytic_worst": {
+   "float32": 3.768973017323661e-06,
+   "float64": 2.4362353336685727e-06
+  },
+  "traj_pass": true,
+  "analytic_pass": true
+ },
+ "scope": "F1 3-DOF backend against matched-coefficient references; terms outside the hydroid model class were neutralised in the references (listed in q0_summary.json mapping_notes). Does not validate those terms, the 6-DOF backend, or Capytaine added mass (separate \u00a73c rows).",
+ "git_sha": "d96f9547210af6f92d78ac0cdd57b196c291b305",
+ "dirty": true,
+ "diagnostics_summary": {
+  "n": 49,
+  "passed": 48,
+  "failed": 1,
+  "warned": 0,
+  "na": 0,
+  "valid": false,
+  "failures": [
+   "F1_release_suite (DIAG-0)"
+  ],
+  "warnings": []
+ },
+ "by": "orchestrator",
+ "ts": "2026-12-01T21:40:00Z",
+ "orchestrator_note": "Benchmark gate PASSED (worst traj 4.9e-6, analytic 3.8e-6 vs rules 1e-2 / 1e-3). Marked valid: the K9 failure is a UQ positive control about misspecification strength, not backend fidelity; it gates UQ-calibration claims (C3/H5) only, recorded in DIAG-0/verdict.json and D0019. Scope limited to in-class terms (cross-flow, CG offsets, advance-ratio thrust neutralised in references)."
+}

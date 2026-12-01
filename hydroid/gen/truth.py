@@ -7,8 +7,9 @@ References used here (and NOT in prior.py, except where flagged):
       - Strip theory on the ACTUAL Myring profile (torpedo sway/heave/yaw/pitch), with the exact 2-D added mass of a
         circle with two radial fins, rho*pi*(s^2 - r^2 + r^4/s^2) (Bryson 1954; Blevins 1979 table 14-2).
       - Lewis (1929) two-parameter conformal sections, infinite-frequency limit (ASV sway/heave strips).
-      - Axial added mass of torpedo/ASV hulls: Lamb k1 of the equal-volume prolate spheroid [flag: prior.py also
-        rests on spheroid theory for this one coefficient, via a different volume (envelope) and Blevins' table].
+      - Axial added mass: torpedo by an axisymmetric ring-source panel method on the actual profile (Hess & Smith
+        1967 style; GEN-V0b, replaces the spheroid formula shared in spirit with the prior); ASV hulls: Lamb k1 of
+        the equal-volume double-body spheroid (prior uses Soding's regression).
   * Damping
       - Hoerner (1965) "Fluid-Dynamic Drag" component build-up: blunt/cross cylinders, plates and blocks, finite-
         length factor, tandem shielding (raster over the frontal plane), with a low-Re correction (1 + 8/sqrt(Re)).
@@ -19,7 +20,9 @@ References used here (and NOT in prior.py, except where flagged):
         body-interference factor 1 + r/s_tip (Pitts, Nielsen & Kaattari 1957, linearised).
       - ASV resistance: ITTC-57 friction x Holtrop & Mennen (1982/84) form factor and wave resistance R_W (low-Fn
         formula), catamaran viscous interference 1 + beta k (Insel & Molland 1992 trend); 2-D cross-flow Cd(B/2T)
-        (own coarse digitisation of Hoerner's curve); linear manoeuvring derivatives Inoue et al. (1981).
+        (own coarse digitisation of Hoerner's curve); hull lift by slender-body theory with stern vortex shedding
+        (Newman 1977), replacing Inoue (1981) in GEN-V0b because Inoue and the prior's Clarke regression share the
+        Jones low-aspect-ratio core term. Holtrop R_W now includes the Fn >= 0.55 branch.
         Holtrop's R_W is extrapolated beyond its fitted range (slender demihulls, Fn > 0.45): plausible, not validated.
   * Thrust: open-water bollard Kt (T = Kt rho n^2 D^4), rpm ~ V^0.6, thrust deduction from parts in the jet,
     surface ventilation loss, health (failure/derate).
@@ -320,8 +323,7 @@ def _torpedo(d, mp, catalog):
             a33[on] += 0.5 * extra
         roll[on] += rho * (2 / np.pi) * st ** 4 / 4                      # per fin, Blevins cruciform / 4
     dx = np.abs(np.gradient(x))
-    A11 = ellipsoid_added_mass(L / 2, np.sqrt(V / (4 / 3 * np.pi * L / 2)), np.sqrt(V / (4 / 3 * np.pi * L / 2)),
-                               rho)[0]
+    A11 = axisym_added_mass(x, r, rho, n_panels=80)                 # ring-source panel method on the actual Myring profile
     Ma = np.zeros((6, 6))
     Ma[0, 0] = A11
     Ma[1, 1] = np.sum(a22 * dx)
@@ -406,8 +408,10 @@ def holtrop_form_factor(L, B, T, V, Cp):
         (L ** 3 / V) ** 0.36486 * (1 - Cp) ** -0.604247
 
 
-def holtrop_rw(U, L, B, T, V, Cp, Cwp, rho):
-    """Holtrop & Mennen (1984) low-Fn wave resistance (no bulb, no transom)."""
+def holtrop_rw(U, L, B, T, V, Cp, Cwp, rho, CM=0.9):
+    """Holtrop & Mennen (1984) wave resistance (no bulb, no transom): R_Wa for Fn <= 0.4, R_Wb for Fn >= 0.55 and
+    Holtrop's linear interpolation in between. Extrapolated beyond the fitted hull range for slender demihulls."""
+    U = np.atleast_1d(np.asarray(U, float))
     Fn = np.maximum(U / np.sqrt(G * L), 0.05)
     BL = B / L
     c7 = BL if 0.11 < BL < 0.25 else (0.229577 * BL ** (1 / 3) if BL <= 0.11 else 0.5 - 0.0625 * L / B)
@@ -420,8 +424,59 @@ def holtrop_rw(U, L, B, T, V, Cp, Cwp, rho):
     c16 = 8.07981 * Cp - 13.8673 * Cp ** 2 + 6.984388 * Cp ** 3 if Cp < 0.8 else 1.73014 - 0.7067 * Cp
     m1 = 0.0140407 * L / T - 1.75254 * V ** (1 / 3) / L - 4.79323 * B / L - c16
     c15 = -1.69385
-    m4 = c15 * 0.4 * np.exp(-0.034 * Fn ** -3.29)
-    return c1 * V * rho * G * np.exp(m1 * Fn ** -0.9 + m4 * np.cos(lam * Fn ** -2))
+    c17 = 6919.3 * CM ** -1.3346 * (V / L ** 3) ** 2.00977 * max(L / B - 2, 0.5) ** 1.40692
+    m3 = -7.2035 * BL ** 0.326869 * (T / B) ** 0.605375
+    m4 = lambda f: c15 * 0.4 * np.exp(-0.034 * f ** -3.29)
+    Rwa = lambda f: c1 * V * rho * G * np.exp(m1 * f ** -0.9 + m4(f) * np.cos(lam * f ** -2))
+    Rwb = lambda f: c17 * V * rho * G * np.exp(m3 * f ** -0.9 + m4(f) * np.cos(lam * f ** -2))
+    out = np.where(Fn <= 0.4, Rwa(Fn), np.where(Fn >= 0.55, Rwb(Fn),
+                                                Rwa(0.4) + (20 * Fn - 8) * (Rwb(0.55) - Rwa(0.4)) / 3))
+    return out
+
+
+def axisym_added_mass(x, r, rho, n_panels=60, n_theta=48):
+    """Axial added mass of a body of revolution by a ring-source panel method (Hess & Smith 1967 style, constant
+    strength per band, bands split into n_theta flat sub-elements; the self element uses the analytic rectangle
+    potential 2a asinh(b/a) + 2b asinh(a/b) and the sheet jump sigma/2). x: stations (+ forward), r: radii.
+    Independent of Lamb's ellipsoid formulas (validated against them for spheroids in tests)."""
+    # resample by arc length
+    s = np.r_[0, np.cumsum(np.hypot(np.diff(x), np.diff(r)))]
+    sn = np.linspace(0, s[-1], n_panels + 1)
+    xn, rn = np.interp(sn, s, x), np.interp(sn, s, r)
+    xc, rc = 0.5 * (xn[1:] + xn[:-1]), 0.5 * (rn[1:] + rn[:-1])
+    dxp, drp = np.diff(xn), np.diff(rn)
+    w = np.hypot(dxp, drp)
+    keep = rc > 1e-6
+    xc, rc, dxp, drp, w = xc[keep], rc[keep], dxp[keep], drp[keep], w[keep]
+    N = len(xc)
+    # outward normal in the meridian plane (x, r): tangent (dx, dr) -> normal (dr, -dx)/w, sign so n_r >= 0 mid-body
+    nx, nr = drp / w, -dxp / w
+    if np.sum(nr * rc) < 0:
+        nx, nr = -nx, -nr
+    th = (np.arange(n_theta) + 0.5) * 2 * np.pi / n_theta
+    # sub-element centres of every band
+    Px = np.repeat(xc, n_theta)
+    Py = np.outer(rc, np.cos(th)).ravel()
+    Pz = np.outer(rc, np.sin(th)).ravel()
+    dA = np.repeat(w * 2 * np.pi * rc / n_theta, n_theta)
+    # control points: theta = th[0] sub-element of each band
+    Cx, Cy, Cz = xc, rc * np.cos(th[0]), rc * np.sin(th[0])
+    Nx, Ny, Nz = nx, nr * np.cos(th[0]), nr * np.sin(th[0])
+    Rx = Cx[:, None] - Px[None, :]
+    Ry = Cy[:, None] - Py[None, :]
+    Rz = Cz[:, None] - Pz[None, :]
+    R = np.sqrt(Rx ** 2 + Ry ** 2 + Rz ** 2)
+    self_idx = np.arange(N) * n_theta
+    R[np.arange(N), self_idx] = np.inf
+    vn = (Rx * Nx[:, None] + Ry * Ny[:, None] + Rz * Nz[:, None]) / (4 * np.pi * R ** 3) * dA[None, :]
+    ph = -dA[None, :] / (4 * np.pi * R)
+    An = vn.reshape(N, N, n_theta).sum(2) + 0.5 * np.eye(N)
+    a_, b_ = w, 2 * np.pi * rc / n_theta
+    self_phi = -(2 * a_ * np.arcsinh(b_ / a_) + 2 * b_ * np.arcsinh(a_ / b_)) / (4 * np.pi) / 2
+    Ap = ph.reshape(N, N, n_theta).sum(2) + np.diag(self_phi)
+    sigma = np.linalg.solve(An, nx)            # body moving with unit speed along +x
+    phi = Ap @ sigma
+    return float(-rho * np.sum(phi * nx * w * 2 * np.pi * rc))
 
 
 def _asv(d, mp, catalog):
@@ -473,7 +528,7 @@ def _asv(d, mp, catalog):
         k1 = holtrop_form_factor(L, B, T, V, Cp) - 1
         beta = 1.0 if abs(h["y"]) < 1e-9 else float(np.clip(1 + 0.25 / max(2 * abs(h["y"]) / L, 0.1), 1.0, 1.6))
         Rf = 0.5 * rho * Us ** 2 * Sw * _ittc(Us * L / NU) * (1 + beta * k1)
-        Rw = holtrop_rw(Us, L, B, T, V, Cp, Cwp, rho)
+        Rw = holtrop_rw(Us, L, B, T, V, Cp, Cwp, rho, CM=sigma)
         Rh = Rf + Rw
         Rx += Rh
         op = Us <= (1.0 if len(hulls) > 1 else 0.7) * np.sqrt(G * Lmax)     # fit over the operating range only
@@ -486,15 +541,19 @@ def _asv(d, mp, catalog):
             lin = _fit_lin_quad(vs, _form_force(vs, wi, rho) - 0.5 * rho * wi * vs ** 2)[0]
             elems.append((np.array([xi - cg[0], yh, 0.0]), np.array([0.0, wi, 0.0]), np.array([0.0, lin, 0.0])))
         elems.append((np.array([0.0, yh, 0.0]), np.array([d2h / (0.5 * rho), 0.0, 0.0]), np.array([d1h, 0.0, 0.0])))
-        # Inoue (1981) linear derivatives, total hull force; Munk / added-mass Coriolis is subtracted here because
-        # the assembly adds it from Ma (so totals equal Inoue's).
-        k = 2 * T / L
-        Yv_, Yr_, Nv_, Nr_ = -(np.pi * k / 2 + 1.4 * CB * B / L), np.pi * k / 4, -k, -(0.54 * k - k * k)
-        q = 0.5 * rho
-        lift[(1, "uv")] += q * L * T * Yv_
-        lift[(1, "ur")] += q * L ** 2 * T * Yr_ + A11
-        lift[(2, "uv")] += q * L ** 2 * T * Nv_ + (loc[1, 1] - A11)
-        lift[(2, "ur")] += q * L ** 3 * T * Nr_ + loc[1, 5]
+        # Hull lift: slender-body theory with vortex shedding at the aft separation station (Newman 1977, Marine
+        # Hydrodynamics ch. 7): Y = -U a22(x_s) (v + x_s r), N = x_s Y. a22 from this chain's Lewis sections; x_s is
+        # the most aft station whose half-breadth is >= 60% of the maximum (assumed separation criterion). This is
+        # independent of the prior's regression (Clarke 1983, whose core is the Jones low-AR term pi T^2).
+        bmax = b.max()
+        aft = np.where((xs < 0) & (b >= 0.6 * bmax))[0]
+        js = aft[0] if len(aft) else int(np.argmax(b))
+        a22s = a22[js]
+        x_s = xs[js] - cg[0]
+        lift[(1, "uv")] += -a22s
+        lift[(1, "ur")] += -a22s * x_s
+        lift[(2, "uv")] += -a22s * x_s
+        lift[(2, "ur")] += -a22s * x_s ** 2
     Ma = 0.5 * (Ma + Ma.T)
     # hydrostatics
     V = mp["V"]

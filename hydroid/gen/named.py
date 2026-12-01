@@ -51,8 +51,33 @@ def otter_params():
                 fault="none", health=1.0, fault_idx_u=0.0)
 
 
+def cybership2_params():
+    # Skjetne, Smogeli & Fossen (2004): 1:70 supply-ship model, L = 1.255 m, B = 0.29 m, m = 23.8 kg; two main
+    # propellers + rudders and a bow tunnel thruster (rudders not modelled: diff_bow layout). Draft and hull
+    # exponents assumed (CB = 0.65 -> T from displacement).
+    V = 23.8 / 1000.0
+    p_, q_ = 3.0, 6.5
+    CB = p_ / (p_ + 1) * q_ / (q_ + 1)
+    T = V / (CB * 1.255 * 0.29)
+    return dict(hulls=[dict(L=1.255, B=0.29, T=T, p=p_, q=q_, y=0.0)], freeboard_k=0.8, super_h=0.1,
+                struct_frac=0.4, inhull_frac=0.7, batt_frac=0.25, payload_y=0.0, actuation="diff_bow", voltage=12.0,
+                tw=0.1, rho=1000.0, fault="none", health=1.0, fault_idx_u=0.0)
+
+
+def roboboat_cat_params():
+    # Owner's RoboBoat catamaran ("blastoise"): demihull STL extents 1.287 x 0.234 m (waterline length assumed 1.1 m),
+    # hull centrelines y = +-0.3302 (URDF), draft 0.13 m and mass 30.7 kg (platform-boat DATA.md), water 997.8 kg/m^3;
+    # hull exponents set so CB = 0.46 matches the displacement. X layout T200 at (+-0.266, +-0.343) m, 45 deg mounts
+    # (DATA.md order (x, y) assumed; planar.py assumed the transpose). 16 V.
+    hulls = [dict(L=1.1, B=0.234, T=0.13, p=2.2, q=2.0, y=s * 0.3302) for s in (1, -1)]
+    return dict(hulls=hulls, kind="catamaran", freeboard_k=1.2, super_h=0.15, struct_frac=0.4, batt_frac=0.25,
+                inhull_frac=0.3, payload_y=0.0, actuation="x4", voltage=16.0, tw=0.6, rho=997.8, model="T200",
+                volt=16.0, thr_xy=(0.266, 0.343), fault="none", health=1.0, fault_idx_u=0.0)
+
+
 NAMED = {"bluerov2_heavy": ("rov", bluerov2_heavy_params), "remus100": ("torpedo", remus100_params),
-         "otter": ("multi", otter_params)}
+         "otter": ("multi", otter_params), "cybership2": ("mono", cybership2_params),
+         "roboboat_cat": ("multi", roboboat_cat_params)}
 
 
 def design(name):
@@ -109,12 +134,21 @@ def published():
                  A_q=MA[4, 4], A_r=MA[5, 5], Dl_u=24.4 * G / (6 * 0.5144), Dl_v=M[1, 1] / 1.0, Dl_r=Nr / 1.0,
                  Dq_v=0.5 * rho * T * cd * L, Dq_r=10 * Nr + 0.5 * rho * T * cd * L ** 4 / 32,
                  Tf=0.5 * 24.4 * G, Tr=0.5 * 13.6 * G)
+    # CyberShip II, Skjetne, Smogeli & Fossen (2004) Table (as widely reproduced) [verify against the paper].
+    # Force-form Theta keys: Y = Y_|v|r |v| r + ..., stored with their published signs.
+    cs2 = dict(m=23.8, Izz=1.76, A_u=2.0, A_v=10.0, A_r=1.0, A_vr=0.0, Dl_u=0.7225, Dq_u=1.3274, Dc_u=5.8664,
+               Dl_v=0.8612, Dq_v=36.2823, Dl_r=1.9, Dq_r=0.75, Th_Y_rr=-3.45, Th_Y_vr=-0.845, Th_Y_rv=-0.805,
+               Th_N_vr=0.08, Th_N_rv=0.13)
+    # Owner catamaran: identified on the real boat (fit_cal.json; 4 sessions, cluster-robust sd 1-2 %).
+    cat = dict(m=30.68, Izz=5.7037 - 1.2067, A_v=15.087, A_r=1.2067, Dl_v=15.050, Dq_v=42.498, Dl_r=9.980,
+               Dq_r=19.534, Tf=51.754, Tr=40.419)
     return {"bluerov2_heavy": {"vonbenzon2022": vb, "wu2018": wu}, "remus100": {"prestero2001": remus},
-            "otter": {"fossen_pvs": otter}}
+            "otter": {"fossen_pvs": otter}, "cybership2": {"skjetne2004": cs2}, "roboboat_cat": {"fit_cal": cat}}
 
 
 DOF = ["u", "v", "w", "p", "q", "r"]
-REF_SPEED = {"bluerov2_heavy": (0.5, 0.3, 0.5), "remus100": (1.5, 0.3, 0.3), "otter": (2.0, 0.3, 0.3)}
+REF_SPEED = {"bluerov2_heavy": (0.5, 0.3, 0.5), "remus100": (1.5, 0.3, 0.3), "otter": (2.0, 0.3, 0.3),
+             "cybership2": (0.5, 0.2, 0.3), "roboboat_cat": (1.0, 0.3, 0.5)}
 
 
 def add_ref_forces(vals, refs):
@@ -122,7 +156,9 @@ def add_ref_forces(vals, refs):
     u, v, r = refs
     out = dict(vals)
     for key, n, s in (("F_u_ref", "u", u), ("F_v_ref", "v", v), ("N_r_ref", "r", r)):
-        out[key] = vals.get(f"Dl_{n}", 0.0) * s + vals.get(f"Dq_{n}", 0.0) * s * s
+        if f"Dl_{n}" not in vals and f"Dq_{n}" not in vals:
+            continue
+        out[key] = vals.get(f"Dl_{n}", 0.0) * s + vals.get(f"Dq_{n}", 0.0) * s * s + vals.get(f"Dc_{n}", 0.0) * s ** 3
     return out
 
 
@@ -141,7 +177,9 @@ def chain_values(card, chain):
     out["A_vr"] = float(m6["Ma"][1, 5])
     m = out["m"]
     out.update(Yuv=th[1, IDX["uv"]], Nuv=th[2, IDX["uv"]], Yur_noRB=th[1, IDX["ur"]] + m, Nur=th[2, IDX["ur"]],
-               Xvr_noRB=th[0, IDX["vr"]] - m, Xrr=th[0, IDX["rr"]], Yrr=th[1, IDX["r|r|"]], Nvv=th[2, IDX["v|v|"]])
+               Xvr_noRB=th[0, IDX["vr"]] - m, Xrr=th[0, IDX["rr"]], Yrr=th[1, IDX["r|r|"]], Nvv=th[2, IDX["v|v|"]],
+               Th_Y_rr=th[1, IDX["r|r|"]], Th_Y_vr=th[1, IDX["|v|r"]], Th_Y_rv=th[1, IDX["|r|v"]],
+               Th_N_vr=th[2, IDX["|v|r"]], Th_N_rv=th[2, IDX["|r|v"]])
     if pl.get("Gd") is not None:
         out["Yuudr"], out["Nuudr"] = float(pl["Gd"][1]), float(pl["Gd"][2])
     hor = [i for i, t in enumerate(card["design"].thrusters) if abs(t.dir[2]) < 0.5]

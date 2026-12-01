@@ -4,7 +4,8 @@
   passive     Dl, Dq >= 0 and planar damping+lift power nu . Theta_damp phi(nu) <= 0 on samples, both chains
   stability   submerged: CB above CG by >= 2 mm; surface: GM_T >= 1 cm and GM_L > 0
   trim        ROV foam fits (<= 0.6 frame height); torpedo static pitch trim < 10 deg; ASV heel < 5 deg, mass closes
-  speed       truth top surge speed in [0.15, 4] m/s; ASV >= 0.2 m/s and Fn <= 0.7 (mono) / 1.0 (slender multihull)
+  speed       truth top surge speed in [0.15, 4] m/s; ASV >= 0.2 m/s (Fn above 0.7 mono / 1.0 multi is tagged
+              semi_planing: coefficients outside the displacement-hull validity of the chains, kept)
   timeconst   truth surge and yaw time constants in [0.05, 120] s
   control     rank of the healthy allocation over the intended DOFs (azimuth: best of sampled steer angles;
               stern-fin torpedo: prop + rudder at 1 m/s)
@@ -82,7 +83,9 @@ def check(d, card):
         Us, R = tr["extra"]["U_fit"], tr["extra"]["Rx"]
         U = float(np.interp(fx, R, Us)) if fx < R[-1] else np.inf
         cap = tr["extra"]["Fn_cap"]
-        out["speed"] = bool(0.2 <= U <= cap)  # Fn <= 0.7: displacement / semi-displacement
+        # GEN-V0b: the Fn cap rejected two real vehicles (Otter, owner catamaran), so it is a regime TAG, not a filter
+        met["semi_planing"] = bool(not U <= cap)
+        out["speed"] = bool(U >= 0.2)
     else:
         out["speed"] = bool(0.15 <= U <= 4.0)
     met["U_max"], met["Fx_max"] = float(U), fx

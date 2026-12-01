@@ -1,0 +1,15 @@
+{
+ "experiment": "DIAG-0",
+ "git_sha": "d8af5adf9eb9964c9de8c5702e65202d7664cfb6",
+ "dirty": true,
+ "truth_tier": "T0 (hydroid planar cards, in-class and card truth)",
+ "vehicle_set_hash": "cards rov/cat/torpedo at git sha (dirty)",
+ "seeds": "fixed in code (see diagnostics.py / tests)",
+ "command": "python -m hydroid.diagnostics --level F1 --out docs/experiments/DIAG-0",
+ "cost": {
+  "wall_s": 45.0,
+  "cpu_s": 93.7,
+  "usd": 0.0
+ },
+ "cost_usd": 0.0
+}

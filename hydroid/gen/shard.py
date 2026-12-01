@@ -24,8 +24,8 @@ import numpy as np
 from hydroid.gen import coeffs, filters, grammar, prior
 from hydroid.gen.geom import design_to_json
 
-SCHEMA = "hydroid.gen/v0"
-FIDELITY = "L0L1"
+SCHEMA = "hydroid.gen/v0b"
+FIDELITY = "L0L1+P"
 SEED_STRIDE = 100_000
 NMAX = 10
 LAYOUTS = sorted({*grammar.ROV_LAYOUTS, "stern", "hover", "twin", "azimuth", "diff_bow", "x4"})
@@ -42,6 +42,12 @@ def _rows(card):
     for k in ("U_max", "tau_u", "tau_r", "rank"):
         r[k] = float(met[k])
     r["stab"] = float(met.get("BG", met.get("GMT", np.nan)))
+    r["semi_planing"] = bool(met.get("semi_planing", False))
+    f = card["truth_raw"]["perturb"]
+    r["perturb"] = np.r_[f["ma"], f["dl"], f["dq"], f["lift"], f["gd"], f["z_vehicle"]]
+    r["truthbase_Ma6"] = card["truth_base_raw"]["Ma"]
+    r["truthbase_Dq6"] = np.asarray(card["truth_base_raw"]["Dq"])
+    r["truthbase_Dl6"] = np.asarray(card["truth_base_raw"]["Dl"])
     for ch in ("truth", "prior"):
         m6, pl = card[ch]["marine6"], card[ch]["planar"]
         r[f"{ch}_M3"] = pl["M"]
@@ -138,6 +144,44 @@ def write_shard(out, family, k, n, force=False, log=print):
     return meta
 
 
+def descriptors(Z):
+    """Standardised log-descriptors for near-duplicate thinning (geometry scale, normalised coefficients, actuation)."""
+    m = Z["truth_Mrb6"][:, 0, 0]
+    Izz = Z["truth_Mrb6"][:, 5, 5]
+    L = Z["length"]
+    cols = [np.log(m), np.log(L), np.log(Z["truth_Ma6"][:, 0, 0] / m), np.log(Z["truth_Ma6"][:, 1, 1] / m),
+            np.log(Z["truth_Ma6"][:, 5, 5] / Izz), np.log(Z["truth_Dq6"][:, 0] * L / m + 1e-9),
+            np.log(Z["truth_Dq6"][:, 1] * L / m + 1e-9), np.log(Z["truth_Dq6"][:, 5] / Izz + 1e-9),
+            np.log(np.nanmax(Z["truth_fmax"], 1) / (m * 9.81) + 1e-9)]
+    X = np.stack(cols, 1)
+    med = np.median(X, 0)
+    iqr = np.subtract(*np.percentile(X, [75, 25], 0)) + 1e-9
+    X = (X - med) / iqr
+    lay = np.eye(len(LAYOUTS))[Z["layout"]] * 3.0          # different layouts are never duplicates
+    return np.hstack([X, lay, Z["n_thr"][:, None] * 3.0])
+
+
+def thin(Z, frac=0.1):
+    """Greedy near-duplicate thinning per family: drop a vehicle whose descriptor distance to an already kept one is
+    below ``frac`` x the family's median nearest-neighbour distance. Returns a boolean keep mask."""
+    keep = np.ones(len(Z["seed"]), bool)
+    stats = {}
+    for fam in np.unique(Z["family"]):
+        idx = np.where(Z["family"] == fam)[0]
+        X = descriptors({k: v[idx] for k, v in Z.items()})
+        D = np.sqrt(((X[:, None] - X[None]) ** 2).sum(-1))
+        np.fill_diagonal(D, np.inf)
+        tau = frac * np.median(D.min(1))
+        kept = []
+        for i in range(len(idx)):
+            if kept and D[i, kept].min() < tau:
+                keep[idx[i]] = False
+            else:
+                kept.append(i)
+        stats[str(fam)] = dict(n=len(idx), kept=len(kept), tau=float(tau), median_nn=float(np.median(D.min(1))))
+    return keep, stats
+
+
 def write_manifest(out):
     out = pathlib.Path(out)
     shards = sorted(out.glob("*/shard_*.json"))
@@ -168,8 +212,8 @@ def _worker(args):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=os.path.expanduser("~/.cache/marine-runs/2026-12/hydroid/gen_v0"))
-    ap.add_argument("--per-family", type=int, default=200)
+    ap.add_argument("--out", default=os.path.expanduser("~/.cache/marine-runs/2026-12/hydroid/gen_v0b"))
+    ap.add_argument("--per-family", type=int, default=100)
     ap.add_argument("--shard", type=int, default=50)
     ap.add_argument("--families", default=",".join(grammar.FAMILIES))
     ap.add_argument("--procs", type=int, default=4)
@@ -182,6 +226,10 @@ def main(argv=None):
     else:
         metas = [_worker(j) for j in jobs]
     man = write_manifest(a.out)
+    Z = load(a.out)
+    keep, stats = thin(Z)
+    pathlib.Path(a.out, "thin.json").write_text(json.dumps(dict(
+        keep=[[str(f), int(s_)] for f, s_, k in zip(Z["family"], Z["seed"], keep) if k], stats=stats), indent=1))
     print(json.dumps(dict(shards=len(man["shards"]), attempts=sum(m["attempts"] for m in metas)), indent=1))
 
 

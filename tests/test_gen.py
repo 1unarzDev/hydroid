@@ -170,5 +170,52 @@ def test_named_vehicles_build():
     for nm in named.NAMED:
         card = coeffs.vehicle_card(named.design(nm))
         assert card["filters"]["pd"] and card["filters"]["passive"] and card["filters"]["control"]
+    assert set(named.NAMED) >= {"bluerov2_heavy", "remus100", "otter", "cybership2", "roboboat_cat"}
     m = coeffs.vehicle_card(named.design("remus100"))["truth_raw"]["m"]
     assert abs(m - 30.5) / 30.5 < 0.05
+
+
+# ---------------------------------------------------------------- GEN-V0b additions
+def test_axisym_panel_matches_lamb():
+    for a, b in ((1.0, 1.0), (3.0, 1.0), (0.665, 0.0955)):
+        s = np.linspace(0, np.pi, 401)
+        A = truth.axisym_added_mass(a * np.cos(s), b * np.sin(s), 1000.0, n_panels=80)
+        assert abs(A / truth.ellipsoid_added_mass(a, b, b, 1000.0)[0] - 1) < 0.03
+
+
+def test_perturbation_truth_only_and_deterministic():
+    from hydroid.gen import perturb
+    d = grammar.generate("rov", 4)
+    c0, c1 = coeffs.vehicle_card(d, perturbed=False), coeffs.vehicle_card(d, perturbed=True)
+    np.testing.assert_array_equal(c0["prior"]["planar"]["Theta"], c1["prior"]["planar"]["Theta"])
+    np.testing.assert_array_equal(c0["prior_raw"]["Ma"], c1["prior_raw"]["Ma"])
+    assert not np.allclose(c0["truth_raw"]["Dq"], c1["truth_raw"]["Dq"])
+    f1, f2 = perturb.factors(d), perturb.factors(d)
+    np.testing.assert_array_equal(f1["dq"], f2["dq"])
+    M = c1["truth_raw"]["Ma"]
+    np.testing.assert_allclose(M, M.T, atol=1e-12)
+    assert np.linalg.eigvalsh(M + geom.mrb6(c1["truth_raw"]["m"], c1["truth_raw"]["I"])).min() > 0
+
+
+def test_perturbation_widens_truth_spread():
+    from hydroid.gen import perturb
+    logs = [np.log(perturb.factors(grammar.generate("rov", s))["dq"][0]) for s in range(200)]
+    assert 0.4 < np.std(logs) < 0.65
+
+
+def test_asv_hull_lift_independent_of_prior_core():
+    r = []
+    for s in range(15):
+        c = coeffs.vehicle_card(grammar.generate("mono", s), perturbed=False)
+        r.append(c["prior_raw"]["lift"][(1, "uv")] / c["truth_raw"]["lift"][(1, "uv")])
+    assert np.std(np.log(r)) > 0.05
+
+
+def test_thinning_keeps_distinct_and_drops_copies():
+    from hydroid.gen import shard
+    cards = [coeffs.vehicle_card(grammar.generate("rov", s)) for s in range(6)]
+    rows = [shard._rows(c) for c in cards] + [shard._rows(cards[0])]
+    Z = {k: np.stack([np.asarray(r[k]) for r in rows]) for k in rows[0]}
+    Z["family"] = np.full(len(rows), "rov")
+    keep, _ = shard.thin(Z)
+    assert keep[:6].all() and not keep[6]

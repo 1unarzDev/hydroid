@@ -316,7 +316,7 @@ def random_admissible3(rng, veh, Lx, Ly, T, V, B, K=150, sub=1):
 # --------------------------------------------------------------------------------------------------------------- #
 # Direct optimisation (JAX + SLSQP); verification by Sim3 on a finer grid
 # --------------------------------------------------------------------------------------------------------------- #
-def make_optimizer3(veh, Lx, Ly, T, V, K, sub=2, margin=2e-3):
+def make_optimizer3(veh, Lx, Ly, T, V, K, sub=2, margin=5e-3):
     import jax
     jax.config.update("jax_enable_x64", True)
     import jax.numpy as jnp
@@ -395,7 +395,7 @@ def optimise3(veh, Lx, Ly, T, V, which, rng, K=30, sub=2, restarts=4, inits=(), 
     lo, hi = veh["lo"], veh["hi"]
     cands = [np.asarray(z, float) for z in inits]
     while len(cands) < restarts:
-        Tq = random_controls3(rng, 1, K, lo, hi)[0] * 0.5
+        Tq = random_controls3(rng, 1, K, lo, hi)[0] * 0.05     # near-hover start: SLSQP begins feasible
         cands.append(np.concatenate([Tq.ravel(), [rng.uniform(0.3, 0.7), rng.uniform(0.3, 0.7), rng.uniform(-3, 3)]]))
     sim = Sim3(veh, Lx, Ly, V)
     best, nfail = None, 0

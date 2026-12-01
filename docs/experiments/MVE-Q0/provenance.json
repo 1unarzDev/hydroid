@@ -37,5 +37,6 @@
  "hold": 0.1,
  "jax": "0.12.1",
  "numpy": "2.5.5",
- "command": "/home/lunarz/hydroid/hydroid/bench/q0.py docs/experiments/MVE-Q0"
+ "command": "/home/lunarz/hydroid/hydroid/bench/q0.py docs/experiments/MVE-Q0",
+ "cost_usd": 0.0
 }
