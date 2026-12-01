@@ -1,0 +1,125 @@
+# experiments/registry.yaml: hypothesis-driven schedule (design/experiment_design.md §8)
+# priority = p_changes_plan * importance / cost  (recomputed each iteration)
+# status: proposed | ready | running | done | invalid | killed
+# level: F0..F3 (sim_architecture §3b); nothing runs at a level whose benchmark gate (§3c) has not passed.
+experiments:
+  - id: INFRA-F1-3DOF
+    hypotheses: []
+    decision_it_changes: enables the MVE; harness drafted (hydroid/{planar,fit,tasks,control}.py), untested
+    level: F1
+    est_cost: {usd: 0, local_cpu_hours: 0.5}
+    p_changes_plan: 0.2
+    importance: 5
+    depends_on: []
+    status: ready
+  - id: DIAG-0
+    hypotheses: [K1, K2, K3, K4, K6, K8, K9]
+    decision_it_changes: validates the backend and pipeline (positive/negative controls as automated checks, not studies)
+    level: F1
+    est_cost: {usd: 0, local_cpu_hours: 0.5}
+    p_changes_plan: 0.2
+    importance: 4
+    depends_on: [INFRA-F1-3DOF]
+    status: proposed
+  - id: MVE-Q0
+    hypotheses: []
+    decision_it_changes: benchmark gate for F0/F1 (marine6_ref, PythonVehicleSimulator REMUS/Otter, analytic); blocks everything if failed
+    level: F1
+    est_cost: {usd: 0, local_cpu_hours: 0.5}
+    p_changes_plan: 0.3
+    importance: 5
+    depends_on: [INFRA-F1-3DOF]
+    status: proposed
+  - id: MVE-Q1
+    hypotheses: [P4]
+    decision_it_changes: which tasks/families have readiness dynamic range; fixes task suite, weights and epsilon before any comparison
+    level: F1
+    cells: "3 families x tasks x {ctpid,lqr,mpc,nomodel}; oracle-data, +-25/50/100%, prior proxy"
+    est_cost: {usd: 0, local_cpu_hours: 1, local_gpu_hours: 0.5}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: [MVE-Q0]
+    status: proposed
+  - id: MVE-Q2
+    hypotheses: [P1, H3, H11, H12]
+    decision_it_changes: whether vehicle-informed adaptive design uses the headroom (>= 1.3x headroom, prototype >= 1.2x); per-decision cost (Q4)
+    level: F1
+    cells: "3 families x 2 arenas; bounded primitive library; practitioner/multisine/RH D-opt/dictionary/oracle/vehicle-informed; same H_R"
+    est_cost: {usd: 0, local_cpu_hours: 2}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: [MVE-Q1]
+    status: proposed
+  - id: MVE-Q3
+    hypotheses: [H1, H2]
+    decision_it_changes: whether the finite-horizon outer-support bound is valid (dominance) and beats the Pi rule
+    level: F0
+    cells: "1-DOF and 3-DOF surge/yaw, degree 2/4 moments; dominance vs 1e4 random + optimised trajectories"
+    est_cost: {usd: 0, local_cpu_hours: 1}
+    p_changes_plan: 0.4
+    importance: 5
+    depends_on: [MVE-Q0]
+    status: proposed
+  - id: LIT-CLOSE
+    hypotheses: []
+    decision_it_changes: R7 prior art (occupation-measure / moment OED) and open searches; may move C1 novelty framing
+    level: none
+    est_cost: {usd: 0}
+    p_changes_plan: 0.3
+    importance: 4
+    depends_on: []
+    status: proposed
+  - id: MVE-3-LOGS
+    hypotheses: [H4, H5]
+    decision_it_changes: log pathway on published BlueROV2 data (T4-data); qualification design
+    level: T4
+    est_cost: {usd: 0, local_cpu_hours: 1}
+    p_changes_plan: 0.3
+    importance: 3
+    depends_on: [MVE-Q1]
+    status: proposed
+  - id: MVE-2-PRIOR
+    hypotheses: [H7]
+    decision_it_changes: whether WS-learn is funded before G3; learned-prior gain vs C1 deficit
+    level: F1
+    est_cost: {usd: 0, local_gpu_hours: 1}
+    p_changes_plan: 0.4
+    importance: 4
+    depends_on: [MVE-Q3]
+    status: proposed
+  - id: FID-SCREEN
+    hypotheses: []
+    decision_it_changes: which effects each fidelity level must capture (effect-importance screen at F2)
+    level: F2
+    est_cost: {usd: 0, local_cpu_hours: 3}
+    p_changes_plan: 0.3
+    importance: 4
+    depends_on: [MVE-Q2]
+    status: proposed
+  - id: CFD-PILOT
+    hypotheses: [P2, H11]
+    decision_it_changes: passes the CFD validation gate (SUBOFF GCI, BlueROV2, transition sensitivity); cost per run and per set incl. failures; sizes the costed request
+    level: F3
+    est_cost: {usd: 2, local_cpu_hours: 4}
+    p_changes_plan: 0.4
+    importance: 3
+    depends_on: [FID-SCREEN]
+    status: proposed
+  - id: MVE-Q5
+    hypotheses: [H4, H15]
+    decision_it_changes: manual/log pathway through the shared core (driver model, mission-profile logs, mining + completion)
+    level: F1
+    est_cost: {usd: 0, local_cpu_hours: 1}
+    p_changes_plan: 0.4
+    importance: 5
+    depends_on: [MVE-Q0]
+    status: proposed
+  - id: BUILD-PARALLEL
+    hypotheses: []
+    decision_it_changes: "starts all tracks now (plan.md §4): core/est, design, manual/log, theory, HydroGen v0, F1 6-DOF/F2/Stonefish, learn, rechar, ROS skeleton"
+    level: none
+    est_cost: {usd: 0}
+    p_changes_plan: 0.1
+    importance: 5
+    depends_on: []
+    status: ready

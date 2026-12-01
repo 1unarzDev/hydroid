@@ -1,0 +1,155 @@
+"""Identifier-class models: oracle-data fit (unlimited noise-free truth data) and controlled perturbations.
+
+The identifier class is (M_A free: diagonal, plus the sway-yaw off-diagonal for fin vehicles; masked Theta; actuator
+gains). The rigid-body mass matrix M_RB is known (weighed): it is the scale anchor (theory §3; without it the
+equation-error system is homogeneous and only ratios are identifiable).
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from . import planar as P
+
+
+def _thr_force_columns(v, a):
+    """Per-sample actuator regressors for thr vehicles: tau = sum_i B_i * s_i * (kf_i [a>=0] + kr_i [a<0])."""
+    B = v.params["B"]
+    shape = a * np.abs(a)                        # (N, n)
+    pos = (a >= 0).astype(float)
+    cols = []
+    for i in range(v.n_act):
+        cols.append(B[:, i][None, :] * (shape[:, i] * pos[:, i])[:, None])        # kf_i
+        cols.append(B[:, i][None, :] * (shape[:, i] * (1 - pos[:, i]))[:, None])  # kr_i
+    return np.stack(cols, axis=-1)               # (N, 3, 2n)
+
+
+def truth_samples(v, n=20000, seed=0):
+    rng = np.random.default_rng(seed)
+    U = v.speeds["deploy"] * 1.3
+    nu = np.stack([rng.uniform(-0.5 * U, U, n), rng.uniform(-0.5 * U, 0.5 * U, n),
+                   rng.uniform(-1.0, 1.0, n) * (1.5 if v.kind == "thr" else 0.5)], 1)
+    a = rng.uniform(v.cmd_lo, v.cmd_hi, size=(n, v.n_act))
+    p = v.params
+    ph = np.asarray(P.phi(nu))
+    tau = _tau_np(v, nu, a)
+    rhs = ph @ p["Theta"].T + tau
+    nudot = np.linalg.solve(p["M"], rhs.T).T
+    return nu, a, ph, nudot
+
+
+def _tau_np(v, nu, a):
+    p = v.params
+    if v.kind == "thr":
+        k = np.where(a >= 0, p["kf"], p["kr"])
+        return (k * a * np.abs(a)) @ p["B"].T
+    prop = a[:, 0] * np.abs(a[:, 0]) * np.where(a[:, 0] >= 0, p["kf"][0], p["kr"][0])
+    u = nu[:, 0]
+    out = np.zeros((len(nu), 3))
+    out[:, 0] = prop
+    out += p["Gd"][None, :] * (u * np.abs(u) * a[:, 1])[:, None]
+    return out
+
+
+def fit_oracle(v, n=20000, seed=0):
+    """Least squares of the identifier class on unlimited noise-free data. Returns a params dict."""
+    nu, a, ph, nudot = truth_samples(v, n, seed)
+    N = len(nu)
+    mask = v.mask
+    rows, rhs = [], []
+    # unknown vector layout
+    names = []
+    for d in range(3):
+        names.append(("MA", d, d))
+    if v.kind == "fin":
+        names.append(("MA", 1, 2))
+    for d in range(3):
+        for k in range(P.K):
+            if mask[d, k]:
+                names.append(("TH", d, k))
+    if v.kind == "thr":
+        for i in range(v.n_act):
+            names += [("KF", i, 0), ("KR", i, 0)]
+        act_cols = _thr_force_columns(v, a)
+    else:
+        names += [("KF", 0, 0), ("KR", 0, 0), ("GD", 1, 0), ("GD", 2, 0)]
+    A = np.zeros((N, 3, len(names)))
+    for j, nm in enumerate(names):
+        if nm[0] == "MA":
+            _, r, c = nm
+            A[:, r, j] += nudot[:, c]
+            if r != c:
+                A[:, c, j] += nudot[:, r]
+        elif nm[0] == "TH":
+            _, d, k = nm
+            A[:, d, j] = -ph[:, k]
+        elif nm[0] in ("KF", "KR") and v.kind == "thr":
+            i = nm[1]
+            A[:, :, j] = -act_cols[:, :, 2 * i + (0 if nm[0] == "KF" else 1)]
+        elif nm[0] == "KF":
+            A[:, 0, j] = -(a[:, 0] * np.abs(a[:, 0]) * (a[:, 0] >= 0))
+        elif nm[0] == "KR":
+            A[:, 0, j] = -(a[:, 0] * np.abs(a[:, 0]) * (a[:, 0] < 0))
+        elif nm[0] == "GD":
+            d = nm[1]
+            A[:, d, j] = -(nu[:, 0] * np.abs(nu[:, 0]) * a[:, 1])
+    b = -(nudot @ v.mrb.T)
+    sol, *_ = np.linalg.lstsq(A.reshape(N * 3, -1), b.reshape(-1), rcond=None)
+    return _assemble(v, names, sol), names
+
+
+def _assemble(v, names, sol):
+    p = {k: np.array(val, dtype=float, copy=True) for k, val in v.params.items()}
+    MA = np.zeros((3, 3))
+    Th = np.zeros((3, P.K))
+    for nm, s in zip(names, sol):
+        if nm[0] == "MA":
+            MA[nm[1], nm[2]] = s
+            MA[nm[2], nm[1]] = s
+        elif nm[0] == "TH":
+            Th[nm[1], nm[2]] = s
+        elif nm[0] == "KF":
+            p["kf"][nm[1]] = s
+        elif nm[0] == "KR":
+            p["kr"][nm[1]] = s
+        elif nm[0] == "GD":
+            p["Gd"][nm[1]] = s
+    p["M"] = v.mrb + MA
+    p["Theta"] = Th
+    return p
+
+
+def coriolis_consistent(v, p):
+    """For thr vehicles re-derive the Coriolis/Munk Theta entries from the (diagonal) M."""
+    if v.kind != "thr":
+        return p
+    m11, m22 = p["M"][0, 0], p["M"][1, 1]
+    p["Theta"][0, P.IDX["vr"]] = m22
+    p["Theta"][1, P.IDX["ur"]] = -m11
+    p["Theta"][2, P.IDX["uv"]] = -(m22 - m11)
+    return p
+
+
+def perturb(v, p0, level, rng):
+    """Multiply every free physical scalar by (1+level)^s, s ~ U(-1, 1): added mass, free damping/lift entries,
+    actuator gains, lags. Coriolis entries of thr vehicles stay consistent with the perturbed M."""
+    p = {k: np.array(val, dtype=float, copy=True) for k, val in p0.items()}
+    f = lambda: (1.0 + level) ** rng.uniform(-1, 1)
+    MA = p["M"] - v.mrb
+    for i in range(3):
+        MA[i, i] *= f()
+    if v.kind == "fin":
+        s = f()
+        MA[1, 2] *= s
+        MA[2, 1] *= s
+    p["M"] = v.mrb + MA
+    cor = {(0, P.IDX["vr"]), (1, P.IDX["ur"]), (2, P.IDX["uv"])} if v.kind == "thr" else set()
+    for d in range(3):
+        for k in range(P.K):
+            if v.mask[d, k] and (d, k) not in cor:
+                p["Theta"][d, k] *= f()
+    p["kf"] = p["kf"] * np.array([f() for _ in p["kf"]])
+    p["kr"] = p["kr"] * np.array([f() for _ in p["kr"]])
+    if "Gd" in p:
+        p["Gd"] = p["Gd"] * np.array([f() for _ in p["Gd"]])
+    p["lag"] = p["lag"] * np.array([f() for _ in p["lag"]])
+    return coriolis_consistent(v, p)

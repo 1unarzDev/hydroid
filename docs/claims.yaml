@@ -1,0 +1,44 @@
+# claims.yaml: manuscript claim -> evidence map
+# status: planned | partial | supported | refuted | dropped
+# A claim may be "supported" only if every item in `requires` has a valid confirming verdict.
+claims:
+  C1:
+    title: Arena information capacity and feasibility verdicts
+    requires: [P4, H1, H2]
+    status: planned
+    evidence: []
+  C2:
+    title: Vehicle-informed, control-aimed adaptive characterization (autonomous + recommended)
+    requires: [P4, P1, H3, H12]
+    status: planned
+    evidence: []
+  C3:
+    title: Unified estimation core for autonomous, manual and log data
+    requires: [H4, H5, H13, H15]
+    status: planned
+    evidence: []
+  C4:
+    title: Control-calibrated stopping and infeasibility
+    requires: [P4, H6, H1]
+    status: planned
+    evidence: []
+  C5:
+    title: HydroGen geometry-first multi-fidelity generator and benchmark
+    requires: [P2, P3, H11]
+    status: planned
+    evidence: []
+  C6:
+    title: Morphology-conditioned learning vs per-vehicle optimisation
+    requires: [H7, H8, H16]
+    status: planned
+    evidence: []
+  C7:
+    title: Recharacterization after physical change
+    requires: [H10]
+    status: planned
+    evidence: []
+  C9:
+    title: Structure discovery for control (model-form detection and discovered terms)
+    requires: [H9, H14]
+    status: planned
+    evidence: []
