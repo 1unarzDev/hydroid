@@ -1,0 +1,65 @@
+{
+ "experiment": "GEN-V0b",
+ "git_sha": "3736ff8d8cb0b6c17ca029ec44e420662166df15",
+ "dirty": true,
+ "dirty_note": "hydroid/gen/* (incl. new perturb.py) and tests/test_gen.py uncommitted worker output; other dirty files belong to other workers",
+ "truth_tier": "none (generator experiment; truth chain L0/L1 + truth-only perturbation layer P; P2 vs T4-coef published/identified sets)",
+ "fidelity": "L0L1+P",
+ "vehicle_set_hash": "a537882309cc9812",
+ "n_vehicles": 400,
+ "seeds": {
+  "mono/shard_000": [
+   0,
+   76
+  ],
+  "mono/shard_001": [
+   100000,
+   100077
+  ],
+  "multi/shard_000": [
+   0,
+   51
+  ],
+  "multi/shard_001": [
+   100000,
+   100058
+  ],
+  "rov/shard_000": [
+   0,
+   50
+  ],
+  "rov/shard_001": [
+   100000,
+   100052
+  ],
+  "torpedo/shard_000": [
+   0,
+   52
+  ],
+  "torpedo/shard_001": [
+   100000,
+   100050
+  ]
+ },
+ "perturbation_seeds": "default_rng([family_code, seed, 77]); named-vehicle truth bands use seeds 1000..1039",
+ "named": [
+  "bluerov2_heavy",
+  "remus100",
+  "otter",
+  "cybership2",
+  "roboboat_cat"
+ ],
+ "corpus_path": "/home/lunarz/.cache/marine-runs/2026-12/hydroid/gen_v0b",
+ "cost": {
+  "usd": 0,
+  "local_cpu_seconds": 213.3,
+  "note": "corpus only, 2 procs nice 15; p2 (200 named cards) + tests ~3 CPU-min more"
+ },
+ "mem_check": "MemAvailable checked > 2,000,000 kB before each run (2.27-3.9 GB observed)",
+ "commands": [
+  "python -m hydroid.gen.shard --out <corpus> --per-family 100 --shard 50 --procs 2",
+  "python -m hydroid.gen.p2 --corpus <corpus> --out docs/experiments/GEN-V0b",
+  "pytest -q tests/test_gen.py (25 passed)"
+ ],
+ "cost_usd": 0.0
+}

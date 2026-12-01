@@ -49,6 +49,7 @@ class QualConfig:
     max_lag_s: float = 1.0
     gain_collapse: float = 0.4
     ref_block_s: float = 2.0
+    neg_lag_flag_s: float = 0.1     # below SG/sample resolution of a 10-20 Hz command log
 
 
 @dataclass
@@ -380,7 +381,7 @@ def qualify(log, tmap, cfg=None) -> QualReport:
                 recommendation=("scale-free parameterisation (ratios to thrust gain) unless a scale anchor is "
                                 "supplied" if summ["thrust_source"] == "command_only" else "absolute"))
     for k in ("lag_surge_s", "lag_yaw_s"):
-        if k in summ and summ[k] < -cfg.offset_flag_s:
+        if k in summ and summ[k] < -cfg.neg_lag_flag_s:
             summ["flags"].append("NEGATIVE_CMD_LAG")
             break
     return QualReport(segs, summ, cfg)

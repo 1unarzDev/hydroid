@@ -149,7 +149,7 @@ experiments:
     p_changes_plan: 0.3
     importance: 4
     depends_on: [GEN-V0]
-    status: running
+    status: done
   - id: EST-QUAL
     hypotheses: [H4, H5]
     decision_it_changes: which data segments the core uses (qualification) and which directions it reports as identifiable (thrust-scale reparameterisation)
@@ -177,3 +177,12 @@ experiments:
     importance: 4
     depends_on: [DIAG-0]
     status: proposed
+  - id: GEN-L2
+    hypotheses: [P2]
+    decision_it_changes: whether BEM added mass closes named-vehicle gaps and breaks torpedo prior bias; P2 on 6 independent vehicles
+    level: L2
+    est_cost: {usd: 0, local_cpu_hours: 1}
+    p_changes_plan: 0.4
+    importance: 4
+    depends_on: [GEN-V0b]
+    status: running

@@ -1,0 +1,10 @@
+defect,level,reasons,n_pos,tpr,n_neg,fpr,est_abs_err_median,est_abs_err_p90
+closed_loop,segment,closed_loop,48,0.64583,1842,0,,
+deadband,segment,deadband|idle,100,1,1842,0,,
+disarmed,segment,nan_as_stop,106,1,1842,0,,
+tether,segment,inconsistent|tether_force,123,0.78862,1842,0.0010858,,
+closed_loop_weak,segment,closed_loop,68,0.19118,1842,nan,,
+offset,log,,28,1,52,0,0.0079568,0.016676
+bias,log,,28,1,52,0,6.8958e-05,0.00018287
+sag,log,,31,1,49,0,nan,nan
+clean_segments_usable,segment,,1842,0.99891,,,,

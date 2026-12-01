@@ -23,6 +23,7 @@ from .tasks import DT_C, SUB
 LAM_U = 0.01      # effort weight in the episode cost
 H_MPC = 20        # MPC horizon (control steps)
 IT_MPC = 30       # MPC iterations per step
+IT_LM = 8          # LM iterations per MPC step (default solver)
 W_MAX = 3.0       # bound on the MPC decision variable (tanh(3) = 0.995)
 
 
@@ -160,7 +161,23 @@ def _stage_cost(kind, g, x, ref):
     return eu + jnp.where(ref[6] > 0.5, lat, head)
 
 
-def mpc_make(kind, lo, hi, delay_c):
+def _stage_res(kind, g, x, ref):
+    """Residual vector whose squared norm is _stage_cost (used by the Gauss-Newton/LM MPC solver)."""
+    if kind == "thr":
+        ep = ref[0:2] - x[0:2]
+        return jnp.concatenate([ep / g["sp"], P.wrap(ref[2:3] - x[2:3]) / g["spsi"]])
+    los = ref[6] > 0.5
+    eu = (ref[3] - x[3]) / g["su"]
+    head = P.wrap(ref[0] - x[2]) / g["spsi"]
+    lat = (x[1] - ref[5]) / g["sp"]
+    return jnp.stack([eu, jnp.where(los, lat, head), jnp.where(los, jnp.sqrt(0.05) * x[2] / g["spsi"], 0.0)])
+
+
+def mpc_make(kind, lo, hi, delay_c, solver="lm", iters=None):
+    """Shooting MPC. solver="lm": Levenberg-Marquardt on the stage residuals (default since 2026-12-01; the Adam
+    solver with 30 iterations sat 30 %-1000 % above a 400-iteration reference, DIAG-0). solver="adam": the draft's
+    first-order solver. ``iters`` defaults to IT_LM / IT_MPC. The effort weight inside the MPC objective is
+    g["lam_mpc"] (task-cost effort weight LAM_U is separate)."""
     lo, hi = jnp.asarray(lo), jnp.asarray(hi)
     mid, half = (lo + hi) / 2, (hi - lo) / 2
     # Quadratic-law channels (thrusters, fin propeller) have d(a|a|)/da = 0 at a = 0: started at w = 0 the gradient
@@ -173,19 +190,43 @@ def mpc_make(kind, lo, hi, delay_c):
         sq = t / (t * t + 1e-6) ** 0.25
         return mid + half * jnp.where(quad, sq, t)
 
-    def rollout_cost(w, mp, g, x, a, buf, dhat, refs):
-        cs_ = to_cmd(w)
+    n_u = lo.shape[0]
+
+    def residuals(wf, mp, g, x, a, buf, dhat, refs):
+        cs_ = to_cmd(wf.reshape(H_MPC, n_u))
         seq = jnp.concatenate([buf, cs_], 0)[:H_MPC] if delay_c > 0 else cs_
 
         def body(carry, inp):
             xx, aa = carry
             c, r = inp
             xx, aa = _model_step(mp, kind, xx, aa, c, dhat)
-            return (xx, aa), _stage_cost(kind, g, xx, r)
-        _, sc = jax.lax.scan(body, (x, a), (seq, refs))
-        return jnp.sum(sc) + LAM_U * 10 * jnp.sum(cs_ ** 2) / cs_.shape[1]
+            return (xx, aa), _stage_res(kind, g, xx, r)
+        _, rs = jax.lax.scan(body, (x, a), (seq, refs))
+        return jnp.concatenate([rs.reshape(-1), jnp.sqrt(g["lam_mpc"] / n_u) * cs_.reshape(-1)])
+
+    def rollout_cost(w, mp, g, x, a, buf, dhat, refs):
+        r = residuals(w.reshape(-1), mp, g, x, a, buf, dhat, refs)
+        return jnp.sum(r * r)
 
     grad = jax.grad(rollout_cost)
+    jac = jax.jacfwd(residuals)
+    n_it = iters if iters is not None else (IT_LM if solver == "lm" else IT_MPC)
+
+    def lm_solve(w, mp, g, x, a, buf, dhat, refs):
+        wf = w.reshape(-1)
+        r0 = residuals(wf, mp, g, x, a, buf, dhat, refs)
+
+        def it(carry, _):
+            wf, r, mu = carry
+            J = jac(wf, mp, g, x, a, buf, dhat, refs)
+            JtJ = J.T @ J
+            step = jnp.linalg.solve(JtJ + mu * (jnp.diag(jnp.diag(JtJ)) + 1e-6 * jnp.eye(JtJ.shape[0])), -J.T @ r)
+            wn = jnp.clip(wf + step, -W_MAX, W_MAX)
+            rn = residuals(wn, mp, g, x, a, buf, dhat, refs)
+            ok = jnp.sum(rn * rn) < jnp.sum(r * r)
+            return (jnp.where(ok, wn, wf), jnp.where(ok, rn, r), jnp.where(ok, mu / 3, mu * 4)), None
+        (wf, _, _), _ = jax.lax.scan(it, (wf, r0, jnp.asarray(1e-2, wf.dtype)), None, length=n_it)
+        return wf.reshape(w.shape)
 
     def ctrl(mp, g, x, refs, cs):
         # disturbance estimate (offset-free): compare measured nu with last one-step prediction
@@ -194,23 +235,26 @@ def mpc_make(kind, lo, hi, delay_c):
         w = jnp.concatenate([cs["w"][1:], cs["w"][-1:]], 0)
         # keep quadratic channels off the exact zero where the gradient vanishes (Adam then moves freely)
         w = jnp.where(quad & (jnp.abs(w) < 1e-3), 1e-3, w)
-        m = jnp.zeros_like(w); s = jnp.zeros_like(w)
+        if solver == "lm":
+            w = lm_solve(w, mp, g, x, cs["a"], cs["buf"], dhat, refs)
+        else:
+            m = jnp.zeros_like(w); s = jnp.zeros_like(w)
 
-        def it(carry, i):
-            w, m, s = carry
-            gr = grad(w, mp, g, x, cs["a"], cs["buf"], dhat, refs)
-            m = 0.9 * m + 0.1 * gr
-            s = 0.999 * s + 0.001 * gr * gr
-            mh = m / (1 - 0.9 ** (i + 1)); sh = s / (1 - 0.999 ** (i + 1))
-            # clip: a saturated tanh has ~zero gradient and a warm-started w deep in saturation never came back
-            return (jnp.clip(w - g["lr"] * mh / (jnp.sqrt(sh) + 1e-8), -W_MAX, W_MAX), m, s), None
-        (w, _, _), _ = jax.lax.scan(it, (w, m, s), jnp.arange(IT_MPC))
+            def it(carry, i):
+                w, m, s = carry
+                gr = grad(w, mp, g, x, cs["a"], cs["buf"], dhat, refs)
+                m = 0.9 * m + 0.1 * gr
+                s = 0.999 * s + 0.001 * gr * gr
+                mh = m / (1 - 0.9 ** (i + 1)); sh = s / (1 - 0.999 ** (i + 1))
+                # clip: a saturated tanh has ~zero gradient and a warm-started w deep in saturation never came back
+                return (jnp.clip(w - g["lr"] * mh / (jnp.sqrt(sh) + 1e-8), -W_MAX, W_MAX), m, s), None
+            (w, _, _), _ = jax.lax.scan(it, (w, m, s), jnp.arange(n_it))
         c = to_cmd(w[0])
         applied = cs["buf"][0] if delay_c > 0 else c
         xpred, a_next = _model_step(mp, kind, x, cs["a"], applied, dhat)
         buf = jnp.concatenate([cs["buf"][1:], c[None]], 0) if delay_c > 0 else cs["buf"]
         return c, dict(cs, w=w, dhat=dhat, xpred=xpred, a=a_next, buf=buf, k=cs["k"] + 1)
-    ctrl.rollout_cost, ctrl.to_cmd, ctrl.grad = rollout_cost, to_cmd, grad      # for diagnostics (solver residual)
+    ctrl.rollout_cost, ctrl.to_cmd, ctrl.grad, ctrl.lm_solve = rollout_cost, to_cmd, grad, lm_solve  # diagnostics
     return ctrl
 
 
@@ -256,7 +300,7 @@ def lqr_gain(v, mp, task, tname):
 
 def base_gains(v, task):
     w = omega_for(v)
-    g = dict(sp=task["sp"], spsi=task["spsi"], su=task.get("su", 0.05), gam=0.3, lr=0.15)
+    g = dict(sp=task["sp"], spsi=task["spsi"], su=task.get("su", 0.05), gam=0.3, lr=0.15, lam_mpc=LAM_U * 10)
     if v.kind == "thr":
         g.update(kp=jnp.full(3, w * w), kd=jnp.full(3, 2 * w), ki=jnp.full(3, 0.3 * w**3), Ilim=jnp.full(3, 2.0))
         tmax = np.abs(np.asarray(v.params["B"])) @ np.asarray(v.params["kf"])

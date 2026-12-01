@@ -1,0 +1,76 @@
+group,quantity,value,sd,kind,r2,n
+D1_limited,M_u/k,31.584,1.2592,scale-free phi,0.90189,13944
+D1_limited,D_u/k,43.338,4.5039,scale-free phi,0.90189,13944
+D1_limited,D_uu/k,17.133,7.0509,scale-free phi,0.90189,13944
+D1_limited,b_X/k,3.2757,0.38775,scale-free phi,0.90189,13944
+D1_limited,k/M_u,0.031661,0.0012623,ratio (controller-relevant),0.90189,13944
+D1_limited,D_u/M_u,1.3721,0.15515,ratio (controller-relevant),0.90189,13944
+D1_limited,D_uu/M_u,0.54244,0.22329,ratio (controller-relevant),0.90189,13944
+D1_limited,M_r/k,0.67748,0.062223,scale-free phi,0.50573,13944
+D1_limited,D_r/k,3.5525,0.2501,scale-free phi,0.50573,13944
+D1_limited,D_rr/k,-0.40017,0.089412,scale-free phi,0.50573,13944
+D1_limited,b_N/k,-0.021749,0.094403,scale-free phi,0.50573,13944
+D1_limited,k/M_r,1.4761,0.13557,ratio (controller-relevant),0.50573,13944
+D1_limited,D_r/M_r,5.2437,0.60989,ratio (controller-relevant),0.50573,13944
+D1_limited,D_rr/M_r,-0.59067,0.14677,ratio (controller-relevant),0.50573,13944
+D1_limited,k,0.55544,0.094572,anchor weighed mass,,
+D1_limited,M_u,17.512,2.9019,anchor weighed mass,,
+D1_limited,D_u,24.042,4.7991,anchor weighed mass,,
+D1_limited,D_uu,9.579,4.3943,anchor weighed mass,,
+D1_limited,k,1.0004,0.099172,anchor bench k=1+-0.1,,
+D1_limited,M_u,31.589,3.3753,anchor bench k=1+-0.1,,
+D1_limited,D_u,43.306,6.2202,anchor bench k=1+-0.1,,
+D1_limited,D_uu,17.246,7.4611,anchor bench k=1+-0.1,,
+D1_limited,M_r,0.37617,0.07256,anchor weighed mass (via shared k),,
+D1_limited,D_r,1.9725,0.35897,anchor weighed mass (via shared k),,
+D1_limited,D_rr,-0.22138,0.06194,anchor weighed mass (via shared k),,
+D1_unlimited,M_u/k,29.542,1.6951,scale-free phi,0.88119,15296
+D1_unlimited,D_u/k,23.074,4.5529,scale-free phi,0.88119,15296
+D1_unlimited,D_uu/k,57.426,6.8296,scale-free phi,0.88119,15296
+D1_unlimited,b_X/k,1.9707,0.67888,scale-free phi,0.88119,15296
+D1_unlimited,k/M_u,0.03385,0.0019423,ratio (controller-relevant),0.88119,15296
+D1_unlimited,D_u/M_u,0.78107,0.15893,ratio (controller-relevant),0.88119,15296
+D1_unlimited,D_uu/M_u,1.9439,0.26055,ratio (controller-relevant),0.88119,15296
+D1_unlimited,M_r/k,0.73546,0.044263,scale-free phi,0.64914,15296
+D1_unlimited,D_r/k,3.3201,0.13792,scale-free phi,0.64914,15296
+D1_unlimited,D_rr/k,-0.44157,0.062608,scale-free phi,0.64914,15296
+D1_unlimited,b_N/k,0.10819,0.038806,scale-free phi,0.64914,15296
+D1_unlimited,k/M_r,1.3597,0.081833,ratio (controller-relevant),0.64914,15296
+D1_unlimited,D_r/M_r,4.5143,0.33897,ratio (controller-relevant),0.64914,15296
+D1_unlimited,D_rr/M_r,-0.6004,0.096492,ratio (controller-relevant),0.64914,15296
+D1_unlimited,k,0.59444,0.10444,anchor weighed mass,,
+D1_unlimited,M_u,17.512,2.9019,anchor weighed mass,,
+D1_unlimited,D_u,13.758,3.6966,anchor weighed mass,,
+D1_unlimited,D_uu,34.092,7.3026,anchor weighed mass,,
+D1_unlimited,k,1.0004,0.099172,anchor bench k=1+-0.1,,
+D1_unlimited,M_u,29.567,3.3748,anchor bench k=1+-0.1,,
+D1_unlimited,D_u,23.163,5.2287,anchor bench k=1+-0.1,,
+D1_unlimited,D_uu,57.366,8.8984,anchor bench k=1+-0.1,,
+D1_unlimited,M_r,0.43711,0.080915,anchor weighed mass (via shared k),,
+D1_unlimited,D_r,1.9737,0.35174,anchor weighed mass (via shared k),,
+D1_unlimited,D_rr,-0.262,0.058421,anchor weighed mass (via shared k),,
+D2_manual,M_u/k,41.206,0.99736,scale-free phi,0.77387,95597
+D2_manual,D_u/k,59.45,4.4455,scale-free phi,0.77387,95597
+D2_manual,D_uu/k,79.467,6.8763,scale-free phi,0.77387,95597
+D2_manual,b_X/k,3.7164,0.63603,scale-free phi,0.77387,95597
+D2_manual,k/M_u,0.024268,0.00058739,ratio (controller-relevant),0.77387,95597
+D2_manual,D_u/M_u,1.4427,0.11377,ratio (controller-relevant),0.77387,95597
+D2_manual,D_uu/M_u,1.9285,0.17286,ratio (controller-relevant),0.77387,95597
+D2_manual,M_r/k,1.7026,0.015902,scale-free phi,0.80894,95597
+D2_manual,D_r/k,2.0793,0.10377,scale-free phi,0.80894,95597
+D2_manual,D_rr/k,0.6402,0.058666,scale-free phi,0.80894,95597
+D2_manual,b_N/k,-0.2636,0.034651,scale-free phi,0.80894,95597
+D2_manual,k/M_r,0.58735,0.0054858,ratio (controller-relevant),0.80894,95597
+D2_manual,D_r/M_r,1.2213,0.062009,ratio (controller-relevant),0.80894,95597
+D2_manual,D_rr/M_r,0.37602,0.034634,ratio (controller-relevant),0.80894,95597
+D2_manual,k,0.48279,0.081052,anchor weighed mass,,
+D2_manual,M_u,19.874,3.3059,anchor weighed mass,,
+D2_manual,D_u,28.738,5.3631,anchor weighed mass,,
+D2_manual,D_uu,38.317,7.2132,anchor weighed mass,,
+D2_manual,k,1.0004,0.099172,anchor bench k=1+-0.1,,
+D2_manual,M_u,41.204,4.215,anchor bench k=1+-0.1,,
+D2_manual,D_u,59.542,7.5632,anchor bench k=1+-0.1,,
+D2_manual,D_uu,79.409,10.4,anchor bench k=1+-0.1,,
+D2_manual,M_r,0.8224,0.13714,anchor weighed mass (via shared k),,
+D2_manual,D_r,1.0037,0.17353,anchor weighed mass (via shared k),,
+D2_manual,D_rr,0.30967,0.059861,anchor weighed mass (via shared k),,

@@ -1,0 +1,14 @@
+method,param,median_abs_rel_err,p90_abs_rel_err,n_logs
+qualified,M_u/k,0.036815,0.062389,80
+qualified,D_u/k,0.060296,0.10638,80
+qualified,D_uu/k,0.019174,0.039635,80
+qualified,M_r/k,0.13384,0.16652,80
+qualified,D_r/k,0.42328,0.70305,80
+qualified,D_rr/k,0.075092,0.14554,80
+naive,M_u/k,0.14732,0.71885,80
+naive,D_u/k,0.19574,0.87813,80
+naive,D_uu/k,0.069435,0.37151,80
+naive,M_r/k,0.29332,1.152,80
+naive,D_r/k,0.50698,1.0862,80
+naive,D_rr/k,0.10447,0.37616,80
+qualified+weighed-mass anchor (5% sd),k,0.035837,0.065469,80

@@ -1,6 +1,6 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-01 15:45 CST, loop iteration 3 (orchestrator).
+**Last updated:** 2026-12-01 16:05 CST, loop iteration 3b (orchestrator).
 **Phase:** loop started (D0016). G0 passed with fixes; G1 foundations + MVE in progress. All tracks build in parallel (D0015); local runs: INFRA-F1-3DOF → DIAG-0 → Q0 → {Q1,Q3,Q5} → Q2.
 **Budget:** $30 additional rented compute; free workers first. Compute never limits scope (D0002). Machine RAM is tight (other study's jobs): MemAvailable > 2 GB gate per run. Envelope not set
 yet; set it with `research study set -p hydroid` at the first rented campaign (CFD pilot).
@@ -49,10 +49,10 @@ Workers (roster docs/agents.md; reports saved by orchestrator to experiments/<ID
 - harness → MVE-Q1 (P4): equal-budget recipe tuning (oracle-tuned hyperparameters frozen; nomodel equal budget), MPC
   convergence fix, regret table, proposes ε/tasks (orchestrator freezes frozen_tasks.json).
 - theory-c1: MVE-Q3 (moment-SDP bound, dominance test, Π-rule comparison).
-- hydrogen: GEN-V0b (truth-only perturbation layer, independent ASV lift, named vehicles, P2 rerun).
+- hydrogen: GEN-L2 (capytaine BEM added mass truth-only; REMUS yaw-damping gap; 6 independent P2 vehicles).
 - EST-QUAL (t4-data worker): hydroid/est/{qualify,reparam}.py; synthetic-defect validation; D1/D2.
 - design-c2: Q2-BUILD (primitives, 6 baselines, C2 prototype + recommendation mode; exploratory info-proxy pilot, Q4 cost).
-Done: LIT-CLOSE (D0017); GEN-V0 (infra ok, P2 FAILED 1st pass); T4-DATA (D0018); INFRA-F1-3DOF, MVE-Q0 PASS,
+Done: GEN-V0b (D0020: perturbed truth = F1 default; P2 1/3 independent, NOT met); LIT-CLOSE (D0017); GEN-V0 (infra ok, P2 FAILED 1st pass); T4-DATA (D0018); INFRA-F1-3DOF, MVE-Q0 PASS,
 DIAG-0 (K9 FAIL → gates UQ claims) (D0019).
 Next: freeze Q1 → MVE-Q2 formal; K9-TRUTH (F2 HydroTruth: unmodelled effects so truth ≠ identifier class);
 H4 log generator from T4 stats → MVE-Q5; MVE-3-LOGS on D2 once EST-QUAL lands.
