@@ -1,0 +1,67 @@
+{
+ "experiment": "MVE-Q1",
+ "git_sha": "e3871940af392d6fb4e61c67d0707be26cdaece2",
+ "dirty": true,
+ "truth_tier": "T0 (hydroid.planar cards: truth = card incl. truth-only terms; identifier class = mask)",
+ "vehicle_set_hash": "98177cd55170eadd",
+ "seeds": {
+  "eval": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "tune": [
+   1000,
+   1001
+  ],
+  "perturbation_rng": 7
+ },
+ "cost": {
+  "wall_s": 2831.4,
+  "cpu_s": 3674.0,
+  "usd": 0.0,
+  "where": "local CPU, nice 15, OMP 4"
+ },
+ "runs": [
+  {
+   "tag": "fast",
+   "args": {
+    "out": "docs/experiments/MVE-Q1",
+    "recipes": "ctpid,lqr,nomodel",
+    "families": "rov,cat,torpedo",
+    "tasks": "",
+    "grid": 10,
+    "seeds": 5,
+    "dirs": 10,
+    "chunk": 100,
+    "tag": "fast"
+   },
+   "wall_s": 74.4,
+   "cpu_s": 183.7,
+   "git_sha": "2bfbde757525d22000415868adebc861f96df44b",
+   "peak_rss_mb": 859.390625
+  },
+  {
+   "tag": "mpc_torpedo",
+   "args": {
+    "out": "docs/experiments/MVE-Q1",
+    "recipes": "mpc",
+    "families": "torpedo",
+    "tasks": "",
+    "grid": 5,
+    "seeds": 5,
+    "dirs": 10,
+    "chunk": 16,
+    "tag": "mpc_torpedo"
+   },
+   "wall_s": 2757.0,
+   "cpu_s": 3490.3,
+   "git_sha": "e3871940af392d6fb4e61c67d0707be26cdaece2",
+   "peak_rss_mb": 838.2734375
+  }
+ ],
+ "prior_proxy": "hydroid.gen PRIOR chain planar card (named.design) mapped by hydroid.bench.q1.prior_params",
+ "cost_usd": 0.0
+}

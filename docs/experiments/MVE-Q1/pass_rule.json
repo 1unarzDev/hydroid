@@ -228,6 +228,12 @@
       "prior_ge_3eps": false,
       "oracle_vs_truth_le_eps3": true
      },
+     "mpc": {
+      "prior_regret": 0.4339268113143927,
+      "oracle_vs_truth": 0.004774916529753621,
+      "prior_ge_3eps": true,
+      "oracle_vs_truth_le_eps3": true
+     },
      "_nomodel_not_within_eps": false
     },
     "speed": {
@@ -256,12 +262,12 @@
  },
  "dJ_negative": {
   "oracle": {
-   "frac_dJ_negative": 0.17069892473118278,
-   "n": 744
+   "frac_dJ_negative": 0.17369727047146402,
+   "n": 806
   },
   "oracle_mask": {
-   "frac_dJ_negative": 0.15053763440860216,
-   "n": 744
+   "frac_dJ_negative": 0.1575682382133995,
+   "n": 806
   }
  },
  "pass_A": true,

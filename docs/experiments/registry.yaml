@@ -39,7 +39,7 @@ experiments:
     p_changes_plan: 0.5
     importance: 5
     depends_on: [MVE-Q0]
-    status: running
+    status: done
   - id: MVE-Q2
     hypotheses: [P1, H3, H11, H12]
     decision_it_changes: whether vehicle-informed adaptive design uses the headroom (>= 1.3x headroom, prototype >= 1.2x); per-decision cost (Q4)
@@ -240,3 +240,12 @@ experiments:
     importance: 5
     depends_on: [EST-MINE]
     status: running
+  - id: MVE-Q1b
+    hypotheses: [P4]
+    decision_it_changes: final task suite per family via frozen CI rule (>=20 seeds, MPC all families, primary recipes lqr+mpc); unblocks formal Q2
+    level: F1
+    est_cost: {usd: 1.5, cluster_cpu_hours: 15}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: [MVE-Q1]
+    status: proposed

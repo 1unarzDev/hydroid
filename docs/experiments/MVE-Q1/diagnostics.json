@@ -1,0 +1,607 @@
+{
+ "summary": {
+  "n": 43,
+  "passed": 37,
+  "failed": 0,
+  "warned": 6,
+  "na": 0,
+  "valid": true,
+  "failures": [],
+  "warnings": [
+   "tuning_interior[torpedo/heading/ctpid]",
+   "tuning_interior[torpedo/heading/nomodel]",
+   "tuning_interior[torpedo/line/mpc]",
+   "tuning_interior[torpedo/line_fast/mpc]",
+   "oracle_misspecification_floor_below_eps3",
+   "F1_release_suite (DIAG-0)"
+  ]
+ },
+ "git_sha": "e3871940af392d6fb4e61c67d0707be26cdaece2",
+ "dirty": true,
+ "context": {
+  "eps": 0.1
+ },
+ "checks": [
+  {
+   "name": "nonfinite_reference_arms",
+   "group": "method",
+   "status": "pass",
+   "value": 0,
+   "threshold": "0",
+   "note": "non-finite episodes among oracle/truth/no-model arms"
+  },
+  {
+   "name": "nonfinite_all_models",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "n": 0,
+    "of": 4475
+   },
+   "threshold": "reported",
+   "note": "perturbed/prior models may legitimately destabilise the loop (counted as regret, cost clip)"
+  },
+  {
+   "name": "tuning_interior[rov/station/ctpid]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     4.678428381140587,
+     0.46415888336127775
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[rov/station/lqr]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     12.915496650148826,
+     0.21544346900318845
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[rov/station/nomodel]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     2.404264305120127,
+     5.323873907182787
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[rov/step/ctpid]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     4.678428381140587,
+     0.1668100537200059
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[rov/step/lqr]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     12.915496650148826,
+     0.21544346900318845
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[rov/step/nomodel]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     2.404264305120127,
+     5.323873907182787
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[rov/eight/ctpid]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     4.678428381140587,
+     0.46415888336127775
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[rov/eight/lqr]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     12.915496650148826,
+     0.21544346900318845
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[rov/eight/nomodel]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     2.404264305120127,
+     5.323873907182787
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[cat/station/ctpid]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     4.678428381140587,
+     1.2915496650148828
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[cat/station/lqr]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     12.915496650148826,
+     0.21544346900318845
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[cat/station/nomodel]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     2.404264305120127,
+     2.404264305120127
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[cat/step/ctpid]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     2.4646201110333394,
+     1.2915496650148828
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[cat/step/lqr]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     12.915496650148826,
+     0.21544346900318845
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[cat/step/nomodel]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     5.323873907182787,
+     0.49033297922127644
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[cat/eight/ctpid]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     2.4646201110333394,
+     1.2915496650148828
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[cat/eight/lqr]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     12.915496650148826,
+     0.03593813663804628
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[cat/eight/nomodel]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     5.323873907182787,
+     0.49033297922127644
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[cat/line_fast/ctpid]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     4.678428381140587,
+     0.46415888336127775
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[cat/line_fast/lqr]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     12.915496650148826,
+     0.21544346900318845
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[cat/line_fast/nomodel]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     2.404264305120127,
+     26.104709539073546
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[torpedo/heading/ctpid]",
+   "group": "method",
+   "status": "warn",
+   "value": {
+    "h": [
+     4.678428381140587,
+     0.001
+    ],
+    "edge": [
+     "integral"
+    ]
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[torpedo/heading/lqr]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     0.003593813663804626,
+     278.2559402207126
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[torpedo/heading/nomodel]",
+   "group": "method",
+   "status": "warn",
+   "value": {
+    "h": [
+     128.0,
+     128.0
+    ],
+    "edge": [
+     "bandwidth",
+     "force_scale"
+    ]
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[torpedo/heading/mpc]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     56.23413251903491,
+     0.09486832980505142
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 50 truth evals"
+  },
+  {
+   "name": "tuning_interior[torpedo/speed/ctpid]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     4.678428381140587,
+     0.46415888336127775
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[torpedo/speed/lqr]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     0.02782559402207126,
+     278.2559402207126
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[torpedo/speed/nomodel]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     5.323873907182787,
+     26.104709539073546
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[torpedo/speed/mpc]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     56.23413251903491,
+     0.5334838230116771
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 50 truth evals"
+  },
+  {
+   "name": "tuning_interior[torpedo/line/ctpid]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     4.678428381140587,
+     0.05994842503189409
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[torpedo/line/lqr]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     0.02782559402207126,
+     278.2559402207126
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[torpedo/line/nomodel]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     57.80486848874767,
+     57.80486848874767
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[torpedo/line/mpc]",
+   "group": "method",
+   "status": "warn",
+   "value": {
+    "h": [
+     56.23413251903491,
+     0.003
+    ],
+    "edge": [
+     "dist_gain"
+    ]
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 50 truth evals"
+  },
+  {
+   "name": "tuning_interior[torpedo/line_fast/ctpid]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     8.880756924556986,
+     0.1668100537200059
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[torpedo/line_fast/lqr]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     7.742636826811277e-06,
+     46.41588833612782
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[torpedo/line_fast/nomodel]",
+   "group": "method",
+   "status": "pass",
+   "value": {
+    "h": [
+     1.085767046637963,
+     26.104709539073546
+    ],
+    "edge": []
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 200 truth evals"
+  },
+  {
+   "name": "tuning_interior[torpedo/line_fast/mpc]",
+   "group": "method",
+   "status": "warn",
+   "value": {
+    "h": [
+     3.1622776601683795,
+     0.003
+    ],
+    "edge": [
+     "dist_gain"
+    ]
+   },
+   "threshold": "optimum not on grid edge",
+   "note": "budget 50 truth evals"
+  },
+  {
+   "name": "nomodel_budget_ge_recipes",
+   "group": "method",
+   "status": "pass",
+   "value": null,
+   "threshold": "no-model truth-eval budget >= every recipe's budget in every cell",
+   "note": ""
+  },
+  {
+   "name": "oracle_misspecification_floor_below_eps3",
+   "group": "method",
+   "status": "warn",
+   "value": 0.11086972978601999,
+   "threshold": "<= eps/3 = 0.0333 (reported; enforced per cell by the pass rule, variant B)",
+   "note": "max over in-envelope cells x recipes of the identifier-class oracle's regret vs the rich M*"
+  },
+  {
+   "name": "mpc_solver_gap",
+   "group": "numerics",
+   "status": "pass",
+   "value": 0.011869616611706596,
+   "threshold": "<= 0.05 vs 60-iteration LM reference",
+   "note": "IT_LM = 40; ms/decision 19.4-26.4 (scalar CPU)"
+  },
+  {
+   "name": "F1_release_suite (DIAG-0)",
+   "group": "release",
+   "status": "warn",
+   "value": [
+    "K9_FIM_undercoverage_misspecified"
+   ],
+   "threshold": "K9 open item gates UQ only",
+   "note": "release suite at the Q0 backend version; K9 recorded as open (orchestrator)"
+  }
+ ],
+ "generated": "2026-12-01T16:32:47-0600"
+}

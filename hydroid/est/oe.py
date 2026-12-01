@@ -234,6 +234,7 @@ class OEData:
     vel0: np.ndarray = None    # (N, 3) rough velocity (initialisation only; pose-derived)
     meta: dict = field(default_factory=dict)
     inp: object = None         # InputModel (estimated delay / actuator lag) or None (fixed exo)
+    kin: np.ndarray = None     # (N, 4) exogenous [roll, pitch, q, z_dot] for 3-D kinematics, None = planar
     iota0: np.ndarray = None
 
     @property
@@ -332,7 +333,7 @@ class InputModel:
         return out
 
 
-def oe_data_logsim(log_nd, spec, rep, lag, dt=0.05, weights=None, tau0=0.05):
+def oe_data_logsim(log_nd, spec, rep, lag, dt=0.025, weights=None, tau0=0.05):
     """OEData from a (no-DVL) log: offset-corrected onboard streams (qualification), command through the input model
     (delay initialised at ``lag``, actuator lag estimated), pose from gt_pose (with gaps), gyro from the IMU.
     ``weights`` overrides the qualification sample weights."""
@@ -353,13 +354,69 @@ def oe_data_logsim(log_nd, spec, rep, lag, dt=0.05, weights=None, tau0=0.05):
     return d
 
 
-def _pose_part(log_nd, lc, t, exo, exu, rep, weights, meta):
+def oe_data_wrench(log, rep, tmap, lag, dt=0.025, weights=None, tau0=0.05, kin3d=True, heading="att_fused",
+                   nominal_v=16.0):
+    """OEData for a real log with a bench thrust map (hydroid.data.t200 interface) and thruster geometry in meta:
+    exo = [f_X, f_Y, f_N, 1] (thrust map at the logged voltage, gain 1: scale-free), through the input model
+    (delay + first-order lag per thruster group). Pose from gt_pose (position) and heading from the onboard attitude
+    fused to the position frame by a robust (rolling circular median) offset (heading="att_fused"; mocap yaw has
+    glitches on D2 bag 10_30) or gt yaw ("gt"). kin3d: roll/pitch from attitude, q from the gyro, z_dot from the
+    position z (SG) for the full horizontal kinematics. No velocity stream is used."""
+    from ..data.t200 import allocation_matrix
+    from .qualify import corrected_log
+    t0, t1 = log.t_span
+    t = np.arange(t0 + 2.0, t1 - 2.0, dt)
+    lc = corrected_log(log, rep.summary)
+    c = lc["cmd"]
+    a = c["u"]
+    a = (a - 1500.0) / 400.0 if lc.meta["cmd_kind"] == "pwm_us" else np.nan_to_num(a)
+    volt = lc.interp("battery", "voltage", t) if "battery" in lc else np.full(len(t), nominal_v)
+    Bm = allocation_matrix(log.meta["thrusters"])[[0, 1, 5]]
+
+    def feat(af, vf):
+        T = tmap.thrust_n(1500.0 + 400.0 * af, vf[:, None])
+        Wr = T @ Bm.T
+        return np.column_stack([Wr, np.ones(len(af))]), np.zeros((len(af), 0))
+    inp = InputModel(t, dt, c.t, a, volt, feat, np.zeros(a.shape[1], int))
+    iota0 = inp.init(lag, tau0)
+    exo, exu = inp(iota0)
+    d = _pose_part(log, lc, t, exo, exu, rep, weights, dict(lag=float(lag)), heading=heading)
+    d.inp, d.iota0 = inp, iota0
+    if kin3d and "attitude" in lc:
+        att = lc.interp("attitude", "rpy", t, angle=True)
+        q = lc.interp("imu", "gyro", t)[:, 1]
+        g = log["gt_pose"]
+        z = np.interp(t, g.t, g["pos"][:, 2])
+        zd = sg_filter(z, int(round(0.5 / dt)) | 1, 2, 1, dt)
+        d.kin = np.column_stack([att[:, 0], att[:, 1], q, zd])
+    return d
+
+
+def _pose_part(log_nd, lc, t, exo, exu, rep, weights, meta, heading="gt"):
     g = log_nd["gt_pose"]
     miss = gap_mask(g.t, t, 0.1)
     pos = np.column_stack([np.interp(t, g.t, g["pos"][:, j]) for j in range(2)])
     yaw = np.interp(t, g.t, np.unwrap(np.asarray(g["yaw"], float)))
     pos[miss] = np.nan
-    yaw = np.where(miss, np.nan, yaw)
+    if heading == "att_fused" and "attitude" in lc:
+        ya = lc.interp("attitude", "rpy", t, angle=True)[:, 2]
+        yg = np.interp(t, g.t, np.asarray(g["yaw"], float))
+        dlt = np.angle(np.exp(1j * (yg - ya)))
+        dlt[miss] = np.nan
+        win = max(int(round(30.0 / (t[1] - t[0]))), 3)
+        off = np.full(len(t), np.nan)
+        for i0 in range(0, len(t), win // 3):
+            sl = slice(max(0, i0 - win // 2), min(len(t), i0 + win // 2))
+            v = dlt[sl][np.isfinite(dlt[sl])]
+            if len(v) > 10:
+                ref = np.angle(np.mean(np.exp(1j * v)))
+                off[i0:i0 + win // 3] = ref + np.median(np.angle(np.exp(1j * (v - ref))))
+        ok = np.isfinite(off)
+        off = np.interp(np.arange(len(t)), np.flatnonzero(ok), np.unwrap(off[ok])) if ok.any() else np.zeros(len(t))
+        yaw = ya + off
+        meta = dict(meta, heading="attitude yaw + rolling circular-median offset to the position frame")
+    else:
+        yaw = np.where(miss, np.nan, yaw)
     gyro = lc.interp("imu", "gyro", t)[:, 2]
     w = (rep.sample_weights(t) if weights is None else np.asarray(weights, float)) > 0
     if "gt_vel" in log_nd:
@@ -405,9 +462,12 @@ def make_segments(data, seg_s=2.0, min_cov=0.3, mask=None):
 
 
 # ============================================================================= batched simulation
-def simulate(Cb, X0, D, exo, exu, dt):
+def simulate(Cb, X0, D, exo, exu, dt, kin=None):
     """Cb (B, 3, F); X0 (B, S, 6); D (B, S, nk, 3) disturbance knots (piecewise constant, nk per segment) or
-    (B, S, 3); exo (S, L, E); exu (S, L, E2). RK4 with zero-order-hold inputs. Returns trajectories (B, S, L+1, 6)."""
+    (B, S, 3); exo (S, L, E); exu (S, L, E2). RK4 with zero-order-hold inputs. Returns trajectories (B, S, L+1, 6).
+    kin (S, L, 4) optional exogenous attitude [roll, pitch, pitch rate q, world vertical velocity z_dot (down)]:
+    horizontal kinematics through the full rotation (w solved from z_dot) and psi_dot = (q sin phi + r cos phi) /
+    cos theta; None = planar (roll = pitch = 0)."""
     B, S = X0.shape[:2]
     L = exo.shape[1]
     E = exo.shape[2]
@@ -424,14 +484,25 @@ def simulate(Cb, X0, D, exo, exu, dt):
     traj[:, :, 0] = X0
     x = X0.copy()
 
+    if kin is not None:
+        cf_, sf_, ct_, st_ = np.cos(kin[..., 0]), np.sin(kin[..., 0]), np.cos(kin[..., 1]), np.sin(kin[..., 1])
+
     def f(x, j):
         psi = x[..., 2]
         nu = x[..., 3:6]
         c, s = np.cos(psi), np.sin(psi)
         out = np.empty_like(x)
-        out[..., 0] = c * nu[..., 0] - s * nu[..., 1]
-        out[..., 1] = s * nu[..., 0] + c * nu[..., 1]
-        out[..., 2] = nu[..., 2]
+        if kin is None:
+            out[..., 0] = c * nu[..., 0] - s * nu[..., 1]
+            out[..., 1] = s * nu[..., 0] + c * nu[..., 1]
+            out[..., 2] = nu[..., 2]
+        else:
+            cf, sf, ct, st = cf_[:, j], sf_[:, j], ct_[:, j], st_[:, j]
+            u, v, r = nu[..., 0], nu[..., 1], nu[..., 2]
+            w = (kin[:, j, 3] + st * u - ct * sf * v) / (ct * cf)
+            out[..., 0] = c * ct * u + (c * st * sf - s * cf) * v + (c * st * cf + s * sf) * w
+            out[..., 1] = s * ct * u + (s * st * sf + c * cf) * v + (s * st * cf - c * sf) * w
+            out[..., 2] = (kin[:, j, 2] * sf + r * cf) / ct
         nd = np.einsum("bsk,bdk->bsd", phi_np(nu), Cs) + U[:, :, j]
         if has_u:
             uu = nu[..., 0] * np.abs(nu[..., 0])
@@ -476,8 +547,10 @@ class Problem:
         self.idx = idx
         self.nio = data.inp.n if (est_input and data.inp is not None) else 0
         self._io = np.zeros(0)
+        self.freeze = False
         self.exo = data.exo[idx[:, :L]]
         self.exu = data.exo_uu[idx[:, :L]]
+        self.kin = None if data.kin is None else data.kin[idx[:, :L]]
         self.J = np.arange(0, L, meas_every)
         mi = idx[:, self.J]
         Y = np.stack([data.pos[mi, 0], data.pos[mi, 1], data.psi[mi], data.gyro[mi]], -1)   # (S, nJ, 4)
@@ -530,7 +603,7 @@ class Problem:
         npm = self.pm.n
         Cb = np.stack([self.pm.C(self.pm.phi(t[:npm])) for t in ths])
         ex, eu = self.seg_exo(ths[0][npm:])
-        return simulate(Cb, X0s, Ds, ex, eu, self.d.dt)
+        return simulate(Cb, X0s, Ds, ex, eu, self.d.dt, self.kin)
 
     def _resid_from(self, tr, b, X0, D):
         nz = self.nz
@@ -567,7 +640,8 @@ class Problem:
         npar = len(th)
         npm = self.pm.n
         ths, X0s, Ds, hs = [th], [X0], [D], []
-        for i in range(npm):
+        nth = 0 if self.freeze else npm
+        for i in range(nth):
             e = th.copy(); hi = h * (1 + abs(th[i])); e[i] += hi
             ths.append(e); X0s.append(X0); Ds.append(D); hs.append(hi)
         for q in range(6):
@@ -581,16 +655,18 @@ class Problem:
         base = tr[0]
         self._io = th[npm:]
         r = self._resid_from(base, b, X0, D)
-        dth = (tr[1:1 + npm] - base) / np.array(hs)[:, None, None, None]          # (npm, S, L+1, 6)
-        dX = (tr[1 + npm:7 + npm] - base) / h                                     # (6, S, L+1, 6)
-        dD = (tr[7 + npm:] - base) / h                                            # (nk*3, S, L+1, 6)
-        if self.nio:                                                              # input model: separate sims
+        dth = (tr[1:1 + nth] - base) / np.array(hs)[:, None, None, None]          # (npm, S, L+1, 6)
+        dX = (tr[1 + nth:7 + nth] - base) / h                                     # (6, S, L+1, 6)
+        dD = (tr[7 + nth:] - base) / h                                            # (nk*3, S, L+1, 6)
+        if self.freeze:                                                           # states / disturbances only
+            dth = np.zeros((npar,) + base.shape)
+        elif self.nio:                                                            # input model: separate sims
             C0 = self.pm.C(self.pm.phi(th[:npm]))[None]
             dio = []
             for i in range(self.nio):
                 e = th.copy(); hi = 1e-3 if i == 0 else 1e-2; e[npm + i] += hi
                 ex, eu = self.seg_exo(e[npm:])
-                dio.append((simulate(C0, X0[None], D[None], ex, eu, self.d.dt)[0] - base) / hi)
+                dio.append((simulate(C0, X0[None], D[None], ex, eu, self.d.dt, self.kin)[0] - base) / hi)
             dth = np.concatenate([dth, np.stack(dio)], 0)
         nz = self.nz
         rows, cols, vals = [], [], []
@@ -647,11 +723,34 @@ class Problem:
         return r, Jm
 
 
+def _band_perm(prob):
+    """Variable order for a banded-plus-border factorisation: per segment [X0_k, D_k], then the parameters."""
+    S, nk, Pt = prob.S, prob.nk, prob.Pt
+    seg = [np.concatenate([Pt + 6 * k + np.arange(6), prob.oD + 3 * nk * k + np.arange(3 * nk)]) for k in range(S)]
+    return np.concatenate(seg + [np.arange(Pt)]).astype(int)
+
+
+class _Solver:
+    """Sparse LU of a symmetric matrix in the band-plus-border order (natural column order: fill stays in the band
+    and the dense parameter border)."""
+
+    def __init__(self, A, perm):
+        self.perm = perm
+        Ap = A[perm][:, perm].tocsc()
+        self.lu = splu(Ap, permc_spec="NATURAL", options=dict(SymmetricMode=True))
+
+    def solve(self, b):
+        out = np.empty_like(b)
+        out[self.perm] = self.lu.solve(b[self.perm])
+        return out
+
+
 def _lm(prob, x, maxit=40, tol=1e-7, lam=1e-3, verbose=False):
     r, J = prob.jac(x)
     cost = float(r @ r)
     hist = [cost]
     it = 0
+    perm = _band_perm(prob)
     for it in range(maxit):
         A = (J.T @ J).tocsc()
         g = J.T @ r
@@ -660,7 +759,7 @@ def _lm(prob, x, maxit=40, tol=1e-7, lam=1e-3, verbose=False):
         for _ in range(12):
             Mm = A + sp.diags(lam * (dA + 1e-9))
             try:
-                dx = splu(Mm.tocsc()).solve(-g)
+                dx = _Solver(Mm.tocsr(), perm).solve(-g)
             except RuntimeError:
                 lam *= 10
                 continue
@@ -705,8 +804,8 @@ def _update_noise(prob, x, r, nom):
     return Noise(meas, cont, rho, sw)
 
 
-def fit_oe(data, o, phi0, seg_s=2.0, noise=None, n_pass=2, maxit=40, meas_every=2, mask=None, verbose=False,
-           nk=4, est_input=True, iota0=None):
+def fit_oe(data, o, phi0, seg_s=1.0, noise=None, n_pass=2, maxit=40, meas_every=4, mask=None, verbose=False,
+           nk=4, est_input=True, iota0=None, delay_starts=(-0.05, -0.025, 0.0), start_iters=6):
     """Fit the OE / disturbance-state model. phi0: initial C coordinates (e.g. an equation-error fit; projected onto
     the constraints). Returns dict(phi, cov (FIM, C coords), theta, cov_theta, noise, x, prob, ...)."""
     t0 = time.time()
@@ -720,6 +819,18 @@ def fit_oe(data, o, phi0, seg_s=2.0, noise=None, n_pass=2, maxit=40, meas_every=
         data.iota0 = np.asarray(iota0, float)
     x = prob.init_x(phi0)
     hist_all, iters = [], 0
+    if prob.nio and delay_starts:
+        # the delay is a non-convex direction (local minima ~ one actuator lag apart): short multi-start
+        npm = prob.pm.n
+        best = None
+        for ds in delay_starts:
+            xs = x.copy()
+            xs[npm] = max(x[npm] + ds, 0.0)
+            xs, r, J, cost, it, hist = _lm(prob, xs, maxit=start_iters)
+            iters += it
+            if best is None or cost < best[1]:
+                best = (xs, cost)
+        x = best[0]
     for ps in range(n_pass):
         x, r, J, cost, it, hist = _lm(prob, x, maxit=maxit, verbose=verbose)
         iters += it
@@ -732,7 +843,7 @@ def fit_oe(data, o, phi0, seg_s=2.0, noise=None, n_pass=2, maxit=40, meas_every=
     A = (J.T @ J).tocsc()
     Pt = prob.Pt
     try:
-        lu = splu(A + sp.diags(1e-12 * (A.diagonal() + 1e-12)))
+        lu = _Solver((A + sp.diags(1e-12 * (A.diagonal() + 1e-12))).tocsr(), _band_perm(prob))
         E = np.zeros((n, Pt))
         E[np.arange(Pt), np.arange(Pt)] = 1.0
         Z = lu.solve(E)
@@ -770,3 +881,50 @@ def project_to_spec(phi_src, src_names, o: OESpec):
     """Map a coordinate vector (names 'row:feat') onto an OESpec's coordinates (missing -> 0)."""
     m = dict(zip(src_names, phi_src))
     return np.array([m.get(n, 0.0) for n in o.flat_names])
+
+
+def smooth_frozen(res, data, mask=None, noise=None, maxit=25):
+    """Held-out evaluation of a fitted model: the same OE problem on new data (or another split, ``mask``) with the
+    parameters and input model FROZEN at the fit; only states, disturbance knots and gyro bias are estimated (a
+    smoother). Returns dict(cost, per_segment cost, X0, D, traj velocities, prob). ``noise`` defaults to the fit's
+    noise model. Deployable: uses only measured position / heading / gyro."""
+    o = res["prob"].o
+    nz = noise or res["prob"].nz
+    segs = make_segments(data, res["prob"].L * data.dt, mask=mask)
+    if len(segs.i0) < 2:
+        return None
+    prob = Problem(data, o, segs, Noise(nz.meas.copy(), nz.cont.copy(), nz.rho.copy(), nz.sw.copy()),
+                   len(res["prob"].J) and int(res["prob"].J[1] - res["prob"].J[0]), res["prob"].nk,
+                   est_input=res["prob"].nio > 0)
+    prob.freeze = True
+    prob.TAU_PRIOR = (0.0, 1e9)
+    if prob.nio:
+        data.iota0 = np.asarray(res["theta"][res["prob"].pm.n:], float)
+    x = prob.init_x(res["phi"])
+    npm = prob.pm.n
+    x[:npm + prob.nio] = res["theta"]
+    x, r, J, cost, it, hist = _lm(prob, x, maxit=maxit)
+    th, b, X0, D = prob.split(x)
+    tr = prob._traj([th], X0[None], D[None])[0]
+    seg_cost = segment_costs(prob, r)
+    return dict(cost=float(cost), seg_cost=seg_cost, X0=X0, D=D, traj=tr, prob=prob, x=x, r=r, iters=it)
+
+
+def segment_costs(prob, r):
+    """Split the penalised cost r.r into per-segment contributions (measurements, outgoing continuity, knot priors)."""
+    S, nJ, nk = prob.S, len(prob.J), prob.nk
+    c = np.zeros(S)
+    n0 = S * nJ * 4
+    c += (r[:n0].reshape(S, nJ * 4) ** 2).sum(1)
+    npair = len(prob.pairs)
+    rc = r[n0:n0 + 6 * npair].reshape(npair, 6)
+    np.add.at(c, prob.pairs[:, 0], (rc ** 2).sum(1))
+    n1 = n0 + 6 * npair
+    nkp = len(prob.kpairs)
+    rp = r[n1:n1 + 3 * nkp].reshape(nkp, 3)
+    np.add.at(c, prob.kpairs[:, 1] // nk, (rp ** 2).sum(1))
+    n2 = n1 + 3 * nkp
+    nf = len(prob.kfirst)
+    rf = r[n2:n2 + 3 * nf].reshape(nf, 3)
+    np.add.at(c, prob.kfirst // nk, (rf ** 2).sum(1))
+    return c

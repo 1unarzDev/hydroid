@@ -13,6 +13,7 @@ import csv
 import hashlib
 import json
 import os
+import pickle
 import pathlib
 import subprocess
 import sys
@@ -150,7 +151,12 @@ def main():
             te, tr = np.where(f == k)[0], np.where(f != k)[0]
             if s == "lofo":
                 assert not set(fam[tr]) & set(fam[te]), "leave-family-out leak"
-            out, kn, yvar, rvar, cf = run_fold(D, tr, te, a.quick, fam)
+            ck = OUT / f".fold_{s}_{k}{'_q' if a.quick else ''}.pkl"
+            if ck.exists():
+                out, kn, yvar, rvar, cf = pickle.loads(ck.read_bytes())
+            else:
+                out, kn, yvar, rvar, cf = run_fold(D, tr, te, a.quick, fam)
+                ck.write_bytes(pickle.dumps((out, kn, yvar, rvar, cf)))
             calf[f"{s}|{k}"] = cf
             knn[s][te] = kn
             for arm, (mu, sd, epi) in out.items():

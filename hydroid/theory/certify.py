@@ -254,7 +254,7 @@ def certify_var(P, psi, mu, mi, theta, T, i, solver="SCS", w=None, **kw):
     val, st = P.solve_linear(obj, solver=solver, **kw)
     cert = P.certify()
     var_lb = wq[i] * wq[i] / (T * cert["beta"])
-    return dict(relsd_lb_cert=float(np.sqrt(float(var_lb))) / abs(theta[i]), var_lb_cert=var_lb,
+    return dict(w=[float(x) for x in wq], relsd_lb_cert=float(np.sqrt(float(var_lb))) / abs(theta[i]), var_lb_cert=var_lb,
                 relsd_lb_numeric=(float(np.sqrt(max(num_var, 0))) / abs(theta[i])) if num_var == num_var and num_var is not None else np.nan,
                 numeric_status=num_status, lin_status=st, lin_value=val, beta=float(cert["beta"]),
                 residual_slack=float(cert["residual_slack"]), max_abs_residual=cert["max_abs_residual"],

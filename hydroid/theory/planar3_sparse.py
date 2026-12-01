@@ -173,10 +173,19 @@ def build(veh, Lx, Ly, T, lag=None, order=3, cross=True, Estar=None):
         P12 = [g for g in test_monomials(S, ["x", "y", "c", "sn"], 2) if g.deg() >= 1 and all(k[ic] <= 1 for k in g.t)]
         gens += [pp * h for pp in P12 for h in H]
     P = ExactProblem()
+    # variable bounds for the moment boxes / certificate: every scaled state is in [-1, 1] except the force (and
+    # command) components, bounded by the zonotope's extent max_j |tau_j| = sum_k max(|Bs_jk lo_k|, |Bs_jk hi_k|),
+    # rounded up. (Bug found 2026-12-01: a unit bound on tau cut off admissible thrust and made a bound invalid.)
     vb = {nm: 1 for nm in names}
+    for j in act:
+        ext = float(np.sum(np.maximum(np.abs(Bs[j] * lo), np.abs(Bs[j] * hi))))
+        bj = Fraction(int(np.ceil(ext * 2 ** 20)) + 1, 2 ** 20)
+        vb[tn[j]] = bj
+        if lag is not None:
+            vb[cn[j]] = bj
     mi = P.add_measure(mu, vb)
     P.add_measure(mu0, {nm: 1 for nm in pose0})
-    P.add_measure(muT, {nm: 1 for nm in freeT})
+    P.add_measure(muT, {nm: vb[nm] for nm in freeT})
     P.add_liouville(mu, mu0, muT, gens, f, Tq)
     # regressors (scaled) and scaled true parameters per DOF; unactuated DOFs drop the gain column
     psis, thetas, pnames = [], [], []

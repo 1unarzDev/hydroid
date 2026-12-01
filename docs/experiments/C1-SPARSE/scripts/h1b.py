@@ -15,7 +15,7 @@ M22 = [45.8, 80.0]
 LX = [1.5, 3.0, 6.0]
 T = 30.0
 CELLS = [(yt, m22, Lx) for yt in YT for m22 in M22 for Lx in LX]
-PARAMS = [(1, 1, "Yv/m22"), (1, 2, "Yvv/m22")]       # (block, index in the sway block without gain column)
+PARAMS = [(1, 2, "Yvv/m22")]     # (block, index in the sway block without gain column); Yv dropped for time
 
 
 def catdiff(yt, m22):

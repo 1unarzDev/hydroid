@@ -146,10 +146,17 @@ class ARDGP:
             for r in range(self.restarts):
                 th0 = np.r_[np.log(np.sqrt(D)) + rng.normal(0, 0.5, D), 0.0, -1.0 + rng.normal(0, 0.3)]
                 f = lambda th: tuple(np.asarray(z, float) for z in _gp_vg(jnp.asarray(th), Xt, yt))
-                res = minimize(f, th0, jac=True, method="L-BFGS-B", options=dict(maxiter=300))
-                if best is None or res.fun < best.fun:
+                def fsafe(th):
+                    v, g = f(th)
+                    if not (np.isfinite(v) and np.all(np.isfinite(g))):
+                        return 1e10, np.zeros_like(th)
+                    return v, g
+                th0 = np.clip(th0, -6, 6)
+                res = minimize(fsafe, th0, jac=True, method="L-BFGS-B", options=dict(maxiter=300),
+                               bounds=[(-6.0, 8.0)] * D + [(-5.0, 5.0), (-5.0, 3.0)])
+                if np.all(np.isfinite(res.x)) and (best is None or res.fun < best.fun):
                     best = res
-            th = best.x
+            th = best.x if best is not None else th0
             ell, sf2, sn2 = np.exp(th[:D]), np.exp(2 * th[D]), np.exp(2 * th[D + 1]) + 1e-4
             Z = np.asarray(Xt) / ell
             K = sf2 * np.exp(-0.5 * _sqd(Z, Z)) + sn2 * np.eye(len(Z))

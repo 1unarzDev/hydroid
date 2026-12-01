@@ -1,0 +1,55 @@
+{
+ "experiment": "MVE-Q1",
+ "status": "proposed",
+ "eps": 0.1,
+ "pass_rule_as_written": true,
+ "pass_rule_oracle_vs_truth_variant": true,
+ "families": {
+  "cat": {
+   "qualifying": [
+    "eight",
+    "station",
+    "step"
+   ],
+   "pass_": true
+  },
+  "rov": {
+   "qualifying": [
+    "eight",
+    "step"
+   ],
+   "pass_": true
+  },
+  "torpedo": {
+   "qualifying": [
+    "heading",
+    "speed"
+   ],
+   "pass_": true
+  }
+ },
+ "valid": true,
+ "diagnostics_summary": {
+  "n": 43,
+  "passed": 37,
+  "failed": 0,
+  "warned": 6,
+  "na": 0,
+  "valid": true,
+  "failures": [],
+  "warnings": [
+   "tuning_interior[torpedo/heading/ctpid]",
+   "tuning_interior[torpedo/heading/nomodel]",
+   "tuning_interior[torpedo/line/mpc]",
+   "tuning_interior[torpedo/line_fast/mpc]",
+   "oracle_misspecification_floor_below_eps3",
+   "F1_release_suite (DIAG-0)"
+  ]
+ },
+ "git_sha": "e3871940af392d6fb4e61c67d0707be26cdaece2",
+ "dirty": true,
+ "final": true,
+ "by": "orchestrator",
+ "orchestrator_verdict": "P4 passes as written (all 3 families) but NOT under the CI-strict reading (rov, torpedo fail; 5 seeds). ctpid fragility inflates range. Treated as provisional; suite membership decided by frozen CI rule on MVE-Q1b (>=20 seeds, MPC for rov/cat, primary recipes lqr+mpc). No-model arm within eps on rov station, torpedo line/line_fast -> dropped.",
+ "ts": "2026-12-01T22:45:00Z"
+}

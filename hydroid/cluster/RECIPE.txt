@@ -1,0 +1,34 @@
+hydroid on the research cluster (project crane, $30 envelope)  -- hydroid/cluster/, verified by hydroid-canary-1
+================================================================================================================
+1. Write a cell runner: a module in the hydroid package with main(argv) taking --job J --cells cells.json --out DIR.
+   It runs cells[J] (cells.json = JSON list of dicts you design, one per job) and writes results into DIR
+   (= $CRANE_RUN_DIR/artifacts on the box; each file <= 95 MB; npz/json/csv). Optional DIR/metrics.json
+   (<= 1000 finite numbers) becomes the job's metrics. Read threads from $HYDROID_THREADS. Template:
+   hydroid/cluster/canary_runner.py. Checkpoint into DIR if a job runs > 20 min (boxes are interruptible).
+2. Pilot locally first (nice -n 15, <= 2 procs, MemAvailable > 2 GB) and time one cell -> honest --est.
+   Pack cells so one job is 5-30 min (never > 240 min); many jobs, all queued at once, beat a trickle.
+3. Launch (dry-run first, it only builds the push repo + jobs.json):
+     cd ~/hydroid && ~/.cache/hydroid-venv/bin/python -m hydroid.cluster.submit \
+        --runner hydroid.est.my_runner --cells /path/cells.json --campaign hydroid-estoe-1 \
+        --est 1200 --purpose "One sentence on what the wave measures" [--dry-run]
+   Options: --rented-only (adds tag 'vast'; otherwise free workers advertising cloud-ok/cpu/rented, e.g. harmony,
+   take jobs first at $0 -- canary-1 ran there); --profile cpu_x (one job per box, all cores + RAM; threads = $CRANE_CPUS) for big-memory/multiproc
+   jobs; --threads N (default 1 on cpu: each job holds ONE core slot and $CRANE_CPUS there is the whole box, so
+   more threads oversubscribe); --capytaine; --max-jobs (default 200); --allow-heldout (required if any key
+   containing "seed", or seed0+n_seeds, touches TEST 5,000,000-5,999,999 or UNSEEN 7,000,000-7,999,999).
+   What ships: your working tree of hydroid/ (dirty is fine; COMMIT = HEAD sha +dirty hash, dirty.diff kept in
+   ~/.cache/marine-runs/2026-12/hydroid/cluster/<campaign>/push). Nothing is committed in ~/hydroid.
+   A canary job (hydroid.cluster.canary_runner, priority 0) is prepended automatically; it opens the batch gate
+   (only 2 jobs run until one finishes valid) and pre-builds the box venv.
+4. Watch and fetch:
+     python -m hydroid.cluster.collect --campaign hydroid-estoe-1 [--wait 1800]
+   -> counts done/failed/running/queued, failed-job errors, and downloads artifacts to
+   ~/.cache/marine-runs/2026-12/hydroid/cluster/<campaign>/results/<job_id>/{artifacts/,metrics.json,command.log}
+   + results/_status.json. Artifact reads use ~/.config/research-cluster/platform-viewer.token (crane.token gets 401).
+   Rerun any time; existing files are skipped. Also: research status|why|eta -p crane ...
+5. Failures: read `research why -p crane JOB`, fix, and resubmit under a NEW name (hydroid-estoe-2). Two broken
+   outcomes trip the batch; never resume, never reuse a campaign name (submit.py refuses).
+Box environment: python:3.12-slim, venv /workspace/venv-hydroid (free workers: ~/.cache/hydroid-cluster) (numpy 2.5.5, scipy 1.18.1, jax[cpu] 0.12.1,
+numba 0.68.1, cvxpy 1.9.4, clarabel 0.11.1, scs 3.3.2 = the local venv), JAX_PLATFORMS=cpu, cwd = the shipped
+repo root (cells.json, COMMIT there), PYTHONPATH = it. Per-job metrics hyd_install_s / hyd_run_s are recorded.
+Cost: about $2.4 per 1000 core-h plus ~$0.03-0.07 fixed per box; budget left: `research eta -p crane`.

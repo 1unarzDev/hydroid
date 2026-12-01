@@ -1,6 +1,6 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-01 16:20 CST, loop iteration 7 (orchestrator).
+**Last updated:** 2026-12-01 16:45 CST, loop iteration 8 (orchestrator).
 **Phase:** loop started (D0016). G0 passed with fixes; G1 foundations + MVE in progress. All tracks build in parallel (D0015); local runs: INFRA-F1-3DOF → DIAG-0 → Q0 → {Q1,Q3,Q5} → Q2.
 **Budget:** $30 rented compute, owner D0027: burn within ~3 days on many parallel boxes (project **crane**, campaigns
 hydroid-*, envelope set, until 2026-12-04T23Z). Compute never limits scope (D0002). Local: ≤ 2–4 procs, MemAvailable > 2 GB.
@@ -22,7 +22,7 @@ hydroid-*, envelope set, until 2026-12-04T23Z). Compute never limits scope (D000
 ## Premises and hypotheses (one line each)
 | ID | Status |
 |---|---|
-| P4 | proposed: readiness dynamic range (MVE-Q1) |
+| P4 | Q1: passes as written, fails CI-strict (rov, torpedo); suite by frozen rule on Q1b (D0028) |
 | P1 | draft: design headroom ≥ 1.3× (MVE-Q2) |
 | P0 | sanity only |
 | P2 | NOT met ×3 (GEN-V0/V0b/L2); re-scoped to measured coefficients (D0022) |
@@ -49,7 +49,7 @@ hydroid-*, envelope set, until 2026-12-04T23Z). Compute never limits scope (D000
 
 ## Active work
 Workers (roster docs/agents.md; reports saved by orchestrator to experiments/<ID>/REPORT.md):
-- harness → MVE-Q1 (P4): equal-budget tuning; M* = rich-class (full Θ) fit (D0024); MPC fix; proposes ε/tasks.
+- MVE-Q1 DONE (D0028): ε = 0.10 frozen; primary recipes lqr+mpc; suite via CI rule on MVE-Q1b (cluster, ≥ 20 seeds).
 - theory-c1 → C1-SPARSE (order ≥ 3 3-DOF via sparsity, lag, interval certificate, H1b underactuated test).
 - design-c2 → Q2-R2 (bias term via structure ensemble, PRIOR-chain priors, equal tuning, regret ceiling).
 - learn-c6 → MVE-2-PRIOR (learned vs physics prior on DEV300, leave-one-family-out; H7 deficit link; H8 OOD).

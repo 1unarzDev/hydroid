@@ -1,0 +1,4 @@
+== cat 1.0 design 0
+box violations 0
+max |A y - b| 0.000269797782821192 n eq 514
+== cat 1.0 design 1
