@@ -1,6 +1,6 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-01 16:05 CST, loop iteration 6 (orchestrator).
+**Last updated:** 2026-12-01 16:20 CST, loop iteration 7 (orchestrator).
 **Phase:** loop started (D0016). G0 passed with fixes; G1 foundations + MVE in progress. All tracks build in parallel (D0015); local runs: INFRA-F1-3DOF → DIAG-0 → Q0 → {Q1,Q3,Q5} → Q2.
 **Budget:** $30 additional rented compute; free workers first. Compute never limits scope (D0002). Machine RAM is tight (other study's jobs): MemAvailable > 2 GB gate per run. Envelope not set
 yet; set it with `research study set -p hydroid` at the first rented campaign (CFD pilot).
@@ -33,7 +33,7 @@ yet; set it with `research study set -p hydroid` at the first rented campaign (C
 | H1b | untested: coupled multi-DOF prediction (C1-SPARSE) |
 | H2 | draft: ≤ k groups explain multi-DOF precision |
 | H3 | pilot NOT met (D0024): C2 ties cat, loses ROV (model-form bias), torpedo-basin ≈ prior; R2 running |
-| H4 | draft: log mining + completion (MVE-Q5) |
+| H4 | exploratory (EST-MINE): qualification helps; mining = efficiency only; autopilot logs insufficient |
 | H5 | draft: parameter vs model-form attribution |
 | H6 | draft: anytime-valid stopping on UNSEEN/T2/T4 |
 | H7 | draft: learned-prior gain tracks C1 deficit (MVE-2-PRIOR) |
@@ -49,21 +49,21 @@ yet; set it with `research study set -p hydroid` at the first rented campaign (C
 
 ## Active work
 Workers (roster docs/agents.md; reports saved by orchestrator to experiments/<ID>/REPORT.md):
-- harness → MVE-Q1 (P4): equal-budget recipe tuning (oracle-tuned hyperparameters frozen; nomodel equal budget), MPC
-  convergence fix, regret table, proposes ε/tasks (orchestrator freezes frozen_tasks.json).
-- theory-c1: C1-SPARSE (sparsity hierarchy → order ≥ 3 3-DOF, actuator lag, interval dual certificate, H1b
-  underactuated test; may request high-RAM box with costed plan).
-- hydrogen: GEN-V1 (truth-only damping-shift stress layer for P2b; ≥2 UNSEEN families; planar export + DEV300 corpus
-  with reserved TEST seeds for MVE-2-PRIOR).
-- EST-MINE (t4-data worker): mission-profile log simulator with T4-measured defects, Fisher-scored mining,
-  closed-loop bias of missed detections, completion-target interface, D2 cross-bag prediction.
-- design-c2: Q2-R2 (bias term ½bᵀH_Rb via structure ensemble, PRIOR-chain priors, equal logged tuning, regret ceiling).
-Done: Q2-BUILD (D0024: infra ok; C2 not yet better; Q4 cost 0.07 s/decision); MVE-Q3 (D0023: valid; kill-branch in 1-DOF → certificate + Π predictor); GEN-L2 (D0022: BEM infra; P2 0/3 → re-scoped to measured coefficients + new P2b robustness test);
-EST-QUAL (D0021: scale-free ratios default; qualification 2–4× lower error; installed thrust ≈ 0.5 bench);
-GEN-V0b (D0020: perturbed truth = F1 default; P2 1/3 independent, NOT met); LIT-CLOSE (D0017); GEN-V0 (infra ok, P2 FAILED 1st pass); T4-DATA (D0018); INFRA-F1-3DOF, MVE-Q0 PASS,
-DIAG-0 (K9 FAIL → gates UQ claims) (D0019).
-Next: freeze Q1 → MVE-Q2 formal; K9-TRUTH (F2 HydroTruth: unmodelled effects so truth ≠ identifier class);
-H4 log generator from T4 stats → MVE-Q5; MVE-3-LOGS on D2 once EST-QUAL lands.
+- harness → MVE-Q1 (P4): equal-budget tuning; M* = rich-class (full Θ) fit (D0024); MPC fix; proposes ε/tasks.
+- theory-c1 → C1-SPARSE (order ≥ 3 3-DOF via sparsity, lag, interval certificate, H1b underactuated test).
+- design-c2 → Q2-R2 (bias term via structure ensemble, PRIOR-chain priors, equal tuning, regret ceiling).
+- learn-c6 → MVE-2-PRIOR (learned vs physics prior on DEV300, leave-one-family-out; H7 deficit link; H8 OOD).
+- est-oe → EST-OE (output-error/PEM without DVL, model-form UQ + K9 re-check, adequacy test, CL detector, D2).
+Done (key results; details in experiments/<ID>/REPORT.md):
+- MVE-Q0 PASS; DIAG-0 K9 FAIL (gates UQ claims) (D0019). MVE-Q3: bound valid, 1-DOF kill branch (D0023).
+- Q2-BUILD: C2 pilot not better than baselines (ROV model-form bias) (D0024).
+- GEN-V0/V0b/L2: P2 not met; re-scoped + P2b (D0022). GEN-V1: DEV300, 3 UNSEEN families, stress layer; TEST/UNSEEN
+  seeds reserved (D0025).
+- T4-DATA, EST-QUAL (scale-free target; installed thrust ≈ 0.5 bench), EST-MINE (qualification −30–40 % error;
+  autopilot-only logs insufficient → completion always; Hausman gate shelved; D2 yaw transfers) (D0018, D0021, D0026).
+- LIT-CLOSE (D0017).
+Next: freeze Q1 → MVE-Q2 formal + P2b stress cells; MVE-Q5 (guided manual vs autonomous) once Q2-R2 + EST-OE land;
+per-vehicle controller bandwidth (class-keyed gains confound); WS-ros skeleton; G1 review.
 
 ## Blockers / owner decisions pending
 - Owner question (non-blocking): catamaran draft/section shape, and was identified sway added mass a22 = 15.09
@@ -73,7 +73,7 @@ H4 log generator from T4 stats → MVE-Q5; MVE-3-LOGS on D2 once EST-QUAL lands.
 - Expect a costed budget raise (~$100–150 total) after the CFD pilot and MVE-1r measure costs.
 
 ## Last 3 iterations
-1. 2026-12-01 15:32 iter 4: EST-QUAL (D0021) and GEN-L2 (D0022, P2 re-scope + P2b) recorded; EST-MINE, GEN-V1 launched.
-2. 2026-12-01 15:50 iter 5: MVE-Q3 recorded (D0023, H1 split, kill branch in 1-DOF); C1-SPARSE launched.
-3. 2026-12-01 16:05 iter 6: Q2-BUILD recorded (D0024, C2 pilot mixed/negative); Q2-R2 launched; Q1 M* → rich class.
+1. 2026-12-01 15:50 iter 5: MVE-Q3 recorded (D0023, H1 split, kill branch in 1-DOF); C1-SPARSE launched.
+2. 2026-12-01 16:05 iter 6: Q2-BUILD recorded (D0024, C2 pilot mixed/negative); Q2-R2 launched; Q1 M* → rich class.
+3. 2026-12-01 16:20 iter 7: GEN-V1 (D0025), EST-MINE (D0026) recorded; MVE-2-PRIOR and EST-OE launched.
 - Note: decisions D0019–D0022 ts fields are estimated (~1 h late); true times 14:50–15:32 CST.

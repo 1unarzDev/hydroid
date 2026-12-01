@@ -194,7 +194,7 @@ experiments:
     p_changes_plan: 0.4
     importance: 4
     depends_on: [EST-QUAL, MVE-Q0]
-    status: running
+    status: done
   - id: GEN-V1
     hypotheses: [P2b, H7, H8]
     decision_it_changes: held-out/unseen families for generalization splits; truth-only damping-shift stress layer for P2b; planar corpus for MVE-2-PRIOR
@@ -203,7 +203,7 @@ experiments:
     p_changes_plan: 0.3
     importance: 4
     depends_on: [GEN-L2]
-    status: running
+    status: done
   - id: C1-SPARSE
     hypotheses: [H1a, H1b, H2]
     decision_it_changes: whether C1 becomes a formally certified, arena-aware multi-DOF bound and whether it predicts better than Pi groups where coupling matters
@@ -221,4 +221,22 @@ experiments:
     p_changes_plan: 0.6
     importance: 5
     depends_on: [Q2-BUILD]
+    status: running
+  - id: MVE-2-PRIOR
+    hypotheses: [H7, H8]
+    decision_it_changes: whether a morphology-conditioned learned prior beats the physics prior where the arena leaves information deficits; OOD fallback signal (DEV leave-one-family-out only)
+    level: L1
+    est_cost: {usd: 0, local_cpu_hours: 1}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: [GEN-V1]
+    status: running
+  - id: EST-OE
+    hypotheses: [H5, H9, K9]
+    decision_it_changes: output-error/PEM core without DVL removes equation-error bias floor; model-form UQ restores coverage; structure-adequacy test; closed-loop detection with known controller structure
+    level: F1
+    est_cost: {usd: 0, local_cpu_hours: 2}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: [EST-MINE]
     status: running

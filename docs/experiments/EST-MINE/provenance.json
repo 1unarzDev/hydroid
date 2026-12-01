@@ -1,0 +1,64 @@
+{
+ "experiment": "EST-MINE",
+ "date": "2026-12-01",
+ "worker": "t4-data",
+ "hydroid_git_sha": "2bfbde757525d22000415868adebc861f96df44b",
+ "hydroid_dirty": true,
+ "dirty_note": "concurrent workers' uncommitted changes; EST-MINE code is new/untracked (hydroid/est/, tests/test_est.py, docs/experiments/EST-MINE/run.py)",
+ "code_sha256": {
+  "hydroid/est/__init__.py": "bddf517b21404e297ed531445dc0079f2f4476453cb83c644cc27af77dc364c8",
+  "hydroid/est/logsim.py": "106c1c2450efe1f0435a9674579ef5ce1438f7e330730a1225dd6eec1cd01e69",
+  "hydroid/est/mine.py": "d13a956b34579b29a0c7d39744ffc57c9acc85c09e6509569f67a447540c08bd",
+  "hydroid/est/qualify.py": "9a778e6b2abd9a6d85ec8b9331797cde9cfc0951ac783316a94378a427e1f45f",
+  "hydroid/est/reparam.py": "8dff784e490a2b3a3c7be32ed0e65ad3ead31e09fefa99c1928e9c50a21845b8",
+  "hydroid/data/__init__.py": "d552ab557d1fa89602638915139df6cb5d41a6d397afaecf77a9c5e6753494e7",
+  "hydroid/data/d1_dfki.py": "d089e75016ec87dd94867266282c0b3a56b0d3298c5cf53df922dcedc69721fc",
+  "hydroid/data/d2_marinarium.py": "6b8919e46818441f641718c75d931987d0144c4ce560938bc0dd9432c32bef08",
+  "hydroid/data/quality.py": "1816d18bdbd970039f2536bcf05afb148edf12ebd21b6e949c6eda9c2055a4c8",
+  "hydroid/data/sanity_fit.py": "0d98fc0eb5c1d1df8d68ffb1c0d03d159db3a91895643ed737f0d56411191263",
+  "hydroid/data/schema.py": "9fd8cd9c7d496fe4505c052b277450a5305653898e49d21dfdd45e619559812c",
+  "hydroid/data/t200.py": "4d0ad7abaea808faf3547e12f995399dbef8d12e908e6ba5b5994ea36d333338",
+  "tests/test_est.py": "4a8b09aaefdb23186142850dd08268ccc8d5e65a7323fd44387ef9d9d8079254",
+  "docs/experiments/EST-MINE/run.py": "1a73a51744f7b5cdf83f08d5224d251debbc7bdc9a93fc174bc6cabc0f5a2a51"
+ },
+ "command": "cd ~/hydroid && OMP_NUM_THREADS=4 nice -n 15 ~/.cache/hydroid-venv/bin/python docs/experiments/EST-MINE/run.py",
+ "python": "~/.cache/hydroid-venv python3.12 (jax 0.12.1 for planar import; numpy 2.5.5)",
+ "inputs": {
+  "synthetic": "hydroid.est.logsim on planar rov/cat/torpedo; seeds in h4_grid.csv / closed_loop_bias.csv; oracle = fit.fit_oracle(anchor=bollard) mapped to identifiable coords",
+  "real": {
+   "limited_cable__10m.npz": "660d885404b90325fd5acd836fb744729ff2a2d0071b484f3df9fb1d9c8702be",
+   "limited_cable__11m.npz": "e4ea6ea07e779d6aa45f427cc6f1c2c6664957e3068296834ed34630507516fb",
+   "limited_cable__12m.npz": "d96d7ee5e2f9a0f35938256e16562ade47e5812e99b393acc338ac530d1ae378",
+   "limited_cable__13m.npz": "ccf4856fe9d1d993a53697a0411ecd442395fa4c23c09d478afeca29dd4229aa",
+   "limited_cable__14m.npz": "b6920d3ce3b20e5299f78a2a49e4406b8c55926534bab12006536673dde25b38",
+   "limited_cable__15m.npz": "5ea7c3702b4e92654fa4ef34c88dbc28ae447e12001daecebd3e54c2f4207d95",
+   "limited_cable__5m.npz": "ec24fe45bc84165d8ee7af877c270c6e70fa475c4133f045cef839e9e488af4c",
+   "limited_cable__6m.npz": "6d79ed9d42e144dc093df606c1a644033a62a5de6a1cdc39a58e58907aca88a3",
+   "limited_cable__7m.npz": "4cd80d881b75ba20fe54da0b8284c8ebe2ac115006b5bf8ad49abc9f816a8275",
+   "limited_cable__8m.npz": "5b02b776eaf680bf68d9cb2a1d3e5df83e668c30a3caef9040930937defc56bc",
+   "limited_cable__9m.npz": "950423ebab2f113b18e5b4ddf225e91a38488a464f172442e63983e1f8b32b08",
+   "unlimited_cable__circle.npz": "cde8be1ad56f5229745862e7c2314f13d09503e9a6fa77c7e7375255698c59dc",
+   "unlimited_cable__random.npz": "86a609c72b76c0f0145a0116cfaa7fd98dba7d6000bcd0d13e013624a0637744",
+   "unlimited_cable__serpentine.npz": "af4603b59f0e8fa51cd9a7d954ce2ddad95e3ddc9285bc45b4abccebbf4be1f5",
+   "rosbag2_2025_10_30-16_31_20.npz": "ec25e58ce5d374706095b3e2e6b73d8e67b4b14203bd43d5a1f9acc0959994b7",
+   "rosbag2_2025_11_06-manual.npz": "c0d81a7aaa675770e7620e5c4ca94848768d8c93f3534f573643f87d4d53c9ff",
+   "rosbag2_2025_11_06-stabilized.npz": "aa29914ed59075b9fd745acb90d0d0ce0f671605745457e11b46752dc005c100"
+  },
+  "t200_xlsx_sha256": "1399b76df7a176cfbb08760c11731199053336e7d92182dece11824c73285085",
+  "upstream": "T4-DATA provenance.json (D1 Zenodo 17360027 CC BY 4.0; D2 github ViktorNfa/bluerov2_dynamics MIT @5843178)"
+ },
+ "memory_policy": "run waits while MemAvailable <= 2,000,000 kB (gate log in diagnostics.json memlog)",
+ "cost": {
+  "usd": 0.0,
+  "compute": "local CPU only",
+  "rented_compute": false
+ },
+ "cost_usd": 0.0,
+ "truth_tier": "F1-planar truth with extra physics (deadband, voltage, coloured disturbance, off-mask coupling) + T4-data D2",
+ "vehicle_set_hash": "planar named3 + D2",
+ "seeds": [
+  0,
+  1
+ ],
+ "git_sha": "2bfbde757525d22000415868adebc861f96df44b"
+}

@@ -1,0 +1,52 @@
+{
+ "experiment": "GEN-V1",
+ "git_sha": "2bfbde757525d22000415868adebc861f96df44b",
+ "dirty": true,
+ "dirty_note": "hydroid/gen/{export,v1run}.py new; gen/* + tests/test_gen.py modified (uncommitted)",
+ "truth_tier": "L0/L1 + truth perturbation (DEV300); stress layer available, not applied in DEV300",
+ "dev300": "/home/lunarz/.cache/marine-runs/2026-12/hydroid/dev300",
+ "dev_seeds": {
+  "rov": [
+   2000000,
+   2000074
+  ],
+  "torpedo": [
+   2100000,
+   2100111
+  ],
+  "mono": [
+   2200000,
+   2200208
+  ],
+  "multi": [
+   2300000,
+   2300107
+  ]
+ },
+ "reserved_test_seeds": [
+  5000000,
+  5999999
+ ],
+ "unseen_seeds": {
+  "sphere": [
+   7000000,
+   7000039
+  ],
+  "glider": [
+   7100000,
+   7100039
+  ],
+  "workclass": [
+   7200000,
+   7200039
+  ]
+ },
+ "vehicle_set_hash": "9c2d30b8e949e6a4",
+ "cost": {
+  "usd": 0,
+  "local_cpu_seconds": 259.0
+ },
+ "mem_check": "MemAvailable > 2,000,000 kB before each run",
+ "cost_usd": 0.0,
+ "seeds": "dev 2000000+, unseen 7000000+"
+}

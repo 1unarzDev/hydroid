@@ -278,3 +278,30 @@ FAMILIES = {"rov": bluerov2_heavy, "cat": catamaran, "torpedo": torpedo}
 
 def to_jax(p):
     return {k: jnp.asarray(v) for k, v in p.items()}
+
+
+def rollout(p, kind, x0, cmds, cur_n=(0.0, 0.0), dt=0.02, sub=5, a0=None):
+    """Open-loop rollout (design/identification helper). p: params dict (numpy or jax); cmds (T, n) held for
+    ``sub`` steps of ``dt`` each; cur_n: constant world current (2,) or per-command (T, 2). Returns dict of numpy
+    arrays at the command rate: x (T+1, 6), a (T+1, n) actuator states, nudot (T+1, 3) body accelerations from
+    body_accel at those samples (with the current)."""
+    pj = {k: jnp.asarray(v) for k, v in p.items() if v is not None}
+    cmds = jnp.asarray(cmds)
+    T = cmds.shape[0]
+    cur = jnp.broadcast_to(jnp.asarray(cur_n, cmds.dtype), (T, 2)) if jnp.ndim(jnp.asarray(cur_n)) == 1 \
+        else jnp.asarray(cur_n)
+    x0 = jnp.asarray(x0, cmds.dtype)
+    a0 = jnp.zeros(cmds.shape[1], cmds.dtype) if a0 is None else jnp.asarray(a0, cmds.dtype)
+
+    def body(carry, inp):
+        x, a = carry
+        c, cu = inp
+        for _ in range(sub):
+            x, a = rk4_lag(pj, kind, x, a, c, cu, dt)
+        return (x, a), (x, a)
+    _, (xs, As) = jax.lax.scan(body, (x0, a0), (cmds, cur))
+    xs = jnp.concatenate([x0[None], xs])
+    As = jnp.concatenate([a0[None], As])
+    cur_s = jnp.concatenate([cur[:1], cur])
+    acc = jax.vmap(lambda x, a, cu: body_accel(pj, kind, x[3:6], x[2], a, cu))(xs, As, cur_s)
+    return dict(x=np.asarray(xs), a=np.asarray(As), nudot=np.asarray(acc))

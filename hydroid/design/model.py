@@ -49,6 +49,10 @@ class Card:
     half_len: float
     H_R: np.ndarray = None           # (p, p), set by compute_HR
     hr_info: dict = field(default_factory=dict)
+    extras: list = field(default_factory=list)       # structure ensemble: out-of-mask Theta terms (d, k)
+    extra_sets: list = field(default_factory=list)   # index lists into extras, one per alternative structure
+    sdE: np.ndarray = None                           # prior sd of each extra term
+    P_task: np.ndarray = None                        # (p, q) projection of extra-term forces on phi over tasks
 
     @property
     def p(self):
@@ -160,6 +164,9 @@ def draw_truth(family, rng):
     return v
 
 
+CORNER, ZCLIP = 2.0, 2.0     # robust-set corner level and random-draw clip (sd); gen priors use (1.0, 1.5)
+
+
 def robust_set(card, n=40, seed=0):
     """Prior parameter samples used for footprints: corners (low damping + high gain + low added mass, and the
     opposite) plus random 2-sd-clipped draws. Returns a list of param dicts (lag included)."""
@@ -171,7 +178,7 @@ def robust_set(card, n=40, seed=0):
             z = np.zeros(card.p)
             zl = 0.0
         elif i in (1, 2):
-            sgn = 1.0 if i == 1 else -1.0            # joint corners at 2 sd on every parameter at once
+            sgn = CORNER / 2 if i == 1 else -CORNER / 2   # joint corners at CORNER sd on every parameter at once
             z = np.zeros(card.p)
             for k, nm in enumerate(card.free_names):
                 if nm[0] == "MA":
@@ -182,11 +189,15 @@ def robust_set(card, n=40, seed=0):
                     z[k] = 2 * sgn
             zl = 2 * sgn
         else:
-            z = np.clip(rng.normal(size=card.p), -2, 2)
-            zl = float(np.clip(rng.normal(), -2, 2))
+            z = np.clip(rng.normal(size=card.p), -ZCLIP, ZCLIP)
+            zl = float(np.clip(rng.normal(), -ZCLIP, ZCLIP))
         rel = card.sd0 / np.maximum(np.abs(card.mu0), 1e-9)
         # log-normal around the prior mean: for gains a positive z is larger, for damping (negative mean) a
         # negative z is a smaller magnitude
+        corner, zclip = (1.0, 1.5) if getattr(card, "source", "nominal") == "gen" else (CORNER, ZCLIP)
+        if i in (1, 2):
+            z = z * corner / 2.0
+        z = np.clip(z, -zclip, zclip)
         phi = card.mu0 * np.exp(np.clip(rel, 0, 1.0) * z)
         p = assemble(v, card, phi)
         p["lag"] = v.params["lag"] * np.exp(REL_SD["LAG"] * zl)
@@ -235,8 +246,10 @@ class Posterior:
         self.F = np.zeros((p, p))       # its PSD projection (used for the posterior)
         self.g = np.zeros(p)            # data score A^T W (b - A mu0), psi coordinates
         self.n_rows = 0
+        q = len(card.extras)
+        self.FAE, self.FEE, self.gE = np.zeros((p, q)), np.zeros((q, q)), np.zeros(q)
 
-    def add_rows(self, A, b, w, corr=None):
+    def add_rows(self, A, b, w, corr=None, E=None):
         """Add weighted rows. ``corr`` (from sim.rows) subtracts the errors-in-variables terms of the normal
         equations (bias-compensated LS); the data information is kept positive semi-definite."""
         s = self.card.sd0
@@ -253,6 +266,10 @@ class Posterior:
         self.F = _psd(self.F_raw)
         self.g += gd
         self.n_rows += len(b)
+        if E is not None and E.shape[1]:
+            self.FAE += (As * w[:, None]).T @ E
+            self.FEE += (E * w[:, None]).T @ E
+            self.gE += (E * w[:, None]).T @ r
 
     def add_direct(self, idx, values, sds):
         """Direct pseudo-observations phi[idx] = values +- sds (bollard / bench measurements)."""
@@ -284,10 +301,111 @@ class Posterior:
     def a_hr(self, prior=True):
         return a_hr(self.card, self.precision(prior))
 
+    def structures(self):
+        """Posterior of each alternative structure (identifier mask + extra terms set k), fitted jointly with phi on
+        the data so far: list of (idx, mean_E, S_E = cov_E + mean mean^T)."""
+        out = []
+        L0 = np.eye(self.card.p) + self.F
+        for idx in self.card.extra_sets:
+            idx = list(idx)
+            q = len(idx)
+            Lj = np.block([[L0, self.FAE[:, idx]],
+                           [self.FAE[:, idx].T, self.FEE[np.ix_(idx, idx)] + np.diag(1 / self.card.sdE[idx] ** 2)]])
+            gj = np.concatenate([self.g, self.gE[idx]])
+            Cj = np.linalg.inv(Lj)
+            m = Cj @ gj
+            mE, cE = m[-q:], Cj[-q:, -q:]
+            out.append((idx, mE, cE + np.outer(mE, mE)))
+        return out
+
     def copy(self):
         q = Posterior(self.card)
         q.F, q.F_raw, q.g, q.n_rows = self.F.copy(), self.F_raw.copy(), self.g.copy(), self.n_rows
+        q.FAE, q.FEE, q.gE = self.FAE.copy(), self.FEE.copy(), self.gE.copy()
         return q
+
+
+EXTRA_SETS = {
+    "thr": [[(1, "r"), (2, "v")], [(1, "|v|r"), (2, "|r|v")], [(1, "|r|v"), (2, "|v|r")], [(0, "uu")],
+            [(1, "uv"), (2, "ur")]],
+    "fin": [[(1, "v"), (2, "r")], [(1, "|r|v"), (2, "|v|r")], [(1, "|v|r"), (2, "|r|v")],
+            [(0, "rr"), (1, "r|r|"), (2, "v|v|")], [(1, "r"), (2, "v")]],
+}
+
+
+def setup_structures(card, sdE_fn=None):
+    """Define the structure ensemble on the card: alternative structures = identifier mask + each extra set."""
+    v = card.v
+    terms, sets = [], []
+    for st in EXTRA_SETS[v.kind]:
+        idx = []
+        for d, b in st:
+            k = P.IDX[b]
+            if v.mask[d, k]:
+                continue
+            if (d, k) not in terms:
+                terms.append((d, k))
+            idx.append(terms.index((d, k)))
+        if idx:
+            sets.append(idx)
+    card.extras, card.extra_sets = terms, sets
+    if sdE_fn is not None:
+        card.sdE = np.asarray(sdE_fn(card, terms), float)
+    else:      # nominal cards: 0.5 x the largest in-class damping magnitude of the row, per unit
+        th = np.abs(v.params["Theta"])
+        card.sdE = np.array([0.25 * max(th[d].max(), 1e-3) for d, k in terms])
+    return card
+
+
+def extra_cols(card, nu):
+    """Regressor columns of the extra terms (sample-major rows, force sign as fit.regressor: -phi_k at dof d)."""
+    ph = P.phi_np(nu)
+    N = len(nu)
+    E = np.zeros((N, 3, len(card.extras)))
+    for j, (d, k) in enumerate(card.extras):
+        E[:, d, j] = -ph[:, k]
+    return E.reshape(N * 3, -1)
+
+
+def bias_cost(card, L, C, structs):
+    """Expected model-form term mean_k tr(H_R G_k S_k G_k^T), G_k = L^-1 C[:, k] - P_task[:, k] (psi coordinates):
+    the MAP estimate of the identifier class absorbs extra-term forces as weighted by the design (L^-1 C) while the
+    control-relevant target absorbs them as weighted by the task envelope (P_task). L (..., p, p), C (..., p, q)."""
+    H = H_psi(card)
+    X = np.linalg.solve(L, C)
+    tot = 0.0
+    for idx, mE, S in structs:
+        G = X[..., :, idx] - card.P_task[:, idx]
+        tot = tot + np.einsum("...ij,jk,...lk,li->...", G, S, G, H)
+    return tot / max(len(structs), 1)
+
+
+def task_projection(card, recipe="ctpid"):
+    """P_task from the nominal closed-loop task trajectories (prior-mean card controlling itself)."""
+    from . import sim as S_
+    v = card.v
+    tasks = {k: t for k, t in T.tasks_for(v).items() if t["env"] == "in"}
+    ep = C.make_episode(v, recipe, traj=True)
+    p = sanitize(card, assemble(v, card, card.mu0))
+    tp, mp = P.to_jax(p), C.prep_model(v, p)
+    AA = np.zeros((card.p, card.p))
+    AE = np.zeros((card.p, len(card.extras)))
+    for tn, task in tasks.items():
+        g = C.base_gains(v, task)
+        _, _, xs, cm = ep(tp, mp, g, jnp.asarray(task["ref"]), jnp.asarray(task["cur"]), jnp.asarray(task["x0"]))
+        xs, cm = np.asarray(xs, float), np.asarray(cm, float)
+        a, _ = S_.reconstruct_actuator(v, p["lag"], cm)
+        nu = xs[:, 3:6]
+        nd = np.linalg.solve(p["M"], (P.phi_np(nu) @ p["Theta"].T + F._tau_np(v, nu, a)).T).T
+        Af, *_ = F.regressor(v, nu, a, P.phi_np(nu), nd, "bollard")
+        E = extra_cols(card, nu)
+        w = row_weights(card, len(nu), base_var=eff_var(card, p, nu, a)) / (len(nu) * len(tasks))
+        As = Af * card.sd0[None, :]
+        AA += (As * w[:, None]).T @ As
+        AE += (As * w[:, None]).T @ E
+    ridge = 1e-3 * np.trace(AA) / card.p
+    card.P_task = np.linalg.solve(AA + ridge * np.eye(card.p), AE)
+    return card.P_task
 
 
 def H_psi(card):
@@ -338,20 +456,12 @@ def info_psi(card, A, w):
 
 # ------------------------------------------------------------------------------------------------- H_R
 def _residuals(kind, g, xs, ref, cmds, n):
+    """Residual vector whose squared norm is the episode's summed stage cost (control.stage_residual, the harness's
+    public form) plus the effort term."""
+    import jax
     refn = jnp.concatenate([ref[1:], ref[-1:]], 0)
-    if kind == "thr":
-        ep = (refn[:, 0:2] - xs[:, 0:2]) / g["sp"]
-        eps = P.wrap(refn[:, 2] - xs[:, 2])[:, None] / g["spsi"]
-        r = [ep, eps]
-    else:
-        los = refn[:, 6:7]
-        eu = (refn[:, 3:4] - xs[:, 3:4]) / g["su"]
-        head = P.wrap(refn[:, 0:1] - xs[:, 2:3]) / g["spsi"] * (1 - los)
-        lat = (xs[:, 1:2] - refn[:, 5:6]) / g["sp"] * los
-        latp = np.sqrt(0.05) * xs[:, 2:3] / g["spsi"] * los
-        r = [eu, head, lat, latp]
-    r.append(np.sqrt(C.LAM_U / n) * cmds)
-    return jnp.concatenate(r, 1).reshape(-1)
+    r = jax.vmap(lambda x, rr: C.stage_residual(kind, g, x, rr))(xs, refn)
+    return jnp.concatenate([r, np.sqrt(C.LAM_U / n) * cmds], 1).reshape(-1)
 
 
 def compute_HR(card, recipe="ctpid", rel_h=0.05, weights=None):

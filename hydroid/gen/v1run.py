@@ -56,7 +56,9 @@ def smoke(n=10):
     for it in items:
         by.setdefault(it["meta"]["family"], []).append(it)
     pick = by["rov"][:3] + by["torpedo"][:3] + by["mono"][:2] + by["multi"][:2]
-    fail_thr = [it for it in items if it["flags"]["failed_or_derated"] and it not in pick][:1]
+    picked = {it["meta"]["card"] for it in pick}
+    fail_thr = [it for it in items if it["flags"]["failed_or_derated"] and it["meta"]["card"] not in picked
+                and it["vehicle"].kind == "thr"][:1]
     pick = pick[:9] + fail_thr
     out = []
     for it in pick[:n]:

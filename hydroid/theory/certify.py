@@ -39,7 +39,7 @@ class ExactProblem:
         self.ms = []          # measures
         self.eqs = []         # (dict (mi, col) -> coef, rhs)
         self.blocks = []      # (mi, nb, G: dict (i, j) -> dict col -> coef), i <= j
-        self.B = []           # per measure: list of moment bounds (Fraction)
+        self.vb = []          # per measure: variable bounds (moment bounds computed lazily: sparse measures grow)
 
     def add_measure(self, mu, var_bounds: dict, mass=Fraction(1)):
         mi = len(self.ms)
@@ -47,10 +47,12 @@ class ExactProblem:
         S = mu.S
         one = Poly.const(S.n, Fraction(1))
         self.eqs.append(({(mi, c): v for c, v in mu.row_exact(one).items()}, Fraction(mass)))
-        for g, dd in [(one, mu.d)] + [(g, mu.d - ceil(g.deg() / 2)) for g in mu.ineq]:
-            if dd < 0:
-                continue
-            bas = mu.basis(dd)
+        if hasattr(mu, "blocks_spec"):
+            specs = [(g, bas) for g, bas in mu.blocks_spec]
+        else:
+            specs = [(g, mu.basis(dd)) for g, dd in [(one, mu.d)] + [(g, mu.d - ceil(g.deg() / 2)) for g in mu.ineq]
+                     if dd >= 0]
+        for g, bas in specs:
             G = {}
             for i, a in enumerate(bas):
                 for j in range(i, len(bas)):
@@ -61,15 +63,21 @@ class ExactProblem:
             for m in mu.basis(2 * mu.d - h.deg()):
                 self.eqs.append(({(mi, c): v for c, v in mu.row_exact(h * Poly(S.n, {m: Fraction(1)})).items()},
                                  Fraction(0)))
-        Bm = []
-        for mon in mu.mon:
-            b = Fraction(1)
-            for i, e in enumerate(mon):
-                if e:
-                    b *= Fraction(var_bounds[S.names[i]]) ** e
-            Bm.append(b)
-        self.B.append(Bm)
+        self.vb.append(var_bounds)
         return mi
+
+    def moment_bounds(self):
+        self.B = []
+        for mu, vb in zip(self.ms, self.vb):
+            Bm = []
+            for mon in mu.mon:
+                b = Fraction(1)
+                for i, e in enumerate(mon):
+                    if e:
+                        b *= Fraction(vb[mu.S.names[i]]) ** e
+                Bm.append(b)
+            self.B.append(Bm)
+        return self.B
 
     def add_liouville(self, mu, mu0, muT, gens, f, T, tname="t"):
         S = mu.S
@@ -88,7 +96,8 @@ class ExactProblem:
             self.eqs.append(({k: v for k, v in row.items() if v != 0}, Fraction(0)))
 
     # ------------------------------------------------------------------ float solve
-    def build(self):
+    def build(self, box=True):
+        self.moment_bounds()
         self.y = [cp.Variable(len(m.mon), name=m.name) for m in self.ms]
         off = np.cumsum([0] + [len(m.mon) for m in self.ms])
         self.off = off
@@ -111,7 +120,10 @@ class ExactProblem:
                         rr.append(p * nb + q); cc.append(col); vv.append(float(val))
             Ab = sp.csr_matrix((vv, (rr, cc)), shape=(nb * nb, len(self.ms[mi].mon)))
             self.psd.append(cp.reshape(Ab @ self.y[mi], (nb, nb), order="C") >> 0)
-        return [self.eqc] + self.psd
+        # valid moment boxes |y_a| <= B_a (true measures satisfy them); keeps sparse relaxations bounded. Their
+        # duals are not needed by certify(): the residual term sum |r_a| B_a accounts for them exactly.
+        self.boxes = [cp.abs(y) <= np.array([float(b) for b in Bm]) for y, Bm in zip(self.y, self.B)] if box else []
+        return [self.eqc] + self.psd + self.boxes
 
     def solve_linear(self, obj: dict, solver="CLARABEL", **kw):
         """obj: dict (mi, col) -> coef (exact). Maximises; returns float value and status."""
@@ -180,3 +192,46 @@ class ExactProblem:
         return dict(beta=beta + slack, dual_obj=beta, residual_slack=slack,
                     max_abs_residual=float(max((abs(v) for v in r.values()), default=0)),
                     float_residual=float(best[0]), signs=(sl, sz), min_eig_dual=min(min_eig))
+
+
+def certify_var(P, psi, mu, mi, theta, T, i, solver="SCS", w=None, **kw):
+    """Generic: c-optimal float SDP for direction e_i (gives w), then a certified linear bound beta on
+    w^T (F/T) w and the certified var_i >= w_i^2 / (T beta). psi: regressor polys on measure mu (index mi)."""
+    n = len(psi)
+    T = Fraction(T)
+    if w is None:
+        cons = P.build()
+        rows = {}
+        for a in range(n):
+            for b in range(a, n):
+                r = np.zeros(len(mu.mon))
+                for c, v in mu.row_exact(psi[a] * psi[b]).items():
+                    r[c] += float(v)
+                rows[(a, b)] = r
+        if len(mu.mon) != P.y[mi].shape[0]:        # sparse measure grew: rebuild with the new monomials
+            cons = P.build()
+        Fe = cp.bmat([[P.y[mi] @ rows[(min(a, b), max(a, b))] for b in range(n)] for a in range(n)])
+        Fe = (Fe + Fe.T) / 2
+        e = np.zeros(n); e[i] = 1
+        pr = cp.Problem(cp.Minimize(cp.matrix_frac(e, Fe)), cons)
+        pr.solve(solver=solver, **kw)
+        wf = np.linalg.solve(Fe.value, e)
+        wf = wf / np.abs(wf).max()
+        num_var, num_status = pr.value / float(T), pr.status
+    else:
+        wf, num_var, num_status = np.asarray(w, float), np.nan, None
+    wq = [dyadic(x) for x in wf]
+    poly = None
+    for a in range(n):
+        for b in range(n):
+            term = (psi[a] * psi[b]) * Poly.const(mu.S.n, wq[a] * wq[b])
+            poly = term if poly is None else poly + term
+    obj = {(mi, c): v for c, v in mu.row_exact(poly).items()}
+    val, st = P.solve_linear(obj, solver=solver, **kw)
+    cert = P.certify()
+    var_lb = wq[i] * wq[i] / (T * cert["beta"])
+    return dict(relsd_lb_cert=float(np.sqrt(float(var_lb))) / theta[i], var_lb_cert=var_lb,
+                relsd_lb_numeric=(float(np.sqrt(num_var)) / theta[i]) if num_var == num_var and num_var is not None else np.nan,
+                numeric_status=num_status, lin_status=st, lin_value=val, beta=float(cert["beta"]),
+                residual_slack=float(cert["residual_slack"]), max_abs_residual=cert["max_abs_residual"],
+                n_moments=sum(len(m.mon) for m in P.ms), blocks=[b[1] for b in P.blocks])

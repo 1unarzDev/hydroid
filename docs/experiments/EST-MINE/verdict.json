@@ -1,0 +1,12 @@
+{
+ "id": "EST-MINE",
+ "valid": true,
+ "verdict": "Qualification cuts identifiable-parameter error 30-40% (rov, cat) vs naive; mining matches all-usable with ~60% data, no clear gain; manual logs are informative (ms NRMSE ~0.30), autopilot-only logs are not (0.97-1.43) -> completion manoeuvre always needed. Real D2 cross-bag: qualified predicts yaw both ways (ms 0.32-0.65), naive diverges; surge transfers one way only (extrapolation, voltage drain). NEGATIVE: detector misses 110/110 assisted closed-loop segments on rov/cat (bias 0.25/0.13 normalised); Hausman/IV excitation test is a model-form detector, not a feedback detector -> shelved. Bias floor from coloured disturbance in equation error.",
+ "hypotheses": {
+  "H4": "exploratory: qualification supports; autopilot-only logs insufficient",
+  "H15": "exploratory: manual logs informative"
+ },
+ "by": "orchestrator",
+ "ts": "2026-12-01T22:30:00Z",
+ "exploratory": true
+}

@@ -88,15 +88,29 @@ def main():
                                   regret=float(np.mean(v)), mean_rel_diff=float(np.median(v)), ci_lo=float(v.min()),
                                   ci_hi=float(v.max()), n_dirs=len(v),
                                   nonfinite_eps=sum(bad[(f, t, r, m)] for m in models if m.startswith(grp + "_"))))
-        # oracle vs truth-model controller (variant B of the oracle condition)
-        kt = (f, t, r, "truth")
-        d = rel(J, None, ko, kt)
+        # variant B of the oracle condition: identifier-class oracle vs the rich M* (or truth if absent)
+        kt = (f, t, r, "oracle_mask") if (f, t, r, "oracle_mask") in J else (f, t, r, "truth")
+        d = rel(J, None, kt, ko) if kt[3] == "oracle_mask" else rel(J, None, ko, kt)
         mB = tci(d)
         pr = [x for x in table if (x["family"], x["task"], x["recipe"], x["model"]) == (f, t, r, "prior")][0]["regret"]
         summary[(f, t)][r] = dict(prior=pr, oracle_vs_truth=max(mB[0], 0.0), oracle_vs_truth_ci=[mB[1], mB[2]],
                                   pert={x["model"]: x["regret"] for x in table
                                         if (x["family"], x["task"], x["recipe"]) == (f, t, r) and
                                         x["model"].startswith("pert")})
+    # fraction of (cell, model) pairs with mean dJ < 0 under the rich and the mask anchors
+    neg = {}
+    for anchor in ("oracle", "oracle_mask"):
+        n_neg = n_tot = 0
+        for f, t, r in cells:
+            ka = (f, t, r, anchor)
+            if ka not in J:
+                continue
+            for m in {m for (ff, tt, rr, m) in J if (ff, tt, rr) == (f, t, r)} - {anchor, "truth", "oracle",
+                                                                                   "oracle_mask"}:
+                d = rel(J, None, (f, t, r, m), ka)
+                n_tot += 1
+                n_neg += bool(np.mean(d) < 0)
+        neg[anchor] = dict(frac_dJ_negative=n_neg / max(n_tot, 1), n=n_tot)
     # no-model vs oracle (best model-based recipe, paired by seed)
     nm_rows = []
     for (f, t) in sorted(summary):
@@ -150,8 +164,9 @@ def main():
                        qualifying_task_recipe_A=qual_A, detail=detail)
     out = dict(eps=eps, rule="per family >= 2 in-envelope tasks with prior regret >= 3 eps and oracle <= eps/3; "
                              "no-model arm not within eps of oracle on those tasks",
-               variant_A="oracle regret vs M* (0 by definition)", variant_B="oracle regret vs truth-model controller",
-               families=rule, pass_A=all(r["pass_A"] for r in rule.values()),
+               variant_A="oracle regret vs M* (0 by definition)",
+               variant_B="identifier-class (mask) oracle regret vs the rich M*",
+               families=rule, dJ_negative=neg, pass_A=all(r["pass_A"] for r in rule.values()),
                pass_B=all(r["pass_B"] for r in rule.values()))
     with open(os.path.join(a.out, "regret_table.csv"), "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(table[0]))
@@ -175,6 +190,7 @@ def main():
         if "_nomodel" in s:
             line += f" | NM gap {s['_nomodel']['rel_gap']:.3g}"
         print(line)
+    print("dJ<0 fractions:", neg)
     for f, r in rule.items():
         print(f, "A:", r["qualifying_tasks_A"], r["pass_A"], " B:", r["qualifying_tasks_B"], r["pass_B"])
 

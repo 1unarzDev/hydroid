@@ -1,0 +1,100 @@
+{
+ "ok": true,
+ "smoke": {
+  "n_vehicles": 10,
+  "episodes": 20,
+  "blowups": 0,
+  "recipe": "ctpid",
+  "tasks": "step (thr) / heading (fin)"
+ },
+ "dev300": {
+  "n": 300,
+  "families": {
+   "rov": {
+    "kept": 75,
+    "attempts": 75,
+    "rejected": {}
+   },
+   "torpedo": {
+    "kept": 75,
+    "attempts": 112,
+    "rejected": {
+     "mixed_thr_fin": 32,
+     "filters": 5
+    }
+   },
+   "mono": {
+    "kept": 75,
+    "attempts": 209,
+    "rejected": {
+     "filters": 83,
+     "steerable": 51
+    }
+   },
+   "multi": {
+    "kept": 75,
+    "attempts": 108,
+    "rejected": {
+     "filters": 15,
+     "steerable": 18
+    }
+   }
+  },
+  "reserved": {
+   "TEST": {
+    "seed_range": [
+     5000000,
+     5999999
+    ],
+    "note": "ID-test/UNUSUAL draws; NEVER generated or inspected during development; generate only at confirmation (W7)"
+   },
+   "UNSEEN": {
+    "seed_range": [
+     7000000,
+     7999999
+    ],
+    "families": [
+     "sphere",
+     "glider",
+     "workclass"
+    ]
+   }
+  }
+ },
+ "unseen": {
+  "sphere": {
+   "seeds": [
+    7000000,
+    7000039
+   ],
+   "passed": 40,
+   "attempts": 40,
+   "pass_rate": 1.0,
+   "fail_counts": {}
+  },
+  "glider": {
+   "seeds": [
+    7100000,
+    7100039
+   ],
+   "passed": 36,
+   "attempts": 40,
+   "pass_rate": 0.9,
+   "fail_counts": {
+    "control": 4
+   }
+  },
+  "workclass": {
+   "seeds": [
+    7200000,
+    7200039
+   ],
+   "passed": 40,
+   "attempts": 40,
+   "pass_rate": 1.0,
+   "fail_counts": {}
+  }
+ },
+ "peak_rss_mb": 652.78515625,
+ "secs": 64.16341710090637
+}

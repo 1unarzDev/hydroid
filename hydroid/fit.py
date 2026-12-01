@@ -31,12 +31,24 @@ def _thr_force_columns(v, a):
     return np.stack(cols, axis=-1)               # (N, 3, 2n)
 
 
-def truth_samples(v, n=20000, seed=0):
+def truth_samples(v, n=20000, seed=0, envelope=None):
+    """Noise-free (nu, a, phi(nu), nudot) samples from the truth. ``envelope``: None (default box up to 1.3 x deploy
+    speed), a dict {"u": (lo, hi), "v": (lo, hi), "r": (lo, hi)[, "a_frac": f]} of uniform ranges, or an array of
+    nu samples (m, 3) to resample from (e.g. states visited by task trajectories)."""
     rng = np.random.default_rng(seed)
     U = v.speeds["deploy"] * 1.3
-    nu = np.stack([rng.uniform(-0.5 * U, U, n), rng.uniform(-0.5 * U, 0.5 * U, n),
-                   rng.uniform(-1.0, 1.0, n) * (1.5 if v.kind == "thr" else 0.5)], 1)
-    a = rng.uniform(v.cmd_lo, v.cmd_hi, size=(n, v.n_act))
+    if envelope is None:
+        nu = np.stack([rng.uniform(-0.5 * U, U, n), rng.uniform(-0.5 * U, 0.5 * U, n),
+                       rng.uniform(-1.0, 1.0, n) * (1.5 if v.kind == "thr" else 0.5)], 1)
+        af = 1.0
+    elif isinstance(envelope, dict):
+        nu = np.stack([rng.uniform(*envelope[k], n) for k in ("u", "v", "r")], 1)
+        af = envelope.get("a_frac", 1.0)
+    else:
+        env = np.asarray(envelope, float)
+        nu = env[rng.integers(len(env), size=n)]
+        af = 1.0
+    a = rng.uniform(af * v.cmd_lo, af * v.cmd_hi, size=(n, v.n_act))
     p = v.params
     ph = P.phi_np(nu)
     tau = _tau_np(v, nu, a)
@@ -58,11 +70,26 @@ def _tau_np(v, nu, a):
     return out
 
 
-def fit_oracle(v, n=20000, seed=0, anchor="bollard", return_info=False):
-    """Least squares of the identifier class on unlimited noise-free data. Returns (params dict, names) or, with
-    ``return_info``, (params, names, info) where info has the rank deficiency of the regressor."""
-    nu, a, ph, nudot = truth_samples(v, n, seed)
+def fit_oracle(v, n=20000, seed=0, anchor="bollard", return_info=False, cls="mask", envelope=None):
+    """Least squares on unlimited noise-free truth data. Returns (params dict, names) or, with ``return_info``,
+    (params, names, info) where info has the rank deficiency of the regressor.
+
+    cls="mask": the identifier class (v.mask, diagonal M_A [+ fin sway-yaw]). cls="rich": every basis entry free in
+    every row and a full symmetric M_A (fin: M_A diagonal + sway-yaw) (goal.md: M* = best model in a RICH class; in F1 this class contains the truth,
+    so M*_rich reproduces it). ``envelope``: see truth_samples."""
+    nu, a, ph, nudot = truth_samples(v, n, seed, envelope)
+    if cls == "rich":
+        return fit_ls(rich_view(v), nu, a, ph, nudot, anchor=anchor, return_info=return_info)
     return fit_ls(v, nu, a, ph, nudot, anchor=anchor, return_info=return_info)
+
+
+def rich_view(v):
+    """Shallow copy of the vehicle whose identifier class is the full basis and a full symmetric M_A."""
+    import copy
+    w = copy.copy(v)
+    w.mask = np.ones((3, P.K), bool)
+    w.full_ma = True
+    return w
 
 
 def known_names(v, anchor):
@@ -72,6 +99,10 @@ def known_names(v, anchor):
         raise ValueError(anchor)
     if v.kind == "thr":
         return [("KF", i, 0) for i in range(v.n_act)]
+    if getattr(v, "full_ma", False):
+        # rich fin class: with every basis term free in the sway and yaw rows and a single rudder input, the
+        # sway-yaw added-mass block is collinear with the basis (2 more null directions); the oracle anchors it
+        return [("KF", 0, 0), ("MA", 1, 1), ("MA", 1, 2), ("MA", 2, 2)]
     return [("KF", 0, 0), ("MA", 1, 1)]
 
 
@@ -114,7 +145,13 @@ def regressor(v, nu, a, ph, nudot, anchor="bollard"):
     names = []
     for d in range(3):
         names.append(("MA", d, d))
-    if v.kind == "fin":
+    if getattr(v, "full_ma", False) and v.kind == "thr":
+        names += [("MA", 0, 1), ("MA", 0, 2), ("MA", 1, 2)]
+    elif getattr(v, "full_ma", False):
+        # fin: surge-sway/yaw M_A couplings are collinear with the free surge-row basis in equation error (the
+        # rudder term enters both sway and yaw accelerations), so the rich fin class keeps M_A[1,2] only
+        names.append(("MA", 1, 2))
+    elif v.kind == "fin":
         names.append(("MA", 1, 2))
     for d in range(3):
         for k in range(P.K):

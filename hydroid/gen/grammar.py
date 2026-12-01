@@ -37,8 +37,9 @@ CATALOG = {
                      mass=0.75, vol=4.2e-4, tau=0.08, db=0.06),
     "auv_prop": dict(D=0.086, n_nom=25.0, V_nom=30.0, Kt0=0.30, Kt_rev=0.15, P_e=60.0, T_sheet=10.0, rev_ratio_sheet=0.5,
                      mass=0.6, vol=3.0e-4, tau=0.30, db=0.03),
-    "hyd":      dict(D=0.38, n_nom=25.0, V_nom=1.0, Kt0=0.35, Kt_rev=0.25, P_e=15000.0, T_sheet=4500.0,
-                     rev_ratio_sheet=0.7, mass=40.0, vol=0.02, tau=0.3, db=0.05),     # work-class hydraulic (generic)
+    "hyd":      dict(D=0.38, n_nom=25.0, V_nom=1.0, Kt0=0.14, Kt_rev=0.10, P_e=6000.0, T_sheet=1800.0,
+                     rev_ratio_sheet=0.7, mass=40.0, vol=0.02, tau=0.3, db=0.05),     # work-class hydraulic (generic;
+    # sized so work-class top speeds land near the typical 1-3 kn, not tuned on any downstream result)
     "trolling": dict(D=0.20, n_nom=15.0, V_nom=12.0, Kt0=0.35, Kt_rev=0.21, P_e=360.0, T_sheet=133.0, rev_ratio_sheet=0.6,
                      mass=4.5, vol=1.5e-3, tau=0.30, db=0.05),
     "outboard": dict(D=0.18, n_nom=25.0, V_nom=24.0, Kt0=0.30, Kt_rev=0.165, P_e=1000.0, T_sheet=200.0, rev_ratio_sheet=0.55,

@@ -1,0 +1,7 @@
+{
+ "id": "GEN-V1",
+ "valid": true,
+ "verdict": "infrastructure valid: P2b damping-shift stress layer (truth only), 3 UNSEEN families (sphere, glider, workclass; generated+filtered only), planar export (truth+prior vehicles), DEV300 corpus (75/class) with TEST [5e6,6e6) and UNSEEN [7e6,8e6) seed ranges reserved; smoke 20 episodes finite. Not exportable to planar: hover torpedoes (32), steerable ASVs (69). Class-keyed controller gains are a fairness/authority confound for DEV300 regret.",
+ "by": "orchestrator",
+ "ts": "2026-12-01T22:20:00Z"
+}

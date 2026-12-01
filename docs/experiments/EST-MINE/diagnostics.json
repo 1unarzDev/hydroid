@@ -1,129 +1,129 @@
 {
- "quick": true,
+ "quick": false,
  "sg_window": 11,
- "seconds": 243.94563126564026,
+ "seconds": 708.471492767334,
  "completion": {
   "rov": {
    "top_dir_var": [
-    2.1623320606242116,
-    1.6885729081114085,
-    0.6816978820291981,
-    0.0380674541357385,
-    0.023405382482895407
+    0.29938084187623354,
+    0.22456528839581844,
+    0.19799190491659086,
+    0.010399520767910059,
+    0.003969865109106873
    ],
    "top_dir_loadings": [
     [
-     "-0.99*u:u",
-     "+0.15*u:u|u|",
-     "-0.00*u:kf"
+     "+0.99*v:v",
+     "-0.17*v:v|v|",
+     "-0.01*v:ur"
     ],
     [
-     "-1.00*r:uv",
-     "+0.01*r:kf",
-     "-0.01*r:r"
+     "+0.99*u:u",
+     "-0.14*u:u|u|",
+     "-0.01*u:vr"
     ],
     [
-     "-0.93*v:v",
-     "+0.37*v:v|v|",
-     "+0.01*v:ur"
+     "+1.00*r:uv",
+     "-0.01*r:kf",
+     "+0.01*r:r|r|"
     ],
     [
-     "+0.88*r:r",
-     "-0.48*r:r|r|",
-     "-0.01*r:kr"
+     "+0.90*r:r",
+     "-0.44*r:r|r|",
+     "+0.01*r:kr"
     ],
     [
-     "-1.00*u:vr",
-     "+0.08*u:u|u|",
-     "+0.05*u:kr"
+     "-0.99*u:vr",
+     "+0.09*u:kr",
+     "-0.08*u:kf"
     ]
    ],
    "candidate_gain_60s": {
-    "sprint_surge": 4.079176063549291,
-    "manual_spins": 4.426520836690703,
-    "station": 3.6363899033579297
+    "sprint_surge": 0.5549480086163715,
+    "manual_spins": 0.6747496081588048,
+    "station": 0.5295272485819507
    }
   },
   "cat": {
    "top_dir_var": [
-    5.749405887885764,
-    0.5378127578876198,
-    0.30703601541809794,
-    0.15719615053146807,
-    0.016638753827913983
+    14.931331234021878,
+    0.3412457118760166,
+    0.1097301573509798,
+    0.006947712028129969,
+    0.005853750405927822
    ],
    "top_dir_loadings": [
     [
-     "-0.84*v:v",
-     "+0.55*v:v|v|",
-     "+0.00*v:ur"
+     "-1.00*v:v|v|",
+     "+0.07*v:v",
+     "-0.00*v:ur"
     ],
     [
-     "-0.75*u:u",
-     "+0.66*u:u|u|",
+     "-0.93*u:u",
+     "+0.37*u:u|u|",
      "-0.01*u:vr"
     ],
     [
      "-0.99*r:r",
      "+0.10*r:r|r|",
-     "+0.00*r:uv"
+     "-0.02*r:uv"
     ],
     [
-     "+0.84*v:v|v|",
-     "+0.55*v:v",
-     "+0.02*v:ur"
+     "-0.99*v:v",
+     "-0.08*v:ur",
+     "-0.07*v:v|v|"
     ],
     [
-     "+0.74*u:u|u|",
-     "+0.64*u:u",
-     "+0.21*u:vr"
+     "-0.93*u:vr",
+     "-0.35*u:u|u|",
+     "-0.13*u:u"
     ]
    ],
    "candidate_gain_60s": {
-    "sprint_surge": 6.103741018447216,
-    "manual_spins": 6.687665235399681,
-    "station": 6.250151294598995
+    "sprint_surge": 11.242743876037377,
+    "manual_spins": 14.960981379615065,
+    "station": 11.617478716236699
    }
   },
   "torpedo": {
    "top_dir_var": [
-    5.208313632446757,
-    3.648410451016778,
-    0.45457391290816235,
-    0.26606632609500963,
-    0.11886831745605003
+    144.67828730817237,
+    4.161580655978896,
+    1.3353808000716303,
+    0.11297748492782307,
+    0.04920842221038541
    ],
    "top_dir_loadings": [
     [
-     "+0.91*v:ur",
-     "-0.26*v:r|r|",
-     "+0.25*v:uv"
+     "-0.98*v:v|v|",
+     "+0.19*v:uv",
+     "+0.04*v:ur"
     ],
     [
-     "+0.92*r:ur",
-     "+0.26*r:uv",
-     "-0.22*r:r|r|"
+     "-0.97*v:uv",
+     "-0.19*v:v|v|",
+     "-0.11*v:r|r|"
     ],
     [
-     "+0.84*v:r|r|",
-     "+0.41*v:rud",
-     "+0.28*v:uv"
+     "+0.91*r:uv",
+     "-0.34*r:v|v|",
+     "+0.22*r:ur"
     ],
     [
-     "+0.81*r:r|r|",
-     "+0.48*r:rud",
-     "+0.28*r:uv"
+     "-0.84*r:v|v|",
+     "-0.36*r:uv",
+     "-0.34*r:r|r|"
     ],
     [
-     "-0.83*v:rud",
-     "+0.42*v:uv",
-     "+0.31*v:r|r|"
+     "-0.79*v:ur",
+     "+0.45*v:r|r|",
+     "-0.41*v:rud"
     ]
    ],
    "candidate_gain_60s": {
-    "sprint_surge": 9.50243827528471,
-    "manual_spins": 9.629240660796793,
-    "station": 9.541017661906881
+    "sprint_surge": 135.17214189287205,
+    "manual_spins": 149.29608312846233,
+    "station": 141.96954539204046
    }
   }
  },
@@ -180,327 +180,642 @@
  "memlog": [
   {
    "tag": "start",
-   "kB": 3947240,
+   "kB": 4311332,
    "waited_s": 0
   },
   {
    "tag": "A rov transit intermediate low 0",
-   "kB": 3744404,
+   "kB": 4529900,
+   "waited_s": 0
+  },
+  {
+   "tag": "A rov transit intermediate low 1",
+   "kB": 4857476,
    "waited_s": 0
   },
   {
    "tag": "A rov transit intermediate med 0",
-   "kB": 3777600,
+   "kB": 4413604,
+   "waited_s": 0
+  },
+  {
+   "tag": "A rov transit intermediate med 1",
+   "kB": 4030900,
    "waited_s": 0
   },
   {
    "tag": "A rov transit intermediate high 0",
-   "kB": 3673452,
+   "kB": 4171576,
+   "waited_s": 0
+  },
+  {
+   "tag": "A rov transit intermediate high 1",
+   "kB": 4405036,
    "waited_s": 0
   },
   {
    "tag": "A rov station intermediate low 0",
-   "kB": 3774688,
+   "kB": 4872796,
+   "waited_s": 0
+  },
+  {
+   "tag": "A rov station intermediate low 1",
+   "kB": 3277908,
    "waited_s": 0
   },
   {
    "tag": "A rov station intermediate med 0",
-   "kB": 3632556,
+   "kB": 2516768,
+   "waited_s": 0
+  },
+  {
+   "tag": "A rov station intermediate med 1",
+   "kB": 3367532,
    "waited_s": 0
   },
   {
    "tag": "A rov station intermediate high 0",
-   "kB": 3523064,
+   "kB": 3297468,
+   "waited_s": 0
+  },
+  {
+   "tag": "A rov station intermediate high 1",
+   "kB": 3189004,
    "waited_s": 0
   },
   {
    "tag": "A rov lawnmower intermediate low 0",
-   "kB": 3457336,
+   "kB": 3197976,
+   "waited_s": 0
+  },
+  {
+   "tag": "A rov lawnmower intermediate low 1",
+   "kB": 3280668,
    "waited_s": 0
   },
   {
    "tag": "A rov lawnmower intermediate med 0",
-   "kB": 3405588,
+   "kB": 3060560,
+   "waited_s": 0
+  },
+  {
+   "tag": "A rov lawnmower intermediate med 1",
+   "kB": 3021852,
    "waited_s": 0
   },
   {
    "tag": "A rov lawnmower intermediate high 0",
-   "kB": 3434772,
+   "kB": 2970788,
+   "waited_s": 0
+  },
+  {
+   "tag": "A rov lawnmower intermediate high 1",
+   "kB": 2998648,
    "waited_s": 0
   },
   {
    "tag": "A rov manual novice low 0",
-   "kB": 3351592,
+   "kB": 2984716,
+   "waited_s": 0
+  },
+  {
+   "tag": "A rov manual novice low 1",
+   "kB": 2986224,
    "waited_s": 0
   },
   {
    "tag": "A rov manual novice med 0",
-   "kB": 4171360,
+   "kB": 3137892,
+   "waited_s": 0
+  },
+  {
+   "tag": "A rov manual novice med 1",
+   "kB": 2996704,
    "waited_s": 0
   },
   {
    "tag": "A rov manual novice high 0",
-   "kB": 4141436,
+   "kB": 2491428,
+   "waited_s": 0
+  },
+  {
+   "tag": "A rov manual novice high 1",
+   "kB": 2570176,
    "waited_s": 0
   },
   {
    "tag": "A rov manual intermediate low 0",
-   "kB": 4103276,
+   "kB": 3002952,
+   "waited_s": 0
+  },
+  {
+   "tag": "A rov manual intermediate low 1",
+   "kB": 4311592,
    "waited_s": 0
   },
   {
    "tag": "A rov manual intermediate med 0",
-   "kB": 4206856,
+   "kB": 4252004,
+   "waited_s": 0
+  },
+  {
+   "tag": "A rov manual intermediate med 1",
+   "kB": 4210408,
    "waited_s": 0
   },
   {
    "tag": "A rov manual intermediate high 0",
-   "kB": 3930860,
+   "kB": 4190600,
+   "waited_s": 0
+  },
+  {
+   "tag": "A rov manual intermediate high 1",
+   "kB": 4177536,
    "waited_s": 0
   },
   {
    "tag": "A rov manual expert low 0",
-   "kB": 3832624,
+   "kB": 4133356,
+   "waited_s": 0
+  },
+  {
+   "tag": "A rov manual expert low 1",
+   "kB": 4128772,
    "waited_s": 0
   },
   {
    "tag": "A rov manual expert med 0",
-   "kB": 4298128,
+   "kB": 4128844,
+   "waited_s": 0
+  },
+  {
+   "tag": "A rov manual expert med 1",
+   "kB": 4117200,
    "waited_s": 0
   },
   {
    "tag": "A rov manual expert high 0",
-   "kB": 4856228,
+   "kB": 4104468,
+   "waited_s": 0
+  },
+  {
+   "tag": "A rov manual expert high 1",
+   "kB": 4128028,
    "waited_s": 0
   },
   {
    "tag": "A cat transit intermediate low 0",
-   "kB": 4822500,
+   "kB": 6159036,
+   "waited_s": 0
+  },
+  {
+   "tag": "A cat transit intermediate low 1",
+   "kB": 6248568,
    "waited_s": 0
   },
   {
    "tag": "A cat transit intermediate med 0",
-   "kB": 4514752,
+   "kB": 6199728,
+   "waited_s": 0
+  },
+  {
+   "tag": "A cat transit intermediate med 1",
+   "kB": 6220036,
    "waited_s": 0
   },
   {
    "tag": "A cat transit intermediate high 0",
-   "kB": 4526096,
+   "kB": 5693884,
+   "waited_s": 0
+  },
+  {
+   "tag": "A cat transit intermediate high 1",
+   "kB": 5748064,
    "waited_s": 0
   },
   {
    "tag": "A cat station intermediate low 0",
-   "kB": 4825264,
+   "kB": 5419488,
+   "waited_s": 0
+  },
+  {
+   "tag": "A cat station intermediate low 1",
+   "kB": 6086108,
    "waited_s": 0
   },
   {
    "tag": "A cat station intermediate med 0",
-   "kB": 4942392,
+   "kB": 4400128,
+   "waited_s": 0
+  },
+  {
+   "tag": "A cat station intermediate med 1",
+   "kB": 4408348,
    "waited_s": 0
   },
   {
    "tag": "A cat station intermediate high 0",
-   "kB": 4778656,
+   "kB": 4794516,
+   "waited_s": 0
+  },
+  {
+   "tag": "A cat station intermediate high 1",
+   "kB": 3737868,
    "waited_s": 0
   },
   {
    "tag": "A cat lawnmower intermediate low 0",
-   "kB": 4715024,
+   "kB": 3776480,
+   "waited_s": 30
+  },
+  {
+   "tag": "A cat lawnmower intermediate low 1",
+   "kB": 5220824,
    "waited_s": 0
   },
   {
    "tag": "A cat lawnmower intermediate med 0",
-   "kB": 4551748,
+   "kB": 5026660,
+   "waited_s": 0
+  },
+  {
+   "tag": "A cat lawnmower intermediate med 1",
+   "kB": 4756756,
    "waited_s": 0
   },
   {
    "tag": "A cat lawnmower intermediate high 0",
-   "kB": 4712128,
+   "kB": 4408004,
+   "waited_s": 0
+  },
+  {
+   "tag": "A cat lawnmower intermediate high 1",
+   "kB": 3584568,
    "waited_s": 0
   },
   {
    "tag": "A cat manual novice low 0",
-   "kB": 4803504,
+   "kB": 4796696,
+   "waited_s": 0
+  },
+  {
+   "tag": "A cat manual novice low 1",
+   "kB": 5047080,
    "waited_s": 0
   },
   {
    "tag": "A cat manual novice med 0",
-   "kB": 4798928,
+   "kB": 5126992,
+   "waited_s": 0
+  },
+  {
+   "tag": "A cat manual novice med 1",
+   "kB": 4825536,
    "waited_s": 0
   },
   {
    "tag": "A cat manual novice high 0",
-   "kB": 4766424,
+   "kB": 4631364,
+   "waited_s": 0
+  },
+  {
+   "tag": "A cat manual novice high 1",
+   "kB": 4419132,
    "waited_s": 0
   },
   {
    "tag": "A cat manual intermediate low 0",
-   "kB": 4785312,
+   "kB": 5299692,
+   "waited_s": 0
+  },
+  {
+   "tag": "A cat manual intermediate low 1",
+   "kB": 5128940,
    "waited_s": 0
   },
   {
    "tag": "A cat manual intermediate med 0",
-   "kB": 4902504,
+   "kB": 5217920,
+   "waited_s": 0
+  },
+  {
+   "tag": "A cat manual intermediate med 1",
+   "kB": 5223116,
    "waited_s": 0
   },
   {
    "tag": "A cat manual intermediate high 0",
-   "kB": 5052784,
+   "kB": 4961344,
+   "waited_s": 0
+  },
+  {
+   "tag": "A cat manual intermediate high 1",
+   "kB": 5487556,
    "waited_s": 0
   },
   {
    "tag": "A cat manual expert low 0",
-   "kB": 4430956,
+   "kB": 5485044,
+   "waited_s": 0
+  },
+  {
+   "tag": "A cat manual expert low 1",
+   "kB": 5733032,
    "waited_s": 0
   },
   {
    "tag": "A cat manual expert med 0",
-   "kB": 4496332,
+   "kB": 5677000,
+   "waited_s": 0
+  },
+  {
+   "tag": "A cat manual expert med 1",
+   "kB": 5731728,
    "waited_s": 0
   },
   {
    "tag": "A cat manual expert high 0",
-   "kB": 4298168,
+   "kB": 4441088,
+   "waited_s": 0
+  },
+  {
+   "tag": "A cat manual expert high 1",
+   "kB": 4722064,
    "waited_s": 0
   },
   {
    "tag": "A torpedo transit intermediate low 0",
-   "kB": 3784284,
+   "kB": 4518988,
+   "waited_s": 0
+  },
+  {
+   "tag": "A torpedo transit intermediate low 1",
+   "kB": 4291944,
    "waited_s": 0
   },
   {
    "tag": "A torpedo transit intermediate med 0",
-   "kB": 3524316,
+   "kB": 6086376,
+   "waited_s": 0
+  },
+  {
+   "tag": "A torpedo transit intermediate med 1",
+   "kB": 5784908,
    "waited_s": 0
   },
   {
    "tag": "A torpedo transit intermediate high 0",
-   "kB": 3514008,
+   "kB": 5663476,
+   "waited_s": 0
+  },
+  {
+   "tag": "A torpedo transit intermediate high 1",
+   "kB": 4857368,
    "waited_s": 0
   },
   {
    "tag": "A torpedo station intermediate low 0",
-   "kB": 3623292,
+   "kB": 5126364,
+   "waited_s": 0
+  },
+  {
+   "tag": "A torpedo station intermediate low 1",
+   "kB": 5289988,
    "waited_s": 0
   },
   {
    "tag": "A torpedo station intermediate med 0",
-   "kB": 3513468,
+   "kB": 5401372,
+   "waited_s": 0
+  },
+  {
+   "tag": "A torpedo station intermediate med 1",
+   "kB": 5016940,
    "waited_s": 0
   },
   {
    "tag": "A torpedo station intermediate high 0",
-   "kB": 3458608,
+   "kB": 4451216,
+   "waited_s": 0
+  },
+  {
+   "tag": "A torpedo station intermediate high 1",
+   "kB": 4670044,
    "waited_s": 0
   },
   {
    "tag": "A torpedo lawnmower intermediate low 0",
-   "kB": 2924352,
+   "kB": 4599764,
+   "waited_s": 0
+  },
+  {
+   "tag": "A torpedo lawnmower intermediate low 1",
+   "kB": 4331224,
    "waited_s": 0
   },
   {
    "tag": "A torpedo lawnmower intermediate med 0",
-   "kB": 2822944,
+   "kB": 4668952,
+   "waited_s": 0
+  },
+  {
+   "tag": "A torpedo lawnmower intermediate med 1",
+   "kB": 4747136,
    "waited_s": 0
   },
   {
    "tag": "A torpedo lawnmower intermediate high 0",
-   "kB": 2985980,
+   "kB": 4397652,
+   "waited_s": 0
+  },
+  {
+   "tag": "A torpedo lawnmower intermediate high 1",
+   "kB": 4560352,
    "waited_s": 0
   },
   {
    "tag": "A torpedo manual novice low 0",
-   "kB": 3040728,
+   "kB": 4158212,
+   "waited_s": 0
+  },
+  {
+   "tag": "A torpedo manual novice low 1",
+   "kB": 4254132,
    "waited_s": 0
   },
   {
    "tag": "A torpedo manual novice med 0",
-   "kB": 3322432,
+   "kB": 4236620,
+   "waited_s": 0
+  },
+  {
+   "tag": "A torpedo manual novice med 1",
+   "kB": 4222776,
    "waited_s": 0
   },
   {
    "tag": "A torpedo manual novice high 0",
-   "kB": 2987548,
+   "kB": 4954968,
+   "waited_s": 0
+  },
+  {
+   "tag": "A torpedo manual novice high 1",
+   "kB": 4984088,
    "waited_s": 0
   },
   {
    "tag": "A torpedo manual intermediate low 0",
-   "kB": 3079208,
+   "kB": 4892948,
+   "waited_s": 0
+  },
+  {
+   "tag": "A torpedo manual intermediate low 1",
+   "kB": 4917156,
    "waited_s": 0
   },
   {
    "tag": "A torpedo manual intermediate med 0",
-   "kB": 3085904,
+   "kB": 4599828,
+   "waited_s": 0
+  },
+  {
+   "tag": "A torpedo manual intermediate med 1",
+   "kB": 4481400,
    "waited_s": 0
   },
   {
    "tag": "A torpedo manual intermediate high 0",
-   "kB": 2757416,
+   "kB": 4326372,
+   "waited_s": 0
+  },
+  {
+   "tag": "A torpedo manual intermediate high 1",
+   "kB": 4705344,
    "waited_s": 0
   },
   {
    "tag": "A torpedo manual expert low 0",
-   "kB": 3022328,
+   "kB": 4517460,
+   "waited_s": 0
+  },
+  {
+   "tag": "A torpedo manual expert low 1",
+   "kB": 5081324,
    "waited_s": 0
   },
   {
    "tag": "A torpedo manual expert med 0",
-   "kB": 3077068,
+   "kB": 5102900,
+   "waited_s": 0
+  },
+  {
+   "tag": "A torpedo manual expert med 1",
+   "kB": 5062920,
    "waited_s": 0
   },
   {
    "tag": "A torpedo manual expert high 0",
-   "kB": 3265248,
+   "kB": 5725484,
+   "waited_s": 0
+  },
+  {
+   "tag": "A torpedo manual expert high 1",
+   "kB": 5498496,
    "waited_s": 0
   },
   {
    "tag": "B rov 0",
-   "kB": 3394904,
+   "kB": 5460932,
    "waited_s": 0
   },
   {
    "tag": "B rov 1",
-   "kB": 3115344,
+   "kB": 5130108,
+   "waited_s": 0
+  },
+  {
+   "tag": "B rov 2",
+   "kB": 5076864,
+   "waited_s": 0
+  },
+  {
+   "tag": "B rov 3",
+   "kB": 4967576,
+   "waited_s": 0
+  },
+  {
+   "tag": "B rov 4",
+   "kB": 5334064,
    "waited_s": 0
   },
   {
    "tag": "B cat 0",
-   "kB": 3075164,
+   "kB": 5334384,
    "waited_s": 0
   },
   {
    "tag": "B cat 1",
-   "kB": 3044212,
+   "kB": 5303916,
+   "waited_s": 0
+  },
+  {
+   "tag": "B cat 2",
+   "kB": 4460668,
+   "waited_s": 0
+  },
+  {
+   "tag": "B cat 3",
+   "kB": 4206768,
+   "waited_s": 0
+  },
+  {
+   "tag": "B cat 4",
+   "kB": 4397588,
    "waited_s": 0
   },
   {
    "tag": "B torpedo 0",
-   "kB": 3014560,
+   "kB": 4424496,
    "waited_s": 0
   },
   {
    "tag": "B torpedo 1",
-   "kB": 3060856,
+   "kB": 3699656,
+   "waited_s": 0
+  },
+  {
+   "tag": "B torpedo 2",
+   "kB": 3541248,
+   "waited_s": 0
+  },
+  {
+   "tag": "B torpedo 3",
+   "kB": 3381040,
+   "waited_s": 0
+  },
+  {
+   "tag": "B torpedo 4",
+   "kB": 3855332,
    "waited_s": 0
   },
   {
    "tag": "D load A_1030",
-   "kB": 3983128,
+   "kB": 3953184,
    "waited_s": 0
   },
   {
    "tag": "D load B_1106m",
-   "kB": 3863412,
+   "kB": 3845476,
    "waited_s": 0
   },
   {
    "tag": "D A_1030->B_1106m",
-   "kB": 3910872,
+   "kB": 4276328,
    "waited_s": 0
   },
   {
    "tag": "D B_1106m->A_1030",
-   "kB": 3878052,
+   "kB": 4147156,
    "waited_s": 0
   }
  ]

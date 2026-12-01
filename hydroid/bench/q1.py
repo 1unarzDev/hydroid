@@ -184,13 +184,18 @@ def main():
     for fam in args.families.split(","):
         v = P.FAMILIES[fam]()
         tp = C.prep_model(v, v.params)
-        p_star, _ = F.fit_oracle(v, n=20000)
+        # M* = oracle-data model in the RICH class (goal.md §2; orchestrator 2026-12-01): all basis entries free,
+        # unlimited noise-free data. In F1 it reproduces the truth card. The identifier-class oracle is kept as
+        # "oracle_mask" for the dJ < 0 comparison.
+        p_star, _ = F.fit_oracle(v, n=20000, cls="rich")
+        p_mask, _ = F.fit_oracle(v, n=20000, cls="mask")
         mp_star = C.prep_model(v, p_star)
         rng = np.random.default_rng(7)
-        models = [("truth", v.params), ("oracle", p_star), ("prior", prior_params(v))]
+        models = [("truth", v.params), ("oracle", p_star), ("oracle_mask", p_mask), ("prior", prior_params(v))]
+        vr = F.rich_view(v)
         for L in LEVELS:
             for d in range(args.dirs):
-                models.append((f"pert{int(L * 100)}_{d}", F.perturb_direction(v, p_star, L, rng)))
+                models.append((f"pert{int(L * 100)}_{d}", F.perturb_direction(vr, p_star, L, rng)))
         for tname, task in T.tasks_for(v).items():
             if args.tasks and tname not in args.tasks.split(","):
                 continue

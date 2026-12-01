@@ -273,3 +273,60 @@ def test_monomials(space: Space, names, deg):
     for e in monos(len(names), deg):
         out.append(space.monomial(dict(zip(names, e))))
     return out
+
+
+class SparseMeasure(Measure):
+    """Measure whose PSD constraints are a user-chosen family of principal submatrices of the full moment /
+    localizing matrices (term/correlative sparsity). Any such family is a valid (outer) relaxation, because every
+    principal submatrix of a PSD matrix is PSD; tightness is what the choice of blocks trades. The moment vector is
+    indexed lazily: only monomials that occur in a block, a Liouville row or the objective become variables.
+    blocks: list of (g, basis) with basis a list of global exponent tuples; constraint L_y(g b b^T) >= 0."""
+
+    def __init__(self, space, free, name="mu", fixed=None, rules=None, blocks=(), order=0):
+        self.S = space
+        self.name = name
+        self.free = [space.ix[f] for f in free]
+        self.fixed = {space.ix[k]: Fraction(v) for k, v in (fixed or {}).items()}
+        self.d = order
+        self.rules = {space.ix[k]: v for k, v in (rules or {}).items()}
+        self.mon, self.idx = [], {}
+        self.ineq, self.eq, self.mass = [], [], 1.0
+        self.blocks_spec = list(blocks)
+
+    def row_exact(self, p):
+        q = reduce_poly(p.subs(self.fixed), self.rules)
+        out = {}
+        for k, v in q.t.items():
+            if any(k[i] and i not in self.free for i in range(len(k))):
+                raise ValueError(f"{self.name}: monomial {k} uses a variable outside the measure")
+            if k not in self.idx:
+                self.idx[k] = len(self.mon)
+                self.mon.append(k)
+            out[self.idx[k]] = out.get(self.idx[k], 0) + v
+        return {c: v for c, v in out.items() if v != 0}
+
+
+def basis_of(space, names, deg, rules=()):
+    """Exponent tuples (global) of all monomials of degree <= deg in `names`, rule variables with exponent <= 1."""
+    ids = [space.ix[n] for n in names]
+    rid = {space.ix[r] for r in rules}
+    out = []
+    for e in monos(len(ids), deg):
+        g = [0] * space.n
+        for j, i in enumerate(ids):
+            g[i] = e[j]
+        if all(g[i] <= 1 for i in rid):
+            out.append(tuple(g))
+    return out
+
+
+def basis_product(A, B, rules_idx=()):
+    """All products a*b (exponent sums), de-duplicated, keeping rule variables with exponent <= 1."""
+    seen, out = set(), []
+    for a in A:
+        for b in B:
+            m = tuple(x + y for x, y in zip(a, b))
+            if m not in seen and all(m[i] <= 1 for i in rules_idx):
+                seen.add(m)
+                out.append(m)
+    return out

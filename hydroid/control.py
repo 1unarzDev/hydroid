@@ -21,6 +21,7 @@ from . import planar as P
 from .tasks import DT_C, SUB
 
 LAM_U = 0.01      # effort weight in the episode cost
+DEFAULT_RECIPE = "lqr"   # cheapest recipe that is model-sensitive on every family (MVE-Q1); mpc is ~100x costlier
 H_MPC = 20        # MPC horizon (control steps)
 IT_MPC = 30       # MPC iterations per step
 MPC_BLOCK = 1     # move blocking for the LM solver (2 halves the cost but converges worse; MVE-Q1)
@@ -172,6 +173,12 @@ def _stage_res(kind, g, x, ref):
     head = P.wrap(ref[0] - x[2]) / g["spsi"]
     lat = (x[1] - ref[5]) / g["sp"]
     return jnp.stack([eu, jnp.where(los, lat, head), jnp.where(los, jnp.sqrt(0.05) * x[2] / g["spsi"], 0.0)])
+
+
+def stage_residual(kind, g, x, ref):
+    """Public residual-vector form of the task stage cost: sum(r**2) == _stage_cost(kind, g, x, ref)
+    (the effort term LAM_U * mean(c**2) is separate)."""
+    return _stage_res(kind, g, x, ref)
 
 
 def mpc_make(kind, lo, hi, delay_c, solver="lm", iters=None, block=None):
@@ -394,7 +401,7 @@ def make_episode(v, recipe, traj=False, noisy=False):
 HYPER = {  # two multiplicative hyperparameters per recipe and their log-grid ranges
     "ctpid": (("bandwidth", 0.1, 32.0), ("integral", 1e-3, 10.0)),
     "lqr": (("R_scale", 1e-6, 100.0), ("vel_weight", 1e-3, 1e4)),
-    "mpc": (("effort", 1e-3, 30.0), ("dist_gain", 0.03, 3.0)),
+    "mpc": (("effort", 1e-2, 1e3), ("dist_gain", 3e-3, 3.0)),
     "nomodel": (("bandwidth", 0.1, 128.0), ("force_scale", 0.1, 128.0)),
 }
 
