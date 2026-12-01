@@ -1,6 +1,6 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-01 16:45 CST, loop iteration 8 (orchestrator).
+**Last updated:** 2026-12-01 16:45 CST, loop iteration 9 (orchestrator).
 **Phase:** loop started (D0016). G0 passed with fixes; G1 foundations + MVE in progress. All tracks build in parallel (D0015); local runs: INFRA-F1-3DOF → DIAG-0 → Q0 → {Q1,Q3,Q5} → Q2.
 **Budget:** $30 rented compute, owner D0027: burn within ~3 days on many parallel boxes (project **crane**, campaigns
 hydroid-*, envelope set, until 2026-12-04T23Z). Compute never limits scope (D0002). Local: ≤ 2–4 procs, MemAvailable > 2 GB.
@@ -53,7 +53,9 @@ Workers (roster docs/agents.md; reports saved by orchestrator to experiments/<ID
 - theory-c1 → C1-SPARSE (order ≥ 3 3-DOF via sparsity, lag, interval certificate, H1b underactuated test).
 - design-c2 → Q2-R2 (bias term via structure ensemble, PRIOR-chain priors, equal tuning, regret ceiling).
 - learn-c6 → MVE-2-PRIOR (learned vs physics prior on DEV300, leave-one-family-out; H7 deficit link; H8 OOD).
-- cluster-infra → hydroid/cluster launcher (bundle + py_command jobs, cached box venv, held-out seed guard) + canary.
+- cluster launcher VERIFIED (hydroid/cluster/RECIPE.txt; canary-1 ran on a free worker). All workers told to move grids there.
+- q1b → MVE-Q1b on cluster (MPC tuning wave, 20-seed eval wave, frozen suite rule, P2b stress on qualifying cells).
+- core-card → CORE-CARD (ModelCard + exports + validity envelope; ROS 2 skeleton).
 - est-oe → EST-OE (output-error/PEM without DVL, model-form UQ + K9 re-check, adequacy test, CL detector, D2).
 Done (key results; details in experiments/<ID>/REPORT.md):
 - MVE-Q0 PASS; DIAG-0 K9 FAIL (gates UQ claims) (D0019). MVE-Q3: bound valid, 1-DOF kill branch (D0023).
@@ -74,7 +76,7 @@ per-vehicle controller bandwidth (class-keyed gains confound); WS-ros skeleton; 
 - Expect a costed budget raise (~$100–150 total) after the CFD pilot and MVE-1r measure costs.
 
 ## Last 3 iterations
-1. 2026-12-01 15:50 iter 5: MVE-Q3 recorded (D0023, H1 split, kill branch in 1-DOF); C1-SPARSE launched.
-2. 2026-12-01 16:05 iter 6: Q2-BUILD recorded (D0024, C2 pilot mixed/negative); Q2-R2 launched; Q1 M* → rich class.
-3. 2026-12-01 16:20 iter 7: GEN-V1 (D0025), EST-MINE (D0026) recorded; MVE-2-PRIOR and EST-OE launched.
+1. 2026-12-01 16:05 iter 6: Q2-BUILD recorded (D0024, C2 pilot mixed/negative); Q2-R2 launched; Q1 M* → rich class.
+2. 2026-12-01 16:20 iter 7: GEN-V1 (D0025), EST-MINE (D0026) recorded; MVE-2-PRIOR and EST-OE launched.
+3. 2026-12-01 16:45 iter 8–9: owner D0027 (burn $30 in 3 days; project crane); MVE-Q1 partial freeze (D0028); cluster canary passed; Q1b + CORE-CARD launched.
 - Note: decisions D0019–D0022 ts fields are estimated (~1 h late); true times 14:50–15:32 CST.

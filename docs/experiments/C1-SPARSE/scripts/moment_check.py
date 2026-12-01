@@ -5,7 +5,7 @@ warnings.filterwarnings("ignore"); sys.path.insert(0, os.path.expanduser('~/hydr
 from hydroid.theory.planar3 import vehicle, Sim3
 from hydroid.theory.planar3_sparse import build
 
-def traj_states(veh, Lx, Ly, T, V, Tseq, X0, sub=24):
+def traj_states(veh, Lx, Ly, T, V, Tseq, X0, sub=int(os.environ.get("MC_SUB", "24"))):
     sim = Sim3(veh, Lx, Ly, V)
     K = Tseq.shape[0]; n = 2 * sub; h = T / (K * n)
     X = X0[None].copy(); xs = [X[0].copy()]; taus = []

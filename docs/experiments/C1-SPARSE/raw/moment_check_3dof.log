@@ -2,3 +2,35 @@
 box violations 0
 max |A y - b| 0.000269797782821192 n eq 514
 == cat 1.0 design 1
+box violations 0
+max |A y - b| 4.33842096433934e-06 n eq 514
+== cat 1.0 design 2
+box violations 0
+max |A y - b| 2.514623651359016e-05 n eq 514
+== cat 1.0 design 3
+box violations 0
+max |A y - b| 0.000493160235958745 n eq 514
+== cat 6.0 design 0
+box violations 0
+max |A y - b| 0.00014197926615124382 n eq 514
+== cat 6.0 design 1
+box violations 0
+max |A y - b| 4.129513762433576e-05 n eq 514
+== cat 6.0 design 2
+box violations 0
+max |A y - b| 1.148355598798445e-05 n eq 514
+== cat 6.0 design 3
+box violations 0
+max |A y - b| 0.0002971538942992142 n eq 514
+== rov 18.0 design 0
+box violations 0
+max |A y - b| 0.013734279697941998 n eq 514
+== rov 18.0 design 1
+box violations 0
+max |A y - b| 0.009829417971330023 n eq 514
+== rov 18.0 design 2
+box violations 0
+max |A y - b| 0.009855797821480465 n eq 514
+== rov 18.0 design 3
+box violations 0
+max |A y - b| 0.018943801368603685 n eq 514

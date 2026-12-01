@@ -737,7 +737,7 @@ class _Solver:
     def __init__(self, A, perm):
         self.perm = perm
         Ap = A[perm][:, perm].tocsc()
-        self.lu = splu(Ap, permc_spec="NATURAL", options=dict(SymmetricMode=True))
+        self.lu = splu(Ap, permc_spec="NATURAL", diag_pivot_thresh=0.0, options=dict(SymmetricMode=True))
 
     def solve(self, b):
         out = np.empty_like(b)
