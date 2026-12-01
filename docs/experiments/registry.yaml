@@ -176,7 +176,7 @@ experiments:
     p_changes_plan: 0.4
     importance: 4
     depends_on: [DIAG-0]
-    status: proposed
+    status: killed
   - id: GEN-L2
     hypotheses: [P2]
     decision_it_changes: whether BEM added mass closes named-vehicle gaps and breaks torpedo prior bias; P2 on 6 independent vehicles
@@ -258,3 +258,12 @@ experiments:
     importance: 3
     depends_on: []
     status: done
+  - id: F1B
+    hypotheses: [K9, H5, P3]
+    decision_it_changes: "GATE: whether any F1 result is headline-eligible; out-of-class truth (cross-flow strips, thruster interaction, wall effect, fluid memory) must fail K9 parametric coverage; oracle floor for Q1 rule"
+    level: F2
+    est_cost: {usd: 2, local_cpu_hours: 2}
+    p_changes_plan: 0.7
+    importance: 5
+    depends_on: [DIAG-0]
+    status: running

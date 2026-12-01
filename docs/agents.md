@@ -12,4 +12,5 @@
 | 8 | cluster-infra | hydroid/cluster/ | launcher, collector, canary | canary passed (RECIPE.txt); final report pending |
 | 9 | q1b | hydroid/bench/q1*.py, experiments/MVE-Q1b/ | MVE-Q1b cluster waves (frozen rule), P2b stress | running |
 | 9 | core-card | hydroid/core/, ros/ | ModelCard + ROS 2 | done (23 tests; colcon OK) |
-| 9 | reviewer-g1 | none (read-only) | independent mid-study critique | running |
+| 9 | reviewer-g1 | none | mid-study critique | done → reviews/G1_midstudy_review.md (D0029) |
+| 11 | truth-f1b | hydroid/truth/, experiments/F1B/ | out-of-class truth + K9 acceptance | running |
