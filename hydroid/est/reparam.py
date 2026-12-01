@@ -176,7 +176,8 @@ def schur_info_loss(block):
 
 
 # ----------------------------------------------------------------------------- surge / yaw blocks from a log
-def surge_yaw_blocks(log, tmap, t, weights=None, lags=(0.0, 0.0), sg_win=25, bias=True, volt_override=None):
+def surge_yaw_blocks(log, tmap, t, weights=None, lags=(0.0, 0.0), sg_win=25, bias=True, volt_override=None,
+                     smooth_f=False):
     """Blocks for decoupled surge and yaw: f_X = M_u u' + D_u u + D_uu u|u| (+ b), f_N = M_r r' + D_r r + D_rr r|r|
     (+ b), with f from the command via the thrust map at the logged voltage (shifted by the input lags)."""
     from ..data.quality import sg_filter
@@ -192,6 +193,8 @@ def surge_yaw_blocks(log, tmap, t, weights=None, lags=(0.0, 0.0), sg_win=25, bia
     w = np.ones(len(t)) if weights is None else weights
     w = np.where(np.isfinite(fX) & np.isfinite(fN), w, 0.0)
     fX, fN = np.nan_to_num(fX), np.nan_to_num(fN)
+    if smooth_f:                                   # same SG smoother as the velocity side (consistent filtering)
+        fX, fN = sg_filter(fX, sg_win, 2, 0, dt), sg_filter(fN, sg_win, 2, 0, dt)
     one = np.ones((len(t), 1)) if bias else None
     bx = Block("surge", np.column_stack([au, us, us * np.abs(us)]), fX, ["M_u", "D_u", "D_uu"],
                one, ["b_X"] if bias else [], w)

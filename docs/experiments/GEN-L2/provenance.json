@@ -1,0 +1,35 @@
+{
+ "experiment": "GEN-L2",
+ "git_sha": "0a63158db359535dbe0a519d7392492d555ee1ac",
+ "dirty": true,
+ "dirty_note": "hydroid/gen/{bem,l2study}.py new; gen/*, tests/test_gen.py modified (worker output, uncommitted)",
+ "truth_tier": "L2 (Capytaine BEM added mass) as truth-chain option; P2 vs T4-coef published/identified sets",
+ "capytaine": "3.1.0",
+ "install": "uv pip install --python ~/.cache/hydroid-venv/bin/python capytaine (local venv only)",
+ "corpus": "~/.cache/marine-runs/2026-12/hydroid/gen_v0b (first 30 seeds per family for BEM; support uses all 400)",
+ "bem_cache": "~/.cache/marine-runs/2026-12/hydroid/gen_l2/bem_cache",
+ "seeds": {
+  "corpus_subset": "first 30 accepted seeds per family of gen_v0b shard 0",
+  "perturbation_draws": "1000..1039"
+ },
+ "bem": {
+  "n_vehicles": 125,
+  "faces_median": 980.0,
+  "faces_max": 3624,
+  "secs": 61.419235944747925,
+  "peak_rss_mb": 895.3828125,
+  "failures": []
+ },
+ "cost": {
+  "usd": 0,
+  "local_cpu_seconds": 361.0,
+  "note": "BEM 61 s + p2 named draws/tests ~5 CPU-min"
+ },
+ "mem_check": "MemAvailable > 2,000,000 kB before each run; one run deferred (1.6 GB) and retried",
+ "sources_fetched": [
+  "https://www.mic-journal.no/PDF/2004/MIC-2004-1-1.pdf (CyberShip II primary, Tables 1/2/4)",
+  "https://faculty.nps.edu/brutzman/dissertation/chapter6.pdf (NPS AUV II table; symbols not recoverable from text)"
+ ],
+ "cost_usd": 0.0,
+ "vehicle_set_hash": "gen_v0b corpus a537882309cc9812 + named5"
+}

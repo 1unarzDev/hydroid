@@ -49,7 +49,7 @@ for n, ln in enumerate((ROOT / "decisions.jsonl").read_text().splitlines(), 1):
         prev = int(m.group(1))
 
 hyp = (ROOT / "hypotheses.md").read_text()
-known = set(re.findall(r"^\| ([PHK]\d+) \|", hyp, re.M))
+known = set(re.findall(r"^\| ([PHK]\d+[a-z]?) \|", hyp, re.M))
 
 if yaml is None:
     print("WARN PyYAML missing; YAML checks skipped")

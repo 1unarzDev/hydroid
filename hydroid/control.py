@@ -23,6 +23,7 @@ from .tasks import DT_C, SUB
 LAM_U = 0.01      # effort weight in the episode cost
 H_MPC = 20        # MPC horizon (control steps)
 IT_MPC = 30       # MPC iterations per step
+MPC_BLOCK = 1     # move blocking for the LM solver (2 halves the cost but converges worse; MVE-Q1)
 IT_LM = 40         # LM iterations per MPC step (default solver; MVE-Q1: max gap <= 1.2 % vs reference)
 W_MAX = 3.0       # bound on the MPC decision variable (tanh(3) = 0.995)
 
@@ -173,7 +174,7 @@ def _stage_res(kind, g, x, ref):
     return jnp.stack([eu, jnp.where(los, lat, head), jnp.where(los, jnp.sqrt(0.05) * x[2] / g["spsi"], 0.0)])
 
 
-def mpc_make(kind, lo, hi, delay_c, solver="lm", iters=None):
+def mpc_make(kind, lo, hi, delay_c, solver="lm", iters=None, block=None):
     """Shooting MPC. solver="lm": Levenberg-Marquardt on the stage residuals (default since 2026-12-01; the Adam
     solver with 30 iterations sat 30 %-1000 % above a 400-iteration reference, DIAG-0). solver="adam": the draft's
     first-order solver. ``iters`` defaults to IT_LM / IT_MPC. The effort weight inside the MPC objective is
@@ -191,9 +192,14 @@ def mpc_make(kind, lo, hi, delay_c, solver="lm", iters=None):
         return mid + half * jnp.where(quad, sq, t)
 
     n_u = lo.shape[0]
+    blk = MPC_BLOCK if block is None else block      # move blocking: one decision per `blk` control periods
+    nb = H_MPC // blk
+
+    def expand(wf):
+        return jnp.repeat(wf.reshape(nb, n_u), blk, axis=0)
 
     def residuals(wf, mp, g, x, a, buf, dhat, refs):
-        cs_ = to_cmd(wf.reshape(H_MPC, n_u))
+        cs_ = to_cmd(expand(wf))
         seq = jnp.concatenate([buf, cs_], 0)[:H_MPC] if delay_c > 0 else cs_
 
         def body(carry, inp):
@@ -205,7 +211,8 @@ def mpc_make(kind, lo, hi, delay_c, solver="lm", iters=None):
         return jnp.concatenate([rs.reshape(-1), jnp.sqrt(g["lam_mpc"] / n_u) * cs_.reshape(-1)])
 
     def rollout_cost(w, mp, g, x, a, buf, dhat, refs):
-        r = residuals(w.reshape(-1), mp, g, x, a, buf, dhat, refs)
+        """w: full (H_MPC, n) command parameters (block-constant when produced by the LM solver)."""
+        r = residuals(w[::blk].reshape(-1), mp, g, x, a, buf, dhat, refs)
         return jnp.sum(r * r)
 
     grad = jax.grad(rollout_cost)
@@ -213,7 +220,7 @@ def mpc_make(kind, lo, hi, delay_c, solver="lm", iters=None):
     n_it = iters if iters is not None else (IT_LM if solver == "lm" else IT_MPC)
 
     def lm_solve(w, mp, g, x, a, buf, dhat, refs):
-        wf = w.reshape(-1)
+        wf = w[::blk].reshape(-1)
         r0 = residuals(wf, mp, g, x, a, buf, dhat, refs)
 
         def it(carry, _):
@@ -226,7 +233,7 @@ def mpc_make(kind, lo, hi, delay_c, solver="lm", iters=None):
             ok = jnp.sum(rn * rn) < jnp.sum(r * r)
             return (jnp.where(ok, wn, wf), jnp.where(ok, rn, r), jnp.where(ok, mu / 3, mu * 4)), None
         (wf, _, _), _ = jax.lax.scan(it, (wf, r0, jnp.asarray(1e-2, wf.dtype)), None, length=n_it)
-        return wf.reshape(w.shape)
+        return expand(wf)
 
     def ctrl(mp, g, x, refs, cs):
         # disturbance estimate (offset-free): compare measured nu with last one-step prediction
@@ -262,11 +269,15 @@ def mpc_make(kind, lo, hi, delay_c, solver="lm", iters=None):
 # gains
 # --------------------------------------------------------------------------------------------------------------- #
 def _care(A, B, Q, R):
-    X = sla.solve_continuous_are(A, B, Q, R)
-    return np.linalg.solve(R, B.T @ X)
+    """LQR gain; returns NaN gains if the Riccati solve fails (the episode then reports non-finite)."""
+    try:
+        X = sla.solve_continuous_are(A, B, Q, R)
+        return np.linalg.solve(R, B.T @ X)
+    except (ValueError, np.linalg.LinAlgError):
+        return np.full((B.shape[1], A.shape[0]), np.nan)
 
 
-def lqr_gain(v, mp, task, tname):
+def lqr_gain(v, mp, task, tname, r_scale=1.0, vel_weight=1.0):
     U = v.speeds["pool"]
     if v.kind == "thr":
         u0 = {"station": 0.0, "step": 0.3 * U, "eight": U, "line_fast": v.speeds["deploy"]}[tname]
@@ -278,9 +289,9 @@ def lqr_gain(v, mp, task, tname):
         B[3:6] = Minv
         sp, spsi = task["sp"], task["spsi"]
         q = np.array([1 / sp**2, 1 / sp**2, 1 / spsi**2])
-        Q = np.diag(np.concatenate([q, 0.2 * q / omega_for(v) ** 2, 0.05 * q * omega_for(v) ** 2]))
-        tmax = np.abs(np.asarray(v.params["B"])) @ np.asarray(v.params["kr"])
-        R = np.diag(1.0 / (0.3 * tmax) ** 2)
+        Q = np.diag(np.concatenate([q, 0.2 * vel_weight * q / omega_for(v) ** 2, 0.05 * q * omega_for(v) ** 2]))
+        tmax = np.abs(np.asarray(mp["B"])) @ np.asarray(mp["kr"])
+        R = r_scale * np.diag(1.0 / (0.3 * tmax) ** 2)
         K = _care(A, -B, Q, R)          # z_dot = A z + (-M^-1) tau_fb  =>  tau_fb = -K z (fixed: draft had +K z)
         return dict(K=jnp.asarray(K))
     u0 = task["ref"][0, 3]
@@ -293,8 +304,8 @@ def lqr_gain(v, mp, task, tname):
     A[0:2, 0:2] = Avr; A[2, 1] = 1.0; A[3, 2] = 1.0
     B[0:2, 0] = Bvr
     spsi = task["spsi"]
-    Q = np.diag([0.1 / u0**2, 1.0, 1 / spsi**2, 0.05 / spsi**2])
-    R = np.array([[1 / 0.35**2]])
+    Q = np.diag([0.1 / u0**2, vel_weight, 1 / spsi**2, 0.05 / spsi**2])
+    R = r_scale * np.array([[1 / 0.35**2]])
     return dict(K=jnp.asarray(_care(A, B, Q, R)))
 
 
@@ -325,9 +336,10 @@ def delay_substeps(v):
     return int(round(v.delay_s / (DT_C / SUB)))
 
 
-def make_episode(v, recipe, traj=False):
-    """Returns jit f(tp, mp, g, ref, cur, x0) -> (mean stage cost, any_nonfinite[, xs (T,6), cmds (T,n)]).
-    tp = truth params, mp = model params (prep_model / nomodel_model), g = gains."""
+def make_episode(v, recipe, traj=False, noisy=False):
+    """Returns jit f(tp, mp, g, ref, cur, x0[, noise]) -> (mean stage cost, any_nonfinite[, xs (T,6), cmds (T,n)]).
+    tp = truth params, mp = model params (prep_model / nomodel_model), g = gains. With ``noisy`` the controller sees
+    x + noise[k] (noise (T, 6), e.g. tasks.variant); the cost is always on the true state."""
     kind, lo, hi = v.kind, jnp.asarray(v.cmd_lo), jnp.asarray(v.cmd_hi)
     dc = delay_steps(v)
     D = delay_substeps(v)
@@ -340,8 +352,9 @@ def make_episode(v, recipe, traj=False):
     if recipe != "mpc" and fn is None:
         raise ValueError(f"unknown recipe {recipe!r} for kind {kind!r}")
 
-    def episode(tp, mp, g, ref, cur, x0):
+    def episode(tp, mp, g, ref, cur, x0, noise=None):
         T = ref.shape[0]
+        noise = jnp.zeros((T, 6), x0.dtype) if noise is None else noise
         refpad = jnp.concatenate([ref, jnp.repeat(ref[-1:], H_MPC + 1, 0)], 0)
         cs = dict(I=jnp.zeros(3), Iu=0.0, w=jnp.zeros((H_MPC, n)), dhat=jnp.zeros(3), xpred=x0,
                   a=jnp.zeros(n), buf=jnp.zeros((max(dc, 1), n)), k=0)
@@ -350,11 +363,12 @@ def make_episode(v, recipe, traj=False):
         def step(carry, k):
             x, a, hist, cs = carry
             r = refpad[k]
+            xm = x + noise[k]
             if recipe == "mpc":
                 refs = jax.lax.dynamic_slice_in_dim(refpad, k + 1, H_MPC, 0)
-                c, cs = ctrl_mpc(mp, g, x, refs, cs)
+                c, cs = ctrl_mpc(mp, g, xm, refs, cs)
             else:
-                c, cs = fn(mp, g, x, r, cs, lo, hi)
+                c, cs = fn(mp, g, xm, r, cs, lo, hi)
             full = jnp.concatenate([hist, c[None]], 0)       # (dct+2, n)
             for j in range(SUB):
                 applied = full[-2 - dct] if j < rem else full[-1 - dct]
@@ -369,7 +383,51 @@ def make_episode(v, recipe, traj=False):
         if traj:
             return jnp.mean(st), jnp.any(bad), xs, cmds
         return jnp.mean(st), jnp.any(bad)
-    return jax.jit(episode)
+    if noisy:
+        return jax.jit(episode)
+    return jax.jit(lambda tp, mp, g, ref, cur, x0: episode(tp, mp, g, ref, cur, x0))
+
+
+# --------------------------------------------------------------------------------------------------------------- #
+# recipe hyperparameters (tuned once per vehicle x task with the ORACLE model, then frozen; MVE-Q1)
+# --------------------------------------------------------------------------------------------------------------- #
+HYPER = {  # two multiplicative hyperparameters per recipe and their log-grid ranges
+    "ctpid": (("bandwidth", 0.1, 32.0), ("integral", 1e-3, 10.0)),
+    "lqr": (("R_scale", 1e-6, 100.0), ("vel_weight", 1e-3, 1e4)),
+    "mpc": (("effort", 1e-3, 30.0), ("dist_gain", 0.03, 3.0)),
+    "nomodel": (("bandwidth", 0.1, 128.0), ("force_scale", 0.1, 128.0)),
+}
+
+
+def hyper_grid(recipe, n):
+    (_, a0, a1), (_, b0, b1) = HYPER[recipe]
+    A = np.geomspace(a0, a1, n)
+    B = np.geomspace(b0, b1, n)
+    return [(a, b) for a in A for b in B]
+
+
+def recipe_setup(v, mp, task, tname, recipe, h):
+    """(model params for the controller, gains) for recipe with hyperparameters h = (h1, h2). For model-based
+    recipes ``mp`` is the identified model M-hat (prep_model); nomodel ignores it."""
+    h1, h2 = float(h[0]), float(h[1])
+    if recipe == "nomodel":
+        if v.kind == "thr":
+            return nomodel_model(v, h2), nomodel_gains(v, task, h1)
+        return nomodel_model(v), nomodel_gains(v, task, h1, h2)
+    g = base_gains(v, task)
+    w = omega_for(v) * (h1 if recipe == "ctpid" else 1.0)
+    if recipe == "ctpid":
+        if v.kind == "thr":
+            g.update(kp=jnp.full(3, w * w), kd=jnp.full(3, 2 * w), ki=jnp.full(3, 0.3 * w**3 * h2))
+        else:
+            g.update(kp=w * w, kd=2 * w, ki=0.3 * w**3 * h2, ku=1.0 * h1, kiu=0.3 * h1 * h2)
+    elif recipe == "lqr":
+        g.update(lqr_gain(v, mp, task, tname, r_scale=h1, vel_weight=h2))
+    elif recipe == "mpc":
+        g.update(lam_mpc=LAM_U * 10 * h1, gam=min(0.3 * h2, 1.0))
+    else:
+        raise ValueError(recipe)
+    return mp, g
 
 
 def nomodel_model(v, s_mass=1.0):

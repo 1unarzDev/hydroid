@@ -185,7 +185,7 @@ experiments:
     p_changes_plan: 0.4
     importance: 4
     depends_on: [GEN-V0b]
-    status: running
+    status: done
   - id: EST-MINE
     hypotheses: [H4, H15]
     decision_it_changes: which log segments are mined and what completion targets are handed to design; closed-loop bias of missed detections; D2 cross-bag prediction (T4 test of log pathway)
@@ -194,4 +194,13 @@ experiments:
     p_changes_plan: 0.4
     importance: 4
     depends_on: [EST-QUAL, MVE-Q0]
+    status: running
+  - id: GEN-V1
+    hypotheses: [P2b, H7, H8]
+    decision_it_changes: held-out/unseen families for generalization splits; truth-only damping-shift stress layer for P2b; planar corpus for MVE-2-PRIOR
+    level: L1
+    est_cost: {usd: 0, local_cpu_hours: 1}
+    p_changes_plan: 0.3
+    importance: 4
+    depends_on: [GEN-L2]
     status: running

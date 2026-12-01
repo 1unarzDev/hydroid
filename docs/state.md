@@ -1,6 +1,6 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-01 16:25 CST, loop iteration 3c (orchestrator).
+**Last updated:** 2026-12-01 16:55 CST, loop iteration 4 (orchestrator).
 **Phase:** loop started (D0016). G0 passed with fixes; G1 foundations + MVE in progress. All tracks build in parallel (D0015); local runs: INFRA-F1-3DOF → DIAG-0 → Q0 → {Q1,Q3,Q5} → Q2.
 **Budget:** $30 additional rented compute; free workers first. Compute never limits scope (D0002). Machine RAM is tight (other study's jobs): MemAvailable > 2 GB gate per run. Envelope not set
 yet; set it with `research study set -p hydroid` at the first rented campaign (CFD pilot).
@@ -25,7 +25,8 @@ yet; set it with `research study set -p hydroid` at the first rented campaign (C
 | P4 | proposed: readiness dynamic range (MVE-Q1) |
 | P1 | draft: design headroom ≥ 1.3× (MVE-Q2) |
 | P0 | sanity only |
-| P2 | draft: generator realism (CFD-PILOT gate) |
+| P2 | NOT met ×3 (GEN-V0/V0b/L2); re-scoped to measured coefficients (D0022) |
+| P2b | new: generator damping deficit must not change rankings/verdicts (stress layer) |
 | P3 | draft: T1 ranks agree with Stonefish/CFD-field truth |
 | H1 | draft: certified bound beats the Π rule in 0.3–3 (MVE-Q3) |
 | H2 | draft: ≤ k groups explain multi-DOF precision |
@@ -49,24 +50,26 @@ Workers (roster docs/agents.md; reports saved by orchestrator to experiments/<ID
 - harness → MVE-Q1 (P4): equal-budget recipe tuning (oracle-tuned hyperparameters frozen; nomodel equal budget), MPC
   convergence fix, regret table, proposes ε/tasks (orchestrator freezes frozen_tasks.json).
 - theory-c1: MVE-Q3 (moment-SDP bound, dominance test, Π-rule comparison).
-- hydrogen: GEN-L2 (capytaine BEM added mass truth-only; REMUS yaw-damping gap; 6 independent P2 vehicles).
+- hydrogen: GEN-V1 (truth-only damping-shift stress layer for P2b; ≥2 UNSEEN families; planar export + DEV300 corpus
+  with reserved TEST seeds for MVE-2-PRIOR).
 - EST-MINE (t4-data worker): mission-profile log simulator with T4-measured defects, Fisher-scored mining,
   closed-loop bias of missed detections, completion-target interface, D2 cross-bag prediction.
 - design-c2: Q2-BUILD (primitives, 6 baselines, C2 prototype + recommendation mode; exploratory info-proxy pilot, Q4 cost).
-Done: EST-QUAL (D0021: scale-free ratios default; qualification 2–4× lower error; installed thrust ≈ 0.5 bench);
+Done: GEN-L2 (D0022: BEM infra; P2 0/3 → re-scoped to measured coefficients + new P2b robustness test);
+EST-QUAL (D0021: scale-free ratios default; qualification 2–4× lower error; installed thrust ≈ 0.5 bench);
 GEN-V0b (D0020: perturbed truth = F1 default; P2 1/3 independent, NOT met); LIT-CLOSE (D0017); GEN-V0 (infra ok, P2 FAILED 1st pass); T4-DATA (D0018); INFRA-F1-3DOF, MVE-Q0 PASS,
 DIAG-0 (K9 FAIL → gates UQ claims) (D0019).
 Next: freeze Q1 → MVE-Q2 formal; K9-TRUTH (F2 HydroTruth: unmodelled effects so truth ≠ identifier class);
 H4 log generator from T4 stats → MVE-Q5; MVE-3-LOGS on D2 once EST-QUAL lands.
 
 ## Blockers / owner decisions pending
+- Owner question (non-blocking): catamaran draft/section shape, and was identified sway added mass a22 = 15.09
+  prior-dominated (prior 15.0)? Until answered, the catamaran is not a T4 anchor.
 - Decided (D0011–D0013): sim + published data only (no own corpus); no LLM component; proceed to MVEs.
 - Venues and authorship: deferred to G4.
 - Expect a costed budget raise (~$100–150 total) after the CFD pilot and MVE-1r measure costs.
 
 ## Last 3 iterations
-1. 2026-12-01: owner: sim + published data only, LLM work separate, plan MVE/exploration/formal design, reusable
-   multi-fidelity backends (F0–F3) with benchmark gates, diagnostics and positive controls as sim checks,
-   hypothesis-driven scheduling, Vast waves after pilots. design/mve.md written; sim_architecture §3b/3c/6/7 added.
-2. 2026-12-01 15:05 loop iter 2: LIT-CLOSE, GEN-V0, T4-DATA done and recorded (D0017, D0018); GEN-V0b and EST-QUAL launched.
-3. 2026-12-01 15:45 loop iter 3: harness/Q0/DIAG-0 recorded (D0019; Q0 PASS, K9 FAIL); Q1 + Q2-BUILD launched.
+1. 2026-12-01 15:05 loop iter 2: LIT-CLOSE, GEN-V0, T4-DATA done and recorded (D0017, D0018); GEN-V0b and EST-QUAL launched.
+2. 2026-12-01 15:45 loop iter 3: harness/Q0/DIAG-0 recorded (D0019; Q0 PASS, K9 FAIL); Q1 + Q2-BUILD launched.
+3. 2026-12-01 16:55 iter 4: EST-QUAL (D0021) and GEN-L2 (D0022, P2 re-scope + P2b) recorded; EST-MINE, GEN-V1 launched.

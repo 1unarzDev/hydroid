@@ -1,0 +1,11 @@
+{
+ "id": "GEN-L2",
+ "valid": true,
+ "verdict": "BEM (capytaine 3.1.0) infrastructure valid (spheroid 1-5%, hemisphere 3.5%); L2 truth option added. Gaps NOT closed: BlueROV2 BEM above both published (potential flow treats perforated plates as solid; published sets are estimates); owner catamaran sway 41.7 vs 15.1 identified (draft/section or prior-dominated id). Torpedo prior error confirmed as systematic per-family bias (rank corr ~1). P2 0/3 independent fully in support. Recurrent failure mode: yaw (and surge) damping under-predicted vs REMUS, CyberShip II, catamaran. REMUS N_r|r| -94 likely origin-offset in the printed coefficient (tail-referenced lever gives 91-94) -> reference ambiguous.",
+ "hypotheses": {
+  "P2": "not met (3rd pass, 0/3)"
+ },
+ "by": "orchestrator",
+ "ts": "2026-12-01T22:50:00Z",
+ "exploratory": true
+}

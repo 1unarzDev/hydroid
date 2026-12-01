@@ -1,0 +1,385 @@
+{
+ "invariants": {
+  "pd_all_accepted": true,
+  "theta_nan_fraction": 0.0,
+  "determinism": true,
+  "unique_card_hashes": true,
+  "prior_imports_truth": false
+ },
+ "pass_rates": {
+  "rov": {
+   "accepted": 100,
+   "attempts": 102,
+   "pass_rate": 0.9803921568627451,
+   "fail_counts": {
+    "control": 2
+   },
+   "fail_rates": {
+    "control": 0.0196078431372549
+   }
+  },
+  "torpedo": {
+   "accepted": 100,
+   "attempts": 102,
+   "pass_rate": 0.9803921568627451,
+   "fail_counts": {
+    "control": 1,
+    "speed": 1
+   },
+   "fail_rates": {
+    "control": 0.00980392156862745,
+    "speed": 0.00980392156862745
+   }
+  },
+  "mono": {
+   "accepted": 100,
+   "attempts": 153,
+   "pass_rate": 0.6535947712418301,
+   "fail_counts": {
+    "stability": 44,
+    "trim": 19,
+    "control": 13
+   },
+   "fail_rates": {
+    "stability": 0.2875816993464052,
+    "trim": 0.12418300653594772,
+    "control": 0.08496732026143791
+   }
+  },
+  "multi": {
+   "accepted": 100,
+   "attempts": 109,
+   "pass_rate": 0.9174311926605505,
+   "fail_counts": {
+    "control": 4,
+    "stability": 3,
+    "trim": 3
+   },
+   "fail_rates": {
+    "control": 0.03669724770642202,
+    "stability": 0.027522935779816515,
+    "trim": 0.027522935779816515
+   }
+  }
+ },
+ "truth_projection_r2_p5_p50": {
+  "rov": [
+   [
+    0.999,
+    0.999,
+    0.813
+   ],
+   [
+    1.0,
+    1.0,
+    0.869
+   ]
+  ],
+  "torpedo": [
+   [
+    1.0,
+    0.997,
+    0.994
+   ],
+   [
+    1.0,
+    0.998,
+    0.996
+   ]
+  ],
+  "mono": [
+   [
+    1.0,
+    0.998,
+    0.995
+   ],
+   [
+    1.0,
+    0.999,
+    0.997
+   ]
+  ],
+  "multi": [
+   [
+    0.999,
+    0.998,
+    0.995
+   ],
+   [
+    1.0,
+    0.999,
+    0.997
+   ]
+  ]
+ },
+ "named_support": {
+  "bluerov2_heavy|encoded:truth": {
+   "inside_all": true,
+   "n_inside": 6,
+   "n": 6
+  },
+  "bluerov2_heavy|published:vonbenzon2022": {
+   "inside_all": true,
+   "n_inside": 6,
+   "n": 6
+  },
+  "bluerov2_heavy|published:wu2018": {
+   "inside_all": true,
+   "n_inside": 6,
+   "n": 6
+  },
+  "remus100|encoded:truth": {
+   "inside_all": true,
+   "n_inside": 6,
+   "n": 6
+  },
+  "remus100|published:prestero2001": {
+   "inside_all": false,
+   "n_inside": 5,
+   "n": 6
+  },
+  "otter|encoded:truth": {
+   "inside_all": true,
+   "n_inside": 6,
+   "n": 6
+  },
+  "otter|published:fossen_pvs": {
+   "inside_all": true,
+   "n_inside": 5,
+   "n": 5
+  },
+  "cybership2|encoded:truth": {
+   "inside_all": true,
+   "n_inside": 6,
+   "n": 6
+  },
+  "cybership2|published:skjetne2004": {
+   "inside_all": false,
+   "n_inside": 4,
+   "n": 6
+  },
+  "roboboat_cat|encoded:truth": {
+   "inside_all": true,
+   "n_inside": 6,
+   "n": 6
+  },
+  "roboboat_cat|published:fit_cal": {
+   "inside_all": false,
+   "n_inside": 1,
+   "n": 4
+  }
+ },
+ "named_filters": {
+  "bluerov2_heavy": {
+   "pd": true,
+   "passive": true,
+   "stability": true,
+   "trim": true,
+   "speed": true,
+   "timeconst": true,
+   "control": true
+  },
+  "remus100": {
+   "pd": true,
+   "passive": true,
+   "stability": true,
+   "trim": true,
+   "speed": true,
+   "timeconst": true,
+   "control": true
+  },
+  "otter": {
+   "pd": true,
+   "passive": true,
+   "stability": true,
+   "trim": true,
+   "speed": true,
+   "timeconst": true,
+   "control": true
+  },
+  "cybership2": {
+   "pd": true,
+   "passive": true,
+   "stability": true,
+   "trim": true,
+   "speed": true,
+   "timeconst": true,
+   "control": true
+  },
+  "roboboat_cat": {
+   "pd": true,
+   "passive": true,
+   "stability": true,
+   "trim": true,
+   "speed": true,
+   "timeconst": true,
+   "control": true
+  }
+ },
+ "corpus_size": {
+  "rov": 100,
+  "torpedo": 100,
+  "mono": 100,
+  "multi": 100
+ },
+ "thinning": {
+  "mono": {
+   "n": 100,
+   "kept": 100,
+   "tau": 0.1431563905492384,
+   "median_nn": 1.4315639054923839
+  },
+  "multi": {
+   "n": 100,
+   "kept": 100,
+   "tau": 0.14134167621773533,
+   "median_nn": 1.4134167621773532
+  },
+  "rov": {
+   "n": 100,
+   "kept": 100,
+   "tau": 0.14842386632756566,
+   "median_nn": 1.4842386632756566
+  },
+  "torpedo": {
+   "n": 100,
+   "kept": 100,
+   "tau": 0.11889079020057816,
+   "median_nn": 1.1889079020057816
+  }
+ },
+ "semi_planing_fraction": {
+  "rov": 0.0,
+  "torpedo": 0.0,
+  "mono": 0.06,
+  "multi": 0.0
+ },
+ "p2_core_summary": {
+  "bluerov2_heavy": {
+   "truth": {
+    "n": 22,
+    "n_valid": 22,
+    "median_factor": 2.618785956685881,
+    "within_2x": 7,
+    "in_spread": 8
+   },
+   "truth_l2": {
+    "n": 22,
+    "n_valid": 22,
+    "median_factor": 2.7849193125758163,
+    "within_2x": 6,
+    "in_spread": 8
+   },
+   "prior": {
+    "n": 22,
+    "n_valid": 22,
+    "median_factor": 1.5009171630459825,
+    "within_2x": 12,
+    "in_spread": 8
+   },
+   "pub_in_truth_band": 5,
+   "independent": "no (used to anchor perturbation widths)"
+  },
+  "remus100": {
+   "truth": {
+    "n": 16,
+    "n_valid": 16,
+    "median_factor": 1.4864685794690473,
+    "within_2x": 12,
+    "in_spread": 12
+   },
+   "truth_l2": {
+    "n": 16,
+    "n_valid": 16,
+    "median_factor": 1.501697666194098,
+    "within_2x": 12,
+    "in_spread": 12
+   },
+   "prior": {
+    "n": 16,
+    "n_valid": 16,
+    "median_factor": 1.2060703195601465,
+    "within_2x": 13,
+    "in_spread": 13
+   },
+   "pub_in_truth_band": 7,
+   "independent": "Prestero 2001 (semi-empirical estimates, not measured)"
+  },
+  "otter": {
+   "truth": {
+    "n": 10,
+    "n_valid": 10,
+    "median_factor": 2.3517254394705818,
+    "within_2x": 3,
+    "in_spread": 3
+   },
+   "truth_l2": {
+    "n": 10,
+    "n_valid": 10,
+    "median_factor": 2.2167897073508205,
+    "within_2x": 3,
+    "in_spread": 3
+   },
+   "prior": {
+    "n": 10,
+    "n_valid": 10,
+    "median_factor": 1.9382588534191683,
+    "within_2x": 6,
+    "in_spread": 6
+   },
+   "pub_in_truth_band": 0,
+   "independent": "no (used to anchor perturbation widths)"
+  },
+  "cybership2": {
+   "truth": {
+    "n": 10,
+    "n_valid": 10,
+    "median_factor": 2.310633385174561,
+    "within_2x": 4,
+    "in_spread": 4
+   },
+   "truth_l2": {
+    "n": 10,
+    "n_valid": 10,
+    "median_factor": 1.7835989439054138,
+    "within_2x": 6,
+    "in_spread": 6
+   },
+   "prior": {
+    "n": 10,
+    "n_valid": 9,
+    "median_factor": 1.769039301838058,
+    "within_2x": 5,
+    "in_spread": 5
+   },
+   "pub_in_truth_band": 4,
+   "independent": "Skjetne 2004 (damping towed/adaptive measured; added mass estimated)"
+  },
+  "roboboat_cat": {
+   "truth": {
+    "n": 7,
+    "n_valid": 7,
+    "median_factor": 3.4566541871172682,
+    "within_2x": 2,
+    "in_spread": 2
+   },
+   "truth_l2": {
+    "n": 7,
+    "n_valid": 7,
+    "median_factor": 2.8944836975981536,
+    "within_2x": 2,
+    "in_spread": 2
+   },
+   "prior": {
+    "n": 7,
+    "n_valid": 7,
+    "median_factor": 3.2501877728344035,
+    "within_2x": 1,
+    "in_spread": 1
+   },
+   "pub_in_truth_band": 2,
+   "independent": "fit_cal.json (identified on the real boat; a22 close to its legacy prior)"
+  }
+ },
+ "ok": true
+}

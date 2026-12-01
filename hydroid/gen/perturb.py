@@ -20,6 +20,7 @@ Anchors (sigma chosen so +/- 2 sigma spans the cited disagreement; mu documents 
     laminar/low-Re estimate -> mu = ln 3, sigma = 0.6 (ROV), 0.8 (ASV), 0.6 (torpedo).
   * Lift and fin effectiveness (Y_uv, N_uv, Y_ur, N_ur, rudder): REMUS fin/lift terms differ 1.4-2.9x between
     Prestero's semi-empirical set and lifting-surface estimates -> sigma = 0.25 (torpedo), 0.3 (ASV).
+With l2=True (BEM added mass) the added-mass sigmas are halved.
 Because the BlueROV2 and Otter sets anchor these widths, those two vehicles are no longer independent support tests;
 REMUS 100, CyberShip II and the owner's catamaran are.
 """
@@ -37,7 +38,7 @@ SPEC = {
 LIFT_KEYS = [(1, "uv"), (1, "ur"), (2, "uv"), (2, "ur")]
 
 
-def factors(d, enabled=True):
+def factors(d, enabled=True, l2=False):
     if not enabled:
         return dict(ma=np.ones(6), dl=np.ones(6), dq=np.ones(6), lift=np.ones(4), gd=1.0, z_vehicle=0.0)
     from hydroid.gen.grammar import FAMILY_CODE
@@ -46,6 +47,8 @@ def factors(d, enabled=True):
     zv = rng.standard_normal()
     z = lambda n: np.sqrt(RHO_CORR) * zv + np.sqrt(1 - RHO_CORR) * rng.standard_normal(n)
     mu_ma, s_t, s_r = sp["ma"]
+    if l2:        # BEM added mass: potential-flow spread only (mesh/BEM error ~5 %, viscous/porosity effects)
+        s_t, s_r = 0.5 * s_t, 0.5 * s_r
     ma = np.exp(mu_ma + np.r_[s_t * z(3), s_r * z(3)])
     dq = np.exp(np.r_[sp["dq"][0] + sp["dq"][1] * z(3), sp["dq_rot"][0] + sp["dq_rot"][1] * z(3)])
     dl = np.exp(sp["dl"][0] + sp["dl"][1] * z(6))

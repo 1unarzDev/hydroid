@@ -1,0 +1,18 @@
+{
+ "tag": "fast",
+ "args": {
+  "out": "docs/experiments/MVE-Q1",
+  "recipes": "ctpid,lqr,nomodel",
+  "families": "rov,cat,torpedo",
+  "tasks": "",
+  "grid": 10,
+  "seeds": 5,
+  "dirs": 10,
+  "chunk": 100,
+  "tag": "fast"
+ },
+ "wall_s": 90.9,
+ "cpu_s": 203.4,
+ "git_sha": "0a63158db359535dbe0a519d7392492d555ee1ac",
+ "peak_rss_mb": 845.94921875
+}

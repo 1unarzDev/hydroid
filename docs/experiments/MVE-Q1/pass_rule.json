@@ -1,0 +1,241 @@
+{
+ "eps": 0.1,
+ "rule": "per family >= 2 in-envelope tasks with prior regret >= 3 eps and oracle <= eps/3; no-model arm not within eps of oracle on those tasks",
+ "variant_A": "oracle regret vs M* (0 by definition)",
+ "variant_B": "oracle regret vs truth-model controller",
+ "families": {
+  "cat": {
+   "qualifying_tasks_A": [
+    "eight",
+    "station",
+    "step"
+   ],
+   "qualifying_tasks_B": [
+    "eight",
+    "station",
+    "step"
+   ],
+   "pass_A": true,
+   "pass_B": true,
+   "qualifying_task_recipe_A": [
+    [
+     "eight",
+     "ctpid"
+    ],
+    [
+     "eight",
+     "lqr"
+    ],
+    [
+     "station",
+     "ctpid"
+    ],
+    [
+     "station",
+     "lqr"
+    ],
+    [
+     "step",
+     "ctpid"
+    ],
+    [
+     "step",
+     "lqr"
+    ]
+   ],
+   "detail": {
+    "eight": {
+     "ctpid": {
+      "prior_regret": 15.464312946723433,
+      "oracle_vs_truth": 0.0,
+      "prior_ge_3eps": true,
+      "oracle_vs_truth_le_eps3": true
+     },
+     "lqr": {
+      "prior_regret": 0.34756306897635975,
+      "oracle_vs_truth": 0.0,
+      "prior_ge_3eps": true,
+      "oracle_vs_truth_le_eps3": true
+     },
+     "_nomodel_not_within_eps": true
+    },
+    "station": {
+     "ctpid": {
+      "prior_regret": 8.477464161737577,
+      "oracle_vs_truth": 0.0,
+      "prior_ge_3eps": true,
+      "oracle_vs_truth_le_eps3": true
+     },
+     "lqr": {
+      "prior_regret": 0.3790204220071224,
+      "oracle_vs_truth": 0.0,
+      "prior_ge_3eps": true,
+      "oracle_vs_truth_le_eps3": true
+     },
+     "_nomodel_not_within_eps": true
+    },
+    "step": {
+     "ctpid": {
+      "prior_regret": 10.8352309091156,
+      "oracle_vs_truth": 0.0,
+      "prior_ge_3eps": true,
+      "oracle_vs_truth_le_eps3": true
+     },
+     "lqr": {
+      "prior_regret": 4.041786659256645,
+      "oracle_vs_truth": 0.0,
+      "prior_ge_3eps": true,
+      "oracle_vs_truth_le_eps3": true
+     },
+     "_nomodel_not_within_eps": true
+    }
+   }
+  },
+  "rov": {
+   "qualifying_tasks_A": [
+    "eight",
+    "step"
+   ],
+   "qualifying_tasks_B": [
+    "eight",
+    "step"
+   ],
+   "pass_A": true,
+   "pass_B": true,
+   "qualifying_task_recipe_A": [
+    [
+     "eight",
+     "ctpid"
+    ],
+    [
+     "eight",
+     "lqr"
+    ],
+    [
+     "step",
+     "ctpid"
+    ],
+    [
+     "step",
+     "lqr"
+    ]
+   ],
+   "detail": {
+    "eight": {
+     "ctpid": {
+      "prior_regret": 0.6053221774568549,
+      "oracle_vs_truth": 0.0,
+      "prior_ge_3eps": true,
+      "oracle_vs_truth_le_eps3": true
+     },
+     "lqr": {
+      "prior_regret": 1.143672968194495,
+      "oracle_vs_truth": 0.0053929894911096685,
+      "prior_ge_3eps": true,
+      "oracle_vs_truth_le_eps3": true
+     },
+     "_nomodel_not_within_eps": true
+    },
+    "station": {
+     "ctpid": {
+      "prior_regret": 0.10522622419489332,
+      "oracle_vs_truth": 0.0006986677591469002,
+      "prior_ge_3eps": false,
+      "oracle_vs_truth_le_eps3": true
+     },
+     "lqr": {
+      "prior_regret": 0.027066063504791838,
+      "oracle_vs_truth": 0.004622896331884045,
+      "prior_ge_3eps": false,
+      "oracle_vs_truth_le_eps3": true
+     },
+     "_nomodel_not_within_eps": false
+    },
+    "step": {
+     "ctpid": {
+      "prior_regret": 2.387911166484307,
+      "oracle_vs_truth": 0.001887332482665707,
+      "prior_ge_3eps": true,
+      "oracle_vs_truth_le_eps3": true
+     },
+     "lqr": {
+      "prior_regret": 2.4724358125241994,
+      "oracle_vs_truth": 0.0,
+      "prior_ge_3eps": true,
+      "oracle_vs_truth_le_eps3": true
+     },
+     "_nomodel_not_within_eps": true
+    }
+   }
+  },
+  "torpedo": {
+   "qualifying_tasks_A": [
+    "speed"
+   ],
+   "qualifying_tasks_B": [
+    "speed"
+   ],
+   "pass_A": false,
+   "pass_B": false,
+   "qualifying_task_recipe_A": [
+    [
+     "speed",
+     "ctpid"
+    ],
+    [
+     "speed",
+     "lqr"
+    ]
+   ],
+   "detail": {
+    "heading": {
+     "ctpid": {
+      "prior_regret": 0.03988340592687621,
+      "oracle_vs_truth": 0.0,
+      "prior_ge_3eps": false,
+      "oracle_vs_truth_le_eps3": true
+     },
+     "lqr": {
+      "prior_regret": 0.04372787916688552,
+      "oracle_vs_truth": 0.009334838096790893,
+      "prior_ge_3eps": false,
+      "oracle_vs_truth_le_eps3": true
+     },
+     "_nomodel_not_within_eps": true
+    },
+    "line": {
+     "ctpid": {
+      "prior_regret": 0,
+      "oracle_vs_truth": 0.0,
+      "prior_ge_3eps": false,
+      "oracle_vs_truth_le_eps3": true
+     },
+     "lqr": {
+      "prior_regret": 0.05634912557016699,
+      "oracle_vs_truth": 0.0,
+      "prior_ge_3eps": false,
+      "oracle_vs_truth_le_eps3": true
+     },
+     "_nomodel_not_within_eps": false
+    },
+    "speed": {
+     "ctpid": {
+      "prior_regret": 0.9297096216263258,
+      "oracle_vs_truth": 0.0,
+      "prior_ge_3eps": true,
+      "oracle_vs_truth_le_eps3": true
+     },
+     "lqr": {
+      "prior_regret": 4.064748135421042,
+      "oracle_vs_truth": 0.0,
+      "prior_ge_3eps": true,
+      "oracle_vs_truth_le_eps3": true
+     },
+     "_nomodel_not_within_eps": true
+    }
+   }
+  }
+ },
+ "pass_A": false,
+ "pass_B": false
+}

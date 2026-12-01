@@ -1,0 +1,35 @@
+15:26:38 rov station ctpid: h=[4.678, 0.464] edge=[] tune 2s eval 0s
+15:26:41 rov station lqr: h=[12.915, 0.215] edge=[] tune 3s eval 1s
+15:26:43 rov station nomodel: h=[2.404, 5.324] edge=[] tune 2s eval 0s
+15:26:46 rov step ctpid: h=[4.678, 0.167] edge=[] tune 2s eval 0s
+15:26:49 rov step lqr: h=[12.915, 0.215] edge=[] tune 3s eval 0s
+15:26:52 rov step nomodel: h=[2.404, 5.324] edge=[] tune 2s eval 0s
+15:26:55 rov eight ctpid: h=[4.678, 0.464] edge=[] tune 2s eval 1s
+15:26:59 rov eight lqr: h=[12.915, 0.215] edge=[] tune 3s eval 1s
+15:27:01 rov eight nomodel: h=[2.404, 5.324] edge=[] tune 2s eval 0s
+15:27:01 skip rov line_fast: envelope-infeasible
+15:27:04 cat station ctpid: h=[4.678, 1.292] edge=[] tune 2s eval 0s
+15:27:07 cat station lqr: h=[12.915, 0.215] edge=[] tune 3s eval 0s
+15:27:10 cat station nomodel: h=[2.404, 2.404] edge=[] tune 2s eval 0s
+15:27:12 cat step ctpid: h=[2.465, 1.292] edge=[] tune 2s eval 0s
+15:27:15 cat step lqr: h=[12.915, 0.215] edge=[] tune 3s eval 1s
+15:27:18 cat step nomodel: h=[5.324, 0.49] edge=[] tune 2s eval 0s
+15:27:21 cat eight ctpid: h=[4.678, 0.464] edge=[] tune 2s eval 1s
+15:27:25 cat eight lqr: h=[12.915, 0.036] edge=[] tune 3s eval 1s
+15:27:27 cat eight nomodel: h=[5.324, 0.49] edge=[] tune 2s eval 0s
+15:27:30 cat line_fast ctpid: h=[4.678, 0.167] edge=[] tune 2s eval 0s
+15:27:34 cat line_fast lqr: h=[12.915, 0.215] edge=[] tune 3s eval 1s
+15:27:36 cat line_fast nomodel: h=[2.404, 26.105] edge=[] tune 2s eval 0s
+15:27:39 torpedo heading ctpid: h=[4.678, 0.001] edge=['integral'] tune 2s eval 0s
+15:27:42 torpedo heading lqr: h=[0.004, 1668.101] edge=[] tune 2s eval 0s
+15:27:44 torpedo heading nomodel: h=[128.0, 128.0] edge=['bandwidth', 'force_scale'] tune 2s eval 0s
+15:27:46 torpedo speed ctpid: h=[4.678, 0.464] edge=[] tune 2s eval 0s
+15:27:49 torpedo speed lqr: h=[0.028, 278.256] edge=[] tune 3s eval 1s
+15:27:51 torpedo speed nomodel: h=[5.324, 26.105] edge=[] tune 2s eval 0s
+15:27:53 torpedo line ctpid: h=[4.678, 0.06] edge=[] tune 2s eval 0s
+15:27:56 torpedo line lqr: h=[0.028, 278.256] edge=[] tune 3s eval 0s
+15:27:58 torpedo line nomodel: h=[57.805, 57.805] edge=[] tune 2s eval 0s
+15:28:00 torpedo line_fast ctpid: h=[8.881, 0.167] edge=[] tune 2s eval 0s
+15:28:04 torpedo line_fast lqr: h=[0.0, 46.416] edge=[] tune 3s eval 0s
+15:28:06 torpedo line_fast nomodel: h=[1.086, 26.105] edge=[] tune 2s eval 0s
+15:28:06 done 91s

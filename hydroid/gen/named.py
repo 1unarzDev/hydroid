@@ -104,7 +104,7 @@ def published():
               Dl_w=5.18, Dl_p=0.07, Dl_q=0.07, Dl_r=0.07, Dq_u=18.18, Dq_v=21.66, Dq_w=36.99, Dq_p=1.55, Dq_q=1.55,
               Dq_r=1.55, Tf=tf, Tr=trv)
     remus = dict(m=30.51, Izz=3.45, A_u=0.93, A_v=35.5, A_w=35.5, A_p=0.0141, A_q=4.88, A_r=4.88, A_vr=-1.93,
-                 Dq_u=1.62, Dq_v=131.0, Dq_w=131.0, Dq_q=9.40, Dq_r=9.40, Yuv=-28.6, Nuv=-24.0, Yur_noRB=5.22,
+                 Dq_u=1.62, Dq_v=131.0, Dq_w=131.0, Dq_q=94.0, Dq_r=94.0, Yuv=-28.6, Nuv=-24.0, Yur_noRB=5.22,
                  Nur=-2.0, Xvr_noRB=35.5, Xrr=-1.93, Yrr=0.632, Nvv=-3.18, Yuudr=9.64, Nuudr=-6.15)
     # Otter (otter.py formulas)
     m, mp = 55.0, 25.0
@@ -134,11 +134,12 @@ def published():
                  A_q=MA[4, 4], A_r=MA[5, 5], Dl_u=24.4 * G / (6 * 0.5144), Dl_v=M[1, 1] / 1.0, Dl_r=Nr / 1.0,
                  Dq_v=0.5 * rho * T * cd * L, Dq_r=10 * Nr + 0.5 * rho * T * cd * L ** 4 / 32,
                  Tf=0.5 * 24.4 * G, Tr=0.5 * 13.6 * G)
-    # CyberShip II, Skjetne, Smogeli & Fossen (2004) Table (as widely reproduced) [verify against the paper].
-    # Force-form Theta keys: Y = Y_|v|r |v| r + ..., stored with their published signs.
-    cs2 = dict(m=23.8, Izz=1.76, A_u=2.0, A_v=10.0, A_r=1.0, A_vr=0.0, Dl_u=0.7225, Dq_u=1.3274, Dc_u=5.8664,
-               Dl_v=0.8612, Dq_v=36.2823, Dl_r=1.9, Dq_r=0.75, Th_Y_rr=-3.45, Th_Y_vr=-0.845, Th_Y_rv=-0.805,
-               Th_N_vr=0.08, Th_N_rv=0.13)
+    # CyberShip II, PRIMARY: Skjetne, Smogeli & Fossen (2004), Modeling, Identification and Control 25(1):3-27,
+    # Table 1 (mass-related, "found from main particulars": estimates), Table 2 (towing-tank identified damping),
+    # Table 4 (adaptively estimated yaw-related terms). Force-form Theta keys keep the published signs.
+    cs2 = dict(m=23.8, Izz=1.76, A_u=2.0, A_v=10.0, A_r=1.0, A_vr=0.0, Dl_u=0.72253, Dq_u=1.32742, Dc_u=5.86643,
+               Dl_v=0.88965, Dq_v=36.47287, Dl_r=1.900, Dq_r=0.750, Th_Y_r=-7.250, Th_N_v=0.03130, Nvv=3.95645,
+               Th_Y_rr=-3.450, Th_Y_vr=-0.845, Th_Y_rv=-0.805, Th_N_vr=0.080, Th_N_rv=0.130)
     # Owner catamaran: identified on the real boat (fit_cal.json; 4 sessions, cluster-robust sd 1-2 %).
     cat = dict(m=30.68, Izz=5.7037 - 1.2067, A_v=15.087, A_r=1.2067, Dl_v=15.050, Dq_v=42.498, Dl_r=9.980,
                Dq_r=19.534, Tf=51.754, Tr=40.419)
@@ -179,7 +180,7 @@ def chain_values(card, chain):
     out.update(Yuv=th[1, IDX["uv"]], Nuv=th[2, IDX["uv"]], Yur_noRB=th[1, IDX["ur"]] + m, Nur=th[2, IDX["ur"]],
                Xvr_noRB=th[0, IDX["vr"]] - m, Xrr=th[0, IDX["rr"]], Yrr=th[1, IDX["r|r|"]], Nvv=th[2, IDX["v|v|"]],
                Th_Y_rr=th[1, IDX["r|r|"]], Th_Y_vr=th[1, IDX["|v|r"]], Th_Y_rv=th[1, IDX["|r|v"]],
-               Th_N_vr=th[2, IDX["|v|r"]], Th_N_rv=th[2, IDX["|r|v"]])
+               Th_N_vr=th[2, IDX["|v|r"]], Th_N_rv=th[2, IDX["|r|v"]], Th_Y_r=th[1, IDX["r"]], Th_N_v=th[2, IDX["v"]])
     if pl.get("Gd") is not None:
         out["Yuudr"], out["Nuudr"] = float(pl["Gd"][1]), float(pl["Gd"][2])
     hor = [i for i, t in enumerate(card["design"].thrusters) if abs(t.dir[2]) < 0.5]

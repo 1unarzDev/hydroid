@@ -4,3 +4,8 @@
 ('cat', 1.0, 0.625, 30.0) Yvv/m22 0.284409327733072 optimal_inaccurate
 ('cat', 1.0, 0.625, 30.0) Nrr/m33 0.0598434192734777 optimal_inaccurate
 ('cat', 6.0, 3.75, 30.0) logdet 7.742307202811318 optimal 190.7
+('cat', 6.0, 3.75, 30.0) Xu/m11 3.1294518333722965 optimal
+('cat', 6.0, 3.75, 30.0) Xuu/m11 0.40090177612090017 optimal
+('cat', 6.0, 3.75, 30.0) Yvv/m22 0.28323690299724735 optimal_inaccurate
+('cat', 6.0, 3.75, 30.0) Nrr/m33 0.05921963252144964 optimal_inaccurate
+('rov', 18.0, 12.0, 30.0) logdet 13.412224852249512 optimal_inaccurate 302.8

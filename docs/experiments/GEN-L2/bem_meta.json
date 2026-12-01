@@ -1,0 +1,10 @@
+{
+ "n_vehicles": 125,
+ "failures": [],
+ "jitter_retries": 0,
+ "faces_median": 980.0,
+ "faces_max": 3624,
+ "secs_total": 61.419235944747925,
+ "peak_rss_mb": 895.3828125,
+ "capytaine": "3.1.0"
+}

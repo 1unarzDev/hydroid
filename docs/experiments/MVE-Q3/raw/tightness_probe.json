@@ -1,0 +1,38 @@
+[
+ {
+  "Pi1": 0.45,
+  "kappa": 0.2,
+  "Pi4": 25.0,
+  "o2_relsd_lb_gamma": 0.8459091784527121,
+  "o2_logdet_ub": 5.025663824340124,
+  "o3_relsd_lb_gamma": 2.1424012870321123,
+  "o3_logdet_ub": 2.6856634716074534,
+  "intensive_relsd_gamma": 4.242001175325532,
+  "intensive_logdet": 1.1110841393524256,
+  "secs": 65.75321888923645
+ },
+ {
+  "Pi1": 1.0,
+  "kappa": 0.2,
+  "Pi4": 25.0,
+  "o2_relsd_lb_gamma": 0.8132309028450225,
+  "o2_logdet_ub": 5.444321932774904,
+  "o3_relsd_lb_gamma": 1.5415199727905702,
+  "o3_logdet_ub": 4.076429984583552,
+  "intensive_relsd_gamma": 2.4467032360468597,
+  "intensive_logdet": 2.914517393406611,
+  "secs": 82.6864686012268
+ },
+ {
+  "Pi1": 2.2,
+  "kappa": 0.2,
+  "Pi4": 25.0,
+  "o2_relsd_lb_gamma": 0.8132308295166502,
+  "o2_logdet_ub": 5.448636261477429,
+  "o3_relsd_lb_gamma": 1.4508372859525072,
+  "o3_logdet_ub": 4.2905430974598655,
+  "intensive_relsd_gamma": 1.801881148533302,
+  "intensive_logdet": 3.5677085070921226,
+  "secs": 95.74205374717712
+ }
+]

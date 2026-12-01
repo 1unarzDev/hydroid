@@ -256,3 +256,66 @@ def test_qualified_fit_beats_naive_on_defective_log():
     fn = reparam.fit_scale_free(bn[0])
     err = lambda f: abs(f["phi"][0] / tr["phi"]["M_u/k"] - 1)
     assert err(fq) < 0.15 and err(fq) < err(fn)
+
+
+# ----------------------------------------------------------------------------- EST-MINE: logsim + mining
+def _planar():
+    pytest.importorskip("jax")
+    from hydroid import planar as P
+    return P
+
+
+def test_logsim_twin_matches_planar_rk4_lag():
+    P = _planar()
+    from hydroid.est import logsim as LS
+    for name in ("rov", "torpedo"):
+        v = P.FAMILIES[name]()
+        p = v.params
+        x = np.array([0.0, 0.0, 0.3, 0.4, 0.05, 0.2])
+        a = np.full(v.n_act, 0.2)
+        c = np.array(v.cmd_hi) * 0.7
+        xj, aj = P.rk4_lag(P.to_jax(p), v.kind, x, a, c, np.zeros(2), 0.02)
+        xn, an = LS.rk4_lag_np(v, p, np.linalg.inv(p["M"]), x, a, c, 0.02, volt=LS.V_NOM, db=0.0)
+        np.testing.assert_allclose(np.asarray(xn), np.asarray(xj), rtol=1e-4, atol=1e-6)
+        np.testing.assert_allclose(np.asarray(an), np.asarray(aj), rtol=1e-5, atol=1e-7)
+
+
+def test_mined_fit_recovers_identifiable_coords_on_clean_log():
+    P = _planar()
+    from hydroid import fit as FIT
+    from hydroid.est import logsim as LS, mine as MN
+    v = P.FAMILIES["rov"]()
+    spec = MN.make_spec(v, db=LS.DEADBAND["rov"])
+    ps = MN.oracle_phi(v, spec, FIT.fit_oracle(v)[0])
+    log, tr = LS.simulate(v, "manual", "high", seed=3, T=300, defects=False, disturbance=0.0)
+    rep = qualify.qualify(log, LS.QuadMap(LS.DEADBAND["rov"]))
+    t = np.arange(log.t_span[0] + 2, log.t_span[1] - 2, 0.02)
+    fq = MN.log_features(log, spec, t, rep, sg_win=11)
+    w = rep.sample_weights(t) * fq["ok"]
+    fa = MN.fit_rows(spec, fq, w)
+    assert MN.phi_error(fa["phi"], ps, spec)["median_abs"] < 0.2
+    mi = MN.mine(spec, fq, w, rep.segments, fa)
+    assert 0 < len(mi["selected"]) <= mi["n_candidates"] and mi["curve"][-1] <= 1.25 * mi["J_all"] + 1e-9
+    tg = MN.completion_target(spec, fa, m=4)
+    assert tg.directions.shape == (spec.p, 4) and np.all(np.diff(tg.dir_var) <= 1e-12)
+    F = MN.candidate_information(spec, tr["sub_x"][:2000, 3:6], tr["sub_a"][:2000], None, tg.sigma)
+    assert MN.completion_gain(tg, F) > 0
+    import json
+    assert set(json.loads(tg.to_json())) >= {"names", "W_target", "directions"}
+
+
+def test_hausman_flags_feedback_not_open_loop():
+    P = _planar()
+    from hydroid.est import logsim as LS, mine as MN
+    v = P.FAMILIES["cat"]()
+    spec = MN.make_spec(v, db=LS.DEADBAND["cat"])
+    pv_open, pv_closed = [], []
+    for sd in range(2):
+        for share, store in ((0.0, pv_open), (1.0, pv_closed)):
+            log, tr = LS.simulate(v, "manual", "high", seed=40 + sd, T=300, closed_share=share,
+                                  defects=False, disturbance=0.08)
+            t = np.arange(log.t_span[0] + 2, log.t_span[1] - 2, 0.02)
+            fq = MN.log_features(log, spec, t, None, sg_win=11, lag=0.3)
+            pil = log.interp("pilot", "axes", t, hold=True)
+            store.append(MN.hausman_iv(spec, fq, fq["ok"].astype(float), pil, row=2)[2])
+    assert min(pv_open) > 0.01

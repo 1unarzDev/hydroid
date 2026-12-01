@@ -213,3 +213,38 @@ def perturb(v, p0, level, rng):
         p["Gd"] = p["Gd"] * np.array([f() for _ in p["Gd"]])
     p["lag"] = p["lag"] * np.array([f() for _ in p["lag"]])
     return coriolis_consistent(v, p)
+
+
+def perturb_direction(v, p0, level, rng):
+    """Controlled model error of size `level` in a random direction of the identifiable parameterisation (MVE-Q1).
+
+    Every free physical scalar (total effective mass per DOF M_ii, free non-Coriolis Theta entries, actuator gains
+    kf/kr or Gd, lags) is multiplied by (1+level)^s_i with Rademacher signs s_i = +-1. The common force scale (all of
+    M, Theta and gains multiplied together) leaves every recipe's closed loop unchanged (theory §3), so the mean of
+    the M_ii log-factors is removed from all log-factors: the perturbation is orthogonal to the unidentifiable scale.
+    Coriolis entries of thr vehicles follow the perturbed M; the fin sway-yaw M off-diagonal takes the geometric mean
+    of its two diagonal factors."""
+    p = {k: np.array(val, dtype=float, copy=True) for k, val in p0.items()}
+    L = np.log1p(level)
+    s_m = rng.choice([-1.0, 1.0], 3) * L
+    shift = s_m.mean()
+    f = lambda: np.exp(rng.choice([-1.0, 1.0]) * L - shift)
+    fm = np.exp(s_m - shift)
+    M = p["M"].copy()
+    for i in range(3):
+        M[i, i] *= fm[i]
+    M[1, 2] *= np.sqrt(fm[1] * fm[2])
+    M[2, 1] = M[1, 2]
+    p["M"] = M
+    cor = {(0, P.IDX["vr"]), (1, P.IDX["ur"]), (2, P.IDX["uv"]), (0, P.IDX["rr"]), (2, P.IDX["ur"])} \
+        if v.kind == "thr" else set()
+    for d in range(3):
+        for k in range(P.K):
+            if v.mask[d, k] and (d, k) not in cor and p["Theta"][d, k] != 0:
+                p["Theta"][d, k] *= f()
+    p["kf"] = p["kf"] * np.array([f() for _ in p["kf"]])
+    p["kr"] = p["kr"] * np.array([f() for _ in p["kr"]])
+    if "Gd" in p and p["Gd"] is not None:
+        p["Gd"] = p["Gd"] * np.array([f() for _ in p["Gd"]])
+    p["lag"] = p["lag"] * np.exp(rng.choice([-1.0, 1.0], len(p["lag"])) * L)   # time constants: no force scale
+    return coriolis_consistent(v, p)

@@ -18,8 +18,12 @@ from hydroid.gen import coeffs, grammar, named, shard
 
 FEATURES = ["a_u", "a_v", "a_r", "q_u", "q_v", "q_r"]
 N_DRAWS = 40
+USE_L2 = True
+INDEPENDENT = {"remus100": "Prestero 2001 (semi-empirical estimates, not measured)",
+               "cybership2": "Skjetne 2004 (damping towed/adaptive measured; added mass estimated)",
+               "roboboat_cat": "fit_cal.json (identified on the real boat; a22 close to its legacy prior)"}
 CORE = ["A_u", "A_v", "A_w", "A_r", "Dq_u", "Dq_v", "Dq_r", "F_u_ref", "F_v_ref", "N_r_ref", "Yuv", "Nuv", "Yur_noRB",
-        "Nur", "Yuudr", "Nuudr", "Tf"]
+        "Nur", "Yuudr", "Nuudr", "Tf", "Th_Y_r"]
 
 
 def features_from_vals(v, length):
@@ -60,11 +64,12 @@ def ratio_table():
         refs = named.REF_SPEED[nm]
         t = named.add_ref_forces(named.chain_values(card, "truth"), refs)
         p = named.add_ref_forces(named.chain_values(card, "prior"), refs)
+        t2 = named.add_ref_forces(named.chain_values(coeffs.vehicle_card(d, perturbed=False, l2=True), "truth"), refs)
         # the generator's truth DISTRIBUTION for this exact geometry: perturbation draws (seed only drives them)
         draws = []
         for k in range(N_DRAWS):
             d.seed = 1000 + k
-            draws.append(named.add_ref_forces(named.chain_values(coeffs.vehicle_card(d), "truth"), refs))
+            draws.append(named.add_ref_forces(named.chain_values(coeffs.vehicle_card(d, l2=USE_L2), "truth"), refs))
         d.seed = 0
         sets = {s: named.add_ref_forces(v, refs) for s, v in pub[nm].items()}
         keys = sorted(set().union(*[set(v) for v in sets.values()]))
@@ -78,6 +83,7 @@ def ratio_table():
                     continue
                 pv = v[k]
                 rt = t.get(k, np.nan) / pv if pv != 0 else np.nan
+                rt2 = t2.get(k, np.nan) / pv if pv != 0 else np.nan
                 rp = p.get(k, np.nan) / pv if pv != 0 else np.nan
                 band = np.array([dr.get(k, np.nan) for dr in draws])
                 lo5, hi95 = (np.nanpercentile(band, 5), np.nanpercentile(band, 95)) if np.isfinite(band).any() \
@@ -85,7 +91,9 @@ def ratio_table():
                 rows.append(dict(vehicle=nm, source=s, coef=k, core=k in CORE, published=pv, truth=t.get(k, np.nan),
                                  truth_p5=lo5, truth_p95=hi95,
                                  pub_in_truth_band=bool(min(lo5, hi95) <= pv <= max(lo5, hi95)) if np.isfinite(lo5) else False,
-                                 prior=p.get(k, np.nan), ratio_truth=rt, ratio_prior=rp,
+                                 prior=p.get(k, np.nan), truth_l2=t2.get(k, np.nan), ratio_truth=rt,
+                                 ratio_truth_l2=rt2, ratio_prior=rp,
+                                 truth_l2_in_spread=bool(min(lo, hi) <= t2.get(k, np.nan) <= max(lo, hi)),
                                  truth_in_spread=bool(min(lo, hi) <= t.get(k, np.nan) <= max(lo, hi)),
                                  prior_in_spread=bool(min(lo, hi) <= p.get(k, np.nan) <= max(lo, hi)),
                                  n_sets=len(vals)))
@@ -161,11 +169,12 @@ def _core_summary(rows):
     for nm in named.NAMED:
         rr = [r for r in rows if r["vehicle"] == nm and r["core"]]
         res = {}
-        for ch in ("truth", "prior"):
+        for ch in ("truth", "truth_l2", "prior"):
             lr = [abs(np.log(r[f"ratio_{ch}"])) for r in rr if np.isfinite(r[f"ratio_{ch}"]) and r[f"ratio_{ch}"] > 0]
             res[ch] = dict(n=len(rr), n_valid=len(lr), median_factor=float(np.exp(np.median(lr))) if lr else None,
                            within_2x=int(sum(x < np.log(2) for x in lr)), in_spread=int(sum(r[f"{ch}_in_spread"] for r in rr)))
         res["pub_in_truth_band"] = int(sum(r["pub_in_truth_band"] for r in rr))
+        res["independent"] = INDEPENDENT.get(nm, "no (used to anchor perturbation widths)")
         out[nm] = res
     return out
 
@@ -186,7 +195,7 @@ def _write_csv(path, rows):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--corpus", default=os.path.expanduser("~/.cache/marine-runs/2026-12/hydroid/gen_v0b"))
-    ap.add_argument("--out", default=os.path.expanduser("~/hydroid/docs/experiments/GEN-V0b"))
+    ap.add_argument("--out", default=os.path.expanduser("~/hydroid/docs/experiments/GEN-L2"))
     a = ap.parse_args(argv)
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

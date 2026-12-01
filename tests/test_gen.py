@@ -219,3 +219,34 @@ def test_thinning_keeps_distinct_and_drops_copies():
     Z["family"] = np.full(len(rows), "rov")
     keep, _ = shard.thin(Z)
     assert keep[:6].all() and not keep[6]
+
+
+# ---------------------------------------------------------------- GEN-L2 (BEM, optional dependency)
+def test_bem_spheroid_and_l2_truth_only():
+    pytest.importorskip("capytaine")
+    from hydroid.gen import bem
+    cpt = bem._cpt()
+    a, b = 1.5, 0.5
+    t = np.linspace(0, np.pi, 30)
+    th = np.linspace(0, 2 * np.pi, 17)
+    V, F = bem._grid_mesh(np.repeat((a * np.cos(t))[:, None], 17, 1), (b * np.sin(t))[:, None] * np.cos(th),
+                          (b * np.sin(t))[:, None] * np.sin(th), cpt)
+    m = bem._fix_orientation(cpt.Mesh(vertices=bem._to_cpt(V), faces=F), cpt)
+    body = cpt.FloatingBody(mesh=m, dofs=cpt.rigid_body_dofs(rotation_center=(0, 0, 0)))
+    A = cpt.BEMSolver().solve(cpt.RadiationProblem(body=body, free_surface=np.inf, water_depth=np.inf, omega=np.inf,
+                                                   radiating_dof="Sway")).added_masses["Sway"]
+    assert abs(A / truth.ellipsoid_added_mass(a, b, b, 1000.0)[1] - 1) < 0.10
+    d = named.design("remus100")
+    c0, c2 = coeffs.vehicle_card(d, perturbed=False), coeffs.vehicle_card(d, perturbed=False, l2=True)
+    np.testing.assert_array_equal(c0["prior_raw"]["Ma"], c2["prior_raw"]["Ma"])
+    M = c2["truth_raw"]["Ma"]
+    assert np.linalg.eigvalsh(0.5 * (M + M.T) + geom.mrb6(c2["truth_raw"]["m"], c2["truth_raw"]["I"])).min() > 0
+    assert abs(M[1, 1] / c0["truth_raw"]["Ma"][1, 1] - 1) < 0.25
+
+
+def test_asv_hull_mesh_outward():
+    pytest.importorskip("capytaine")
+    from hydroid.gen import bem
+    m = bem.build_mesh(grammar.generate("mono", 1))
+    c, n = np.asarray(m.faces_centers), np.asarray(m.faces_normals)
+    assert np.mean(np.sign(c[:, 1]) * n[:, 1]) > 0.5
