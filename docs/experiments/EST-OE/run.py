@@ -94,218 +94,42 @@ def ee_pos_fit(log, spec, tmap, t, seed, win):
     return lnd, rep, f
 
 
-# ============================================================================= item 1
-def part1(vn):
-    profiles = [("transit", "intermediate"), ("station", "intermediate"), ("lawnmower", "intermediate"),
-                ("manual", "novice"), ("manual", "intermediate"), ("manual", "expert")]      # EST-MINE index order
-    use = [("manual", "novice"), ("manual", "intermediate"), ("manual", "expert"), ("transit", "intermediate")]
-    rich = ["low", "med", "high"]
-    v = P.FAMILIES[vn]()
-    spec = MN.make_spec(v, db=LS.DEADBAND[vn])
-    po, _ = FIT.fit_oracle(v)
-    ps = MN.oracle_phi(v, spec, po)
-    _, hold = LS.simulate(v, "manual", "high", seed=999, T=300.0, skill="expert", defects=False, disturbance=0.0)
-    tmap = LS.QuadMap(LS.DEADBAND[vn])
-    o = OE.from_mine_spec(spec)
-    rows = [dict(vehicle=vn, method="oracle_floor", **evaluate(spec, ps, ps, hold))]
-    for prof, sk in use:
-        for sd in (0, 1, 2):
-            memgate(f"p1 {vn} {prof} {sk} {sd}")
-            seed = 1000 * VEH.index(vn) + 100 * profiles.index((prof, sk)) + 10 * rich.index("med") + sd
-            base = dict(vehicle=vn, profile=prof, skill=sk, richness="med", seed=seed, sd=sd)
-            try:
-                log, tr = LS.simulate(v, prof, "med", seed=seed, T=400.0, skill=sk)
-            except FloatingPointError as ex:
-                rows.append(dict(base, error=str(ex)))
-                continue
-            t = np.arange(log.t_span[0] + 2, log.t_span[1] - 2, 0.02)
-            # EE with gt velocity (EST-MINE qualified pipeline; the pool falls back to open+closed as in EST-MINE)
-            t0 = time.time()
-            rep = Q.qualify(log, tmap)
-            fq = MN.log_features(log, spec, t, rep, sg_win=SGW)
-            wq = rep.sample_weights(t) * fq["ok"]
-            wcl = np.zeros(len(t))
-            for s_ in rep.segments:
-                if "closed_loop" in s_["reasons"] and not (Q.HARD - {"closed_loop"}) & set(s_["reasons"]):
-                    wcl[(t >= s_["t0"]) & (t < s_["t1"])] = 1.0
-            pool_closed = not ((wq > 0).sum() > 10 * spec.p)
-            w = np.maximum(wq, wcl * fq["ok"]) if pool_closed else wq
-            fe = MN.fit_rows(spec, fq, w)
-            rows.append(dict(base, method="ee_gtvel", pool="open+closed" if pool_closed else "open",
-                             wall_s=time.time() - t0, data_frac=float((w > 0).mean()), **evaluate(spec, fe["phi"], ps, hold)))
-            # EE with pose-derived velocity, three SG windows (selection on dev logs in merge)
-            keep = {}
-            for win in (11, 25, 51):
-                t0 = time.time()
-                lnd, repn, fn = ee_pos_fit(log, spec, tmap, t, seed, win)
-                wn = repn.sample_weights(t) * fn["ok"]
-                wcln = np.zeros(len(t))
-                for s_ in repn.segments:
-                    if "closed_loop" in s_["reasons"] and not (Q.HARD - {"closed_loop"}) & set(s_["reasons"]):
-                        wcln[(t >= s_["t0"]) & (t < s_["t1"])] = 1.0
-                pc = not ((wn > 0).sum() > 10 * spec.p)
-                wn2 = np.maximum(wn, wcln * fn["ok"]) if pc else wn
-                fp = MN.fit_rows(spec, fn, wn2)
-                rows.append(dict(base, method=f"ee_pos_w{win}", pool="open+closed" if pc else "open",
-                                 wall_s=time.time() - t0, lag=fn["lag"], **evaluate(spec, fp["phi"], ps, hold)))
-                keep[win] = (lnd, repn, fn, fp, pc)
-            # OE on the w25 no-DVL log (qualification, init and lag from it); same pool rule
-            lnd, repn, fn, fp, pc = keep[25]
-            tg = np.arange(lnd.t_span[0] + 2, lnd.t_span[1] - 2, 0.025)
-            wgt = repn.sample_weights(tg)
-            if pc:
-                for s_ in repn.segments:
-                    if "closed_loop" in s_["reasons"] and not (Q.HARD - {"closed_loop"}) & set(s_["reasons"]):
-                        wgt[(tg >= s_["t0"]) & (tg < s_["t1"])] = 1.0
-            d = OE.oe_data_logsim(lnd, spec, repn, fn["lag"], weights=wgt)
-            nz = OE.Noise(sw=np.maximum(np.array(fp["sigma"]) * 0.5, 1e-3))
-            for lab, kw in (("oe", {}), ("oe_fixed_input", dict(est_input=False))):
-                t0 = time.time()
-                try:
-                    res = OE.fit_oe(d, o, fp["phi"], noise=nz, **kw)
-                except Exception as ex:                                       # noqa: BLE001
-                    rows.append(dict(base, method=lab, error=repr(ex)))
-                    continue
-                ev = evaluate(spec, res["phi"], ps, hold)
-                sd_ = np.sqrt(np.maximum(np.diag(res["cov"]), 1e-300))
-                z = (res["phi"] - ps) / sd_
-                rows.append(dict(base, method=lab, pool="open+closed" if pc else "open", wall_s=time.time() - t0,
-                                 iters=res["iters"], n_seg=res["prob"].S, delay=res["input"].get("delay_s"),
-                                 tau=(res["input"].get("tau_s") or [None])[0], true_delay=v.delay_s,
-                                 true_lag=float(np.mean(v.params["lag"])), offset_true=tr["defects"]["offset"],
-                                 z_absmed_vs_oracle=float(np.median(np.abs(z))), **ev))
-            print("p1", vn, prof, sk, sd, [(r["method"], round(r.get("phi_med", np.nan), 3), round(r.get("ms_mean", np.nan), 3))
-                                          for r in rows[-6:]], flush=True)
+# ============================================================================= items 1-3 (cells in hydroid.est.oe_runner)
+from hydroid.est import oe_runner as RUN  # noqa: E402
+
+P1_USE = [("manual", "novice"), ("manual", "intermediate"), ("manual", "expert"), ("transit", "intermediate")]
+
+
+def cells(seeds_p1=(0, 1, 2, 3, 4), seeds_p23=tuple(range(10))):
+    """Packed jobs (5-15 min each): p1 = one vehicle x profile x all seeds; p23 = one vehicle x tier x 5 seeds."""
+    out = [dict(part="multi", cells=[dict(part="p1", vehicle=vn, profile=pf, skill=sk, sd=sd) for sd in seeds_p1])
+           for vn in VEH for pf, sk in P1_USE]
+    for vn in VEH:
+        for tr in ("in", "mis", "out"):
+            for chunk in (seeds_p23[:5], seeds_p23[5:]):
+                out.append(dict(part="multi", cells=[dict(part="p23", vehicle=vn, tier=tr, sd=sd) for sd in chunk]))
+    return out
+
+
+def part1(vn, seeds=(0, 1, 2)):
+    rows = RUN.oracle_rows(vn)
+    for pf, sk in P1_USE:
+        for sd in seeds:
+            memgate(f"p1 {vn} {pf} {sk} {sd}")
+            rows += RUN.cell_p1(vn, pf, sk, sd)
+            print("p1", vn, pf, sk, sd, [(r["method"], round(r.get("phi_med", np.nan), 3)) for r in rows[-6:]], flush=True)
             write_csv(PARTS / f"p1_{vn}.csv", rows)
-    write_csv(PARTS / f"p1_{vn}.csv", rows)
-
-
-# ============================================================================= items 2 + 3
-def tier_params(v, tier):
-    p = copy.deepcopy(v.params)
-    th = p["Theta"].copy()
-    if tier == "in":
-        th[~v.mask] = 0.0
-    if tier in ("in", "mis"):
-        p["lag"] = np.full_like(np.asarray(p["lag"], float), 1e-4)
-    if tier == "out":                                                    # out-of-library u^2 terms (5 % authority)
-        U = v.speeds["pool"]
-        if v.kind == "thr":
-            Ymax = float(np.abs(p["B"][1]) @ p["kf"])
-            Nmax = float(np.abs(p["B"][2]) @ p["kf"])
-        else:
-            Ymax = abs(p["Gd"][1]) * U * U * 0.35
-            Nmax = abs(p["Gd"][2]) * U * U * 0.35
-        th[1, P.IDX["uu"]] += 0.05 * Ymax / U ** 2
-        th[2, P.IDX["uu"]] += 0.05 * Nmax / U ** 2
-    p["Theta"] = th
-    return p
-
-
-def truth_X(tr, t):
-    return np.column_stack([np.interp(t, tr["sub_t"], tr["sub_x"][:, j]) for j in range(6)])
 
 
 def part23(vn, tier, seeds=(0, 1, 2, 3, 4)):
-    v = P.FAMILIES[vn]()
-    spec = MN.make_spec(v, db=LS.DEADBAND[vn])
-    tmap = LS.QuadMap(LS.DEADBAND[vn])
-    tp = tier_params(v, tier)
-    phi_true = MN.oracle_phi(v, spec, tp)
-    classes = ["mask", "lin", "linquad"]
-    H = {"1s": 1.0, "2.5s": 2.5, "5s": 5.0}
     rows, adq = [], []
     for sd in seeds:
         memgate(f"p23 {vn} {tier} {sd}")
-        seed = 20000 + 100 * VEH.index(vn) + sd
-        t_run = time.time()
-        log, tr = LS.simulate(v, "manual", "med", seed=seed, T=400.0, skill="intermediate", defects=False,
-                              truth_params=tp, disturbance=0.03)
-        logT, trT = LS.simulate(v, "manual", "med", seed=seed + 50, T=300.0, skill="intermediate", defects=False,
-                                truth_params=tp, disturbance=0.03)
-        t = np.arange(log.t_span[0] + 2, log.t_span[1] - 2, 0.02)
-        lnd, rep, fn = ee_pos_fit(log, spec, tmap, t, seed, 25)
-        fp = MN.fit_rows(spec, fn, rep.sample_weights(t) * fn["ok"])
-        d = OE.oe_data_logsim(lnd, spec, rep, fn["lag"])
-        span = d.t[-1] - d.t[0]
-        train = d.t < d.t[0] + 0.7 * span
-        cal = ~train
-        nz = OE.Noise(sw=np.maximum(np.array(fp["sigma"]) * 0.5, 1e-3))
-        fits = {}
-        for c in classes:
-            oc = OE.from_mine_spec(spec, OE.class_extras(c, spec.kind), label=c)
-            if c == "mask":
-                fits[c] = OE.fit_oe(d, oc, fp["phi"], noise=nz, mask=train)
-            else:
-                ph0 = OE.project_to_spec(fits["mask"]["phi"], fits["mask"]["names"], oc)
-                fits[c] = OE.fit_oe(d, oc, ph0, noise=fits["mask"]["noise"], mask=train,
-                                    iota0=fits["mask"]["theta"][fits["mask"]["prob"].pm.n:], delay_starts=())
-        # calibration split: frozen-parameter smoothers with the mask fit's noise model (common)
-        nzA = fits["mask"]["noise"]
-        sms = {c: OE.smooth_frozen(fits[c], d, mask=cal, noise=nzA) for c in classes}
-        costs = [sms[c]["cost"] if sms[c] is not None else np.inf for c in classes]
-        wts = UQ.pseudo_bma(costs)
-        # adequacy tests (item 3)
-        ds = AD.disturbance_score(fits["mask"])
-        pt_lq = AD.predictive_test(sms["mask"], sms["linquad"])
-        pt_l = AD.predictive_test(sms["mask"], sms["lin"])
-        adq.append(dict(vehicle=vn, tier=tier, seed=seed, dist_p=ds["p"], dist_flag=ds["flag"],
-                        dist_p_rows=str(np.round(ds["p_rows"], 4).tolist()),
-                        pred_p_linquad=pt_lq["p"], pred_flag_linquad=pt_lq["flag"], pred_relgain_linquad=pt_lq.get("rel_gain"),
-                        pred_p_lin=pt_l["p"], pred_flag_lin=pt_l["flag"],
-                        any_flag=bool(ds["flag"] or pt_lq["flag"] or pt_l["flag"]),
-                        w_mask=wts[0], w_lin=wts[1], w_linquad=wts[2]))
-        # windows
-        dT = OE.oe_data_logsim(OE.derive_nodvl_log(logT, seed=seed + 50), spec, rep, fits["mask"]["input"]["delay_s"],
-                               weights=np.ones(len(np.arange(logT.t_span[0] + 2, logT.t_span[1] - 2, 0.025))))
-        L = int(round(5.0 / d.dt))
-        hidx = [int(round(h / d.dt)) for h in H.values()]
-        stT = UQ.window_starts(dT, L, int(round(2.0 / d.dt)))
-        XT = truth_X(trT, dT.t)
-        X0T, YT = XT[stT], np.stack([XT[s:s + L + 1, 3:6] for s in stT])
-        stC, X0C, YC = UQ.smoother_windows(sms["mask"], d, L, int(round(2.0 / d.dt)))
-        scale = YT.reshape(-1, 3).std(0) + 1e-9
-        rng = np.random.default_rng(seed)
-        drawsT, drawsC, drawsT0 = {}, {}, None
-        for c in classes:
-            drawsT[c] = UQ.predictive_draws(fits[c], dT, stT, L, X0T, 200, rng, True, True)
-            drawsC[c] = UQ.predictive_draws(fits[c], d, stC, L, X0C, 200, rng, True, True)
-        drawsT0 = UQ.predictive_draws(fits["mask"], dT, stT, L, X0T, 200, rng, True, False)
-        mixT = UQ.mixture([drawsT[c] for c in classes], wts, 300, rng)
-        mixC = UQ.mixture([drawsC[c] for c in classes], wts, 300, rng)
-        meth = {}
-        meth["param_only"] = UQ.band(drawsT0)
-        meth["param_process"] = UQ.band(drawsT["mask"])
-        qA = UQ.conformal_q(*UQ.band(drawsC["mask"]), YC, hidx)
-        meth["param_process+conformal"] = UQ.apply_conformal(*meth["param_process"], qA)
-        meth["ensemble"] = UQ.band(mixT)
-        qE = UQ.conformal_q(*UQ.band(mixC), YC, hidx)
-        meth["ensemble+conformal"] = UQ.apply_conformal(*meth["ensemble"], qE)
-        # point prediction error of each class (median draw) on the test windows
-        for c in classes:
-            med = np.median(drawsT[c], 0)
-            meth_err = np.sqrt(np.mean((med[:, 1:] - YT[:, 1:]) ** 2, axis=(0, 1))) / scale
-            rows.append(dict(vehicle=vn, tier=tier, seed=seed, kind="point", cls=c,
-                             nrmse_u=meth_err[0], nrmse_v=meth_err[1], nrmse_r=meth_err[2],
-                             phi_err_vs_truth_mask=MN.phi_error(OE.project_to_spec(fits[c]["phi"], fits[c]["names"],
-                                                                                    OE.from_mine_spec(spec)), phi_true, spec)["median_abs"]
-                             if c == "mask" else np.nan, weight=wts[classes.index(c)], wall_s=fits[c]["wall_s"]))
-        for m, (lo, hi) in meth.items():
-            cv = UQ.coverage(lo, hi, YT, hidx)
-            wd = UQ.width(lo, hi, hidx, scale)
-            r = dict(vehicle=vn, tier=tier, seed=seed, kind="coverage", method=m, n_test=len(stT), n_cal=len(stC))
-            for (hn, _), h in zip(H.items(), hidx):
-                r[f"cov_{hn}"] = cv[h]
-                r[f"width_{hn}"] = wd[h]
-            r["cov_mean"] = float(np.mean(list(cv.values())))
-            rows.append(r)
-        # parametric coverage of phi (well-specified tier only: truth phi known in the class)
-        zf = (fits["mask"]["phi"] - phi_true) / np.sqrt(np.maximum(np.diag(fits["mask"]["cov"]), 1e-300))
-        rows.append(dict(vehicle=vn, tier=tier, seed=seed, kind="phi_z", cov95_phi=float(np.mean(np.abs(zf) < 1.96)),
-                         z_absmed=float(np.median(np.abs(zf))), n_coord=len(zf)))
-        print("p23", vn, tier, sd, "w", np.round(wts, 3), "adq", adq[-1]["dist_p"], adq[-1]["pred_p_linquad"],
-              {m: round(r_["cov_mean"], 3) for m, r_ in ((x["method"], x) for x in rows if x.get("kind") == "coverage"
-                                                         and x["seed"] == seed)}, round(time.time() - t_run, 1), flush=True)
+        r, a = RUN.cell_p23(vn, tier, sd)
+        rows += r
+        adq += a
+        print("p23", vn, tier, sd, a[-1], [(x["method"], round(x["cov_mean"], 3)) for x in r if x.get("kind") == "coverage"],
+              flush=True)
         write_csv(PARTS / f"p23_{vn}_{tier}.csv", rows)
         write_csv(PARTS / f"p23adq_{vn}_{tier}.csv", adq)
 
@@ -541,6 +365,167 @@ def part5():
         write_csv(PARTS / "p5_uq.csv", uqrows)
 
 
+
+# ============================================================================= merge
+CLUSTER = Path.home() / ".cache/marine-runs/2026-12/hydroid/cluster"
+
+
+def read_csv(path):
+    with open(path) as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        for k, v in r.items():
+            try:
+                r[k] = float(v) if v not in ("", "True", "False") else (v == "True" if v in ("True", "False") else np.nan)
+            except ValueError:
+                pass
+    return rows
+
+
+def gather(kind, campaigns):
+    """kind: p1 rows | p23 rows | p23 adq. Cluster artifacts first, then local parts (deduplicated by key)."""
+    rows = []
+    for c in campaigns:
+        for f in sorted((CLUSTER / c / "results").glob(f"*/artifacts/{kind[0]}_*_{kind[1]}.csv")):
+            rows += read_csv(f)
+    loc = {"p1rows": "p1_*.csv", "p23rows": "p23_*_*.csv", "p23adq": "p23adq_*.csv"}[kind[0] + kind[1]]
+    for f in sorted(PARTS.glob(loc)):
+        if kind == ("p23", "rows") and f.name.startswith("p23adq"):
+            continue
+        rows += read_csv(f)
+    seen, out = set(), []
+    for r in rows:
+        key = tuple(str(r.get(k)) for k in ("vehicle", "profile", "skill", "seed", "tier", "method", "kind", "cls"))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(r)
+    return out
+
+
+def med(xs):
+    xs = [x for x in xs if isinstance(x, float) and np.isfinite(x)]
+    return float(np.median(xs)) if xs else np.nan
+
+
+def mean(xs):
+    xs = [float(x) for x in xs if isinstance(x, (float, bool, int)) and np.isfinite(float(x))]
+    return float(np.mean(xs)) if xs else np.nan
+
+
+def merge(campaigns):
+    diag = {}
+    # ---- item 1
+    p1 = [r for r in gather(("p1", "rows"), campaigns) if r.get("method") != "oracle_floor"]
+    orc = read_csv(PARTS / "oracle_floor.csv") if (PARTS / "oracle_floor.csv").exists() else []
+    tuned = {}
+    for vn in VEH:
+        dev = [r for r in p1 if r["vehicle"] == vn and r.get("sd") == 0.0 and r.get("skill") == "intermediate"
+               and r.get("profile") == "manual"]
+        sc = {w: med([r["ms_mean"] for r in dev if r["method"] == f"ee_pos_w{w}"]) for w in (11, 25, 51)}
+        tuned[vn] = min(sc, key=lambda w: sc[w] if np.isfinite(sc[w]) else 1e9)
+    for r in p1:
+        if r["method"] == f"ee_pos_w{tuned[r['vehicle']]}":
+            r2 = dict(r, method="ee_pos_tuned")
+            p1.append(r2)
+    write_csv(HERE / "oe_vs_ee_logs.csv", p1)
+    summ = []
+    for vn in VEH:
+        for grp, sel in (("manual", lambda r: r.get("profile") == "manual"), ("transit", lambda r: r.get("profile") == "transit"),
+                         ("all", lambda r: True)):
+            for m in ("ee_gtvel", "ee_pos_tuned", "oe", "oe_fixed_input"):
+                rs = [r for r in p1 if r["vehicle"] == vn and r["method"] == m and sel(r) and "error" not in r or
+                      (r["vehicle"] == vn and r["method"] == m and sel(r) and not isinstance(r.get("error"), str))]
+                rs = [r for r in rs if isinstance(r.get("phi_med"), float) and np.isfinite(r["phi_med"])]
+                if not rs:
+                    continue
+                summ.append(dict(vehicle=vn, profiles=grp, method=m, n_logs=len(rs), phi_med=med([r["phi_med"] for r in rs]),
+                                 os_mean=med([r["os_mean"] for r in rs]), ms_mean=med([r["ms_mean"] for r in rs]),
+                                 ms_u=med([r["ms_u"] for r in rs]), ms_v=med([r["ms_v"] for r in rs]), ms_r=med([r["ms_r"] for r in rs]),
+                                 wall_s=med([r.get("wall_s", np.nan) for r in rs]),
+                                 sg_window=tuned[vn] if m == "ee_pos_tuned" else ""))
+    for r in orc:
+        summ.append(dict(vehicle=r["vehicle"], profiles="hold-out", method="oracle_floor", phi_med=0.0, os_mean=r["os_mean"],
+                         ms_mean=r["ms_mean"]))
+    # paired win rates OE vs EE(gt vel)
+    wins = {}
+    for vn in VEH:
+        key = lambda r: (r["profile"], r["skill"], r["seed"])
+        a = {key(r): r for r in p1 if r["vehicle"] == vn and r["method"] == "oe" and np.isfinite(r.get("phi_med", np.nan))}
+        b = {key(r): r for r in p1 if r["vehicle"] == vn and r["method"] == "ee_gtvel"}
+        ks = [k for k in a if k in b]
+        wins[vn] = dict(n=len(ks), phi=mean([a[k]["phi_med"] < b[k]["phi_med"] for k in ks]),
+                        ms=mean([a[k]["ms_mean"] < b[k]["ms_mean"] for k in ks]),
+                        os=mean([a[k]["os_mean"] < b[k]["os_mean"] for k in ks]))
+    write_csv(HERE / "oe_vs_ee_summary.csv", summ)
+    diag["item1"] = dict(ee_pos_window=tuned, oe_win_rate_vs_ee_gtvel=wins,
+                         delay_err_med=med([abs(r["delay"] - r["true_delay"]) for r in p1 if r["method"] == "oe"
+                                            and isinstance(r.get("delay"), float)]))
+    # ---- items 2 + 3
+    p23 = gather(("p23", "rows"), campaigns)
+    adq = gather(("p23", "adq"), campaigns)
+    write_csv(HERE / "uq_coverage_runs.csv", p23)
+    write_csv(HERE / "adequacy_runs.csv", adq)
+    cov = []
+    meths = ["param_only", "param_process", "param_process+conformal", "ensemble", "ensemble+conformal"]
+    for vn in VEH + ["all"]:
+        for tier in ("in", "mis", "out"):
+            for m in meths:
+                rs = [r for r in p23 if r.get("kind") == "coverage" and r["tier"] == tier and r["method"] == m
+                      and (vn == "all" or r["vehicle"] == vn)]
+                if not rs:
+                    continue
+                row = dict(vehicle=vn, tier=tier, method=m, n_runs=len(rs))
+                for h in ("1s", "2.5s", "5s"):
+                    row[f"cov_{h}"] = mean([r[f"cov_{h}"] for r in rs])
+                    row[f"width_{h}"] = med([r[f"width_{h}"] for r in rs])
+                row["cov_mean"] = mean([r["cov_mean"] for r in rs])
+                row["cov_mean_min_run"] = float(np.nanmin([r["cov_mean"] for r in rs]))
+                cov.append(row)
+            rz = [r for r in p23 if r.get("kind") == "phi_z" and r["tier"] == tier and (vn == "all" or r["vehicle"] == vn)]
+            if rz:
+                cov.append(dict(vehicle=vn, tier=tier, method="phi_FIM_coverage_vs_truth", n_runs=len(rz),
+                                cov_mean=mean([r["cov95_phi"] for r in rz])))
+    write_csv(HERE / "uq_coverage.csv", cov)
+    g = {(r["vehicle"], r["tier"], r["method"]): r for r in cov}
+    diag["item2"] = {t: {m: g.get(("all", t, m), {}).get("cov_mean") for m in meths} for t in ("in", "mis", "out")}
+    diag["item2"]["K9_style"] = dict(
+        threshold="parametric coverage < 0.85 under misspecification (K9, unchanged); nominal 0.95",
+        param_process_in=g.get(("all", "in", "param_process"), {}).get("cov_mean"),
+        param_process_mis=g.get(("all", "mis", "param_process"), {}).get("cov_mean"),
+        param_process_out=g.get(("all", "out", "param_process"), {}).get("cov_mean"),
+        param_only_mis=g.get(("all", "mis", "param_only"), {}).get("cov_mean"),
+        combined_mis=g.get(("all", "mis", "ensemble+conformal"), {}).get("cov_mean"),
+        combined_out=g.get(("all", "out", "ensemble+conformal"), {}).get("cov_mean"))
+    ad = []
+    for vn in VEH + ["all"]:
+        for tier in ("in", "mis", "out"):
+            rs = [r for r in adq if r["tier"] == tier and (vn == "all" or r["vehicle"] == vn)]
+            if not rs:
+                continue
+            ad.append(dict(vehicle=vn, tier=tier, n=len(rs), role="false_alarm" if tier == "in" else "power",
+                           dist_flag_rate=mean([r["dist_flag"] for r in rs]), pred_linquad_flag_rate=mean([r["pred_flag_linquad"] for r in rs]),
+                           pred_lin_flag_rate=mean([r["pred_flag_lin"] for r in rs]), any_flag_rate=mean([r["any_flag"] for r in rs]),
+                           w_mask=mean([r["w_mask"] for r in rs]), w_lin=mean([r["w_lin"] for r in rs]),
+                           w_linquad=mean([r["w_linquad"] for r in rs])))
+    write_csv(HERE / "adequacy.csv", ad)
+    diag["item3"] = {f"{r['vehicle']}_{r['tier']}": {k: r[k] for k in ("n", "dist_flag_rate", "pred_linquad_flag_rate",
+                                                                         "any_flag_rate")} for r in ad if r["vehicle"] == "all"}
+    # ---- items 4 + 5 (local parts)
+    for src, dst in (("p4.csv", "cl_detect.csv"), ("p4_segments.csv", "cl_detect_segments.csv"), ("p5.csv", "d2_crossbag_oe.csv"),
+                     ("p5_uq.csv", "d2_uq.csv")):
+        if (PARTS / src).exists():
+            (HERE / dst).write_text((PARTS / src).read_text())
+            diag[dst] = read_csv(PARTS / src) if dst != "cl_detect_segments.csv" else len(read_csv(PARTS / src))
+    mem = {}
+    for f in PARTS.glob("memlog_*.json"):
+        mem[f.stem] = json.load(open(f))
+    diag["memlog"] = mem
+    diag["campaigns"] = campaigns
+    jdump(HERE / "diagnostics.json", diag)
+    print(json.dumps({k: diag[k] for k in ("item1", "item2", "item3")}, indent=1, default=str))
+
+
 # ============================================================================= main
 if __name__ == "__main__":
     memgate("start")
@@ -554,5 +539,11 @@ if __name__ == "__main__":
         part4()
     elif part == "p5":
         part5()
+    elif part == "merge":
+        merge(sys.argv[2].split(",") if len(sys.argv) > 2 else [])
+    elif part == "cells":
+        jdump(PARTS / "cells.json", cells())
+    elif part == "oracle":
+        write_csv(PARTS / "oracle_floor.csv", sum((RUN.oracle_rows(vn) for vn in VEH), []))
     jdump(PARTS / f"memlog_{'_'.join(sys.argv[1:])}.json", dict(memlog=MEMLOG, seconds=time.time() - t0))
     print("done", part, round(time.time() - t0, 1), flush=True)

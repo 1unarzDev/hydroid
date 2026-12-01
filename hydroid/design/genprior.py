@@ -122,9 +122,33 @@ def _scale(v, nm):
     return float(np.mean(np.abs(v.params["kf"])))
 
 
+CAL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "q2r2_dev_calibration.json")
+
+
 @lru_cache(maxsize=None)
 def dev_calibration(cls):
-    """Returns dict(rel={key: rel sd}, floor={key: median |truth|/scale}, extra={(d,k): rms |truth|/M_dd}, n=..)."""
+    """Returns dict(rel={key: rel sd}, floor={key: median |truth|/scale}, extra={(d,k): rms |truth|/M_dd}, n=..).
+    Loaded from CAL_PATH (shipped with the package, written by save_calibration from DEV300) when present."""
+    if os.path.exists(CAL_PATH):
+        d = json.load(open(CAL_PATH))[cls]
+        tk = lambda s: tuple(int(x) if x.strip().lstrip("-").isdigit() else x.strip().strip("'")
+                             for x in s.strip("()").split(",") if x.strip())
+        return dict(rel={tk(k): v for k, v in d["rel"].items()}, floor={tk(k): v for k, v in d["floor"].items()},
+                    extra={tk(k): v for k, v in d["extra"].items()}, n=d["n"])
+    return _dev_calibration(cls)
+
+
+def save_calibration(path=CAL_PATH):
+    out = {}
+    for cls in NAMED:
+        d = _dev_calibration(cls)
+        out[cls] = dict(rel={str(k): v for k, v in d["rel"].items()}, floor={str(k): v for k, v in d["floor"].items()},
+                        extra={str(k): v for k, v in d["extra"].items()}, n=d["n"], source=DEV_DIR)
+    json.dump(out, open(path, "w"), indent=1)
+    return out
+
+
+def _dev_calibration(cls):
     from ..gen.export import load_dev
     from .model import in_class, names_of
     items = [it for it in load_dev(DEV_DIR) if it["meta"]["cls"] == cls]
@@ -180,6 +204,7 @@ def make_card(cls):
     sig_eq = M.SIG_A * np.abs(np.diag(v.params["M"]))
     card = M.Card(v=v, names=names, free=free, known=known, mu0=mu0, sd0=sd0, sig_eq=sig_eq, half_len=half)
     card.source = "gen"
+    card.fam = cls
     card.calibration = dict(n_dev=cal["n"], rel={str(k): r for k, r in cal["rel"].items()})
     return card
 

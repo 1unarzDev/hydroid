@@ -1,6 +1,6 @@
 {
  "experiment": "MVE-2-PRIOR",
- "git_sha": "21283ca2ac3fd7fece63897292477c6d55924496",
+ "git_sha": "78acd8689c9ba0d804bc695579d7084a074b5c63",
  "dirty": true,
  "seeds": {
   "dev_min": 2000000,
@@ -32,8 +32,8 @@
  "truth_tier": "T1-gen: HydroGen truth chain L0/L1 + truth perturbation layer (planar export); prior = independent PRIOR chain (L0); NOT an independent physical truth",
  "vehicle_set_hash": "1abe469eb4c8a7ba",
  "dev_dir": "/home/lunarz/.cache/marine-runs/2026-12/hydroid/dev300",
- "command": "docs/experiments/MVE-2-PRIOR/run.py --quick",
- "runtime_s": 167.56625151634216,
+ "command": "docs/experiments/MVE-2-PRIOR/run.py",
+ "runtime_s": 1357.3607430458069,
  "deficit_proxy": {
   "pool": [
    18.0,

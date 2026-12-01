@@ -63,7 +63,9 @@ def zonotope_facets(B, lo, hi, tol=1e-12):
     return res
 
 
-def build(veh, Lx, Ly, T, lag=None, order=3, cross=True, Estar=None):
+def build(veh, Lx, Ly, T, lag=None, order=3, cross=True, Estar=None, dense=False):
+    """dense=True: one full order-`order` moment matrix + full localizers (no sparsity) -- the reference
+    relaxation, too large for the local 1.5 GB cap at order 3 (run on the cluster)."""
     M, d1, d2, B = veh["M"], veh["d1"], veh["d2"], veh["B"]
     kf = float(veh["hi"].max())
     if Estar is None:
@@ -133,6 +135,14 @@ def build(veh, Lx, Ly, T, lag=None, order=3, cross=True, Estar=None):
         for j in range(3):
             blocks.append((Poly.const(S.n, one), basis_product(P1, basis_of(S, Vcl[j], 1, rules=rl), ri)))
         blocks.append((Poly.const(S.n, one), basis_product(P1, basis_of(S, ["u", "v", "r"], 2), ri)))
+    if dense:
+        allv = list(names)
+        blocks = [(Poly.const(S.n, one), basis_of(S, allv, order, rules=rl))]
+        for vname in allv:
+            for g in cons_by_var.get(vname, []):
+                blocks.append((g, basis_of(S, allv, order - (1 if g.deg() <= 2 else 2), rules=rl)))
+        for g in zon_tau + zon_cmd + [one - Et]:
+            blocks.append((g, basis_of(S, allv, order - (1 if g.deg() <= 2 else 2), rules=rl)))
     mu = SparseMeasure(S, names, name="mu", rules=rules, blocks=blocks, order=order)
     pose0 = ["x", "y", "c", "sn"]
     fixed0 = {"t": 0, "u": 0, "v": 0, "r": 0}
@@ -168,7 +178,10 @@ def build(veh, Lx, Ly, T, lag=None, order=3, cross=True, Estar=None):
     gens = test_monomials(S, velstate, 2 * order - 1)
     gens += [g for g in test_monomials(S, ["t", "x", "y", "c", "sn"], 2 * order - 1)
              if all(k[ic] <= 1 for k in g.t) and any(sum(k[S.ix[q]] for q in ("x", "y", "c", "sn")) > 0 for k in g.t)]
-    if cross:
+    if dense:
+        st = ["t", "x", "y", "c", "sn", "u", "v", "r"] + ([tn[j] for j in act] if lag is not None else [])
+        gens = [g for g in test_monomials(S, st, 2 * order - 1) if all(k[ic] <= 1 for k in g.t)]
+    elif cross:
         H = test_monomials(S, ["t", "u", "v", "r"], 2)
         P12 = [g for g in test_monomials(S, ["x", "y", "c", "sn"], 2) if g.deg() >= 1 and all(k[ic] <= 1 for k in g.t)]
         gens += [pp * h for pp in P12 for h in H]

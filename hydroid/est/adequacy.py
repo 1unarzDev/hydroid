@@ -64,21 +64,29 @@ def _hac_wald(X, y, test_cols, lags):
     return W, int(keep.sum())
 
 
-def disturbance_score(res, alpha=0.05, lag_s=2.0, candidates=None):
+def disturbance_score(res, alpha=0.05, lag_s=2.0, candidates=None, predictive=True):
     """Returns dict(p_rows, p, flag, stat). candidates: {row: [basis idx]} (default: every basis term outside the
-    row's class)."""
+    row's class). predictive=True (default): Granger form, regress d_k on [1, d_{k-1}, features of knot k-1] over
+    chained knot pairs, so the disturbance's own push on the state (d_k -> x_k) cannot leak into the test; the
+    contemporaneous form (predictive=False) false-alarms on adequate structures (EST-OE pilot) and is kept only as a
+    documented negative variant."""
     prob = res["prob"]
     o = prob.o
     Fb, Fe, Dk = _knot_features(res)
     knot_s = prob.L * prob.d.dt / prob.nk
     lags = max(1, int(round(lag_s / knot_s)))
+    if predictive:
+        a, c = prob.kpairs[:, 0], prob.kpairs[:, 1]
+        Fb, Fe, Dlag, Dk = Fb[a], Fe[a], Dk[a], Dk[c]
+        lags = 2
     # knots are contiguous only within chains; HAC across chain breaks is a slight approximation
     pr, st = [], []
     for d in range(3):
         incl_b = [k for k in o.rows[d] if k < K]
         incl_e = [k - K for k in o.rows[d] if k >= K]
         cand = candidates[d] if candidates else [k for k in range(K) if k not in incl_b]
-        X = np.column_stack([np.ones(len(Dk)), Fb[:, incl_b], Fe[:, incl_e], Fb[:, cand]])
+        lagcol = [Dlag[:, d]] if predictive else []
+        X = np.column_stack([np.ones(len(Dk))] + lagcol + [Fb[:, incl_b], Fe[:, incl_e], Fb[:, cand]])
         sd = X.std(0)
         sd[0] = 1.0
         keep = sd > 1e-9

@@ -91,7 +91,7 @@
  },
  "n_vehicles": 300,
  "n_targets_finite": 3298,
- "quick": true,
+ "quick": false,
  "card_hash_check": "every design regenerated from (family, seed) matched the DEV300 card hash",
- "runtime_s": 167.54746913909912
+ "runtime_s": 1357.3421063423157
 }

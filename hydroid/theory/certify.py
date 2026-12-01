@@ -171,10 +171,16 @@ class ExactProblem:
             ev, V = np.linalg.eigh(Z)
             min_eig.append(float(ev.min()))
             Qf = V * np.sqrt(np.clip(ev, 0, None))[None]
-            Qi = [[int(round(x * SCALE)) for x in rowq] for rowq in Qf]     # integers; Z = Qi Qi^T / SCALE^2
-            den = SCALE * SCALE
+            # integer Q with a power-of-two scale chosen so Qi Qi^T is exact in int64 (|entries| * nb < 2^62);
+            # Z = Qi Qi^T / sc^2 exactly, PSD by construction
+            qmax = max(float(np.abs(Qf).max()), 1e-300)
+            ex = int(np.floor(np.log2(np.sqrt(2.0 ** 61 / nb) / qmax)))
+            sc = Fraction(2) ** ex
+            Qi_np = np.round(Qf * float(sc)).astype(np.int64)
+            Zi = Qi_np @ Qi_np.T
+            den = sc * sc
             for (i, j), d in G.items():
-                zij = sum(a * b for a, b in zip(Qi[i], Qi[j]))
+                zij = int(Zi[i, j])
                 if zij == 0:
                     continue
                 w = Fraction(zij if i == j else 2 * zij, den)

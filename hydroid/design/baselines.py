@@ -190,7 +190,8 @@ class RolloutCeiling:
     """Regret-aware, non-myopic oracle ceiling (headroom P1). At each decision the top-M primitives of a truth-planned
     base policy are each rolled out on the TRUTH (clairvoyant: the same noise stream the execution will use), the
     rest of the budget is completed with the base policy, and the candidate whose rollout has the lowest mean
-    closed-loop regret over the remaining regret-grid times is executed (one-step rollout policy improvement,
+    closed-loop regret (MVE-Q1 relative regret, LQR, one variant: the cheap primary recipe) over the remaining
+    regret-grid times is executed (one-step rollout policy improvement,
     Bertsekas). Base policy: greedy C2 criterion with the true parameters as planning model. Expensive; oracle only
     (its compute is not a method cost)."""
     adaptive = True
@@ -231,7 +232,7 @@ class RolloutCeiling:
             for g in grid:
                 done = [j for j, tt in enumerate(ts) if tt <= g + 1e-9]
                 phi = phis[done[-1]] if done else ctx["post"].mean()
-                vals.append(R.regret(cell, phi)[0])
+                vals.append(R.regret_fast(cell, phi))
             val = float(np.mean(vals))
             if val < best_val:
                 best, best_val = c, val

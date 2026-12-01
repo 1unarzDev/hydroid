@@ -47,7 +47,7 @@ class Cell:
     """Vehicle family x arena x seed: card (with H_R), library, truth, pseudo-true phi*, prior prediction."""
     _cards, _libs = {}, {}
 
-    def __init__(self, fam, arena_name, seed, recipe="ctpid", source="nominal"):
+    def __init__(self, fam, arena_name, seed, recipe="lqr", source="nominal"):
         BL, I, M, PR, S, C, F, P, T = _imports()
         key = (fam, recipe, source)
         if key not in Cell._cards:
@@ -165,6 +165,28 @@ def on_grid(log, grid):
         k = int(np.max(np.flatnonzero(ts <= tg + 1e-9)))
         out.append(k)
     return out
+
+
+def model_params(cell, phi):
+    BL, I, M, PR, S, C, F, P, T = _imports()
+    return M.sanitize(cell.card, M.assemble(cell.truth, cell.card, phi))
+
+
+def regret_q1(cell, phis, recipes=None, n_var=2):
+    """MVE-Q1 frozen relative regret for a list of phi (dict recipe -> array, 'primary' = mean of lqr, mpc)."""
+    from . import q1regret as Q
+    key = ("q1", n_var)
+    if not hasattr(cell, "_reval"):
+        cell._reval = {}
+    if key not in cell._reval:
+        cell._reval[key] = Q.RegretEval(cell.fam, cell.truth, cell.p_rich, n_var=n_var)
+    ev = cell._reval[key]
+    return ev.regret([model_params(cell, ph) for ph in phis], recipes)
+
+
+def regret_fast(cell, phi):
+    """Cheap regret for the rollout ceiling's objective: frozen relative regret, LQR only, one variant."""
+    return float(regret_q1(cell, [phi], recipes=("lqr",), n_var=1)["lqr"][0])
 
 
 def regret(cell, phi, recipe="ctpid", _cache={}):

@@ -128,8 +128,10 @@ def make_card(family):
     mu0 = phi_of(v, v.params, names, free)
     sd0 = np.array([_sd_of(v, names[j], mu0[i]) for i, j in enumerate(free)])
     sig_eq = SIG_A * np.abs(np.diag(v.params["M"]))
-    return Card(v=v, names=names, free=free, known=known, mu0=mu0, sd0=sd0, sig_eq=sig_eq,
+    card = Card(v=v, names=names, free=free, known=known, mu0=mu0, sd0=sd0, sig_eq=sig_eq,
                 half_len=HALF_LEN[v.name])
+    card.fam = family
+    return card
 
 
 def draw_truth(family, rng):
@@ -384,18 +386,18 @@ def bias_cost(card, L, C, structs):
     return tot / max(len(structs), 1)
 
 
-def task_projection(card, recipe="ctpid"):
+def task_projection(card, recipe="lqr"):
     """P_task from the nominal closed-loop task trajectories (prior-mean card controlling itself)."""
     from . import sim as S_
     v = card.v
-    tasks = {k: t for k, t in T.tasks_for(v).items() if t["env"] == "in"}
+    tasks = design_tasks(card)
     ep = C.make_episode(v, recipe, traj=True)
     p = sanitize(card, assemble(v, card, card.mu0))
-    tp, mp = P.to_jax(p), C.prep_model(v, p)
+    tp, mp0 = P.to_jax(p), C.prep_model(v, p)
     AA = np.zeros((card.p, card.p))
     AE = np.zeros((card.p, len(card.extras)))
     for tn, task in tasks.items():
-        g = C.base_gains(v, task)
+        mp, g = _gains(card, mp0, task, tn, recipe)
         _, _, xs, cm = ep(tp, mp, g, jnp.asarray(task["ref"]), jnp.asarray(task["cur"]), jnp.asarray(task["x0"]))
         xs, cm = np.asarray(xs, float), np.asarray(cm, float)
         a, _ = S_.reconstruct_actuator(v, p["lag"], cm)
@@ -510,38 +512,67 @@ def _residuals(kind, g, xs, ref, cmds, n):
     return jnp.concatenate([r, np.sqrt(C.LAM_U / n) * cmds], 1).reshape(-1)
 
 
-def compute_HR(card, recipe="ctpid", rel_h=0.05, weights=None):
-    """Gauss-Newton H_R over the in-envelope tasks of tasks.tasks_for (equal weights until Q1 freezes 𝒯 and w).
-    Plant = controller design model = prior-mean card. Central differences with step rel_h * sd0."""
+def design_tasks(card):
+    """Task suite the design aims at: the MVE-Q1 frozen in-envelope suite of the family when known, else the
+    tasks.tasks_for in-envelope tasks."""
     v = card.v
-    tasks = {k: t for k, t in T.tasks_for(v).items() if t["env"] == "in"}
-    w = weights or {k: 1.0 / len(tasks) for k in tasks}
+    allt = T.tasks_for(v)
+    fam = getattr(card, "fam", None)
+    if fam is not None:
+        from . import q1regret as Q
+        try:
+            return {k: allt[k] for k in Q.suite(fam)}
+        except Exception:
+            pass
+    return {k: t for k, t in allt.items() if t["env"] == "in"}
+
+
+def _gains(card, mp, task, tn, recipe):
+    from . import q1regret as Q
+    v = card.v
+    fam = getattr(card, "fam", None)
+    h = tuple(Q.load_hyper().get(fam, {}).get(tn, {}).get(recipe, (1.0, 1.0)))
+    if recipe in ("lqr", "mpc", "ctpid") and fam is not None:
+        return C.recipe_setup(v, mp, task, tn, recipe, h)
+    g = C.base_gains(v, task)
+    if recipe == "lqr":
+        g.update(C.lqr_gain(v, mp, task, tn))
+    return mp, g
+
+
+def compute_HR(card, recipe="lqr", rel_h=0.05):
+    """Gauss-Newton H_R of the MVE-Q1 relative regret: tasks = design_tasks (frozen suite), weights
+    w_tau = 1 / (|T| J_tau) with J_tau the prior card controlling itself (the designer cannot know J*), recipe gains
+    from the frozen-rule hyperparameters. Plant = controller design model = prior-mean card. Central differences with
+    step rel_h * sd0. Default recipe: LQR (primary and cheap; MPC's H_R would need ~2 p MPC episodes per task)."""
+    v = card.v
+    tasks = design_tasks(card)
     ep = C.make_episode(v, recipe, traj=True)
     tp = P.to_jax(v.params)
     H = np.zeros((card.p, card.p))
-    per = {}
+    per, Jn = {}, {}
     for tn, task in tasks.items():
         ref, cur, x0 = jnp.asarray(task["ref"]), jnp.asarray(task["cur"]), jnp.asarray(task["x0"])
         Tn = ref.shape[0]
 
         def resid(phi):
             p = sanitize(card, assemble(v, card, phi))
-            mp = C.prep_model(v, p)
-            g = C.base_gains(v, task)
-            if recipe == "lqr":
-                g.update(C.lqr_gain(v, mp, task, tn))
+            mp, g = _gains(card, C.prep_model(v, p), task, tn, recipe)
             _, _, xs, cm = ep(tp, mp, g, ref, cur, x0)
             return np.asarray(_residuals(v.kind, g, xs, ref, cm, v.n_act), float)
-        J = np.zeros((len(resid(card.mu0)), card.p))
+        r0 = resid(card.mu0)
+        Jn[tn] = float(r0 @ r0 / Tn)
+        J = np.zeros((len(r0), card.p))
         for j in range(card.p):
             h = rel_h * card.sd0[j]
             e = np.zeros(card.p)
             e[j] = h
             J[:, j] = (resid(card.mu0 + e) - resid(card.mu0 - e)) / (2 * h)
-        Ht = 2.0 / Tn * J.T @ J
+        Ht = 2.0 / Tn * J.T @ J / (len(tasks) * max(Jn[tn], 1e-9))
         per[tn] = float(np.trace(Ht * np.outer(card.sd0, card.sd0)))
-        H += w[tn] * Ht
+        H += Ht
     card.H_R = 0.5 * (H + H.T)
-    card.hr_info = dict(recipe=recipe, tasks=list(tasks), weights=w, tr_HR_prior_per_task=per,
-                        note="Gauss-Newton Hessian of the mean stage cost wrt the design model, at the prior mean")
+    card.hr_info = dict(recipe=recipe, tasks=list(tasks), J_prior=Jn, tr_HR_prior_per_task=per,
+                        note="Gauss-Newton Hessian of the relative task-cost increase wrt the design model, "
+                             "at the prior mean (Q1 weights with J at the prior card)")
     return card.H_R

@@ -220,8 +220,9 @@ def test_lag_profile_recovers_lag(gen_cell):
     inc.params["lag"] = 1.55 * np.asarray(card.v.params["lag"])
     post = M.LagProfilePosterior(card)
     ctx = dict(card=card, post=post, v_anchor=inc, w_params=gen_cell.w_params, eiv=False)
-    for lab in ("step +N 100% 8s", "doublet +X 100% 1.5s"):
-        pr = next(p for p in lib.prims if p.label == lab)
+    prims = [p for p in lib.prims if p.type in ("spin", "doublet")][:3]
+    assert prims
+    for pr in prims:
         ex = S.execute(inc, pr.cmds, pr.psi0, np.random.default_rng(0), start_sd=0.0, cur_mag=0.0)
         C2.C2Planner.credit(ctx, pr.cmds, dict(nu=ex["xs"][:, 3:6], nudot=ex["nudot_true"]))
     assert post.lag_scale == 1.55
