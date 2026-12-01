@@ -23,6 +23,7 @@ from .tasks import DT_C, SUB
 LAM_U = 0.01      # effort weight in the episode cost
 H_MPC = 20        # MPC horizon (control steps)
 IT_MPC = 30       # MPC iterations per step
+W_MAX = 3.0       # bound on the MPC decision variable (tanh(3) = 0.995)
 
 
 def omega_for(v):
@@ -77,7 +78,7 @@ def lqr_thr(mp, g, x, ref, cs, lo, hi):
     nu = x[3:6]
     integ = jnp.clip(cs["I"] + E * DT_C, -g["Ilim"], g["Ilim"])
     z = jnp.concatenate([E, nud - nu, integ])
-    tau = mp["M"] @ nudd - mp["Theta"] @ P.phi(nud) + g["K"] @ z
+    tau = mp["M"] @ nudd - mp["Theta"] @ P.phi(nud) - g["K"] @ z
     return allocate(mp, tau, lo, hi), dict(cs, I=integ)
 
 
@@ -118,7 +119,8 @@ def lqr_fin(mp, g, x, ref, cs, lo, hi):
 
 
 def nomodel_thr(mp, g, x, ref, cs, lo, hi):
-    """PID in force units with gains s * M_RB * (omega-scaled), no Theta, datasheet thrust gains."""
+    """PID in force units: ctpid structure on the no-model card (nomodel_model: M = s * M_RB, Theta = 0, datasheet
+    thrust gains), gains grid-tuned on the truth (tune_nomodel)."""
     return ctpid_thr(mp, g, x, ref, cs, lo, hi)
 
 
@@ -159,9 +161,18 @@ def _stage_cost(kind, g, x, ref):
 def mpc_make(kind, lo, hi, delay_c):
     lo, hi = jnp.asarray(lo), jnp.asarray(hi)
     mid, half = (lo + hi) / 2, (hi - lo) / 2
+    # Quadratic-law channels (thrusters, fin propeller) have d(a|a|)/da = 0 at a = 0: started at w = 0 the gradient
+    # was exactly zero and the MPC never left zero command (fixed 2026-12-01). Those channels use a smooth signed
+    # square root of tanh(w) (thrust ~ linear in tanh(w)) and are nudged off the exact zero before each solve.
+    quad = jnp.ones(lo.shape[0], bool) if kind == "thr" else jnp.arange(lo.shape[0]) == 0
+
+    def to_cmd(w):
+        t = jnp.tanh(w)
+        sq = t / (t * t + 1e-6) ** 0.25
+        return mid + half * jnp.where(quad, sq, t)
 
     def rollout_cost(w, mp, g, x, a, buf, dhat, refs):
-        cs_ = mid + half * jnp.tanh(w)
+        cs_ = to_cmd(w)
         seq = jnp.concatenate([buf, cs_], 0)[:H_MPC] if delay_c > 0 else cs_
 
         def body(carry, inp):
@@ -179,6 +190,8 @@ def mpc_make(kind, lo, hi, delay_c):
         dhat = jnp.clip(cs["dhat"] + g["gam"] * (mp["M"] @ (x[3:6] - cs["xpred"][3:6])) / DT_C, -g["dmax"], g["dmax"])
         dhat = jnp.where(cs["k"] > 0, dhat, cs["dhat"])
         w = jnp.concatenate([cs["w"][1:], cs["w"][-1:]], 0)
+        # keep quadratic channels off the exact zero where the gradient vanishes (Adam then moves freely)
+        w = jnp.where(quad & (jnp.abs(w) < 1e-3), 1e-3, w)
         m = jnp.zeros_like(w); s = jnp.zeros_like(w)
 
         def it(carry, i):
@@ -187,9 +200,10 @@ def mpc_make(kind, lo, hi, delay_c):
             m = 0.9 * m + 0.1 * gr
             s = 0.999 * s + 0.001 * gr * gr
             mh = m / (1 - 0.9 ** (i + 1)); sh = s / (1 - 0.999 ** (i + 1))
-            return (w - g["lr"] * mh / (jnp.sqrt(sh) + 1e-8), m, s), None
+            # clip: a saturated tanh has ~zero gradient and a warm-started w deep in saturation never came back
+            return (jnp.clip(w - g["lr"] * mh / (jnp.sqrt(sh) + 1e-8), -W_MAX, W_MAX), m, s), None
         (w, _, _), _ = jax.lax.scan(it, (w, m, s), jnp.arange(IT_MPC))
-        c = mid + half * jnp.tanh(w[0])
+        c = to_cmd(w[0])
         applied = cs["buf"][0] if delay_c > 0 else c
         xpred, a_next = _model_step(mp, kind, x, cs["a"], applied, dhat)
         buf = jnp.concatenate([cs["buf"][1:], c[None]], 0) if delay_c > 0 else cs["buf"]
@@ -220,7 +234,7 @@ def lqr_gain(v, mp, task, tname):
         Q = np.diag(np.concatenate([q, 0.2 * q / omega_for(v) ** 2, 0.05 * q * omega_for(v) ** 2]))
         tmax = np.abs(np.asarray(v.params["B"])) @ np.asarray(v.params["kr"])
         R = np.diag(1.0 / (0.3 * tmax) ** 2)
-        K = _care(A, -B, Q, R)          # tau_fb = -K_lqr z with input -M^-1 => +K z in our sign
+        K = _care(A, -B, Q, R)          # z_dot = A z + (-M^-1) tau_fb  =>  tau_fb = -K z (fixed: draft had +K z)
         return dict(K=jnp.asarray(K))
     u0 = task["ref"][0, 3]
     nu0 = jnp.array([u0, 0.0, 0.0])
@@ -254,48 +268,106 @@ def base_gains(v, task):
 # episode
 # --------------------------------------------------------------------------------------------------------------- #
 def delay_steps(v):
+    """Command delay in control periods, as seen by the model-based recipes (MPC buffer)."""
     return int(round(v.delay_s / DT_C))
 
 
-def make_episode(v, recipe):
+def delay_substeps(v):
+    """Command delay of the truth in integration substeps. The draft rounded the truth delay to whole control
+    periods, which silently dropped the 0.04 s delays of the ROV and torpedo (fixed 2026-12-01)."""
+    return int(round(v.delay_s / (DT_C / SUB)))
+
+
+def make_episode(v, recipe, traj=False):
+    """Returns jit f(tp, mp, g, ref, cur, x0) -> (mean stage cost, any_nonfinite[, xs (T,6), cmds (T,n)]).
+    tp = truth params, mp = model params (prep_model / nomodel_model), g = gains."""
     kind, lo, hi = v.kind, jnp.asarray(v.cmd_lo), jnp.asarray(v.cmd_hi)
     dc = delay_steps(v)
+    D = delay_substeps(v)
+    dct, rem = D // SUB, D % SUB
     n = v.n_act
     if recipe == "mpc":
         ctrl_mpc = mpc_make(kind, lo, hi, dc)
     fn = {("thr", "ctpid"): ctpid_thr, ("thr", "lqr"): lqr_thr, ("thr", "nomodel"): nomodel_thr,
           ("fin", "ctpid"): ctpid_fin, ("fin", "lqr"): lqr_fin, ("fin", "nomodel"): nomodel_fin}.get((kind, recipe))
+    if recipe != "mpc" and fn is None:
+        raise ValueError(f"unknown recipe {recipe!r} for kind {kind!r}")
 
     def episode(tp, mp, g, ref, cur, x0):
         T = ref.shape[0]
         refpad = jnp.concatenate([ref, jnp.repeat(ref[-1:], H_MPC + 1, 0)], 0)
         cs = dict(I=jnp.zeros(3), Iu=0.0, w=jnp.zeros((H_MPC, n)), dhat=jnp.zeros(3), xpred=x0,
                   a=jnp.zeros(n), buf=jnp.zeros((max(dc, 1), n)), k=0)
-        buf0 = jnp.zeros((max(dc, 1), n))
+        hist0 = jnp.zeros((dct + 1, n))          # last dct+1 commands, oldest first
 
         def step(carry, k):
-            x, a, buf, cs = carry
+            x, a, hist, cs = carry
             r = refpad[k]
             if recipe == "mpc":
                 refs = jax.lax.dynamic_slice_in_dim(refpad, k + 1, H_MPC, 0)
                 c, cs = ctrl_mpc(mp, g, x, refs, cs)
             else:
                 c, cs = fn(mp, g, x, r, cs, lo, hi)
-            if dc > 0:
-                applied = buf[0]
-                buf = jnp.concatenate([buf[1:], c[None]], 0)
-            else:
-                applied = c
-            for _ in range(SUB):
+            full = jnp.concatenate([hist, c[None]], 0)       # (dct+2, n)
+            for j in range(SUB):
+                applied = full[-2 - dct] if j < rem else full[-1 - dct]
                 a = P.lag_update(tp, a, applied, DT_C / SUB)
                 x = P.rk4(tp, kind, x, a, cur[k], DT_C / SUB)
+            hist = full[1:]
             stage = _stage_cost(kind, g, x, refpad[k + 1]) + LAM_U * jnp.sum(c ** 2) / n
             bad = ~jnp.all(jnp.isfinite(x))
+            xo = x
             x = jnp.where(bad, x0, x)
-            return (x, a, buf, cs), (jnp.where(bad, 1e4, jnp.minimum(stage, 1e4)), bad)
-        _, (st, bad) = jax.lax.scan(step, (x0, jnp.zeros(n), buf0, cs), jnp.arange(T))
+            return (x, a, hist, cs), (jnp.where(bad, 1e4, jnp.minimum(stage, 1e4)), bad, xo, c)
+        _, (st, bad, xs, cmds) = jax.lax.scan(step, (x0, jnp.zeros(n), hist0, cs), jnp.arange(T))
+        if traj:
+            return jnp.mean(st), jnp.any(bad), xs, cmds
         return jnp.mean(st), jnp.any(bad)
     return jax.jit(episode)
+
+
+def nomodel_model(v, s_mass=1.0):
+    """The no-identified-model card: weighed M_RB (scaled), no hydrodynamic coefficients, datasheet actuator gains
+    (taken as the card values; the actuator datasheet is not part of what identification estimates)."""
+    p = {k: np.array(val, dtype=float, copy=True) for k, val in v.params.items()}
+    p["M"] = s_mass * np.asarray(v.mrb, float)
+    p["Theta"] = np.zeros_like(p["Theta"])
+    return prep_model(v, p)
+
+
+def nomodel_gains(v, task, s_omega=1.0, s_gain=1.0):
+    """thr: base PID gains at omega * s_omega (force scale enters via nomodel_model's s_mass).
+    fin: heading/speed PID in actuator units scaled by s_omega (heading) and s_gain (speed)."""
+    g = base_gains(v, task)
+    w = omega_for(v) * s_omega
+    if v.kind == "thr":
+        g.update(kp=jnp.full(3, w * w), kd=jnp.full(3, 2 * w), ki=jnp.full(3, 0.3 * w**3))
+        return g
+    g.update(s=1.0, kp_f=s_omega * 1.0, kd_f=s_omega * 1.0, ki_f=s_omega * 0.1,
+             ku_f=s_gain * float(v.params["kf"][0]), kiu_f=s_gain * 0.3 * float(v.params["kf"][0]), xff=0.0)
+    return g
+
+
+NOMODEL_GRID = dict(a=(0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.5, 6.0), b=(0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0))
+
+
+def tune_nomodel(v, task, tp, episode=None, grid=NOMODEL_GRID):
+    """Grid-tune the no-model PID on the TRUTH (an upper bound for any autotuner). thr: a = omega scale, b = mass
+    scale; fin: a = heading gain scale, b = speed gain scale. Returns (mp, g, cost, (a, b))."""
+    ep = episode or make_episode(v, "nomodel")
+    ref, cur, x0 = jnp.asarray(task["ref"]), jnp.asarray(task["cur"]), jnp.asarray(task["x0"])
+    best = (np.inf, None, None, None)
+    for a in grid["a"]:
+        for b in grid["b"]:
+            if v.kind == "thr":
+                mp, g = nomodel_model(v, b), nomodel_gains(v, task, a)
+            else:
+                mp, g = nomodel_model(v), nomodel_gains(v, task, a, b)
+            cost, bad = ep(tp, mp, g, ref, cur, x0)
+            cost = float(cost)
+            if not bool(bad) and cost < best[0]:
+                best = (cost, mp, g, (a, b))
+    return best[1], best[2], best[0], best[3]
 
 
 def prep_model(v, p):

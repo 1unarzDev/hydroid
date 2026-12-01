@@ -48,7 +48,7 @@ yet; set it with `research study set -p hydroid` at the first rented campaign (C
 Workers (roster docs/agents.md; reports at experiments/<ID>/REPORT.md):
 - harness: INFRA-F1-3DOF → MVE-Q0 (benchmark gate) → DIAG-0. Blocks Q1/Q2/Q5.
 - theory-c1: MVE-Q3 (moment-SDP bound, dominance test, Π-rule comparison).
-- lit-close: LIT-CLOSE → knowledge/lit/LIT_E_close.md (R7 novelty, threats, T4 datasets).
+- lit-close DONE (D0017): C1 novel as certificate combination; C4 narrowed; threats IMBUE/COPEx (C2/C6), Palanques-Tost 2026 (C4); T4 datasets D1 (CC BY) + D2 (MIT) BlueROV2.
 - hydrogen: GEN-V0 (HydroGen v0, two independent chains, P2 first pass).
 Next once harness reports: MVE-Q1 (fix tasks/ε → frozen_tasks.json), est-core (C3) worker, C2 prototype, log-pathway worker.
 

@@ -111,7 +111,7 @@ mid-review; open searches are in §5.
 5. Ljungberg 2022, Karras 2019, Kanazawa 2023/2026, Sheltraw 2026 (CAD→BEM→CMA-ES on a BlueBoat), ASPIRE
    (2611.13114, LLM sysID agent).
 
-## 5. Open searches (budget ran out; must be done before G1)
+## 5. Open searches (CLOSED 2026-12-01 by LIT-CLOSE except items listed in §6)
 - SIMMAN data availability.
 - Robot-dynamics-learning benchmarks.
 - Pool-constrained identification papers beyond Karras and Panetsos.
@@ -123,3 +123,38 @@ mid-review; open searches are in §5.
 - Multi-fidelity sources (LIT_B §5).
 - ArduSub/PX4 autotune status.
 - A final "morphology-conditioned marine" search.
+
+## 6. LIT-CLOSE update (2026-12-01; full evidence in lit/LIT_E_close.md, which supersedes conflicting lines above)
+- **Novelty verdicts:** C1 novel as a combination (certified finite-horizon arena-constrained bound used as an
+  information-infeasibility certificate + Π scaling); C2 partly novel (generic constrained adaptive design crowded;
+  defensible: generation from a vehicle description transferring across AUV/ROV/ASV, recommendation mode); C3
+  integration (qualification + reparameterisation under thrust-scale ambiguity + log completion); C4 novel only
+  narrowed (anytime-valid, regret-calibrated on independent truth, bias allowance, infeasibility verdict); C5 novel;
+  C6 novel for marine cross-family, time-sensitive (IMBUE); C7 weak; C8 utility (ArduSub has no autotune).
+- **Added prior art:** measure/moment lineage (Kiefer–Wolfowitz 1960; De Castro et al. 2019; Lasserre et al. 2008;
+  Valenzuela, Rojas, Hjalmarsson 2015; Valenzuela, Dahlin, Rojas, Schön, Automatica 77, 2017 (robust design; the
+  G0 R7 author list was wrong); De Cock, Gevers, Schoukens 2016; Manchester 2010; Maidens & Arcak 2016; Streif et al.
+  2013). Constrained adaptive design: Hu et al. 2025 (2502.20941); Arbelaiz et al. 2026 (2609.36712); IDTD 2026
+  (2610.10905); Mania et al. 2022; Chatzikiriakos et al. 2026. Decision-oriented stopping: Bombois 2006; Annergren
+  2017; Cheng & Huan 2025 (2509.21734); Palanques-Tost et al. CDC 2026 (2609.22773). Learned marine priors:
+  Guzelbulut 2025; Wang et al. 2023; Kanazawa 2023; arXiv:2607.05665.
+- **Correction:** Morgan et al. 2026 abstract does not support "in ROS 2"; treat as unverified.
+- **Datasets (T4-data):** D1 DFKI/Genoa Sci. Data 2026 (CC BY 4.0, zenodo 17360027: PWM, IMU, voltage, mocap,
+  tether); D2 Marinarium BlueROV2 Heavy (MIT, github ViktorNfa/bluerov2_dynamics, 50 Hz, 8 thruster cmds); D3
+  oceansystemslab (no licence; ask before use); T200 thruster data; SIMMAN needs registration. No public torpedo-AUV
+  or small-ASV log with commands + ground truth. Coefficient sets: ~22 vehicles (~40 with Yoshimura–Masumoto ships)
+  but only ~7 ROV / ~7 AUV → report T4-coef per family. CFD-vs-captive error 5–20 % (Zheku et al. 2023) → T3 bands.
+- **Top threats:** IMBUE (NeurIPS 2026, 2611.11512) + COPEx (ICML 2026) for C2/C6; Palanques-Tost 2026 and Cheng &
+  Huan 2025 for C4; Hu 2025 / Arbelaiz 2026 / IDTD 2026 for C2.
+- **Still open:** SIMMAN file access; venue checks for Kennedy & O'Hagan 2001, Kandasamy 2016, Healey & Lienard
+  1993; re-run morphology-conditioned-marine and IMBUE/COPEx searches before each submission.
+
+### 6b. New do-not-claim entries
+- first design over (occupation) measures; first moment-SOS/SDP optimal design; first SDP upper bound on achievable
+  information; robust-over-parameter-set nonlinear input design;
+- first receding-horizon/constrained/information-theoretic adaptive design for nonlinear sysID; first
+  identifiability-aware trajectory design across robot platforms;
+- first control/decision-oriented stopping; first joint design-and-stopping policy;
+- first learned prior over a ship population; first cross-vessel transfer;
+- first onboard-sysID autotune (claim only underwater/surface in a confined arena);
+- first open BlueROV2 sysID dataset; CFD truth as error-free.

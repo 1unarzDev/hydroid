@@ -42,7 +42,8 @@ review (reviews/G0_review.md R1–R8; replies in reviews/G0_replies.md).
 - approximate design over measures: Kiefer–Wolfowitz;
 - moment-SDP optimal design on semialgebraic sets: de Castro, Gamboa, Henrion, Hess, Lasserre, Ann. Stat. 2019;
 - stationary-measure input design for nonlinear dynamics: Valenzuela, Rojas, Hjalmarsson, CDC 2013 / Automatica
-  2015;
+  2015; robust (over a parameter set) version: Valenzuela, Dahlin, Rojas, Schön, Automatica 77, 2017 (LIT_E);
+- SDP upper bounds on achievable information for linear systems: Manchester 2010; Maidens & Arcak 2016 (LIT_E);
 - dispersion-based design: De Cock, Gevers, Schoukens 2016;
 - occupation-measure relaxations of optimal control: Lasserre, Henrion, Prieur, Trélat 2008.
 

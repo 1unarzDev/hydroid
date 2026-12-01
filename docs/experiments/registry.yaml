@@ -68,7 +68,7 @@ experiments:
     p_changes_plan: 0.3
     importance: 4
     depends_on: []
-    status: running
+    status: done
   - id: MVE-3-LOGS
     hypotheses: [H4, H5]
     decision_it_changes: log pathway on published BlueROV2 data (T4-data); qualification design

@@ -36,6 +36,14 @@ def phi(nu):
                       jnp.abs(v) * r, jnp.abs(r) * v, u * u], axis=-1)
 
 
+def phi_np(nu):
+    """float64 numpy twin of ``phi`` (jax defaults to float32)."""
+    nu = np.asarray(nu, dtype=float)
+    u, v, r = nu[..., 0], nu[..., 1], nu[..., 2]
+    return np.stack([u, v, r, u * np.abs(u), v * np.abs(v), r * np.abs(r), v * r, u * r, u * v, r * r,
+                     np.abs(v) * r, np.abs(r) * v, u * u], axis=-1)
+
+
 @dataclass
 class Vehicle:
     """Static description plus a parameter dict. ``params`` keys: M (3,3), Theta (3,K), kf, kr (n,), B (3,n) for
@@ -121,6 +129,41 @@ def _theta(entries):
 def _coriolis_diag(m11, m22):
     """C(nu)nu for diagonal M (rigid + added, x_g = 0), moved to the right-hand side as Theta entries."""
     return {(0, "vr"): m22, (1, "ur"): -m11, (2, "uv"): -(m22 - m11)}
+
+
+def coriolis_theta(M):
+    """C(nu) nu of a symmetric planar mass matrix M (x_g-type sway-yaw coupling allowed), Fossen 2011 Thm 3.2
+    skew-symmetric form, moved to the right-hand side as Theta entries. nu^T (Theta_C phi(nu)) = 0 exactly."""
+    m11, m22, m23 = M[0, 0], M[1, 1], M[1, 2]
+    return {(0, "vr"): m22, (0, "rr"): m23, (1, "ur"): -m11, (2, "uv"): -(m22 - m11), (2, "ur"): -m23}
+
+
+def fossen_vehicle(name, M, Dl, Dq, B=None, kf=None, kr=None, lag=None, mrb=None, delay_s=0.0, notes=""):
+    """Fossen-form planar vehicle: M nu_r_dot + C(nu_r) nu_r + Dl nu_r + diag(Dq)|nu_r| nu_r = tau. Dl (3,3) and
+    Dq (3,) are positive (damping); Theta holds -Dl, -Dq and the Coriolis entries. Used by the benchmarks."""
+    M = np.asarray(M, float)
+    th = {}
+    names = ["u", "v", "r"]
+    for i in range(3):
+        for j in range(3):
+            if Dl[i][j] != 0:
+                th[(i, names[j])] = th.get((i, names[j]), 0.0) - Dl[i][j]
+    for i, b in enumerate(["u|u|", "v|v|", "r|r|"]):
+        if Dq[i] != 0:
+            th[(i, b)] = th.get((i, b), 0.0) - Dq[i]
+    for k_, v_ in coriolis_theta(M).items():
+        th[k_] = th.get(k_, 0.0) + v_
+    n = 0 if B is None else np.asarray(B).shape[1]
+    p = dict(M=M, Theta=_theta(th))
+    if n:
+        p.update(B=np.asarray(B, float), kf=np.asarray(kf, float), kr=np.asarray(kr, float),
+                 lag=np.asarray(lag, float))
+    else:
+        p.update(B=np.zeros((3, 1)), kf=np.ones(1), kr=np.ones(1), lag=np.full(1, 1e-3))
+        n = 1
+    return Vehicle(name, "thr", p, delay_s=delay_s, cmd_lo=-np.ones(n), cmd_hi=np.ones(n),
+                   mrb=np.diag(np.diag(M)) if mrb is None else np.asarray(mrb, float), mask=np.abs(p["Theta"]) > 0,
+                   notes=notes)
 
 
 def _alloc(layout):

@@ -1,8 +1,16 @@
 """Identifier-class models: oracle-data fit (unlimited noise-free truth data) and controlled perturbations.
 
 The identifier class is (M_A free: diagonal, plus the sway-yaw off-diagonal for fin vehicles; masked Theta; actuator
-gains). The rigid-body mass matrix M_RB is known (weighed): it is the scale anchor (theory §3; without it the
-equation-error system is homogeneous and only ratios are identifiable).
+gains). The rigid-body mass matrix M_RB is known (weighed).
+
+Scale anchor (theory §3, K8): a weighed M_RB is NOT an anchor while M_A and the gains are free, because
+(M_A + c M, (1+c) Theta, (1+c) gains) satisfies the same equation exactly (fixed 2026-12-01; the draft claimed
+otherwise and lstsq returned the min-norm member of the null space). ``anchor`` fixes the force scale:
+  "bollard" (default): thr -> all forward thrust gains kf known (bench/bollard calibration);
+                       fin -> propeller kf known + sway added mass M_A[1,1] from a prior (slender-body). The fin
+                       sway/yaw rows have their own scale direction (the rudder gains are free), hence the second anchor.
+  "none": no anchor; returns the min-norm solution and the null-space dimension (K8 positive control).
+Scale-equivalent models give identical closed-loop control for every recipe here (allocation inverts the gains).
 """
 from __future__ import annotations
 
@@ -30,7 +38,7 @@ def truth_samples(v, n=20000, seed=0):
                    rng.uniform(-1.0, 1.0, n) * (1.5 if v.kind == "thr" else 0.5)], 1)
     a = rng.uniform(v.cmd_lo, v.cmd_hi, size=(n, v.n_act))
     p = v.params
-    ph = np.asarray(P.phi(nu))
+    ph = P.phi_np(nu)
     tau = _tau_np(v, nu, a)
     rhs = ph @ p["Theta"].T + tau
     nudot = np.linalg.solve(p["M"], rhs.T).T
@@ -50,12 +58,38 @@ def _tau_np(v, nu, a):
     return out
 
 
-def fit_oracle(v, n=20000, seed=0):
-    """Least squares of the identifier class on unlimited noise-free data. Returns a params dict."""
+def fit_oracle(v, n=20000, seed=0, anchor="bollard", return_info=False):
+    """Least squares of the identifier class on unlimited noise-free data. Returns (params dict, names) or, with
+    ``return_info``, (params, names, info) where info has the rank deficiency of the regressor."""
     nu, a, ph, nudot = truth_samples(v, n, seed)
+    return fit_ls(v, nu, a, ph, nudot, anchor=anchor, return_info=return_info)
+
+
+def known_names(v, anchor):
+    if anchor == "none":
+        return []
+    if anchor != "bollard":
+        raise ValueError(anchor)
+    if v.kind == "thr":
+        return [("KF", i, 0) for i in range(v.n_act)]
+    return [("KF", 0, 0), ("MA", 1, 1)]
+
+
+def _true_value(v, nm):
+    p = v.params
+    if nm[0] == "KF":
+        return p["kf"][nm[1]]
+    if nm[0] == "MA":
+        return (p["M"] - v.mrb)[nm[1], nm[2]]
+    raise ValueError(nm)
+
+
+def fit_ls(v, nu, a, ph, nudot, anchor="bollard", return_info=False, weights=None):
+    """Equation-error least squares of the identifier class on given samples (nu, a, phi(nu_r), nudot).
+    Anchored entries are taken from the vehicle card (their 'calibrated' values) and moved to the right side."""
+    ph = np.asarray(ph, dtype=float)
     N = len(nu)
     mask = v.mask
-    rows, rhs = [], []
     # unknown vector layout
     names = []
     for d in range(3):
@@ -93,8 +127,26 @@ def fit_oracle(v, n=20000, seed=0):
             d = nm[1]
             A[:, d, j] = -(nu[:, 0] * np.abs(nu[:, 0]) * a[:, 1])
     b = -(nudot @ v.mrb.T)
-    sol, *_ = np.linalg.lstsq(A.reshape(N * 3, -1), b.reshape(-1), rcond=None)
-    return _assemble(v, names, sol), names
+    known = [nm for nm in known_names(v, anchor) if nm in names]
+    free = [j for j, nm in enumerate(names) if nm not in known]
+    for nm in known:
+        j = names.index(nm)
+        b = b - A[:, :, j] * _true_value(v, nm)
+    Af = A[:, :, free].reshape(N * 3, -1)
+    bf = b.reshape(-1)
+    if weights is not None:
+        w = np.repeat(np.asarray(weights, float), 3)
+        Af, bf = Af * w[:, None], bf * w
+    sol_f, _, rank, sv = np.linalg.lstsq(Af, bf, rcond=None)
+    sol = np.zeros(len(names))
+    sol[free] = sol_f
+    for nm in known:
+        sol[names.index(nm)] = _true_value(v, nm)
+    p = _assemble(v, names, sol)
+    if return_info:
+        return p, names, dict(n_free=len(free), rank=int(rank), null_dim=len(free) - int(rank),
+                              cond=float(sv[0] / sv[-1]) if sv[-1] > 0 else float("inf"), known=known)
+    return p, names
 
 
 def _assemble(v, names, sol):
