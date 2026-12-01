@@ -5,61 +5,89 @@
    "cat": 11,
    "torpedo": 51
   },
-  "oe_win_rate_vs_ee_gtvel": {
+  "oe_win_rate_vs_ee_pos_same_sensors": {
    "rov": {
-    "n": 15,
-    "phi": 0.8666666666666667,
+    "n": 20,
+    "phi": 0.85,
     "ms": 1.0,
-    "os": 0.9333333333333333
+    "os": 0.85
    },
    "cat": {
     "n": 20,
-    "phi": 0.85,
+    "phi": 0.9,
     "ms": 0.95,
-    "os": 0.9
+    "os": 0.95
    },
    "torpedo": {
     "n": 20,
     "phi": 0.8,
-    "ms": 0.9,
-    "os": 0.8
+    "ms": 0.85,
+    "os": 0.85
    }
   },
-  "delay_err_med": 0.007628599999999999
+  "delay_err_med": 0.006244799999999988
  },
  "item2": {
   "in": {
-   "param_only": null,
-   "param_process": null,
-   "param_process+conformal": null,
-   "ensemble": null,
-   "ensemble+conformal": null
+   "param_only": 0.138782336,
+   "param_process": 0.9280364799999999,
+   "param_process+conformal": 0.9689802000000001,
+   "ensemble": 0.93059372,
+   "ensemble+conformal": 0.96882796
   },
   "mis": {
-   "param_only": null,
-   "param_process": null,
-   "param_process+conformal": null,
-   "ensemble": null,
-   "ensemble+conformal": null
+   "param_only": 0.14173516400000002,
+   "param_process": 0.9262404000000001,
+   "param_process+conformal": 0.96815832,
+   "ensemble": 0.92998484,
+   "ensemble+conformal": 0.96788432
   },
   "out": {
-   "param_only": null,
-   "param_process": null,
-   "param_process+conformal": null,
-   "ensemble": null,
-   "ensemble+conformal": null
+   "param_only": 0.136225244,
+   "param_process": 0.938965,
+   "param_process+conformal": 0.97089796,
+   "ensemble": 0.9336073200000001,
+   "ensemble+conformal": 0.96867584
   },
   "K9_style": {
    "threshold": "parametric coverage < 0.85 under misspecification (K9, unchanged); nominal 0.95",
-   "param_process_in": null,
-   "param_process_mis": null,
-   "param_process_out": null,
-   "param_only_mis": null,
-   "combined_mis": null,
-   "combined_out": null
+   "param_process_in": 0.9280364799999999,
+   "param_process_mis": 0.9262404000000001,
+   "param_process_out": 0.938965,
+   "param_only_mis": 0.14173516400000002,
+   "combined_mis": 0.96788432,
+   "combined_out": 0.96867584,
+   "K9_param_CI_cov_in": null,
+   "K9_param_CI_cov_mis": null,
+   "K9_param_CI_cov_out": null
+  },
+  "band_definitions": {
+   "param_only": "parameter uncertainty only (FIM draws of phi), deterministic simulation: no process disturbance, no sensor noise; compared with the true velocity, which contains the coloured disturbance -> it cannot cover by construction (reported as a definition check, not a finding)",
+   "param_process": "the model's own predictive: FIM parameter draws + the fitted AR(1) disturbance knots + continuity jitter (no sensor noise; the target is the true velocity)",
+   "ensemble": "pseudo-BMA mixture over structure classes of param_process draws",
+   "conformal": "+ split-conformal (scale-normalised CQR) correction per horizon and DOF from calibration windows (frozen-parameter smoother states on the last 30 % of the training log)"
   }
  },
- "item3": {},
+ "item3": {
+  "all_in": {
+   "n": 25,
+   "dist_flag_rate": 0.36,
+   "pred_linquad_flag_rate": 0.04,
+   "any_flag_rate": 0.36
+  },
+  "all_mis": {
+   "n": 25,
+   "dist_flag_rate": 1.0,
+   "pred_linquad_flag_rate": 0.72,
+   "any_flag_rate": 1.0
+  },
+  "all_out": {
+   "n": 25,
+   "dist_flag_rate": 1.0,
+   "pred_linquad_flag_rate": 0.72,
+   "any_flag_rate": 1.0
+  }
+ },
  "cl_detect.csv": [
   {
    "vehicle": "rov",
@@ -301,6 +329,16 @@
     }
    ],
    "seconds": 80.07393074035645
+  },
+  "memlog_merge_hydroid-estoe-grid-1_hydroid-estoe-uq-2": {
+   "memlog": [
+    {
+     "tag": "start",
+     "kB": 3623676,
+     "waited_s": 0
+    }
+   ],
+   "seconds": 0.02151203155517578
   },
   "memlog_oracle": {
    "memlog": [

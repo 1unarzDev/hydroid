@@ -111,6 +111,9 @@ class C2Planner:
         cmds = np.asarray(executed_cmds, float)
         post = ctx["post"]
         Af, bf, a_est, applied, _ = S.rows(ctx["v_anchor"], card, meas["nu"], meas["nudot"], cmds, eiv=False)
+        if isinstance(post, M.PlainLSPosterior):
+            post.add_rows(Af, bf, M.row_weights(card, len(meas["nu"])))
+            return
         # effective-variance weights at the prior-mean card (fixed, identical for every arm): sensor noise through
         # the model plus the force variance from the actuator-lag uncertainty (transients are down-weighted)
         lagv = S.lag_extra_var(card, ctx["w_params"], meas["nu"], a_est, applied) if ctx.get("lag_w", True) else None

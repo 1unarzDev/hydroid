@@ -56,6 +56,24 @@ def run_hyper(c, out):
     return dict(best_cost=info["best_cost"], n_evals=info["budget_truth_evals"], edge=float(len(info["edge"])))
 
 
+def run_card(c, out):
+    """Design artifacts of a generator card: H_R for the primary recipes (lqr, mpc) and the task projection."""
+    from . import genprior as G, model as M
+    fam = c["fam"]
+    card = G.make_card(fam)
+    M.setup_structures(card, lambda cd, terms: G.extra_scale(fam, cd, terms))
+    res = dict(fam=fam)
+    for r in ("lqr", "mpc"):
+        t0 = time.time()
+        res[f"H_{r}"] = M.compute_HR(card, recipe=r).tolist()
+        res[f"hr_info_{r}"] = dict(card.hr_info, wall_s=time.time() - t0)
+    res["P_task"] = M.task_projection(card, recipe="lqr").tolist()
+    res["extras"] = [list(map(int, e)) for e in card.extras]
+    res["sd0"] = card.sd0.tolist()
+    json.dump(_jsonable(res), open(os.path.join(out, f"card_{fam}.json"), "w"), indent=1)
+    return dict(tr_lqr=float(np.trace(np.asarray(res["H_lqr"]))), tr_mpc=float(np.trace(np.asarray(res["H_mpc"]))))
+
+
 def run_tune(c, out):
     from . import run as R, baselines as BL
     rows = []
@@ -76,38 +94,34 @@ def run_tune(c, out):
 
 
 def run_report(c, out):
+    """One (family, arena, seed, arm) per cell; regret (frozen Q1, lqr + mpc, clipped/signed/clip fraction) at EVERY
+    primitive completion (TTR resolution = per primitive) plus t = 0; info proxies on the 60 s grid."""
     from . import run as R, baselines as BL
-    from .r2 import REG_T
-    cell = R.Cell(c["fam"], c["arena"], c["seed"], source="gen")
+    cell = R.Cell(c["fam"], c["arena"], c["seed"], source=c.get("truth", "gen"))
     tag = f'{c["fam"]}_{c["arena"]}_s{c["seed"]}'
-    pfile = os.path.join(out, f"prior_{tag}.json")
-    if not os.path.exists(pfile):
+    if c.get("with_prior"):
+        pfile = os.path.join(out, f"prior_{tag}.json")
         reg = R.regret_q1(cell, [cell.card.mu0, cell.phi_star])
         m0 = R._prior_metrics(cell)
         json.dump(_jsonable(dict(prior={r: float(reg[r][0]) for r in reg}, phi_star_mask={r: float(reg[r][1]) for r in reg},
                                  prior_metrics=dict(zip(("logdet", "a_hr", "perr", "hr_err"), m0)),
                                  guard=getattr(cell.truth, "guard", []))), open(pfile, "w"), indent=1)
-    done = 0
-    for name, h in c["arms"].items():
-        f = os.path.join(out, f"arm_{tag}_{name}.json")
-        if os.path.exists(f):
-            done += 1
-            continue
-        t0 = time.time()
-        arm = BL.make_arm(name, cell.truth, cell.card, h)
-        log, phis, dec = R.run_arm(cell, arm)
-        kg = R.on_grid(log, R.GRID)
-        kr = R.on_grid(log, np.array(REG_T))
-        reg = R.regret_q1(cell, [phis[k] for k in kr])
-        res = dict(fam=c["fam"], arena=c["arena"], seed=c["seed"], arm=name, h=h, log=log,
-                   grid=[dict(t=float(t), k=int(k), **{m: log[k][m] for m in ("logdet", "a_hr", "perr", "hr_err")})
-                         for t, k in zip(R.GRID, kg)],
-                   regret=[dict(t=float(t), k=int(k), **{r: float(reg[r][i]) for r in reg})
-                           for i, (t, k) in enumerate(zip(REG_T, kr))],
-                   dec_s=dec, incidents=R.run_arm.last_incidents, wall_s=time.time() - t0)
-        json.dump(_jsonable(res), open(f, "w"))
-        done += 1
-    return dict(arms_done=float(done))
+    name, h = c["arm"], c.get("h")
+    f = os.path.join(out, f"arm_{tag}_{name}.json")
+    t0 = time.time()
+    arm = BL.make_arm(name, cell.truth, cell.card, h)
+    log, phis, dec = R.run_arm(cell, arm)
+    kg = R.on_grid(log, R.GRID)
+    reg = R.regret_q1(cell, phis)
+    res = dict(fam=c["fam"], arena=c["arena"], seed=c["seed"], arm=name, h=h, truth=c.get("truth", "gen"), log=log,
+               grid=[dict(t=float(t), k=int(k), **{m: log[k][m] for m in ("logdet", "a_hr", "perr", "hr_err")})
+                     for t, k in zip(R.GRID, kg)],
+               regret=[dict(t=float(log[k]["t"]), k=k, **{r: float(reg[r][k]) for r in reg}) for k in range(len(log))],
+               dec_s=dec, incidents=R.run_arm.last_incidents, wall_s=time.time() - t0)
+    json.dump(_jsonable(res), open(f, "w"))
+    fin = [k for k in range(len(log)) if log[k]["t"] <= R.BUDGET + 1e-9][-1]
+    return dict(regret_final=float(reg["primary"][fin]), n_prims=float(len(log) - 1),
+                incidents=float(len(R.run_arm.last_incidents)))
 
 
 def main(argv=None):
@@ -122,7 +136,7 @@ def main(argv=None):
     c = cells[a.job]
     os.makedirs(a.out, exist_ok=True)
     t0 = time.time()
-    m = {"hyper": run_hyper, "tune": run_tune, "report": run_report}[c["mode"]](c, a.out)
+    m = {"hyper": run_hyper, "card": run_card, "tune": run_tune, "report": run_report}[c["mode"]](c, a.out)
     m["wall_s"] = time.time() - t0
     json.dump({k: float(v) for k, v in m.items() if np.isfinite(v)}, open(os.path.join(a.out, "metrics.json"), "w"))
     print(json.dumps(m))

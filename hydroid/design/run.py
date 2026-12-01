@@ -43,32 +43,55 @@ def _imports():
     return BL, I, M, PR, S, C, F, P, T
 
 
+CARD_ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), "q2r2_cards.json")
+
+
+def _card_artifacts():
+    if os.path.exists(CARD_ART):
+        with open(CARD_ART) as f:
+            return json.load(f)
+    return {}
+
+
 class Cell:
     """Vehicle family x arena x seed: card (with H_R), library, truth, pseudo-true phi*, prior prediction."""
     _cards, _libs = {}, {}
 
     def __init__(self, fam, arena_name, seed, recipe="lqr", source="nominal"):
         BL, I, M, PR, S, C, F, P, T = _imports()
-        key = (fam, recipe, source)
+        card_src = "gen" if source.startswith("factory:") else source
+        key = (fam, recipe, card_src)
         if key not in Cell._cards:
-            if source == "gen":
+            if card_src == "gen":
                 from . import genprior as G
                 card = G.make_card(fam)
                 M.setup_structures(card, lambda c, terms: G.extra_scale(fam, c, terms))
             else:
                 card = M.make_card(fam)
                 M.setup_structures(card)
-            M.compute_HR(card, recipe=recipe)
-            M.task_projection(card, recipe=recipe)
+            art = _card_artifacts().get(fam) if card_src == "gen" else None
+            if art is not None:       # precomputed H_R (lqr + mpc, wave hydroid-q2r2-card) and P_task
+                card.H_R = 0.5 * (np.asarray(art["H_lqr"]) + np.asarray(art["H_mpc"]))
+                card.P_task = np.asarray(art["P_task"])
+                card.hr_info = dict(recipe="mean(lqr, mpc)", **{k: art[k] for k in ("hr_info_lqr", "hr_info_mpc")})
+            else:
+                M.compute_HR(card, recipe=recipe)
+                M.task_projection(card, recipe=recipe)
             Cell._cards[key] = card
         self.card = card = Cell._cards[key]
         self.source = source
-        lk = (fam, arena_name, source)
+        lk = (fam, arena_name, card_src)
         if lk not in Cell._libs:
             Cell._libs[lk] = PR.build_library(card, ARENAS[arena_name])
         self.lib = Cell._libs[lk]
         self.fam, self.arena_name, self.seed = fam, arena_name, seed
-        if source == "gen":
+        if source.startswith("factory:"):
+            # truth factory "factory:<module>:<function>(cls, rng)", e.g. the out-of-class F1b truth; the card stays
+            # the generator prior card
+            import importlib
+            _, mod, fn = source.split(":")
+            self.truth = getattr(importlib.import_module(mod), fn)(fam, np.random.default_rng([seed, FAM_ID[fam], 13]))
+        elif source == "gen":
             from . import genprior as G
             self.truth = G.draw_truth(fam, np.random.default_rng([seed, FAM_ID[fam], 13]))
         else:
@@ -98,7 +121,10 @@ def _prior_metrics(cell):
 def run_arm(cell, arm, budget=BUDGET):
     BL, I, M, PR, S, C, F, P, T = _imports()
     card, lib, truth = cell.card, cell.lib, cell.truth
-    post = M.LagProfilePosterior(card) if LAG_PROFILE else M.Posterior(card)
+    if getattr(arm, "estimator", "core") == "ls":
+        post = M.PlainLSPosterior(card)
+    else:
+        post = M.LagProfilePosterior(card) if LAG_PROFILE else M.Posterior(card)
     lat = L_DEC if arm.adaptive else 0.0
     arm_seed = [cell.seed, FAM_ID[cell.fam], ARENA_ID[cell.arena_name], ARM_ID.get(arm.name, zlib.crc32(arm.name.encode()) % 100000)]
     ctx = dict(card=card, lib=lib, post=post, v_anchor=truth, budget=budget, prior_pred=cell.prior_pred[lat],

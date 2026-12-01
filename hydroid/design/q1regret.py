@@ -98,7 +98,9 @@ class RegretEval:
         return c.mean(1)
 
     def regret(self, params, recipes=None):
-        """dict recipe -> (len(params),) relative regret; plus 'primary' = mean over the recipes given."""
+        """dict: recipe -> (len(params),) clipped relative regret (the frozen definition); recipe_signed -> two-sided
+        mean relative cost change; recipe_clipfrac -> fraction of tasks with J < J* (clipped pairs); 'primary' =
+        mean of the clipped regrets over the recipes given (and primary_signed / primary_clipfrac likewise)."""
         recipes = recipes or self.recipes
         out = {}
         for r in recipes:
@@ -106,7 +108,11 @@ class RegretEval:
             for k in self.tasks:
                 J = self._J(params, r, k)
                 Js = self.J_star[r][k]
-                rel.append(np.minimum(np.maximum(J - Js, 0.0) / Js, CAP))
-            out[r] = np.mean(rel, 0)
-        out["primary"] = np.mean([out[r] for r in recipes], 0)
+                rel.append(np.clip((J - Js) / Js, -CAP, CAP))
+            rel = np.array(rel)
+            out[r] = np.mean(np.maximum(rel, 0.0), 0)
+            out[f"{r}_signed"] = np.mean(rel, 0)
+            out[f"{r}_clipfrac"] = np.mean(rel < 0, 0)
+        for suf in ("", "_signed", "_clipfrac"):
+            out["primary" + suf] = np.mean([out[r + suf] for r in recipes], 0)
         return out

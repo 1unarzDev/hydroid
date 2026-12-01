@@ -254,6 +254,7 @@ HYPER_GRIDS = {
     "c2": [dict(lag_rel=l, lookahead=k) for l in (0.0, 0.3, 0.6) for k in (0, 1)],
     "c2_bias": [dict(bias_w=w, lookahead=k) for w in (0.5, 1.0, 2.0) for k in (0, 1)],
 }
+HYPER_GRIDS["protocol_ls"] = HYPER_GRIDS["protocol"]
 FIN_MULTISINE = [dict(rudder=r, amp_min=a) for r in (0.2, 0.35, None) for a in (0.5, 0.0)]
 
 
@@ -262,6 +263,10 @@ def make_arm(name, truth_v, card, h=None):
     h = dict(h or {})
     if name == "protocol":
         return Protocol(**h)
+    if name == "protocol_ls":                 # written protocol + plain LS (no prior/EIV/lag profile)
+        a = Protocol("protocol_ls", **h)
+        a.estimator = "ls"
+        return a
     if name == "multisine":
         return Multisine(**h)
     if name == "random":

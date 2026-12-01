@@ -19,9 +19,10 @@ import numpy as np
 ROOT = os.path.expanduser("~/.cache/marine-runs/2026-12/hydroid/cluster")
 FAMS = ["rov", "cat", "torpedo"]
 ARENAS = ["pool18x12", "pool25x12", "basin40x25"]
-TUNED = ["protocol", "multisine", "random", "ljung_D", "ljung_HR", "rhD", "rhD_HR", "c2", "c2_bias"]
+TUNED = ["protocol", "protocol_ls", "multisine", "random", "ljung_D", "ljung_HR", "rhD", "rhD_HR", "c2", "c2_bias"]
 UNTUNED = ["oracle", "ceiling"]
-BASE = ["protocol", "multisine", "random", "ljung_D", "ljung_HR", "rhD", "rhD_HR"]
+BASE = ["protocol", "protocol_ls", "multisine", "random", "ljung_D", "ljung_HR", "rhD", "rhD_HR"]
+EPS_SET = (0.05, 0.1, 0.2, 0.3)
 DEV_SEEDS = [1000, 1001, 1002]
 REPORT_SEEDS = list(range(20))
 REG_T = (150.0, 300.0, 450.0, 600.0, 750.0, 900.0)
@@ -65,23 +66,28 @@ def tuning(campaign, exp):
     return out
 
 
-def cells_report(exp, out, seeds=REPORT_SEEDS):
+def cells_report(exp, out, seeds=REPORT_SEEDS, arms=None, truth="gen"):
+    """One job per (family, arena, seed, arm); the first arm of each (family, arena, seed) also writes the prior."""
     tj = json.load(open(os.path.join(exp, "tuning.json")))
+    arms = arms or (TUNED + UNTUNED)
     cells = []
     for fam in FAMS:
-        arms = {a: tj[fam][a]["best"] for a in TUNED}
-        arms.update({a: None for a in UNTUNED})
         for an in ARENAS:
             for s in seeds:
-                cells.append(dict(mode="report", fam=fam, arena=an, seed=s, arms=arms))
+                for i, a in enumerate(arms):
+                    h = tj[fam][a]["best"] if a in TUNED else None
+                    cells.append(dict(mode="report", fam=fam, arena=an, seed=s, arm=a, h=h, truth=truth,
+                                      with_prior=(i == 0)))
     json.dump(cells, open(out, "w"), indent=1)
     return len(cells)
 
 
-def report(campaign, exp):
+def report(campaigns, exp):
     from .run import write_csv
     grid, steps, dec, regs, prior = [], [], [], [], []
-    for f in _artifacts(campaign, "arm_*.json"):
+    files = [f for c in campaigns.split(",") for f in _artifacts(c, "arm_*.json")]
+    pfiles = [f for c in campaigns.split(",") for f in _artifacts(c, "prior_*.json")]
+    for f in files:
         d = json.load(open(f))
         key = dict(fam=d["fam"], arena=d["arena"], seed=d["seed"], arm=d["arm"])
         for r in d["log"]:
@@ -92,7 +98,7 @@ def report(campaign, exp):
             regs.append(dict(key, **r))
         for x in d["dec_s"]:
             dec.append(dict(key, dec_s=x))
-    for f in _artifacts(campaign, "prior_*.json"):
+    for f in pfiles:
         d = json.load(open(f))
         fam, rest = os.path.basename(f)[6:-5].split("_", 1)
         an, s = rest.rsplit("_s", 1)
@@ -122,70 +128,121 @@ def _ratio_ci(xb, xo, B=2000, seed=1):
     return float((xb.mean() + 1e-9) / (xo.mean() + 1e-9)), float(np.percentile(rat, 2.5)), float(np.percentile(rat, 97.5))
 
 
+def _step_at(ts, vals, t):
+    """Value of a step function (completion times ts, ascending, ts[0] = 0) at time t."""
+    k = int(np.searchsorted(ts, t + 1e-9, side="right") - 1)
+    return vals[max(k, 0)]
+
+
 def analyze(exp):
+    """Regret primary (frozen Q1) on per-primitive completions: summaries at fixed times, two-sided regret and the
+    clipped fraction, readiness curves and TTR over eps in EPS_SET, paired ratios vs the best tuned baseline, and
+    headroom (TTR and regret-area ratios) for the ceiling and C2."""
     from . import analyze as A
-    from .q1regret import eps as q1eps
-    EPS = q1eps()
     regs = A.load(os.path.join(exp, "results_regret.csv"))
     prior = A.load(os.path.join(exp, "results_prior.csv"))
-    by = defaultdict(dict)
+    runs = defaultdict(list)
     for r in regs:
-        by[(r["fam"], r["arena"], r["arm"], r["t"])][int(r["seed"])] = r
-    pri = defaultdict(dict)
-    for r in prior:
-        pri[(r["fam"], r["arena"])][int(r["seed"])] = r
-    cells = sorted({(r["fam"], r["arena"]) for r in regs})
-    arms = [a for a in TUNED + UNTUNED if any(k[2] == a for k in by)]
-    summ, paired, ttr = [], [], []
+        runs[(r["fam"], r["arena"], r["arm"], int(r["seed"]))].append(r)
+    for k in runs:
+        runs[k].sort(key=lambda r: r["t"])
+    pri = {(r["fam"], r["arena"], int(r["seed"])): r for r in prior}
+    cells = sorted({(k[0], k[1]) for k in runs})
+    arms = [a for a in TUNED + UNTUNED if any(k[2] == a for k in runs)]
+    T_FIX = (150.0, 300.0, 450.0, 600.0, 750.0, 900.0)
+    T_CURVE = np.arange(0.0, 900.0 + 1e-9, 30.0)
+    summ, paired, ttr, curves, head = [], [], [], [], []
     for fam, an in cells:
-        P0 = pri[(fam, an)]
+        seeds = sorted({k[3] for k in runs if k[0] == fam and k[1] == an})
         for metric in ("primary", "lqr", "mpc"):
+            val = {}
+            for arm in arms:
+                for s in seeds:
+                    rr = runs.get((fam, an, arm, s))
+                    if rr:
+                        val[(arm, s)] = (np.array([r["t"] for r in rr]), np.array([r[metric] for r in rr]),
+                                         np.array([r.get(metric + "_signed", np.nan) for r in rr]),
+                                         np.array([r.get(metric + "_clipfrac", np.nan) for r in rr]))
             for lab, col in (("prior", f"prior_{metric}"), ("phi_star_mask", f"star_{metric}")):
-                x = [P0[s][col] for s in sorted(P0)]
-                m, lo, hi = _boot_mean(x)
-                summ.append(dict(fam=fam, arena=an, metric=metric, arm=lab, t=0.0, n=len(x), mean=m, lo=lo, hi=hi,
-                                 median=float(np.median(x)), frac_ready=float(np.mean(np.array(x) <= EPS))))
-            for t in REG_T:
-                for arm in arms:
-                    d = by.get((fam, an, arm, t), {})
-                    if not d:
-                        continue
-                    x = [d[s][metric] for s in sorted(d)]
+                x = [pri[(fam, an, s)][col] for s in seeds if (fam, an, s) in pri]
+                if x:
+                    m, lo, hi = _boot_mean(x)
+                    summ.append(dict(fam=fam, arena=an, metric=metric, arm=lab, t=0.0, n=len(x), mean=m, lo=lo, hi=hi,
+                                     median=float(np.median(x))))
+            for arm in arms:
+                ss = [s for s in seeds if (arm, s) in val]
+                if not ss:
+                    continue
+                for t in T_FIX:
+                    x = [_step_at(val[(arm, s)][0], val[(arm, s)][1], t) for s in ss]
+                    xs = [_step_at(val[(arm, s)][0], val[(arm, s)][2], t) for s in ss]
+                    xc = [_step_at(val[(arm, s)][0], val[(arm, s)][3], t) for s in ss]
                     m, lo, hi = _boot_mean(x)
                     summ.append(dict(fam=fam, arena=an, metric=metric, arm=arm, t=t, n=len(x), mean=m, lo=lo, hi=hi,
-                                     median=float(np.median(x)), frac_ready=float(np.mean(np.array(x) <= EPS))))
-                base = [a for a in BASE if (fam, an, a, t) in by]
-                if not base:
-                    continue
-                means = {a: np.mean([by[(fam, an, a, t)][s][metric] for s in by[(fam, an, a, t)]]) for a in base}
+                                     median=float(np.median(x)), signed_mean=float(np.mean(xs)),
+                                     clipfrac=float(np.mean(xc)),
+                                     **{f"ready_{e}": float(np.mean(np.array(x) <= e)) for e in EPS_SET}))
+                for e in EPS_SET:
+                    Ts = []
+                    for s in ss:
+                        tt, vv = val[(arm, s)][0], val[(arm, s)][1]
+                        ok = np.flatnonzero((vv <= e) & (tt <= 900.0 + 1e-9))
+                        Ts.append(float(tt[ok[0]]) if len(ok) else np.inf)
+                    Ts = np.array(Ts)
+                    ttr.append(dict(fam=fam, arena=an, metric=metric, arm=arm, eps=e, T_median=float(np.median(Ts)),
+                                    T_rmean900=float(np.mean(np.minimum(Ts, 900.0))),
+                                    frac_ready_900=float(np.mean(np.isfinite(Ts))), n=len(Ts)))
+                    for t in T_CURVE:
+                        curves.append(dict(fam=fam, arena=an, metric=metric, arm=arm, eps=e, t=float(t),
+                                           frac_ready=float(np.mean(Ts <= t))))
+            # paired ratios and headroom vs the best tuned baseline (by mean regret at 900 s / regret area)
+            area = {}
+            for arm in arms:
+                for s in seeds:
+                    if (arm, s) in val:
+                        area[(arm, s)] = float(np.mean([_step_at(val[(arm, s)][0], val[(arm, s)][1], t)
+                                                        for t in T_CURVE]))
+            base = [a for a in BASE if all((a, s) in val for s in seeds)]
+            if not base:
+                continue
+            for t in T_FIX:
+                means = {a: np.mean([_step_at(val[(a, s)][0], val[(a, s)][1], t) for s in seeds]) for a in base}
                 bb = min(means, key=means.get)
                 for o in ("c2", "c2_bias", "oracle", "ceiling"):
-                    if (fam, an, o, t) not in by:
+                    ss = [s for s in seeds if (o, s) in val]
+                    if not ss:
                         continue
-                    ss = sorted(set(by[(fam, an, o, t)]) & set(by[(fam, an, bb, t)]))
-                    xb = np.array([by[(fam, an, bb, t)][s][metric] for s in ss])
-                    xo = np.array([by[(fam, an, o, t)][s][metric] for s in ss])
+                    xb = np.array([_step_at(val[(bb, s)][0], val[(bb, s)][1], t) for s in ss])
+                    xo = np.array([_step_at(val[(o, s)][0], val[(o, s)][1], t) for s in ss])
                     r, lo, hi = _ratio_ci(xb, xo)
                     paired.append(dict(fam=fam, arena=an, metric=metric, t=t, best_baseline=bb, vs=o,
                                        base_mean=float(xb.mean()), ours_mean=float(xo.mean()), ratio=r, lo=lo, hi=hi,
                                        n=len(ss)))
-            # time to readiness at eps (150 s grid; inf = not ready within the budget); median over seeds
-            for arm in arms:
-                T_ = []
-                for s in sorted(P0):
-                    if P0[s][f"prior_{metric}"] <= EPS:
-                        T_.append(0.0)
-                        continue
-                    hit = [t for t in REG_T if s in by.get((fam, an, arm, t), {})
-                           and by[(fam, an, arm, t)][s][metric] <= EPS]
-                    T_.append(min(hit) if hit else np.inf)
-                T_ = np.array(T_)
-                ttr.append(dict(fam=fam, arena=an, metric=metric, arm=arm, eps=EPS, T_median=float(np.median(T_)),
-                                frac_ready_by_900=float(np.mean(np.isfinite(T_))), n=len(T_)))
+            ab = {a: np.mean([area[(a, s)] for s in seeds]) for a in base}
+            bba = min(ab, key=ab.get)
+            for o in ("c2", "c2_bias", "oracle", "ceiling"):
+                ss = [s for s in seeds if (o, s) in area]
+                if not ss:
+                    continue
+                xb = np.array([area[(bba, s)] for s in ss])
+                xo = np.array([area[(o, s)] for s in ss])
+                r, lo, hi = _ratio_ci(xb, xo)
+                row = dict(fam=fam, arena=an, metric=metric, best_baseline_area=bba, vs=o, area_ratio=r, lo=lo, hi=hi,
+                           n=len(ss))
+                for e in EPS_SET:
+                    tb = [x for x in ttr if x["fam"] == fam and x["arena"] == an and x["metric"] == metric
+                          and x["eps"] == e]
+                    tbase = min((x for x in tb if x["arm"] in base), key=lambda x: (x["T_rmean900"]))
+                    to = next(x for x in tb if x["arm"] == o)
+                    row[f"ttr_ratio_rmean_{e}"] = tbase["T_rmean900"] / max(to["T_rmean900"], 1e-9)
+                    row[f"best_baseline_ttr_{e}"] = tbase["arm"]
+                head.append(row)
     A.write_csv(os.path.join(exp, "summary.csv"), summ)
     A.write_csv(os.path.join(exp, "paired.csv"), paired)
     A.write_csv(os.path.join(exp, "ttr.csv"), ttr)
-    print("summary rows", len(summ), "paired", len(paired), "ttr", len(ttr))
+    A.write_csv(os.path.join(exp, "readiness_curves.csv"), curves)
+    A.write_csv(os.path.join(exp, "headroom.csv"), head)
+    print("summary", len(summ), "paired", len(paired), "ttr", len(ttr), "curves", len(curves), "headroom", len(head))
 
 
 def main():
@@ -202,7 +259,7 @@ def main():
     elif a.mode == "cells-report":
         print(cells_report(a.exp, a.out))
     elif a.mode == "report":
-        report(a.campaign, a.exp)
+        report(a.campaign, a.exp)    # comma-separated campaigns
     else:
         analyze(a.exp)
 

@@ -271,9 +271,32 @@ def cell_p23(vn, tier, sd, truth_factory=None):
         rows.append(r)
     # parametric coverage of phi (well-specified tier only: truth phi known in the class)
     zf = (fits["mask"]["phi"] - phi_true) / np.sqrt(np.maximum(np.diag(fits["mask"]["cov"]), 1e-300))
+    rows.append(dict(vehicle=vn, tier=tier, seed=seed, kind="phi_est", truth=TF.get("label", ""),
+                     names=json.dumps(fits["mask"]["names"]), phi=json.dumps(fits["mask"]["phi"].tolist()),
+                     sd=json.dumps(np.sqrt(np.maximum(np.diag(fits["mask"]["cov"]), 0)).tolist())))
     rows.append(dict(vehicle=vn, tier=tier, seed=seed, kind="phi_z", cov95_phi=float(np.mean(np.abs(zf) < 1.96)),
                      z_absmed=float(np.median(np.abs(zf))), n_coord=len(zf)))
     return rows, adq
+
+
+def cell_pseudo_true(vn, tier, truth_factory=None, T=2400.0):
+    """Large-sample pseudo-true of the identifier class under the OE criterion for the item-2 design: the same
+    profile (manual, med, intermediate), coloured disturbance and sensors, one long log (T s), OE mask fit on all of
+    it (its own FIM sd is reported so the residual sampling error of the reference is visible)."""
+    seed = 29000 + 100 * VEH.index(vn)
+    TF = _factory(truth_factory)(vn, tier, seed)
+    v = TF["vehicle"]
+    spec = MN.make_spec(v, db=LS.DEADBAND.get(vn, 0.07))
+    tmap = LS.QuadMap(LS.DEADBAND.get(vn, 0.07))
+    log, tr = TF["simulate"]("manual", "med", seed, T, "intermediate", False, 0.03)
+    t = np.arange(log.t_span[0] + 2, log.t_span[1] - 2, 0.02)
+    lnd, rep, fn = ee_pos_fit(log, spec, tmap, t, seed, 25)
+    fp = MN.fit_rows(spec, fn, rep.sample_weights(t) * fn["ok"])
+    d = OE.oe_data_logsim(lnd, spec, rep, fn["lag"])
+    res = OE.fit_oe(d, OE.from_mine_spec(spec), fp["phi"], noise=OE.Noise(sw=np.maximum(np.array(fp["sigma"]) * 0.5, 1e-3)))
+    return [dict(vehicle=vn, tier=tier, seed=seed, kind="pseudo_true", T=T, truth=TF.get("label", ""),
+                 names=json.dumps(res["names"]), phi=json.dumps(res["phi"].tolist()),
+                 sd=json.dumps(np.sqrt(np.maximum(np.diag(res["cov"]), 0)).tolist()), wall_s=res["wall_s"])]
 
 
 def write_csv(path, rows):
@@ -296,6 +319,8 @@ def run_cell(cell):
         return out
     if cell["part"] == "p1":
         return {"rows": cell_p1(cell["vehicle"], cell["profile"], cell["skill"], int(cell["sd"]))}
+    if cell["part"] == "pt":
+        return {"rows": cell_pseudo_true(cell["vehicle"], cell["tier"], cell.get("truth_factory"))}
     rows, adq = cell_p23(cell["vehicle"], cell["tier"], int(cell["sd"]), cell.get("truth_factory"))
     return {"rows": rows, "adq": adq}
 

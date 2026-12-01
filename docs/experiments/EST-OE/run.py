@@ -330,7 +330,7 @@ def part5(dataset="d2"):
         logB = data[te_k][0]
         gv = logB["gt_vel"]
         vel = np.column_stack([np.interp(dT.t, gv.t, gv["lin_body"][:, 0]), np.interp(dT.t, gv.t, gv["lin_body"][:, 1]),
-                               np.interp(dT.t, gv.t, gv["ang_body"][:, 2])])
+                               Q._yaw_rate_gt(logB, dT.t)])                # evaluation target only (mocap)
         X0T = np.column_stack([np.nan_to_num(dT.pos[stT]), np.nan_to_num(dT.psi[stT]), vel[stT]])
         YT = np.stack([vel[s:s + L + 1] for s in stT])
         scale = YT.reshape(-1, 3).std(0) + 1e-9
@@ -413,7 +413,7 @@ def gather(kind, campaigns):
     for c in campaigns:
         for f in sorted((CLUSTER / c / "results").glob(f"*/artifacts/{kind[0]}_*_{kind[1]}.csv")):
             rows += read_csv(f)
-    loc = {"p1rows": "p1_*.csv", "p23rows": "p23_*_*.csv", "p23adq": "p23adq_*.csv"}[kind[0] + kind[1]]
+    loc = {"p1rows": "p1_*.csv", "p23rows": "p23_*_*.csv", "p23adq": "p23adq_*.csv", "ptrows": "pt_*.csv"}[kind[0] + kind[1]]
     for f in sorted(PARTS.glob(loc)):
         if kind == ("p23", "rows") and f.name.startswith("p23adq"):
             continue
@@ -459,13 +459,15 @@ def merge(camp_p1, camp_p23):
     for vn in VEH:
         for grp, sel in (("manual", lambda r: r.get("profile") == "manual"), ("transit", lambda r: r.get("profile") == "transit"),
                          ("all", lambda r: True)):
-            for m in ("ee_gtvel", "ee_pos_tuned", "oe", "oe_fixed_input"):
+            for m in ("ee_pos_tuned", "oe", "oe_fixed_input", "ee_gtvel"):
                 rs = [r for r in p1 if r["vehicle"] == vn and r["method"] == m and sel(r) and "error" not in r or
                       (r["vehicle"] == vn and r["method"] == m and sel(r) and not isinstance(r.get("error"), str))]
                 rs = [r for r in rs if isinstance(r.get("phi_med"), float) and np.isfinite(r["phi_med"])]
                 if not rs:
                     continue
-                summ.append(dict(vehicle=vn, profiles=grp, method=m, n_logs=len(rs), phi_med=med([r["phi_med"] for r in rs]),
+                summ.append(dict(vehicle=vn, profiles=grp, method=m, role={"ee_pos_tuned": "same-sensor baseline (pose+IMU)",
+                                 "oe": "proposed (pose+IMU)", "oe_fixed_input": "ablation (pose+IMU)",
+                                 "ee_gtvel": "oracle reference: DVL-like ground-truth velocity"}[m], n_logs=len(rs), phi_med=med([r["phi_med"] for r in rs]),
                                  os_mean=med([r["os_mean"] for r in rs]), ms_mean=med([r["ms_mean"] for r in rs]),
                                  ms_u=med([r["ms_u"] for r in rs]), ms_v=med([r["ms_v"] for r in rs]), ms_r=med([r["ms_r"] for r in rs]),
                                  wall_s=med([r.get("wall_s", np.nan) for r in rs]),
@@ -478,13 +480,13 @@ def merge(camp_p1, camp_p23):
     for vn in VEH:
         key = lambda r: (r["profile"], r["skill"], r["seed"])
         a = {key(r): r for r in p1 if r["vehicle"] == vn and r["method"] == "oe" and np.isfinite(r.get("phi_med", np.nan))}
-        b = {key(r): r for r in p1 if r["vehicle"] == vn and r["method"] == "ee_gtvel"}
+        b = {key(r): r for r in p1 if r["vehicle"] == vn and r["method"] == "ee_pos_tuned"}
         ks = [k for k in a if k in b]
         wins[vn] = dict(n=len(ks), phi=mean([a[k]["phi_med"] < b[k]["phi_med"] for k in ks]),
                         ms=mean([a[k]["ms_mean"] < b[k]["ms_mean"] for k in ks]),
                         os=mean([a[k]["os_mean"] < b[k]["os_mean"] for k in ks]))
     write_csv(HERE / "oe_vs_ee_summary.csv", summ)
-    diag["item1"] = dict(ee_pos_window=tuned, oe_win_rate_vs_ee_gtvel=wins,
+    diag["item1"] = dict(ee_pos_window=tuned, oe_win_rate_vs_ee_pos_same_sensors=wins,
                          delay_err_med=med([abs(r["delay"] - r["true_delay"]) for r in p1 if r["method"] == "oe"
                                             and isinstance(r.get("delay"), float)]))
     # ---- items 2 + 3
@@ -512,6 +514,26 @@ def merge(camp_p1, camp_p23):
             if rz:
                 cov.append(dict(vehicle=vn, tier=tier, method="phi_FIM_coverage_vs_truth", n_runs=len(rz),
                                 cov_mean=mean([r["cov95_phi"] for r in rz])))
+    # K9 as defined (DIAG-0): FIM Wald-interval coverage of the pseudo-true phi (long-log OE fit, same design)
+    pts = {(r["vehicle"], r["tier"]): r for r in gather(("pt", "rows"), camp_p23) if r.get("kind") == "pseudo_true"}
+    k9rows = []
+    for r in p23:
+        if r.get("kind") != "phi_est" or (r["vehicle"], r["tier"]) not in pts:
+            continue
+        pt = pts[(r["vehicle"], r["tier"])]
+        ph, sd = np.array(json.loads(r["phi"])), np.array(json.loads(r["sd"]))
+        pp, psd = np.array(json.loads(pt["phi"])), np.array(json.loads(pt["sd"]))
+        z = (ph - pp) / np.maximum(sd, 1e-300)
+        k9rows.append(dict(vehicle=r["vehicle"], tier=r["tier"], seed=r["seed"], cov95=float(np.mean(np.abs(z) < 1.96)),
+                           z_absmed=float(np.median(np.abs(z))), ref_sd_ratio_med=float(np.median(psd / np.maximum(sd, 1e-300)))))
+    write_csv(HERE / "k9_param_coverage_runs.csv", k9rows)
+    for vn in VEH + ["all"]:
+        for tier in ("in", "mis", "out"):
+            rs = [r for r in k9rows if r["tier"] == tier and (vn == "all" or r["vehicle"] == vn)]
+            if rs:
+                cov.append(dict(vehicle=vn, tier=tier, method="K9_FIM_CI_coverage_vs_pseudo_true", n_runs=len(rs),
+                                cov_mean=mean([r["cov95"] for r in rs]), z_absmed=med([r["z_absmed"] for r in rs]),
+                                ref_sd_ratio=med([r["ref_sd_ratio_med"] for r in rs])))
     write_csv(HERE / "uq_coverage.csv", cov)
     g = {(r["vehicle"], r["tier"], r["method"]): r for r in cov}
     diag["item2"] = {t: {m: g.get(("all", t, m), {}).get("cov_mean") for m in meths} for t in ("in", "mis", "out")}
@@ -523,6 +545,17 @@ def merge(camp_p1, camp_p23):
         param_only_mis=g.get(("all", "mis", "param_only"), {}).get("cov_mean"),
         combined_mis=g.get(("all", "mis", "ensemble+conformal"), {}).get("cov_mean"),
         combined_out=g.get(("all", "out", "ensemble+conformal"), {}).get("cov_mean"))
+    for t in ("in", "mis", "out"):
+        diag["item2"]["K9_style"][f"K9_param_CI_cov_{t}"] = g.get(("all", t, "K9_FIM_CI_coverage_vs_pseudo_true"), {}).get("cov_mean")
+    diag["item2"]["band_definitions"] = dict(
+        param_only="parameter uncertainty only (FIM draws of phi), deterministic simulation: no process disturbance, "
+                   "no sensor noise; compared with the true velocity, which contains the coloured disturbance -> it "
+                   "cannot cover by construction (reported as a definition check, not a finding)",
+        param_process="the model's own predictive: FIM parameter draws + the fitted AR(1) disturbance knots + continuity "
+                      "jitter (no sensor noise; the target is the true velocity)",
+        ensemble="pseudo-BMA mixture over structure classes of param_process draws",
+        conformal="+ split-conformal (scale-normalised CQR) correction per horizon and DOF from calibration windows "
+                  "(frozen-parameter smoother states on the last 30 % of the training log)")
     ad = []
     for vn in VEH + ["all"]:
         for tier in ("in", "mis", "out"):
@@ -539,7 +572,7 @@ def merge(camp_p1, camp_p23):
                                                                          "any_flag_rate")} for r in ad if r["vehicle"] == "all"}
     # ---- items 4 + 5 (local parts)
     for src, dst in (("p4.csv", "cl_detect.csv"), ("p4_segments.csv", "cl_detect_segments.csv"), ("p5.csv", "d2_crossbag_oe.csv"),
-                     ("p5_uq.csv", "d2_uq.csv")):
+                     ("p5_uq.csv", "d2_uq.csv"), ("p5d1.csv", "d1_crossrun_oe.csv"), ("p5d1_uq.csv", "d1_uq.csv")):
         if (PARTS / src).exists():
             (HERE / dst).write_text((PARTS / src).read_text())
             diag[dst] = read_csv(PARTS / src) if dst != "cl_detect_segments.csv" else len(read_csv(PARTS / src))

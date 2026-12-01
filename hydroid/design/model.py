@@ -414,6 +414,15 @@ def task_projection(card, recipe="lqr"):
     return card.P_task
 
 
+class PlainLSPosterior(Posterior):
+    """Plain least squares (practitioner arm): no prior (a 1e-6 ridge in prior-sd units only fixes directions the data
+    never excite at the prior value), per-axis constant weights, no EIV correction, nominal lag."""
+
+    def precision(self, prior=True, F_extra=None, ridge=1e-6):
+        L = self.F + 1e-6 * np.eye(self.card.p)
+        return L if F_extra is None else L + F_extra
+
+
 LAG_SCALES = (0.6, 0.8, 1.0, 1.25, 1.55, 1.9)
 
 
