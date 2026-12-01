@@ -1,12 +1,12 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-01, by the planning session ("characterization").
-**Phase:** planning complete (G0 ready-with-fixes, D0008; MVE/fidelity/diagnostics design D0014). Waiting for the owner's loop prompt. All tracks build in parallel (D0015); local runs: INFRA-F1-3DOF → DIAG-0 → Q0 → {Q1,Q3,Q5} → Q2.
+**Last updated:** 2026-12-01 14:27 CST, loop iteration 1b (orchestrator; workers resumed after session restart).
+**Phase:** loop started (D0016). G0 passed with fixes; G1 foundations + MVE in progress. All tracks build in parallel (D0015); local runs: INFRA-F1-3DOF → DIAG-0 → Q0 → {Q1,Q3,Q5} → Q2.
 **Budget:** $30 additional rented compute; free workers first. Compute never limits scope (D0002). Envelope not set
 yet; set it with `research study set -p hydroid` at the first rented campaign (CFD pilot).
 
 ## Environment
-- Repo: `~/hydroid`; package `hydroid/` has a drafted, untested 3-DOF harness (planar, fit, tasks, control). Nothing committed.
+- Repo: `~/hydroid` (local git, never pushed); harness under test by worker "harness".
 - Env: `~/.cache/hydroid-venv` (py3.12, jax 0.12.1 CUDA, numba, scipy, cvxpy+clarabel). Run with `PYTHONPATH=~/hydroid`, `JAX_PLATFORMS=cpu` for small jobs, `nice -n 15`.
 - Reuse (read-only):
   - `~/crane_ml/engine/kernels/marine6*.py` (batched 6-DOF Fossen, numba/JAX);
@@ -45,7 +45,12 @@ yet; set it with `research study set -p hydroid` at the first rented campaign (C
 | H16 | draft: scalability |
 
 ## Active work
-- None running. Execution starts with the owner's loop prompt (BUILD-PARALLEL across all tracks; MVE gates only large campaigns).
+Workers (roster docs/agents.md; reports at experiments/<ID>/REPORT.md):
+- harness: INFRA-F1-3DOF → MVE-Q0 (benchmark gate) → DIAG-0. Blocks Q1/Q2/Q5.
+- theory-c1: MVE-Q3 (moment-SDP bound, dominance test, Π-rule comparison).
+- lit-close: LIT-CLOSE → knowledge/lit/LIT_E_close.md (R7 novelty, threats, T4 datasets).
+- hydrogen: GEN-V0 (HydroGen v0, two independent chains, P2 first pass).
+Next once harness reports: MVE-Q1 (fix tasks/ε → frozen_tasks.json), est-core (C3) worker, C2 prototype, log-pathway worker.
 
 ## Blockers / owner decisions pending
 - Decided (D0011–D0013): sim + published data only (no own corpus); no LLM component; proceed to MVEs.
@@ -53,12 +58,10 @@ yet; set it with `research study set -p hydroid` at the first rented campaign (C
 - Expect a costed budget raise (~$100–150 total) after the CFD pilot and MVE-1r measure costs.
 
 ## Last 3 iterations
-1. 2026-12-01: planning. Four literature strands (lit/LIT_A–D) and an infrastructure survey were run. goal, theory,
-   hypotheses, design, plan and the tracking files were written. Main threats: Panetsos 2026, Morgan 2026, FM-UKF
-   2025, COPEx/IMBUE.
-2. 2026-12-01: G0 red-team review (not-ready, 4 blockers: invalid bound, bias ignored, circular prior/truth, gameable
+1. 2026-12-01: G0 red-team review (not-ready, 4 blockers: invalid bound, bias ignored, circular prior/truth, gameable
    readiness). Everything was fixed in the docs (reviews/G0_replies.md). Work reordered to kill tests first. First
    paper targets C1+C2+C4.
-3. 2026-12-01: owner: sim + published data only, LLM work separate, plan MVE/exploration/formal design, reusable
+2. 2026-12-01: owner: sim + published data only, LLM work separate, plan MVE/exploration/formal design, reusable
    multi-fidelity backends (F0–F3) with benchmark gates, diagnostics and positive controls as sim checks,
    hypothesis-driven scheduling, Vast waves after pilots. design/mve.md written; sim_architecture §3b/3c/6/7 added.
+3. 2026-12-01 13:45 loop iter 1: git init (baseline ab6fe68); orchestration protocol in README; 4 workers launched (D0016). 14:27: session restart killed workers before any output; all 4 resumed from transcripts.

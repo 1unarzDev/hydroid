@@ -11,7 +11,7 @@ experiments:
     p_changes_plan: 0.2
     importance: 5
     depends_on: []
-    status: ready
+    status: running
   - id: DIAG-0
     hypotheses: [K1, K2, K3, K4, K6, K8, K9]
     decision_it_changes: validates the backend and pipeline (positive/negative controls as automated checks, not studies)
@@ -20,7 +20,7 @@ experiments:
     p_changes_plan: 0.2
     importance: 4
     depends_on: [INFRA-F1-3DOF]
-    status: proposed
+    status: running
   - id: MVE-Q0
     hypotheses: []
     decision_it_changes: benchmark gate for F0/F1 (marine6_ref, PythonVehicleSimulator REMUS/Otter, analytic); blocks everything if failed
@@ -29,7 +29,7 @@ experiments:
     p_changes_plan: 0.3
     importance: 5
     depends_on: [INFRA-F1-3DOF]
-    status: proposed
+    status: running
   - id: MVE-Q1
     hypotheses: [P4]
     decision_it_changes: which tasks/families have readiness dynamic range; fixes task suite, weights and epsilon before any comparison
@@ -59,7 +59,7 @@ experiments:
     p_changes_plan: 0.4
     importance: 5
     depends_on: [MVE-Q0]
-    status: proposed
+    status: running
   - id: LIT-CLOSE
     hypotheses: []
     decision_it_changes: R7 prior art (occupation-measure / moment OED) and open searches; may move C1 novelty framing
@@ -68,7 +68,7 @@ experiments:
     p_changes_plan: 0.3
     importance: 4
     depends_on: []
-    status: proposed
+    status: running
   - id: MVE-3-LOGS
     hypotheses: [H4, H5]
     decision_it_changes: log pathway on published BlueROV2 data (T4-data); qualification design
@@ -123,3 +123,12 @@ experiments:
     importance: 5
     depends_on: []
     status: ready
+  - id: GEN-V0
+    hypotheses: [P2]
+    decision_it_changes: which vehicles claims cover; first P2 pass (named vehicles inside generated distribution, both chains)
+    level: L0
+    est_cost: {usd: 0, local_cpu_hours: 1}
+    p_changes_plan: 0.3
+    importance: 4
+    depends_on: []
+    status: running

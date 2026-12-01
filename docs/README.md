@@ -38,3 +38,13 @@ Start every session and every loop iteration here: read `goal.md` (GOAL ANCHOR),
 - Supported claims cite at least one verdict with `valid: true`.
 - state.md is ≤ 120 lines and has a "Last updated" line.
 - goal.md contains the GOAL ANCHOR.
+
+## Orchestration (loop phase, from 2026-12-01)
+- One orchestrator (the /loop session) owns `state.md`, `plan.md`, `decisions.jsonl`, `claims.yaml`, `registry.yaml`,
+  `findings.md` and git commits. Workers never commit and never edit those files; they report in
+  `experiments/<ID>/REPORT.md` (≤ 60 lines: what was done, numbers, failures, proposed verdict, proposed decisions).
+- Workers get: the GOAL ANCHOR (goal.md lines 19–48), a file-ownership list, a deliverable, and a stop condition.
+  One owner per module; everything else read-only. Shared-interface changes go through the orchestrator.
+- Local machine is shared with other studies: `nice -n 15`, `OMP_NUM_THREADS=4`, `JAX_PLATFORMS=cpu`,
+  `XLA_PYTHON_CLIENT_PREALLOCATE=false`, ≤ 1.5 GB RAM per worker; check `free -g` before heavy runs.
+- Agent log: `docs/agents.md` (who ran what, when, outcome).
