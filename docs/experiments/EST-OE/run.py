@@ -340,23 +340,24 @@ def part5():
         stC, X0C, YC = UQ.smoother_windows(sms["mask"], d, L, int(round(2.5 / d.dt)))
         hidx = [int(round(h / d.dt)) for h in H.values()]
         rng = np.random.default_rng(5)
-        dT_ = {c: UQ.predictive_draws(fits[c], dT, stT, L, X0T, 200, rng, True, True) for c in classes}
-        dC_ = {c: UQ.predictive_draws(fits[c], d, stC, L, X0C, 200, rng, True, True) for c in classes}
-        d0 = UQ.predictive_draws(fits["mask"], dT, stT, L, X0T, 200, rng, True, False)
+        dT_ = {c: UQ.predictive_draws(fits[c], dT, stT, L, X0T, 200, rng, True, True, keep=hidx) for c in classes}
+        dC_ = {c: UQ.predictive_draws(fits[c], d, stC, L, X0C, 200, rng, True, True, keep=hidx) for c in classes}
+        d0 = UQ.predictive_draws(fits["mask"], dT, stT, L, X0T, 200, rng, True, False, keep=hidx)
+        YTk, YCk, hk = YT[:, hidx], YC[:, hidx], list(range(len(hidx)))
         mixT = UQ.mixture([dT_[c] for c in classes], wts, 300, rng)
         mixC = UQ.mixture([dC_[c] for c in classes], wts, 300, rng)
         meth = {"param_only": UQ.band(d0), "param_process": UQ.band(dT_["mask"]), "ensemble": UQ.band(mixT)}
         meth["param_process+conformal"] = UQ.apply_conformal(*meth["param_process"],
-                                                             UQ.conformal_q(*UQ.band(dC_["mask"]), YC, hidx))
-        meth["ensemble+conformal"] = UQ.apply_conformal(*meth["ensemble"], UQ.conformal_q(*UQ.band(mixC), YC, hidx))
-        okT = np.isfinite(YT).all(axis=(1, 2))
+                                                             UQ.conformal_q(*UQ.band(dC_["mask"]), YCk, hk))
+        meth["ensemble+conformal"] = UQ.apply_conformal(*meth["ensemble"], UQ.conformal_q(*UQ.band(mixC), YCk, hk))
+        okT = np.isfinite(YTk).all(axis=(1, 2))
         for mname, (lo, hi) in meth.items():
-            cv = UQ.coverage(lo[okT], hi[okT], YT[okT], hidx)
-            wd = UQ.width(lo[okT], hi[okT], hidx, scale)
+            cv = UQ.coverage(lo[okT], hi[okT], YTk[okT], hk)
+            wd = UQ.width(lo[okT], hi[okT], hk, scale)
             r = dict(train=tr_k, test=te_k, method=mname, n_test=int(okT.sum()), n_cal=len(stC),
                      w_mask=wts[0], w_lin=wts[1], w_linquad=wts[2], adequacy_dist_p=ds["p"],
                      adequacy_pred_p=ptl["p"], adequacy_pred_relgain=ptl.get("rel_gain"))
-            for (hn, _), h in zip(H.items(), hidx):
+            for (hn, _), h in zip(H.items(), hk):
                 r[f"cov_{hn}"] = cv[h]
                 r[f"width_{hn}"] = wd[h]
             r["cov_mean"] = float(np.mean(list(cv.values())))

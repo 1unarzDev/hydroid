@@ -20,11 +20,11 @@ from . import oe as OE
 
 
 # ----------------------------------------------------------------------------- predictive draws
-def predictive_draws(res, data, starts, L, X0, n_draw=200, rng=None, param=True, process=True, chunk=None):
+def predictive_draws(res, data, starts, L, X0, n_draw=200, rng=None, param=True, process=True, chunk=None, keep=None):
     """Velocity draws (B, S, L + 1, 3) for windows starting at grid indices ``starts`` with initial states X0 (S, 6)
     under the fitted model ``res`` (oe.fit_oe output). Inputs come from the fit's input model (estimated delay/lag).
     param: sample theta from the FIM covariance; process: add the fitted AR(1) disturbance knots and continuity
-    jitter (velocity) at the fit's segment boundaries."""
+    jitter (velocity) at the fit's segment boundaries. keep: step indices to return (memory), default all."""
     rng = np.random.default_rng(0) if rng is None else rng
     prob = res["prob"]
     pm, nz = prob.pm, prob.nz
@@ -58,8 +58,9 @@ def predictive_draws(res, data, starts, L, X0, n_draw=200, rng=None, param=True,
     Lc = prob.L if chunk is None else chunk                      # fit's segment length
     nk = prob.nk
     x = np.repeat(np.asarray(X0, float)[None], B, 0)
-    out = np.empty((B, S, L + 1, 3))
-    out[:, :, 0] = x[..., 3:6]
+    kp = np.arange(L + 1) if keep is None else np.asarray(keep, int)
+    out = np.empty((B, S, len(kp), 3))
+    out[:, :, kp == 0] = x[..., None, 3:6]
     sstat = nz.sstat
     d = rng.standard_normal((B, S, 3)) * sstat if process else np.zeros((B, S, 3))
     j = 0
@@ -74,7 +75,8 @@ def predictive_draws(res, data, starts, L, X0, n_draw=200, rng=None, param=True,
                 D[:, :, m] = d
         tr = OE.simulate(Cb, x, D, exo[:, j:j + n], exu[:, j:j + n], data.dt,
                          None if kin is None else kin[:, j:j + n])
-        out[:, :, j + 1:j + n + 1] = tr[:, :, 1:, 3:6]
+        sel = (kp > j) & (kp <= j + n)
+        out[:, :, sel] = tr[:, :, kp[sel] - j, 3:6]
         x = tr[:, :, -1].copy()
         if process:
             x[..., 3:6] += rng.standard_normal((B, S, 3)) * nz.cont[3:6]

@@ -1,0 +1,330 @@
+{
+ "item1": {
+  "ee_pos_window": {
+   "rov": 11,
+   "cat": 11,
+   "torpedo": 51
+  },
+  "oe_win_rate_vs_ee_gtvel": {
+   "rov": {
+    "n": 15,
+    "phi": 0.8666666666666667,
+    "ms": 1.0,
+    "os": 0.9333333333333333
+   },
+   "cat": {
+    "n": 20,
+    "phi": 0.85,
+    "ms": 0.95,
+    "os": 0.9
+   },
+   "torpedo": {
+    "n": 20,
+    "phi": 0.8,
+    "ms": 0.9,
+    "os": 0.8
+   }
+  },
+  "delay_err_med": 0.007628599999999999
+ },
+ "item2": {
+  "in": {
+   "param_only": null,
+   "param_process": null,
+   "param_process+conformal": null,
+   "ensemble": null,
+   "ensemble+conformal": null
+  },
+  "mis": {
+   "param_only": null,
+   "param_process": null,
+   "param_process+conformal": null,
+   "ensemble": null,
+   "ensemble+conformal": null
+  },
+  "out": {
+   "param_only": null,
+   "param_process": null,
+   "param_process+conformal": null,
+   "ensemble": null,
+   "ensemble+conformal": null
+  },
+  "K9_style": {
+   "threshold": "parametric coverage < 0.85 under misspecification (K9, unchanged); nominal 0.95",
+   "param_process_in": null,
+   "param_process_mis": null,
+   "param_process_out": null,
+   "param_only_mis": null,
+   "combined_mis": null,
+   "combined_out": null
+  }
+ },
+ "item3": {},
+ "cl_detect.csv": [
+  {
+   "vehicle": "rov",
+   "kind": "detection",
+   "assisted_n": 110.0,
+   "pid_detect": 0.88182,
+   "qualify_detect": 0.0,
+   "open_n": 90.0,
+   "pid_false_alarm": 0.0,
+   "qualify_false_alarm": 0.0,
+   "assisted_too_saturated": 0.0,
+   "bias_open": 0.0,
+   "phi_med_open": 0.19379,
+   "bias_open+missed_qualify": 0.25382,
+   "phi_med_open+missed_qualify": 0.18563,
+   "bias_open+missed_pid": 0.04466,
+   "phi_med_open+missed_pid": 0.20649,
+   "bias_open+allclosed": 0.25382,
+   "phi_med_open+allclosed": 0.18563,
+   "bag": NaN,
+   "n_segments": NaN,
+   "pid_flag_rate": NaN,
+   "qualify_flag_rate": NaN
+  },
+  {
+   "vehicle": "cat",
+   "kind": "detection",
+   "assisted_n": 110.0,
+   "pid_detect": 0.94545,
+   "qualify_detect": 0.0,
+   "open_n": 90.0,
+   "pid_false_alarm": 0.0,
+   "qualify_false_alarm": 0.0,
+   "assisted_too_saturated": 0.0,
+   "bias_open": 0.0,
+   "phi_med_open": 0.15303,
+   "bias_open+missed_qualify": 0.13258,
+   "phi_med_open+missed_qualify": 0.14918,
+   "bias_open+missed_pid": 0.028793,
+   "phi_med_open+missed_pid": 0.15508,
+   "bias_open+allclosed": 0.13258,
+   "phi_med_open+allclosed": 0.14918,
+   "bag": NaN,
+   "n_segments": NaN,
+   "pid_flag_rate": NaN,
+   "qualify_flag_rate": NaN
+  },
+  {
+   "vehicle": "torpedo",
+   "kind": "detection",
+   "assisted_n": 105.0,
+   "pid_detect": 0.86667,
+   "qualify_detect": 0.95238,
+   "open_n": 90.0,
+   "pid_false_alarm": 0.011111,
+   "qualify_false_alarm": 0.27778,
+   "assisted_too_saturated": 0.12381,
+   "bias_open": 0.0,
+   "phi_med_open": 0.33668,
+   "bias_open+missed_qualify": 0.020718,
+   "phi_med_open+missed_qualify": 0.33773,
+   "bias_open+missed_pid": 0.020718,
+   "phi_med_open+missed_pid": 0.33773,
+   "bias_open+allclosed": 0.35153,
+   "phi_med_open+allclosed": 0.39453,
+   "bag": NaN,
+   "n_segments": NaN,
+   "pid_flag_rate": NaN,
+   "qualify_flag_rate": NaN
+  },
+  {
+   "vehicle": "D2",
+   "kind": "real",
+   "assisted_n": NaN,
+   "pid_detect": NaN,
+   "qualify_detect": NaN,
+   "open_n": NaN,
+   "pid_false_alarm": NaN,
+   "qualify_false_alarm": NaN,
+   "assisted_too_saturated": NaN,
+   "bias_open": NaN,
+   "phi_med_open": NaN,
+   "bias_open+missed_qualify": NaN,
+   "phi_med_open+missed_qualify": NaN,
+   "bias_open+missed_pid": NaN,
+   "phi_med_open+missed_pid": NaN,
+   "bias_open+allclosed": NaN,
+   "phi_med_open+allclosed": NaN,
+   "bag": "B_1106m",
+   "n_segments": 91.0,
+   "pid_flag_rate": 0.054945,
+   "qualify_flag_rate": 0.0
+  },
+  {
+   "vehicle": "D2",
+   "kind": "real",
+   "assisted_n": NaN,
+   "pid_detect": NaN,
+   "qualify_detect": NaN,
+   "open_n": NaN,
+   "pid_false_alarm": NaN,
+   "qualify_false_alarm": NaN,
+   "assisted_too_saturated": NaN,
+   "bias_open": NaN,
+   "phi_med_open": NaN,
+   "bias_open+missed_qualify": NaN,
+   "phi_med_open+missed_qualify": NaN,
+   "bias_open+missed_pid": NaN,
+   "phi_med_open+missed_pid": NaN,
+   "bias_open+allclosed": NaN,
+   "phi_med_open+allclosed": NaN,
+   "bag": "B_1106s",
+   "n_segments": 91.0,
+   "pid_flag_rate": 0.95604,
+   "qualify_flag_rate": 1.0
+  },
+  {
+   "vehicle": "D2",
+   "kind": "real",
+   "assisted_n": NaN,
+   "pid_detect": NaN,
+   "qualify_detect": NaN,
+   "open_n": NaN,
+   "pid_false_alarm": NaN,
+   "qualify_false_alarm": NaN,
+   "assisted_too_saturated": NaN,
+   "bias_open": NaN,
+   "phi_med_open": NaN,
+   "bias_open+missed_qualify": NaN,
+   "phi_med_open+missed_qualify": NaN,
+   "bias_open+missed_pid": NaN,
+   "phi_med_open+missed_pid": NaN,
+   "bias_open+allclosed": NaN,
+   "phi_med_open+allclosed": NaN,
+   "bag": "A_1030",
+   "n_segments": 121.0,
+   "pid_flag_rate": 0.033058,
+   "qualify_flag_rate": 0.0
+  }
+ ],
+ "cl_detect_segments.csv": 898,
+ "memlog": {
+  "memlog_p4": {
+   "memlog": [
+    {
+     "tag": "start",
+     "kB": 2987096,
+     "waited_s": 0
+    },
+    {
+     "tag": "p4 rov 0",
+     "kB": 3183788,
+     "waited_s": 0
+    },
+    {
+     "tag": "p4 rov 1",
+     "kB": 3067384,
+     "waited_s": 0
+    },
+    {
+     "tag": "p4 rov 2",
+     "kB": 3083764,
+     "waited_s": 0
+    },
+    {
+     "tag": "p4 rov 3",
+     "kB": 3059580,
+     "waited_s": 0
+    },
+    {
+     "tag": "p4 rov 4",
+     "kB": 3054284,
+     "waited_s": 0
+    },
+    {
+     "tag": "p4 cat 0",
+     "kB": 2703516,
+     "waited_s": 0
+    },
+    {
+     "tag": "p4 cat 1",
+     "kB": 2174136,
+     "waited_s": 0
+    },
+    {
+     "tag": "p4 cat 2",
+     "kB": 2425652,
+     "waited_s": 30
+    },
+    {
+     "tag": "p4 cat 3",
+     "kB": 2458184,
+     "waited_s": 0
+    },
+    {
+     "tag": "p4 cat 4",
+     "kB": 2461220,
+     "waited_s": 0
+    },
+    {
+     "tag": "p4 torpedo 0",
+     "kB": 2683264,
+     "waited_s": 0
+    },
+    {
+     "tag": "p4 torpedo 1",
+     "kB": 2528064,
+     "waited_s": 0
+    },
+    {
+     "tag": "p4 torpedo 2",
+     "kB": 2435476,
+     "waited_s": 0
+    },
+    {
+     "tag": "p4 torpedo 3",
+     "kB": 2485856,
+     "waited_s": 0
+    },
+    {
+     "tag": "p4 torpedo 4",
+     "kB": 2400688,
+     "waited_s": 0
+    },
+    {
+     "tag": "p4 d2 B_1106m",
+     "kB": 2360256,
+     "waited_s": 0
+    },
+    {
+     "tag": "p4 d2 B_1106s",
+     "kB": 2560312,
+     "waited_s": 0
+    },
+    {
+     "tag": "p4 d2 A_1030",
+     "kB": 2533580,
+     "waited_s": 0
+    }
+   ],
+   "seconds": 80.07393074035645
+  },
+  "memlog_oracle": {
+   "memlog": [
+    {
+     "tag": "start",
+     "kB": 2539276,
+     "waited_s": 0
+    }
+   ],
+   "seconds": 7.9286510944366455
+  },
+  "memlog_cells": {
+   "memlog": [
+    {
+     "tag": "start",
+     "kB": 3057784,
+     "waited_s": 0
+    }
+   ],
+   "seconds": 0.0006759166717529297
+  }
+ },
+ "campaigns": [
+  "hydroid-estoe-grid-1",
+  "hydroid-estoe-uq-2"
+ ]
+}

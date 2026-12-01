@@ -1,0 +1,7 @@
+vehicle,kind,assisted_n,pid_detect,qualify_detect,open_n,pid_false_alarm,qualify_false_alarm,assisted_too_saturated,bias_open,phi_med_open,bias_open+missed_qualify,phi_med_open+missed_qualify,bias_open+missed_pid,phi_med_open+missed_pid,bias_open+allclosed,phi_med_open+allclosed,bag,n_segments,pid_flag_rate,qualify_flag_rate
+rov,detection,110,0.88182,0,90,0,0,0,0,0.19379,0.25382,0.18563,0.04466,0.20649,0.25382,0.18563,,,,
+cat,detection,110,0.94545,0,90,0,0,0,0,0.15303,0.13258,0.14918,0.028793,0.15508,0.13258,0.14918,,,,
+torpedo,detection,105,0.86667,0.95238,90,0.011111,0.27778,0.12381,0,0.33668,0.020718,0.33773,0.020718,0.33773,0.35153,0.39453,,,,
+D2,real,,,,,,,,,,,,,,,,B_1106m,91,0.054945,0
+D2,real,,,,,,,,,,,,,,,,B_1106s,91,0.95604,1
+D2,real,,,,,,,,,,,,,,,,A_1030,121,0.033058,0

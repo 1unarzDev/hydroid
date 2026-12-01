@@ -3,7 +3,9 @@
 Two design cards per DEV vehicle differ ONLY in the prior over the identifier-class parameters (physics PRIOR chain
 with its stated sd vs a learned prior over the scale-free targets of hydroid.learn.targets); they share one H_R
 (computed on the physics card) and run the same design arms in the 18 x 12 m pool for a short budget. Metric:
-posterior H_R error 1/2 d^T H_R d, d = posterior mean - pseudo-true phi*, at fixed water times.
+posterior H_R error 1/2 d^T H_R d, d = posterior mean - pseudo-true phi*, at fixed water times (NaN when the
+design module's H_R is non-finite, e.g. sway-underactuated ASVs), and perrP = RMS of d in the physics card's prior-sd
+units (a prior-independent scale, comparable across priors).
 
 Cluster cell runner:  python -m hydroid.learn.downstream --job J --cells cells.json --out DIR
 job cell = {"vehicles": [{family, seed, card, priors: {name: {mu: [T], sd: [T]}}, design_arms: [...], budget}]}
@@ -200,9 +202,14 @@ def run_vehicle(it, priors, design_arms=("protocol", "c2"), budget=BUDGET, log=p
             r = dict(family=it["meta"]["family"], seed=int(it["meta"]["seed"]), prior=pname, design=an, p=card.p,
                      hr_err_prior=m0["hr_err"], perr_prior=m0["perr"], incidents=lg[-1]["incidents"],
                      n_prims=len(lg) - 1)
+            r["hr_finite"] = bool(np.all(np.isfinite(pc.H_R)))
+            phi0 = card.mu0
+            r["perrP_prior"] = float(np.sqrt(np.mean(((phi0 - cell.phi_star) / pc.sd0) ** 2)))
             for tg, k in zip(GRID, ks):
                 r[f"hr_err_{int(tg)}"] = lg[k]["hr_err"]
                 r[f"perr_{int(tg)}"] = lg[k]["perr"]
+                # prior-independent: posterior error in the PHYSICS card's sd units (same scale for every prior)
+                r[f"perrP_{int(tg)}"] = float(np.sqrt(np.mean(((phis[k] - cell.phi_star) / pc.sd0) ** 2)))
             rows.append(r)
             log(pname, an, {g: round(r[f"hr_err_{int(g)}"], 4) for g in GRID}, f"{time.time() - t0:.0f}s")
     return rows
@@ -260,8 +267,8 @@ def main(argv=None):
             ph = [q for q in allrows if q["seed"] == r["seed"] and q["prior"] == "physics" and q["design"] == r["design"]
                   and "error" not in q]
             if ph:
-                met[f"logratio_{r['prior']}_{r['design']}"] = float(np.log(max(r["hr_err_360"], 1e-12) /
-                                                                         max(ph[0]["hr_err_360"], 1e-12)))
+                met[f"logratio_{r['prior']}_{r['design']}_s{r['seed']}"] = float(np.log(max(r["perrP_360"], 1e-12) /
+                                                                                     max(ph[0]["perrP_360"], 1e-12)))
     met["n_rows"] = float(len(allrows))
     met["n_errors"] = float(sum("error" in r for r in allrows))
     met["wall_s"] = time.time() - t0
