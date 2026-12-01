@@ -1,0 +1,100 @@
+{
+ "memlog": [
+  {
+   "tag": "start",
+   "kB": 2987096,
+   "waited_s": 0
+  },
+  {
+   "tag": "p4 rov 0",
+   "kB": 3183788,
+   "waited_s": 0
+  },
+  {
+   "tag": "p4 rov 1",
+   "kB": 3067384,
+   "waited_s": 0
+  },
+  {
+   "tag": "p4 rov 2",
+   "kB": 3083764,
+   "waited_s": 0
+  },
+  {
+   "tag": "p4 rov 3",
+   "kB": 3059580,
+   "waited_s": 0
+  },
+  {
+   "tag": "p4 rov 4",
+   "kB": 3054284,
+   "waited_s": 0
+  },
+  {
+   "tag": "p4 cat 0",
+   "kB": 2703516,
+   "waited_s": 0
+  },
+  {
+   "tag": "p4 cat 1",
+   "kB": 2174136,
+   "waited_s": 0
+  },
+  {
+   "tag": "p4 cat 2",
+   "kB": 2425652,
+   "waited_s": 30
+  },
+  {
+   "tag": "p4 cat 3",
+   "kB": 2458184,
+   "waited_s": 0
+  },
+  {
+   "tag": "p4 cat 4",
+   "kB": 2461220,
+   "waited_s": 0
+  },
+  {
+   "tag": "p4 torpedo 0",
+   "kB": 2683264,
+   "waited_s": 0
+  },
+  {
+   "tag": "p4 torpedo 1",
+   "kB": 2528064,
+   "waited_s": 0
+  },
+  {
+   "tag": "p4 torpedo 2",
+   "kB": 2435476,
+   "waited_s": 0
+  },
+  {
+   "tag": "p4 torpedo 3",
+   "kB": 2485856,
+   "waited_s": 0
+  },
+  {
+   "tag": "p4 torpedo 4",
+   "kB": 2400688,
+   "waited_s": 0
+  },
+  {
+   "tag": "p4 d2 B_1106m",
+   "kB": 2360256,
+   "waited_s": 0
+  },
+  {
+   "tag": "p4 d2 B_1106s",
+   "kB": 2560312,
+   "waited_s": 0
+  },
+  {
+   "tag": "p4 d2 A_1030",
+   "kB": 2533580,
+   "waited_s": 0
+  }
+ ],
+ "seconds": 80.07393074035645
+}

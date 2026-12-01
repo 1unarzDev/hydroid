@@ -1,0 +1,10 @@
+vehicle,tier,seed,kind,cls,nrmse_u,nrmse_v,nrmse_r,phi_err_vs_truth_mask,weight,wall_s,method,n_test,n_cal,cov_1s,width_1s,cov_2.5s,width_2.5s,cov_5s,width_5s,cov_mean,cov95_phi,z_absmed,n_coord
+rov,mis,20000,point,mask,0.20739,0.20795,0.2725,0.041174,2.3753e-195,36.396,,,,,,,,,,,,,
+rov,mis,20000,point,lin,0.20513,0.20628,0.27334,nan,9.6362e-130,9.195,,,,,,,,,,,,,
+rov,mis,20000,point,linquad,0.20586,0.20349,0.26772,nan,1,27.56,,,,,,,,,,,,,
+rov,mis,20000,coverage,,,,,,,,param_only,146,57,0.041096,0.022158,0.050228,0.02212,0.041096,0.022823,0.04414,,,
+rov,mis,20000,coverage,,,,,,,,param_process,146,57,0.94292,0.79064,0.92009,0.79874,0.93836,0.80014,0.93379,,,
+rov,mis,20000,coverage,,,,,,,,param_process+conformal,146,57,0.98174,1.0076,0.9863,1.0704,0.98174,1.0184,0.98326,,,
+rov,mis,20000,coverage,,,,,,,,ensemble,146,57,0.96119,0.8246,0.92466,0.84292,0.94749,0.84768,0.94444,,,
+rov,mis,20000,coverage,,,,,,,,ensemble+conformal,146,57,0.9863,1.0013,0.94064,0.90979,0.98174,1.0008,0.96956,,,
+rov,mis,20000,phi_z,,,,,,,,,,,,,,,,,,0.2,2.9881,15

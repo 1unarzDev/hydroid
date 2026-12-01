@@ -1,0 +1,1112 @@
+[
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "manual",
+    "skill": "novice",
+    "sd": 0
+   },
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "manual",
+    "skill": "novice",
+    "sd": 1
+   },
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "manual",
+    "skill": "novice",
+    "sd": 2
+   },
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "manual",
+    "skill": "novice",
+    "sd": 3
+   },
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "manual",
+    "skill": "novice",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "manual",
+    "skill": "intermediate",
+    "sd": 0
+   },
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "manual",
+    "skill": "intermediate",
+    "sd": 1
+   },
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "manual",
+    "skill": "intermediate",
+    "sd": 2
+   },
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "manual",
+    "skill": "intermediate",
+    "sd": 3
+   },
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "manual",
+    "skill": "intermediate",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "manual",
+    "skill": "expert",
+    "sd": 0
+   },
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "manual",
+    "skill": "expert",
+    "sd": 1
+   },
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "manual",
+    "skill": "expert",
+    "sd": 2
+   },
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "manual",
+    "skill": "expert",
+    "sd": 3
+   },
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "manual",
+    "skill": "expert",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "transit",
+    "skill": "intermediate",
+    "sd": 0
+   },
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "transit",
+    "skill": "intermediate",
+    "sd": 1
+   },
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "transit",
+    "skill": "intermediate",
+    "sd": 2
+   },
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "transit",
+    "skill": "intermediate",
+    "sd": 3
+   },
+   {
+    "part": "p1",
+    "vehicle": "rov",
+    "profile": "transit",
+    "skill": "intermediate",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "manual",
+    "skill": "novice",
+    "sd": 0
+   },
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "manual",
+    "skill": "novice",
+    "sd": 1
+   },
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "manual",
+    "skill": "novice",
+    "sd": 2
+   },
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "manual",
+    "skill": "novice",
+    "sd": 3
+   },
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "manual",
+    "skill": "novice",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "manual",
+    "skill": "intermediate",
+    "sd": 0
+   },
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "manual",
+    "skill": "intermediate",
+    "sd": 1
+   },
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "manual",
+    "skill": "intermediate",
+    "sd": 2
+   },
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "manual",
+    "skill": "intermediate",
+    "sd": 3
+   },
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "manual",
+    "skill": "intermediate",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "manual",
+    "skill": "expert",
+    "sd": 0
+   },
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "manual",
+    "skill": "expert",
+    "sd": 1
+   },
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "manual",
+    "skill": "expert",
+    "sd": 2
+   },
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "manual",
+    "skill": "expert",
+    "sd": 3
+   },
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "manual",
+    "skill": "expert",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "transit",
+    "skill": "intermediate",
+    "sd": 0
+   },
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "transit",
+    "skill": "intermediate",
+    "sd": 1
+   },
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "transit",
+    "skill": "intermediate",
+    "sd": 2
+   },
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "transit",
+    "skill": "intermediate",
+    "sd": 3
+   },
+   {
+    "part": "p1",
+    "vehicle": "cat",
+    "profile": "transit",
+    "skill": "intermediate",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "manual",
+    "skill": "novice",
+    "sd": 0
+   },
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "manual",
+    "skill": "novice",
+    "sd": 1
+   },
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "manual",
+    "skill": "novice",
+    "sd": 2
+   },
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "manual",
+    "skill": "novice",
+    "sd": 3
+   },
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "manual",
+    "skill": "novice",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "manual",
+    "skill": "intermediate",
+    "sd": 0
+   },
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "manual",
+    "skill": "intermediate",
+    "sd": 1
+   },
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "manual",
+    "skill": "intermediate",
+    "sd": 2
+   },
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "manual",
+    "skill": "intermediate",
+    "sd": 3
+   },
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "manual",
+    "skill": "intermediate",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "manual",
+    "skill": "expert",
+    "sd": 0
+   },
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "manual",
+    "skill": "expert",
+    "sd": 1
+   },
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "manual",
+    "skill": "expert",
+    "sd": 2
+   },
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "manual",
+    "skill": "expert",
+    "sd": 3
+   },
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "manual",
+    "skill": "expert",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "transit",
+    "skill": "intermediate",
+    "sd": 0
+   },
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "transit",
+    "skill": "intermediate",
+    "sd": 1
+   },
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "transit",
+    "skill": "intermediate",
+    "sd": 2
+   },
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "transit",
+    "skill": "intermediate",
+    "sd": 3
+   },
+   {
+    "part": "p1",
+    "vehicle": "torpedo",
+    "profile": "transit",
+    "skill": "intermediate",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "in",
+    "sd": 0
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "in",
+    "sd": 1
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "in",
+    "sd": 2
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "in",
+    "sd": 3
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "in",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "in",
+    "sd": 5
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "in",
+    "sd": 6
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "in",
+    "sd": 7
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "in",
+    "sd": 8
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "in",
+    "sd": 9
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "mis",
+    "sd": 0
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "mis",
+    "sd": 1
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "mis",
+    "sd": 2
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "mis",
+    "sd": 3
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "mis",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "mis",
+    "sd": 5
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "mis",
+    "sd": 6
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "mis",
+    "sd": 7
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "mis",
+    "sd": 8
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "mis",
+    "sd": 9
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "out",
+    "sd": 0
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "out",
+    "sd": 1
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "out",
+    "sd": 2
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "out",
+    "sd": 3
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "out",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "out",
+    "sd": 5
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "out",
+    "sd": 6
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "out",
+    "sd": 7
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "out",
+    "sd": 8
+   },
+   {
+    "part": "p23",
+    "vehicle": "rov",
+    "tier": "out",
+    "sd": 9
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "in",
+    "sd": 0
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "in",
+    "sd": 1
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "in",
+    "sd": 2
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "in",
+    "sd": 3
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "in",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "in",
+    "sd": 5
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "in",
+    "sd": 6
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "in",
+    "sd": 7
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "in",
+    "sd": 8
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "in",
+    "sd": 9
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "mis",
+    "sd": 0
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "mis",
+    "sd": 1
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "mis",
+    "sd": 2
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "mis",
+    "sd": 3
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "mis",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "mis",
+    "sd": 5
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "mis",
+    "sd": 6
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "mis",
+    "sd": 7
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "mis",
+    "sd": 8
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "mis",
+    "sd": 9
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "out",
+    "sd": 0
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "out",
+    "sd": 1
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "out",
+    "sd": 2
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "out",
+    "sd": 3
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "out",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "out",
+    "sd": 5
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "out",
+    "sd": 6
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "out",
+    "sd": 7
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "out",
+    "sd": 8
+   },
+   {
+    "part": "p23",
+    "vehicle": "cat",
+    "tier": "out",
+    "sd": 9
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "in",
+    "sd": 0
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "in",
+    "sd": 1
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "in",
+    "sd": 2
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "in",
+    "sd": 3
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "in",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "in",
+    "sd": 5
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "in",
+    "sd": 6
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "in",
+    "sd": 7
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "in",
+    "sd": 8
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "in",
+    "sd": 9
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "mis",
+    "sd": 0
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "mis",
+    "sd": 1
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "mis",
+    "sd": 2
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "mis",
+    "sd": 3
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "mis",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "mis",
+    "sd": 5
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "mis",
+    "sd": 6
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "mis",
+    "sd": 7
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "mis",
+    "sd": 8
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "mis",
+    "sd": 9
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "out",
+    "sd": 0
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "out",
+    "sd": 1
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "out",
+    "sd": 2
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "out",
+    "sd": 3
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "out",
+    "sd": 4
+   }
+  ]
+ },
+ {
+  "part": "multi",
+  "cells": [
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "out",
+    "sd": 5
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "out",
+    "sd": 6
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "out",
+    "sd": 7
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "out",
+    "sd": 8
+   },
+   {
+    "part": "p23",
+    "vehicle": "torpedo",
+    "tier": "out",
+    "sd": 9
+   }
+  ]
+ }
+]

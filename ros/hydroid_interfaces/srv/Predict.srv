@@ -1,0 +1,11 @@
+# Open-loop prediction from a hydroid ModelCard (hydroid_ros card_node).
+float64[] x0        # [x, y, psi, u, v, r] (or + actuator states for the lagged model)
+float64[] u         # inputs, row-major T x n_in (actuator commands, or nominal wrench for "wrench" cards)
+float64 dt          # s, zero-order hold per input row
+float64 volt        # battery voltage (V); <= 0 = not given
+---
+float64[] x         # (T+1) x nx states, row-major
+bool[] in_envelope  # per step: inside the card's validity envelope
+string[] flags      # extrapolation reasons
+bool ok
+string message

@@ -55,7 +55,8 @@ Workers (roster docs/agents.md; reports saved by orchestrator to experiments/<ID
 - learn-c6 → MVE-2-PRIOR (learned vs physics prior on DEV300, leave-one-family-out; H7 deficit link; H8 OOD).
 - cluster launcher VERIFIED (hydroid/cluster/RECIPE.txt; canary-1 ran on a free worker). All workers told to move grids there.
 - q1b → MVE-Q1b on cluster (MPC tuning wave, 20-seed eval wave, frozen suite rule, P2b stress on qualifying cells).
-- core-card → CORE-CARD (ModelCard + exports + validity envelope; ROS 2 skeleton).
+- CORE-CARD DONE: ModelCard (scale-free φ, anchors, envelope_check, uncertainty sets, JAX/ROS exports) + ROS 2 pkgs
+  built in jazzy container; recommend node waits for a design planner API.
 - est-oe → EST-OE (output-error/PEM without DVL, model-form UQ + K9 re-check, adequacy test, CL detector, D2).
 Done (key results; details in experiments/<ID>/REPORT.md):
 - MVE-Q0 PASS; DIAG-0 K9 FAIL (gates UQ claims) (D0019). MVE-Q3: bound valid, 1-DOF kill branch (D0023).

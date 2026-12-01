@@ -11,4 +11,4 @@
 | 7 | est-oe | hydroid/est/{oe,uq,adequacy,cldetect}.py, experiments/EST-OE/ | output-error core, model-form UQ, adequacy, CL detector | running |
 | 8 | cluster-infra | hydroid/cluster/ | launcher, collector, canary | canary passed (RECIPE.txt); final report pending |
 | 9 | q1b | hydroid/bench/q1*.py, experiments/MVE-Q1b/ | MVE-Q1b cluster waves (frozen rule), P2b stress | running |
-| 9 | core-card | hydroid/core/, ros/ | ModelCard + exports + ROS 2 skeleton | running |
+| 9 | core-card | hydroid/core/, ros/ | ModelCard + ROS 2 | done (23 tests; colcon OK) |

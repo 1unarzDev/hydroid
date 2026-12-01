@@ -1,0 +1,112 @@
+"""Control regret as frozen by MVE-Q1 (docs/experiments/MVE-Q1/frozen_tasks.json, D0028), for design evaluation.
+
+R_r(M) = mean over the family's frozen in-envelope tasks of [J_tau(K_r(M)) - J_tau(K_r(M*))]^+ / J_tau(K_r(M*)),
+per PRIMARY recipe r in {lqr, mpc}; ready iff R <= eps = 0.10. J is the frozen task cost (tracking stage cost +
+0.01 x mean squared command), averaged over paired task variants (tasks.variant: current + sensor noise; seeds
+0..V-1, the evaluation-seed convention). M* = fit_oracle(truth, cls="rich").
+
+Recipe hyperparameters follow the MVE-Q1 rule: tuned once per vehicle x task with M* controlling the truth on the
+tuning variants (1000, 1001), then frozen for every model (bench.q1.tune, grid n x n). The design study's vehicles
+are the generator-exported named vehicles, not planar.py's cards, so those hyperparameters are re-tuned here by the
+same procedure (wave hydroid-q2r2-hyper) and loaded from HYPER_PATH.
+"""
+from __future__ import annotations
+
+import json
+import os
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+
+from .. import control as C
+from .. import planar as P
+from .. import tasks as T
+
+FROZEN = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                      "docs", "experiments", "MVE-Q1", "frozen_tasks.json")
+HYPER_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "q2r2_recipe_hyper.json")
+PRIMARY = ("lqr", "mpc")
+CAP = 1e3          # relative regret cap for nonfinite / blown-up episodes
+
+
+def frozen():
+    with open(FROZEN) as f:
+        return json.load(f)
+
+
+def suite(fam):
+    return list(frozen()["families"][fam]["in_envelope"])
+
+
+def eps():
+    return float(frozen()["eps"])
+
+
+def load_hyper(path=HYPER_PATH):
+    if os.path.exists(path):
+        with open(path) as f:
+            return json.load(f)
+    return {}
+
+
+class RegretEval:
+    """Batched relative regret of many models for one truth vehicle (vmapped over models x variants)."""
+
+    def __init__(self, fam, truth_v, p_star, recipes=PRIMARY, n_var=2, hyper=None, chunk=8):
+        self.fam, self.v, self.recipes, self.chunk = fam, truth_v, tuple(recipes), chunk
+        self.tasks = {k: t for k, t in T.tasks_for(truth_v).items() if k in suite(fam)}
+        self.vars = {k: [T.variant(t, s) for s in range(n_var)] for k, t in self.tasks.items()}
+        self.hyper = load_hyper() if hyper is None else hyper
+        self.tp = P.to_jax(truth_v.params)
+        self._f = {}
+        self.J_star = {r: {k: self._J([p_star], r, k)[0] for k in self.tasks} for r in self.recipes}
+
+    def h(self, recipe, tname):
+        return tuple(self.hyper.get(self.fam, {}).get(tname, {}).get(recipe, (1.0, 1.0)))
+
+    def _fn(self, recipe):
+        if recipe not in self._f:
+            ep = C.make_episode(self.v, recipe, noisy=True)
+            self._f[recipe] = jax.jit(jax.vmap(lambda tp, mp, g, ref, cur, x0, nz: ep(tp, mp, g, ref, cur, x0, nz),
+                                               in_axes=(None, 0, 0, None, 0, None, 0)))
+        return self._f[recipe]
+
+    def _J(self, params, recipe, tname):
+        """Mean cost over variants for each model params dict (nonfinite -> inf)."""
+        task, vs = self.tasks[tname], self.vars[tname]
+        items = []
+        for p in params:
+            mp = C.prep_model(self.v, p)
+            mp_, g = C.recipe_setup(self.v, mp, task, tname, recipe, self.h(recipe, tname))
+            for var in vs:
+                items.append((mp_, g, var))
+        f = self._fn(recipe)
+        ref, x0 = jnp.asarray(task["ref"]), jnp.asarray(task["x0"])
+        out = []
+        for i in range(0, len(items), self.chunk):
+            part = items[i:i + self.chunk]
+            pad = self.chunk - len(part)
+            part = part + [part[-1]] * pad
+            st = lambda xs: jax.tree_util.tree_map(lambda *a: jnp.stack([jnp.asarray(x) for x in a]), *xs)
+            c, b = f(self.tp, st([it[0] for it in part]), st([it[1] for it in part]), ref,
+                     jnp.asarray(np.stack([it[2]["cur"] for it in part])), x0,
+                     jnp.asarray(np.stack([it[2]["noise"] for it in part])))
+            c = np.where(np.asarray(b), np.inf, np.asarray(c))
+            out.append(c[:len(c) - pad])
+        c = np.concatenate(out).reshape(len(params), len(vs))
+        return c.mean(1)
+
+    def regret(self, params, recipes=None):
+        """dict recipe -> (len(params),) relative regret; plus 'primary' = mean over the recipes given."""
+        recipes = recipes or self.recipes
+        out = {}
+        for r in recipes:
+            rel = []
+            for k in self.tasks:
+                J = self._J(params, r, k)
+                Js = self.J_star[r][k]
+                rel.append(np.minimum(np.maximum(J - Js, 0.0) / Js, CAP))
+            out[r] = np.mean(rel, 0)
+        out["primary"] = np.mean([out[r] for r in recipes], 0)
+        return out

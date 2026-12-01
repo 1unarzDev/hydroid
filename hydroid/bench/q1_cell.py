@@ -1,0 +1,186 @@
+"""MVE-Q1b cluster cell runner: one job = one (family, task, recipe, model-set, seed-chunk) slice of the Q1 grid.
+
+  python -m hydroid.bench.q1_cell --job J --cells cells.json --out DIR
+
+Cell keys (cells.json is a list of dicts, one per job; a cell may hold several "parts" run in sequence):
+  kind    : "tune" | "eval"
+  family  : rov | cat | torpedo;  task: task name;  recipe: ctpid | lqr | mpc | nomodel
+  stress  : 0 | 1   (1 = truth damping shifted, hydroid.gen.perturb.shift_vehicle(v, {'yaw': 3, 'surge': 3}, 0);
+                     prior unchanged; M* and the perturbation set are refit/redrawn around the shifted truth)
+  tune    : grid (n), idx (list of flat grid indices, default all), seeds (default 1000/1001)
+  eval    : hyper [h1, h2] (frozen) or "inline" (tune on the full grid with M* on truth, tune seeds only, then
+            evaluate; used for the cheap recipes), grid (inline only), models (list of names, or "all"),
+            seeds (eval seeds, paired)
+Writes DIR/<tag>.csv (episodes or tuning rows, appended per chunk; rows already present are skipped on restart),
+DIR/<tag>.json (cell, timings, inline tuning info) and DIR/metrics.json. Threads: $HYDROID_THREADS (XLA flags).
+Model set and order are those of hydroid.bench.q1 (rng 7): truth, oracle (= M*, rich class), oracle_mask, prior,
+pert{25,50,100}_{0..9}.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import time
+
+STRESS_SPEC = {"yaw": 3.0, "surge": 3.0}
+
+
+def _threads():
+    n = os.environ.get("HYDROID_THREADS")
+    if n:
+        os.environ.setdefault("XLA_FLAGS", f"--xla_cpu_multi_thread_eigen={'true' if int(n) > 1 else 'false'} "
+                                           f"intra_op_parallelism_threads={n}")
+        os.environ.setdefault("OMP_NUM_THREADS", n)
+
+
+_CACHE = {}
+
+
+def vehicle_and_models(fam, stress, dirs=10):
+    """(truth vehicle, truth params prepped, M* prepped, ordered dict name -> model params). Deterministic."""
+    key = (fam, stress)
+    if key in _CACHE:
+        return _CACHE[key]
+    import numpy as np
+    from hydroid import control as C
+    from hydroid import fit as F
+    from hydroid import planar as P
+    from hydroid.bench.q1 import LEVELS, prior_params
+    v = P.FAMILIES[fam]()
+    prior = prior_params(v)                       # prior from the UNSHIFTED card (prior unchanged under stress)
+    if stress:
+        from hydroid.gen.perturb import shift_vehicle
+        v = shift_vehicle(v, STRESS_SPEC, 0)
+    tp = C.prep_model(v, v.params)
+    p_star, _ = F.fit_oracle(v, n=20000, cls="rich")
+    p_mask, _ = F.fit_oracle(v, n=20000, cls="mask")
+    rng = np.random.default_rng(7)
+    models = {"truth": v.params, "oracle": p_star, "oracle_mask": p_mask, "prior": prior}
+    vr = F.rich_view(v)
+    for L in LEVELS:
+        for d in range(dirs):
+            models[f"pert{int(L * 100)}_{d}"] = F.perturb_direction(vr, p_star, L, rng)
+    out = (v, tp, C.prep_model(v, p_star), models)
+    _CACHE[key] = out
+    return out
+
+
+def _done(path, keyf):
+    if not os.path.exists(path):
+        return set()
+    return {keyf(r) for r in csv.DictReader(open(path))}
+
+
+def _append(path, rows):
+    new = not os.path.exists(path)
+    with open(path, "a", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        if new:
+            w.writeheader()
+        w.writerows(rows)
+
+
+def run_part(cell, out, log):
+    import numpy as np
+    from hydroid import control as C
+    from hydroid import tasks as T
+    from hydroid.bench.q1 import Runner, TUNE_SEEDS
+    fam, tname, recipe, stress = cell["family"], cell["task"], cell["recipe"], int(cell.get("stress", 0))
+    v, tp, mp_star, models = vehicle_and_models(fam, stress)
+    task = T.tasks_for(v)[tname]
+    chunk = int(cell.get("chunk", 16 if recipe == "mpc" else 100))
+    runner = Runner(v, recipe, chunk)
+    tag = cell.get("tag") or f"{cell['kind']}_{fam}_{tname}_{recipe}_s{stress}"
+    info = dict(cell=cell, tag=tag)
+    t0 = time.time()
+    if cell["kind"] == "tune":
+        n = int(cell["grid"])
+        grid = C.hyper_grid(recipe, n)
+        idx = cell.get("idx") or list(range(len(grid)))
+        seeds = cell.get("seeds") or list(TUNE_SEEDS)
+        path = os.path.join(out, tag + ".csv")
+        done = _done(path, lambda r: (int(r["gidx"]), int(r["seed"])))
+        todo = [(i, s) for i in idx for s in seeds if (i, s) not in done]
+        for j in range(0, len(todo), chunk):
+            part = todo[j:j + chunk]
+            items = []
+            for i, s in part:
+                mp, g = C.recipe_setup(v, mp_star, task, tname, recipe, grid[i])
+                items.append((mp, g, T.variant(task, s)))
+            c, b = runner(tp, items, task)
+            _append(path, [dict(family=fam, task=tname, recipe=recipe, stress=stress, grid=n, gidx=i,
+                                h1=float(grid[i][0]), h2=float(grid[i][1]), seed=s, cost=float(cc), nonfinite=bool(bb))
+                           for (i, s), cc, bb in zip(part, c, b)])
+            log(f"{tag}: {j + len(part)}/{len(todo)} {time.time() - t0:.0f}s")
+        info.update(n_eval=len(todo), wall_s=time.time() - t0)
+        return info
+    # eval
+    h = cell["hyper"]
+    if h == "inline":
+        from hydroid.bench.q1 import tune
+        n = int(cell.get("grid", 10))
+        ht, tinfo = tune(v, recipe, runner, tp, mp_star, task, tname, n)
+        h = [float(ht[0]), float(ht[1])]
+        info["inline_tune"] = dict(h=h, **{k: tinfo[k] for k in ("budget_truth_evals", "best_cost", "edge")},
+                                   wall_s=time.time() - t0)
+    info["hyper"] = list(map(float, h))
+    names = [m for m in models] if cell.get("models", "all") == "all" else list(cell["models"])
+    if recipe == "nomodel":
+        names = ["nomodel"]
+    seeds = cell.get("seeds") or list(range(20))
+    path = os.path.join(out, tag + ".csv")
+    done = _done(path, lambda r: (r["model"], int(r["seed"])))
+    todo = [(m, s) for m in names for s in seeds if (m, s) not in done]
+    variants = {s: T.variant(task, s) for s in seeds}
+    prepped = {}
+    t1 = time.time()
+    for j in range(0, len(todo), chunk):
+        part = todo[j:j + chunk]
+        items = []
+        for m, s in part:
+            if m not in prepped:
+                mp = None if m == "nomodel" else C.prep_model(v, models[m])
+                prepped[m] = C.recipe_setup(v, mp, task, tname, recipe, h)
+            items.append((*prepped[m], variants[s]))
+        c, b = runner(tp, items, task)
+        _append(path, [dict(family=fam, task=tname, env=task["env"], recipe=recipe, stress=stress, model=m, seed=s,
+                            cost=float(cc), nonfinite=bool(bb), h1=float(h[0]), h2=float(h[1]))
+                       for (m, s), cc, bb in zip(part, c, b)])
+        log(f"{tag}: {j + len(part)}/{len(todo)} {time.time() - t1:.0f}s")
+    info.update(n_eval=len(todo), wall_s=time.time() - t0, wall_s_eval=time.time() - t1)
+    return info
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--job", type=int, required=True)
+    ap.add_argument("--cells", required=True)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args(argv)
+    _threads()
+    t0 = time.time()
+    raw = json.load(open(a.cells))
+    cells = raw.get("jobs") if isinstance(raw, dict) else raw
+    job = cells[a.job]
+    parts = job.get("parts", [job])
+    os.makedirs(a.out, exist_ok=True)
+
+    def log(msg):
+        print(time.strftime("%H:%M:%S ") + msg, flush=True)
+    import jax
+    infos = []
+    for p in parts:
+        infos.append(run_part(p, a.out, log))
+        jax.clear_caches()
+    commit = open("COMMIT").read().strip() if os.path.exists("COMMIT") else None
+    json.dump(dict(job=a.job, parts=infos, wall_s=time.time() - t0, commit=commit),
+              open(os.path.join(a.out, f"job_{a.job:04d}.json"), "w"), indent=1)
+    json.dump(dict(q1b_parts=float(len(infos)), q1b_wall_s=time.time() - t0,
+                   q1b_n_eval=float(sum(i["n_eval"] for i in infos))),
+              open(os.path.join(a.out, "metrics.json"), "w"))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,292 @@
+"""MVE-Q1b analysis.
+
+  python -m hydroid.bench.q1b_analyze freeze RESULTS_DIR OUT/mpc_hyper.json     (wave A -> frozen MPC hyperparameters)
+  python -m hydroid.bench.q1b_analyze rule RESULTS_DIR OUTDIR                   (wave B -> frozen suite rule + P2b)
+
+RESULTS_DIR = hydroid.cluster.collect results dir (<job>/artifacts/*.csv). The rule is the FROZEN one of
+docs/experiments/MVE-Q1/frozen_tasks.json (D0028), applied verbatim:
+  task tau qualifies for family F iff for some PRIMARY recipe r in {lqr, mpc}:
+     lo95[ d_s = (J_s(K_r(prior)) - J_s(K_r(M*))) / mean_s J_s(K_r(M*)) ]  >= 3 eps          and
+     lo95[ g_s = (J_s(nomodel) - J_s(K_b(M*))) / mean_s J_s(K_b(M*)) ]      >  eps,
+  b = primary recipe with the lowest mean M* cost on tau; 20 paired eval seeds; t-intervals.
+Non-finite episodes keep the episode's clipped cost (stage cost capped at 1e4 after a blow-up) and are counted.
+"""
+from __future__ import annotations
+
+import csv
+import glob
+import json
+import os
+import sys
+from collections import defaultdict
+
+import numpy as np
+from scipy.stats import kendalltau
+from scipy.stats import t as tdist
+
+PRIMARY = ("lqr", "mpc")
+EPS = 0.10
+
+
+def tci(x):
+    x = np.asarray(x, float)
+    m = float(x.mean())
+    h = float(tdist.ppf(0.975, len(x) - 1) * x.std(ddof=1) / np.sqrt(len(x)))
+    return m, m - h, m + h
+
+
+def rows_of(res, pat):
+    out = []
+    for f in sorted(glob.glob(os.path.join(res, "*", "artifacts", pat))):
+        out += list(csv.DictReader(open(f)))
+    return out
+
+
+def freeze(res, out):
+    import hashlib
+    rows = rows_of(res, "tune_*.csv")
+    cost = defaultdict(lambda: defaultdict(dict))
+    meta = {}
+    for r in rows:
+        k = (int(r["stress"]), r["family"], r["task"])
+        c = float(r["cost"]) if r["nonfinite"] == "False" else np.inf
+        cost[k][int(r["gidx"])][int(r["seed"])] = c
+        meta[(k, int(r["gidx"]))] = (float(r["h1"]), float(r["h2"]), int(r["grid"]))
+    fz = json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "docs", "experiments", "MVE-Q1",
+                                     "frozen_tasks.json")))
+    hyp = {"s0": defaultdict(dict), "s1": defaultdict(dict)}
+    for k, g in sorted(cost.items()):
+        s, fam, t = k
+        n = meta[(k, next(iter(g)))][2]
+        complete = len(g) == n * n and all(len(v) == 2 for v in g.values())
+        mean = {i: np.mean(list(v.values())) for i, v in g.items()}
+        best = min(mean, key=mean.get)
+        ia, ib = divmod(best, n)
+        edge = [nm for nm, i in (("effort", ia), ("dist_gain", ib)) if i in (0, n - 1)]
+        h1, h2, _ = meta[(k, best)]
+        hyp[f"s{s}"][fam][t] = dict(h=[h1, h2], best_cost=float(mean[best]), budget_truth_evals=sum(map(len, g.values())),
+                                    grid=n, complete=complete, edge=edge,
+                                    grid_cost={str(i): float(m) for i, m in sorted(mean.items())})
+    for t, rec in fz["families"]["torpedo"]["frozen_hyperparameters"].items():
+        if "mpc" in rec:
+            hyp["s0"]["torpedo"][t] = dict(h=[rec["mpc"]["effort"], rec["mpc"]["dist_gain"]],
+                                           source="MVE-Q1 frozen_tasks.json (grid 5, 50 truth evals)",
+                                           budget_truth_evals=50, grid=5)
+    doc = dict(status="FROZEN by worker q1b before the evaluation wave (hydroid-q1b-eval-1)",
+               protocol="M* (rich oracle) controlling the truth, tune seeds 1000/1001 only, log grid control.HYPER['mpc'] "
+                        "(effort 1e-2..1e3, dist_gain 3e-3..3); rov/cat grid 10x10 (200 truth evals = ctpid/lqr/nomodel "
+                        "budget); torpedo base = MVE-Q1 frozen values; s1 = P2b-stressed truth (yaw x3, surge x3), "
+                        "torpedo retuned with its frozen protocol (grid 5)",
+               s0=hyp["s0"], s1=hyp["s1"])
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    json.dump(doc, open(out, "w"), indent=1)
+    for s in ("s0", "s1"):
+        for fam, d in doc[s].items():
+            for t, x in d.items():
+                print(s, fam, t, np.round(x["h"], 4).tolist(), x.get("edge"), x.get("budget_truth_evals"),
+                      x.get("complete", ""))
+    print("sha256", hashlib.sha256(open(out, "rb").read()).hexdigest()[:16])
+
+
+def load_eval(res):
+    J = defaultdict(dict)          # (stress, fam, task, recipe, model) -> {seed: cost}
+    nf = defaultdict(int)
+    env, hyper = {}, {}
+    for r in rows_of(res, "eval_*.csv"):
+        k = (int(r["stress"]), r["family"], r["task"], r["recipe"], r["model"])
+        J[k][int(r["seed"])] = float(r["cost"])
+        nf[k] += r["nonfinite"] == "True"
+        env[(r["family"], r["task"])] = r["env"]
+        hyper[k[:4]] = (float(r["h1"]), float(r["h2"]))
+    return J, nf, env, hyper
+
+
+def paired(J, km, kb):
+    s = sorted(set(J[km]) & set(J[kb]))
+    a = np.array([J[km][i] for i in s])
+    b = np.array([J[kb][i] for i in s])
+    return (a - b) / b.mean(), len(s)
+
+
+def evaluate(J, nf, env, stress):
+    """Per-cell tables for one truth tier. Returns (regret rows, nomodel rows, suite dict, summaries)."""
+    cells = sorted({k[1:4] for k in J if k[0] == stress and k[3] != "nomodel"})
+    reg, regd = [], {}
+    for fam, t, r in cells:
+        ko = (stress, fam, t, r, "oracle")
+        if ko not in J:
+            continue
+        jo = float(np.mean(list(J[ko].values())))
+        models = sorted({k[4] for k in J if k[:4] == (stress, fam, t, r)})
+        lev = defaultdict(list)
+        for m in models:
+            d, n = paired(J, (stress, fam, t, r, m), ko)
+            mean, lo, hi = tci(d)
+            regd[(fam, t, r, m)] = dict(mean=mean, lo=lo, hi=hi, n=n, regret=max(mean, 0.0),
+                                       J=float(np.mean(list(J[(stress, fam, t, r, m)].values()))))
+            reg.append(dict(stress=stress, family=fam, task=t, env=env[(fam, t)], recipe=r, model=m, n_seeds=n,
+                            J_model=regd[(fam, t, r, m)]["J"], J_oracle=jo, regret=max(mean, 0.0), mean_rel_diff=mean,
+                            ci_lo=lo, ci_hi=hi, nonfinite_eps=nf[(stress, fam, t, r, m)]))
+            if m.startswith("pert"):
+                lev[m.split("_")[0]].append(max(mean, 0.0))
+        for L, v in sorted(lev.items()):
+            v = np.array(v)
+            reg.append(dict(stress=stress, family=fam, task=t, env=env[(fam, t)], recipe=r, model=L + "_dirs",
+                            n_seeds=n, J_model=np.nan, J_oracle=jo, regret=float(v.mean()),
+                            mean_rel_diff=float(np.median(v)), ci_lo=float(v.min()), ci_hi=float(v.max()),
+                            nonfinite_eps=sum(nf[(stress, fam, t, r, m)] for m in models if m.startswith(L + "_"))))
+    # no-model gap vs best primary oracle
+    nm, nmd = [], {}
+    for fam, t in sorted({(c[0], c[1]) for c in cells}):
+        kn = (stress, fam, t, "nomodel", "nomodel")
+        prim = [r for r in PRIMARY if (stress, fam, t, r, "oracle") in J]
+        if kn not in J or not prim:
+            continue
+        b = min(prim, key=lambda r: np.mean(list(J[(stress, fam, t, r, "oracle")].values())))
+        g, n = paired(J, kn, (stress, fam, t, b, "oracle"))
+        m, lo, hi = tci(g)
+        each = {}
+        for r in ("ctpid", "lqr", "mpc"):
+            if (stress, fam, t, r, "oracle") in J:
+                each[r] = tci(paired(J, kn, (stress, fam, t, r, "oracle"))[0])
+        nmd[(fam, t)] = dict(best=b, mean=m, lo=lo, hi=hi, n=n)
+        nm.append(dict(stress=stress, family=fam, task=t, env=env[(fam, t)], best_primary_oracle=b,
+                       J_best_oracle=float(np.mean(list(J[(stress, fam, t, b, "oracle")].values()))),
+                       J_nomodel=float(np.mean(list(J[kn].values()))), rel_gap=m, ci_lo=lo, ci_hi=hi, n_seeds=n,
+                       gap_lo95_gt_eps=bool(lo > EPS), within_eps_point=bool(m <= EPS),
+                       nomodel_better_than_oracle=bool(hi < 0),
+                       rel_gap_vs_each=json.dumps({r: [round(x, 4) for x in v] for r, v in each.items()})))
+    # frozen rule
+    suite = {}
+    for fam in sorted({c[0] for c in cells}):
+        det, q_in, q_ex = {}, [], []
+        for t in sorted({c[1] for c in cells if c[0] == fam}):
+            nmx = nmd.get((fam, t))
+            d = dict(env=env[(fam, t)], nomodel_gap=nmx, recipes={})
+            ok_any = False
+            for r in PRIMARY:
+                x = regd.get((fam, t, r, "prior"))
+                if x is None:
+                    d["recipes"][r] = None
+                    continue
+                a = x["lo"] >= 3 * EPS
+                b = nmx is not None and nmx["lo"] > EPS
+                d["recipes"][r] = dict(prior_regret=x["regret"], prior_ci=[x["lo"], x["hi"]], prior_lo_ge_3eps=bool(a),
+                                       nomodel_lo_gt_eps=bool(b), qualifies=bool(a and b))
+                ok_any |= a and b
+            d["qualifies"] = bool(ok_any)
+            det[t] = d
+            if ok_any:
+                (q_in if env[(fam, t)] == "in" else q_ex).append(t)
+        suite[fam] = dict(in_envelope=q_in, extrapolation=q_ex, family_kept=bool(q_in), detail=det)
+    return reg, nm, suite, regd, nmd
+
+
+def wcsv(path, rows):
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+
+
+def p2b(J, regd0, regd1, suite0, suite1):
+    """P2b on the cells that qualify in the base tier: readiness verdicts (regret <= eps) per (task, primary recipe,
+    model) and recipe rankings (all four recipes by mean cost under the prior proxy and under M*; models by regret
+    within each primary recipe)."""
+    qual = [(f, t) for f, s in suite0.items() for t, d in s["detail"].items() if d["qualifies"]]
+    ver, taus, rule_same = [], [], []
+    for f, t in qual:
+        rule_same.append(dict(family=f, task=t, base=True, stressed=suite1[f]["detail"][t]["qualifies"]))
+        for r in PRIMARY:
+            ms = sorted({k[3] for k in regd0 if k[:3] == (f, t, r)} & {k[3] for k in regd1 if k[:3] == (f, t, r)}
+                        - {"oracle", "truth"})
+            for m in ms:
+                v0, v1 = regd0[(f, t, r, m)]["regret"] <= EPS, regd1[(f, t, r, m)]["regret"] <= EPS
+                ver.append(dict(family=f, task=t, recipe=r, model=m, ready_base=v0, ready_stress=v1, same=v0 == v1))
+            if len(ms) > 2:
+                tau = kendalltau([regd0[(f, t, r, m)]["regret"] for m in ms],
+                                 [regd1[(f, t, r, m)]["regret"] for m in ms]).statistic
+                taus.append(dict(family=f, task=t, what=f"model ranking by regret ({r})", n=len(ms), tau=float(tau)))
+        for m in ("prior", "oracle"):
+            rs = [r for r in ("ctpid", "lqr", "mpc", "nomodel")
+                  if (0, f, t, r, m if r != "nomodel" else "nomodel") in J and
+                  (1, f, t, r, m if r != "nomodel" else "nomodel") in J]
+            c = [[np.mean(list(J[(s, f, t, r, m if r != "nomodel" else "nomodel")].values())) for r in rs]
+                 for s in (0, 1)]
+            tau = kendalltau(c[0], c[1]).statistic
+            taus.append(dict(family=f, task=t, what=f"recipe ranking by cost under {m}", n=len(rs), tau=float(tau),
+                             order_base=[rs[i] for i in np.argsort(c[0])], order_stress=[rs[i] for i in np.argsort(c[1])]))
+    same = np.mean([v["same"] for v in ver]) if ver else np.nan
+    rec_taus = [x["tau"] for x in taus if x["what"].startswith("recipe")]
+    out = dict(qualifying_cells=qual, verdict_cells=len(ver), verdict_unchanged_frac=float(same),
+               recipe_tau_min=float(np.min(rec_taus)) if rec_taus else None,
+               recipe_tau_mean=float(np.mean(rec_taus)) if rec_taus else None,
+               model_tau_min=float(np.min([x["tau"] for x in taus if x["what"].startswith("model")]))
+               if taus else None,
+               suite_membership_same=[x for x in rule_same], taus=taus,
+               verdict_changes=[v for v in ver if not v["same"]])
+    out["pass"] = bool(same >= 0.9 and all(x["tau"] >= 0.8 for x in taus if x["what"].startswith("recipe")))
+    out["pass_incl_model_rankings"] = bool(out["pass"] and all(x["tau"] >= 0.8 for x in taus))
+    return out
+
+
+def rule(res, outdir):
+    J, nf, env, hyper = load_eval(res)
+    os.makedirs(outdir, exist_ok=True)
+    reg0, nm0, suite0, regd0, nmd0 = evaluate(J, nf, env, 0)
+    reg1, nm1, suite1, regd1, nmd1 = evaluate(J, nf, env, 1)
+    wcsv(os.path.join(outdir, "regret_table.csv"), reg0 + reg1)
+    wcsv(os.path.join(outdir, "nomodel_vs_oracle.csv"), nm0 + nm1)
+    stress = p2b(J, regd0, regd1, suite0, suite1)
+    out = dict(rule=json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "docs", "experiments",
+                                                "MVE-Q1", "frozen_tasks.json")))["suite_rule"],
+               eps=EPS, primary=list(PRIMARY), n_eval_seeds=20, suite=suite0,
+               suite_summary={f: dict(in_envelope=s["in_envelope"], extrapolation=s["extrapolation"],
+                                      family_kept=s["family_kept"]) for f, s in suite0.items()},
+               p2b=stress,
+               stressed_suite_summary={f: dict(in_envelope=s["in_envelope"], extrapolation=s["extrapolation"])
+                                       for f, s in suite1.items()},
+               hyperparameters={"/".join(map(str, k)): v for k, v in sorted(hyper.items())})
+    json.dump(out, open(os.path.join(outdir, "suite_result.json"), "w"), indent=1, default=float)
+    # diagnostics
+    nfo = {"/".join(map(str, k)): v for k, v in nf.items() if v and k[4] in ("oracle", "truth", "nomodel")}
+    nfa = sum(nf.values())
+    cnt = defaultdict(int)
+    for k, v in J.items():
+        cnt[len(v)] += 1
+    exp_keys = []
+    for s in (0, 1):
+        for (f, t) in env:
+            for r in ("ctpid", "lqr", "mpc"):
+                for m in ["truth", "oracle", "oracle_mask", "prior"] + [f"pert{L}_{d}" for L in (25, 50, 100)
+                                                                       for d in range(10)]:
+                    exp_keys.append((s, f, t, r, m))
+            exp_keys.append((s, f, t, "nomodel", "nomodel"))
+    missing = [k for k in exp_keys if len(J.get(k, {})) < 20]
+    o_vs_t = {f"{k[1]}/{k[2]}/{k[3]}/s{k[0]}": round(tci(paired(J, (*k[:4], "truth"), (*k[:4], "oracle"))[0])[0], 6)
+              for k in J if k[4] == "oracle" and (*k[:4], "truth") in J}
+    diag = dict(n_episodes=int(sum(len(v) for v in J.values())), seeds_per_arm=dict(cnt),
+                missing_or_short_arms=["/".join(map(str, k)) for k in missing],
+                nonfinite_reference_arms=nfo, nonfinite_all=int(nfa),
+                oracle_vs_truth_mean_rel=o_vs_t, max_abs_oracle_vs_truth=float(max(map(abs, o_vs_t.values()))),
+                oracle_mask_regret={f"{k[0]}/{k[1]}/{k[2]}": round(v["regret"], 4) for k, v in regd0.items()
+                                    if k[3] == "oracle_mask"})
+    json.dump(diag, open(os.path.join(outdir, "diagnostics_eval.json"), "w"), indent=1, default=float)
+    # console
+    for f, s in suite0.items():
+        print(f"== {f}: in={s['in_envelope']} ex={s['extrapolation']} kept={s['family_kept']}")
+        for t, d in s["detail"].items():
+            g = d["nomodel_gap"]
+            line = f"  {t:9s} {d['env']} NM gap {g['mean']:.3f} [{g['lo']:.3f},{g['hi']:.3f}] vs {g['best']}"
+            for r, x in d["recipes"].items():
+                if x:
+                    line += f" | {r} prior {x['prior_regret']:.3f} [{x['prior_ci'][0]:.3f},{x['prior_ci'][1]:.3f}]"
+            print(line, "QUAL" if d["qualifies"] else "")
+    print("stressed suite:", out["stressed_suite_summary"])
+    print("P2b:", {k: stress[k] for k in ("verdict_cells", "verdict_unchanged_frac", "recipe_tau_min",
+                                         "recipe_tau_mean", "model_tau_min", "pass", "pass_incl_model_rankings")})
+    print("missing arms:", len(missing), "nonfinite ref:", nfo)
+
+
+if __name__ == "__main__":
+    {"freeze": freeze, "rule": rule}[sys.argv[1]](sys.argv[2], sys.argv[3])
