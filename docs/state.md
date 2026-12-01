@@ -1,6 +1,6 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-01 16:55 CST, loop iteration 4 (orchestrator).
+**Last updated:** 2026-12-01 15:32 CST, loop iteration 4 (orchestrator).
 **Phase:** loop started (D0016). G0 passed with fixes; G1 foundations + MVE in progress. All tracks build in parallel (D0015); local runs: INFRA-F1-3DOF → DIAG-0 → Q0 → {Q1,Q3,Q5} → Q2.
 **Budget:** $30 additional rented compute; free workers first. Compute never limits scope (D0002). Machine RAM is tight (other study's jobs): MemAvailable > 2 GB gate per run. Envelope not set
 yet; set it with `research study set -p hydroid` at the first rented campaign (CFD pilot).
@@ -71,5 +71,6 @@ H4 log generator from T4 stats → MVE-Q5; MVE-3-LOGS on D2 once EST-QUAL lands.
 
 ## Last 3 iterations
 1. 2026-12-01 15:05 loop iter 2: LIT-CLOSE, GEN-V0, T4-DATA done and recorded (D0017, D0018); GEN-V0b and EST-QUAL launched.
-2. 2026-12-01 15:45 loop iter 3: harness/Q0/DIAG-0 recorded (D0019; Q0 PASS, K9 FAIL); Q1 + Q2-BUILD launched.
-3. 2026-12-01 16:55 iter 4: EST-QUAL (D0021) and GEN-L2 (D0022, P2 re-scope + P2b) recorded; EST-MINE, GEN-V1 launched.
+2. 2026-12-01 ~15:00 loop iter 3: harness/Q0/DIAG-0 recorded (D0019; Q0 PASS, K9 FAIL); Q1 + Q2-BUILD launched.
+3. 2026-12-01 15:32 iter 4: EST-QUAL (D0021) and GEN-L2 (D0022, P2 re-scope + P2b) recorded; EST-MINE, GEN-V1 launched.
+- Note: decisions D0019–D0022 ts fields are estimated (~1 h late); true times 14:50–15:32 CST.
