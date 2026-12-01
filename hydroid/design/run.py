@@ -19,6 +19,7 @@ import os
 import subprocess
 import sys
 import time
+import zlib
 from multiprocessing import get_context
 
 import numpy as np
@@ -31,6 +32,7 @@ ARMS = ["protocol", "multisine", "random", "ljung_D", "ljung_HR", "rhD", "rhD_HR
 ARM_ID = {a: i + 1 for i, a in enumerate(ARMS)}
 BUDGET = 900.0              # water-time budget per run (s)
 L_DEC = 1.0                 # charged decision latency for adaptive arms (s); checked against measured p99
+LAG_PROFILE = True          # shared estimator profiles the actuator lag (round 2)
 GRID = np.arange(60.0, BUDGET + 1e-9, 60.0)
 REGRET_GRID = (300.0, 600.0, 900.0)
 
@@ -45,20 +47,33 @@ class Cell:
     """Vehicle family x arena x seed: card (with H_R), library, truth, pseudo-true phi*, prior prediction."""
     _cards, _libs = {}, {}
 
-    def __init__(self, fam, arena_name, seed, recipe="ctpid"):
+    def __init__(self, fam, arena_name, seed, recipe="ctpid", source="nominal"):
         BL, I, M, PR, S, C, F, P, T = _imports()
-        key = (fam, recipe)
+        key = (fam, recipe, source)
         if key not in Cell._cards:
-            card = M.make_card(fam)
+            if source == "gen":
+                from . import genprior as G
+                card = G.make_card(fam)
+                M.setup_structures(card, lambda c, terms: G.extra_scale(fam, c, terms))
+            else:
+                card = M.make_card(fam)
+                M.setup_structures(card)
             M.compute_HR(card, recipe=recipe)
+            M.task_projection(card, recipe=recipe)
             Cell._cards[key] = card
         self.card = card = Cell._cards[key]
-        lk = (fam, arena_name)
+        self.source = source
+        lk = (fam, arena_name, source)
         if lk not in Cell._libs:
             Cell._libs[lk] = PR.build_library(card, ARENAS[arena_name])
         self.lib = Cell._libs[lk]
         self.fam, self.arena_name, self.seed = fam, arena_name, seed
-        self.truth = M.draw_truth(fam, np.random.default_rng([seed, FAM_ID[fam], 11]))
+        if source == "gen":
+            from . import genprior as G
+            self.truth = G.draw_truth(fam, np.random.default_rng([seed, FAM_ID[fam], 13]))
+        else:
+            self.truth = M.draw_truth(fam, np.random.default_rng([seed, FAM_ID[fam], 11]))
+        self.p_rich, _ = F.fit_oracle(self.truth, anchor="bollard", cls="rich")      # M* of the regret (rich class)
         p_star, _ = F.fit_oracle(self.truth, anchor="bollard")
         self.p_star = p_star
         self.phi_star = M.phi_of(self.truth, p_star, card.names, card.free)
@@ -83,14 +98,14 @@ def _prior_metrics(cell):
 def run_arm(cell, arm, budget=BUDGET):
     BL, I, M, PR, S, C, F, P, T = _imports()
     card, lib, truth = cell.card, cell.lib, cell.truth
-    post = M.Posterior(card)
+    post = M.LagProfilePosterior(card) if LAG_PROFILE else M.Posterior(card)
     lat = L_DEC if arm.adaptive else 0.0
-    arm_seed = [cell.seed, FAM_ID[cell.fam], ARENA_ID[cell.arena_name], ARM_ID.get(arm.name, 99)]
+    arm_seed = [cell.seed, FAM_ID[cell.fam], ARENA_ID[cell.arena_name], ARM_ID.get(arm.name, zlib.crc32(arm.name.encode()) % 100000)]
     ctx = dict(card=card, lib=lib, post=post, v_anchor=truth, budget=budget, prior_pred=cell.prior_pred[lat],
-               latency=lat, arm_seed=arm_seed + [2], w_params=cell.w_params)
-    arm.prepare(ctx)
+               latency=lat, arm_seed=arm_seed + [2], w_params=cell.w_params, cell=cell)
     rng = np.random.default_rng(arm_seed + [1])
-    Lx, Ly = lib.arena[0] / 2 - card.half_len, lib.arena[1] / 2 - card.half_len
+    ctx["rng"] = rng
+    arm.prepare(ctx)
     t, incidents, dec, inc_log = 0.0, 0, [], []
     m0, phi0 = metrics(cell, post)
     log = [dict(step=0, t=0.0, prim="", type="", **m0, incidents=0)]
@@ -104,29 +119,38 @@ def run_arm(cell, arm, budget=BUDGET):
         if i is None:
             break
         pr = lib.prims[i]
-        if pr.bollard:
-            idx = I.kr_index(card)
-            vals = [truth.params["kr"][card.free_names[k][1]] * (1 + PR.BOLLARD_SD * rng.normal()) for k in idx]
-            post.add_direct(idx, vals, [PR.BOLLARD_SD * abs(vv) for vv in vals])
-            used = I.bollard_cost(card)
-        else:
-            st = pr.extra.get("start", np.zeros(2))
-            ex = S.execute(truth, pr.cmds, pr.psi0, rng, start_sd=PR.START_SD, start=st)
-            xs = ex["xs"]
-            over = max(np.max(np.abs(xs[:, 0])) - Lx, np.max(np.abs(xs[:, 1])) - Ly)
-            if over > 0:
-                incidents += 1
-                inc_log.append(dict(prim=pr.label, over_m=float(over), t=t))
-            arm_credit(ctx, pr.cmds, ex)
-            spd = float(np.hypot(xs[-1, 3], xs[-1, 4]))
-            used = (PR.setup_time(pr, card.v.speeds) + pr.duration +
-                    PR.reset_time(card, xs[-1, :2], xs[-1, 2], spd, lib.a_brake, card.v.speeds))
+        used, over = do_step(cell, ctx, pr, rng)
+        if over is not None and over > 0:
+            incidents += 1
+            inc_log.append(dict(prim=pr.label, over_m=float(over), t=t))
         t += lat + used
         m, phi = metrics(cell, post)
         log.append(dict(step=len(log), t=t, prim=pr.label, type=pr.type, **m, incidents=incidents))
         phis.append(phi)
     run_arm.last_incidents = inc_log
     return log, phis, dec
+
+
+def do_step(cell, ctx, pr, rng, post=None):
+    """Execute one primitive on the truth and credit it to the posterior. Returns (water time used, overshoot m)."""
+    BL, I, M, PR, S, C, F, P, T = _imports()
+    card, lib, truth = cell.card, cell.lib, cell.truth
+    post = ctx["post"] if post is None else post
+    if pr.bollard:
+        idx = I.kr_index(card)
+        vals = [truth.params["kr"][card.free_names[k][1]] * (1 + PR.BOLLARD_SD * rng.normal()) for k in idx]
+        post.add_direct(idx, vals, [PR.BOLLARD_SD * abs(vv) for vv in vals])
+        return I.bollard_cost(card), None
+    Lx, Ly = lib.arena[0] / 2 - card.half_len, lib.arena[1] / 2 - card.half_len
+    st = pr.extra.get("start", np.zeros(2))
+    ex = S.execute(truth, pr.cmds, pr.psi0, rng, start_sd=PR.START_SD, start=st)
+    xs = ex["xs"]
+    over = max(np.max(np.abs(xs[:, 0])) - Lx, np.max(np.abs(xs[:, 1])) - Ly)
+    arm_credit(dict(ctx, post=post), pr.cmds, ex)
+    spd = float(np.hypot(xs[-1, 3], xs[-1, 4]))
+    used = (PR.setup_time(pr, card.v.speeds) + pr.duration +
+            PR.reset_time(card, xs[-1, :2], xs[-1, 2], spd, lib.a_brake, card.v.speeds))
+    return used, float(over)
 
 
 def arm_credit(ctx, cmds, ex):
@@ -149,9 +173,10 @@ def regret(cell, phi, recipe="ctpid", _cache={}):
     v = cell.truth
     key = (cell.fam, cell.seed, recipe)
     tasks = {k: tt for k, tt in T.tasks_for(v).items() if tt["env"] == "in"}
-    if ("ep", cell.fam, recipe) not in _cache:
-        _cache[("ep", cell.fam, recipe)] = C.make_episode(v, recipe)
-    ep = _cache[("ep", cell.fam, recipe)]
+    ek = ("ep", cell.fam, recipe, cell.source)
+    if ek not in _cache:
+        _cache[ek] = C.make_episode(v, recipe)
+    ep = _cache[ek]
     tp = P.to_jax(v.params)
 
     def J(p):
@@ -164,8 +189,9 @@ def regret(cell, phi, recipe="ctpid", _cache={}):
             c, bad = ep(tp, mp, g, jnp.asarray(task["ref"]), jnp.asarray(task["cur"]), jnp.asarray(task["x0"]))
             out[tn] = float(c) if not bool(bad) else 1e4
         return out
+    key = key + (cell.source, cell.seed)
     if key not in _cache:
-        _cache[key] = J(cell.p_star)
+        _cache[key] = J(cell.p_rich)
     Js = _cache[key]
     p_hat = M.sanitize(cell.card, M.assemble(v, cell.card, phi))
     Jh = J(p_hat)

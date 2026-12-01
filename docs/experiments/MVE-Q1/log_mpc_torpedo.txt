@@ -1,0 +1,2 @@
+15:54:44 torpedo heading mpc: h=[56.234, 0.095] edge=[] tune 139s eval 365s
+16:04:44 torpedo speed mpc: h=[56.234, 0.533] edge=[] tune 140s eval 460s

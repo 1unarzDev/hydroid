@@ -14,7 +14,7 @@ from collections import defaultdict
 import numpy as np
 
 BASELINES = ["protocol", "multisine", "random", "ljung_D", "ljung_HR", "rhD", "rhD_HR"]
-C2S = ["c2", "c2_noHR", "c2_nolag", "c2_la"]
+C2S = ["c2", "c2_noHR", "c2_nolag", "c2_la", "c2_bias"]
 METRICS = ["hr_err", "a_hr", "logdet", "perr", "regret", "dJ_raw"]
 TS = (300.0, 600.0, 900.0)
 B = 2000
@@ -136,7 +136,7 @@ def write_csv(path, rows):
         w.writerows(rows)
 
 
-def invariants(d, steps, grid, dec, prov, determinism=True):
+def invariants(d, steps, grid, dec, prov, determinism=True, source="nominal", checks=None):
     from . import run as R
     diag = {}
     inc = defaultdict(float)
@@ -149,7 +149,7 @@ def invariants(d, steps, grid, dec, prov, determinism=True):
     gt = defaultdict(set)
     over = []
     for r in grid:
-        if r["arm"] == "prior":
+        if r["arm"] in ("prior", "phi_star_mask"):
             continue
         gt[(r["fam"], r["arena"], int(r["seed"]), r["arm"])].add(r["t"])
     grids = {tuple(sorted(v)) for v in gt.values()}
@@ -163,7 +163,7 @@ def invariants(d, steps, grid, dec, prov, determinism=True):
     for r in steps:
         st_by[(r["fam"], r["arena"], int(r["seed"]), r["arm"])].append(r)
     for r in grid:
-        if r["arm"] == "prior":
+        if r["arm"] in ("prior", "phi_star_mask"):
             continue
         k = (r["fam"], r["arena"], int(r["seed"]), r["arm"])
         n = int(r["n_prims"])
@@ -190,11 +190,12 @@ def invariants(d, steps, grid, dec, prov, determinism=True):
                                                     for k, v in sorted(per.items())})
     if determinism:
         res = {}
-        for fam, an, seed, arm in [("rov", "pool18x12", 1, "c2"), ("cat", "basin40x25", 2, "random"),
-                                   ("torpedo", "basin40x25", 0, "ljung_HR")]:
+        checks = checks or [("rov", "pool18x12", 1, "c2", None), ("cat", "basin40x25", 2, "random", None),
+                            ("torpedo", "basin40x25", 0, "ljung_HR", None)]
+        for fam, an, seed, arm, h in checks:
             from . import baselines as BL
-            cell = R.Cell(fam, an, seed)
-            a = BL.make_arms(cell.truth, cell.card, [arm])[arm]
+            cell = R.Cell(fam, an, seed, source=source)
+            a = BL.make_arm(arm, cell.truth, cell.card, h)
             log, _, _ = R.run_arm(cell, a, budget)
             ref = [r for r in steps if r["fam"] == fam and r["arena"] == an and int(r["seed"]) == seed
                    and r["arm"] == arm]

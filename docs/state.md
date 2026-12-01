@@ -2,8 +2,8 @@
 
 **Last updated:** 2026-12-01 16:20 CST, loop iteration 7 (orchestrator).
 **Phase:** loop started (D0016). G0 passed with fixes; G1 foundations + MVE in progress. All tracks build in parallel (D0015); local runs: INFRA-F1-3DOF → DIAG-0 → Q0 → {Q1,Q3,Q5} → Q2.
-**Budget:** $30 additional rented compute; free workers first. Compute never limits scope (D0002). Machine RAM is tight (other study's jobs): MemAvailable > 2 GB gate per run. Envelope not set
-yet; set it with `research study set -p hydroid` at the first rented campaign (CFD pilot).
+**Budget:** $30 rented compute, owner D0027: burn within ~3 days on many parallel boxes (project **crane**, campaigns
+hydroid-*, envelope set, until 2026-12-04T23Z). Compute never limits scope (D0002). Local: ≤ 2–4 procs, MemAvailable > 2 GB.
 
 ## Environment
 - Repo: `~/hydroid` (local git, never pushed); harness under test by worker "harness".
@@ -53,6 +53,7 @@ Workers (roster docs/agents.md; reports saved by orchestrator to experiments/<ID
 - theory-c1 → C1-SPARSE (order ≥ 3 3-DOF via sparsity, lag, interval certificate, H1b underactuated test).
 - design-c2 → Q2-R2 (bias term via structure ensemble, PRIOR-chain priors, equal tuning, regret ceiling).
 - learn-c6 → MVE-2-PRIOR (learned vs physics prior on DEV300, leave-one-family-out; H7 deficit link; H8 OOD).
+- cluster-infra → hydroid/cluster launcher (bundle + py_command jobs, cached box venv, held-out seed guard) + canary.
 - est-oe → EST-OE (output-error/PEM without DVL, model-form UQ + K9 re-check, adequacy test, CL detector, D2).
 Done (key results; details in experiments/<ID>/REPORT.md):
 - MVE-Q0 PASS; DIAG-0 K9 FAIL (gates UQ claims) (D0019). MVE-Q3: bound valid, 1-DOF kill branch (D0023).

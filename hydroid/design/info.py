@@ -37,6 +37,8 @@ def predict(lib, card, p, lag_rel=None, v_anchor=None, latency=0.0):
     n = v.n_act
     Nc = len(lib)
     Fs = np.zeros((Nc, card.p, card.p))
+    q = len(card.extras)
+    Cs = np.zeros((Nc, card.p, q))
     cost = np.zeros(Nc)
     end = np.zeros((Nc, 3))
     ok = np.ones(Nc, bool)
@@ -58,6 +60,8 @@ def predict(lib, card, p, lag_rel=None, v_anchor=None, latency=0.0):
         extra = None if lag_rel is None else S.lag_extra_var(card, p, x[:, 3:6], a, ap, lag_rel)
         w = M.row_weights(card, L, extra, base_var=M.eff_var(card, p, x[:, 3:6], a))
         Fs[i] = M.info_psi(card, Af, w)
+        if q:
+            Cs[i] = ((Af * card.sd0[None, :]) * w[:, None]).T @ M.extra_cols(card, x[:, 3:6])
         c, s = np.cos(pr.psi0), np.sin(pr.psi0)
         st = pr.extra.get("start", np.zeros(2))
         ex, ey = st[0] + c * x[-1, 0] - s * x[-1, 1], st[1] + s * x[-1, 0] + c * x[-1, 1]
@@ -69,7 +73,7 @@ def predict(lib, card, p, lag_rel=None, v_anchor=None, latency=0.0):
         if pr.bollard:
             Fs[i] = bollard_info(card, p)
             cost[i] = bollard_cost(card) + latency
-    return dict(F=Fs, cost=cost, end=end, ok=ok)
+    return dict(F=Fs, C=Cs, cost=cost, end=end, ok=ok)
 
 
 def kr_index(card):
@@ -101,14 +105,24 @@ def gains(card, L, Fs, crit):
     raise ValueError(crit)
 
 
-def greedy_pick(card, L, pred, remaining, crit, mask=None):
-    """Index maximising gain / cost among primitives that fit in the remaining water time (None if none)."""
+def bias_gains(card, L, C, pred, structs):
+    """Reduction of the expected model-form term by each candidate (model.bias_cost)."""
+    now = M.bias_cost(card, L, C, structs)
+    new = M.bias_cost(card, L[None] + pred["F"], C[None] + pred["C"], structs)
+    return now - new
+
+
+def greedy_pick(card, L, pred, remaining, crit, mask=None, bias=None):
+    """Index maximising gain / cost among primitives that fit in the remaining water time (None if none).
+    ``bias`` = (weight, C, structs) adds the model-form term reduction to the gain."""
     ok = pred["ok"] & (pred["cost"] <= remaining)
     if mask is not None:
         ok &= mask
     if not np.any(ok):
         return None, None
     g = gains(card, L, pred["F"], crit)
+    if bias is not None and bias[0] > 0:
+        g = g + bias[0] * bias_gains(card, L, bias[1], pred, bias[2])
     score = np.where(ok, g / np.where(ok, pred["cost"], 1.0), -np.inf)
     i = int(np.argmax(score))
     return i, score

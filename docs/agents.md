@@ -9,3 +9,4 @@
 | 3 | design-c2 | hydroid/design/ | Q2-BUILD | done (D0024) → Q2-R2 running |
 | 7 | learn-c6 | hydroid/learn/, experiments/MVE-2-PRIOR/ | learned vs physics prior (DEV only), H7/H8 seeds | running |
 | 7 | est-oe | hydroid/est/{oe,uq,adequacy,cldetect}.py, experiments/EST-OE/ | output-error core, model-form UQ, adequacy, CL detector | running |
+| 8 | cluster-infra | hydroid/cluster/ | launcher, collector, canary on project crane | running |

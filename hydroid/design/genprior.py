@@ -82,7 +82,16 @@ def draw_truth(cls, rng):
         for k in range(P.K):
             if th[d, k] != 0 and (d, k) not in cor:
                 th[d, k] *= f(TRUTH_SEED_SD["TH"])
-    p["Theta"] = shift_coriolis(th, M_old, M_new)
+    th = shift_coriolis(th, M_old, M_new)
+    # dissipativity guard: the GEN-V1 truth chain gives the BlueROV2 a slightly POSITIVE N_r|r| (+0.07), which makes
+    # full-torque spins run away (no equilibrium above ~26 Nm). Diagonal damping entries are clamped to <= 0.
+    guard = []
+    for d, b in ((0, "u"), (0, "u|u|"), (1, "v"), (1, "v|v|"), (2, "r"), (2, "r|r|")):
+        k = P.IDX[b]
+        if th[d, k] > 0:
+            guard.append((d, b, float(th[d, k])))
+            th[d, k] = 0.0
+    p["Theta"] = th
     p["M"] = M_new
     p["kf"] = p["kf"] * np.array([f(TRUTH_SEED_SD["KF"]) for _ in p["kf"]])
     p["kr"] = p["kr"] * np.array([f(TRUTH_SEED_SD["KR"]) for _ in p["kr"]])
@@ -90,6 +99,8 @@ def draw_truth(cls, rng):
         p["Gd"] = p["Gd"] * np.array([f(TRUTH_SEED_SD["GD"]) for _ in p["Gd"]])
     p["lag"] = p["lag"] * np.array([f(TRUTH_SEED_SD["LAG"]) for _ in p["lag"]])
     v.params = p
+    v.notes = v.notes + (f" dissipativity_guard={guard}" if guard else "")
+    v.guard = guard
     return v
 
 

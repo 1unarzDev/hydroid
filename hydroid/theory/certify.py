@@ -161,16 +161,10 @@ class ExactProblem:
                 if best is None or nr < best[0]:
                     best = (nr, sl, sz)
         _, sl, sz = best
-        lam = [dyadic(sl * x) for x in lam_f]
-        # exact residual
-        r = {}
+        # 1) exact PSD multipliers Z_k = Q_k Q_k^T (PSD by construction) and g = c + sum_k G_k^*(Z_k), exact
+        g = {}
         for (k, v) in self.obj.items():
-            r[k] = r.get(k, 0) + v
-        for e, (row, rhs) in enumerate(self.eqs):
-            if lam[e] == 0:
-                continue
-            for k, v in row.items():
-                r[k] = r.get(k, 0) - lam[e] * v
+            g[k] = g.get(k, 0) + v
         min_eig = []
         for (mi, nb, G), Zf in zip(self.blocks, Zs_f):
             Z = sz * (Zf + Zf.T) / 2
@@ -186,7 +180,37 @@ class ExactProblem:
                 w = Fraction(zij if i == j else 2 * zij, den)
                 for col, val in d.items():
                     k = (mi, col)
-                    r[k] = r.get(k, 0) + w * val
+                    g[k] = g.get(k, 0) + w * val
+        # 2) re-optimise the free multipliers lambda for the fixed Z (LP, float):
+        #    min_lambda  b^T lambda + sum_a B_a |g_a - (A^T lambda)_a|
+        #    any lambda is valid; this only tightens. Falls back to the solver's lambda if the LP fails.
+        Bf = np.concatenate([np.array([float(b) for b in Bm]) for Bm in self.B])
+        gf = np.zeros(N)
+        for (mi, col), v in g.items():
+            gf[self.off[mi] + col] += float(v)
+        lam_use = sl * lam_f
+        try:
+            from scipy.optimize import linprog
+            m = self.A.shape[0]
+            At = self.A.T.tocsr()
+            I = sp.identity(N, format="csr")
+            # variables [lambda (m), t (N)]; t >= g - A^T lam, t >= -(g - A^T lam)
+            A_ub = sp.vstack([sp.hstack([-At, -I]), sp.hstack([At, -I])]).tocsc()
+            b_ub = np.concatenate([-gf, gf])
+            cost = np.concatenate([self.b, Bf])
+            res = linprog(cost, A_ub=A_ub, b_ub=b_ub, bounds=[(None, None)] * m + [(0, None)] * N, method="highs")
+            if res.status == 0:
+                lam_use = res.x[:m]
+        except Exception:  # noqa: BLE001
+            pass
+        lam = [dyadic(x) for x in lam_use]
+        # 3) exact residual r = g - A^T lambda
+        r = dict(g)
+        for e, (row, rhs) in enumerate(self.eqs):
+            if lam[e] == 0:
+                continue
+            for k, v in row.items():
+                r[k] = r.get(k, 0) - lam[e] * v
         beta = sum(l * rhs for l, (row, rhs) in zip(lam, self.eqs))
         slack = sum(abs(v) * self.B[mi][col] for (mi, col), v in r.items())
         return dict(beta=beta + slack, dual_obj=beta, residual_slack=slack,
@@ -230,8 +254,8 @@ def certify_var(P, psi, mu, mi, theta, T, i, solver="SCS", w=None, **kw):
     val, st = P.solve_linear(obj, solver=solver, **kw)
     cert = P.certify()
     var_lb = wq[i] * wq[i] / (T * cert["beta"])
-    return dict(relsd_lb_cert=float(np.sqrt(float(var_lb))) / theta[i], var_lb_cert=var_lb,
-                relsd_lb_numeric=(float(np.sqrt(num_var)) / theta[i]) if num_var == num_var and num_var is not None else np.nan,
+    return dict(relsd_lb_cert=float(np.sqrt(float(var_lb))) / abs(theta[i]), var_lb_cert=var_lb,
+                relsd_lb_numeric=(float(np.sqrt(max(num_var, 0))) / abs(theta[i])) if num_var == num_var and num_var is not None else np.nan,
                 numeric_status=num_status, lin_status=st, lin_value=val, beta=float(cert["beta"]),
                 residual_slack=float(cert["residual_slack"]), max_abs_residual=cert["max_abs_residual"],
                 n_moments=sum(len(m.mon) for m in P.ms), blocks=[b[1] for b in P.blocks])

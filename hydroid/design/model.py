@@ -248,6 +248,8 @@ class Posterior:
         self.n_rows = 0
         q = len(card.extras)
         self.FAE, self.FEE, self.gE = np.zeros((p, q)), np.zeros((q, q)), np.zeros(q)
+        self.rWr = 0.0
+        self.lag_scale = 1.0
 
     def add_rows(self, A, b, w, corr=None, E=None):
         """Add weighted rows. ``corr`` (from sim.rows) subtracts the errors-in-variables terms of the normal
@@ -266,6 +268,7 @@ class Posterior:
         self.F = _psd(self.F_raw)
         self.g += gd
         self.n_rows += len(b)
+        self.rWr += float(r @ (w * r))
         if E is not None and E.shape[1]:
             self.FAE += (As * w[:, None]).T @ E
             self.FEE += (E * w[:, None]).T @ E
@@ -322,6 +325,7 @@ class Posterior:
         q = Posterior(self.card)
         q.F, q.F_raw, q.g, q.n_rows = self.F.copy(), self.F_raw.copy(), self.g.copy(), self.n_rows
         q.FAE, q.FEE, q.gE = self.FAE.copy(), self.FEE.copy(), self.gE.copy()
+        q.rWr, q.lag_scale = self.rWr, self.lag_scale
         return q
 
 
@@ -406,6 +410,48 @@ def task_projection(card, recipe="ctpid"):
     ridge = 1e-3 * np.trace(AA) / card.p
     card.P_task = np.linalg.solve(AA + ridge * np.eye(card.p), AE)
     return card.P_task
+
+
+LAG_SCALES = (0.6, 0.8, 1.0, 1.25, 1.55, 1.9)
+
+
+class LagProfilePosterior(Posterior):
+    """Shared estimator with the actuator lag profiled out: one Gaussian posterior per lag scale (actuator states
+    reconstructed with scale x card lag), the active one minimising the profile objective
+    r^T W r - g^T L^-1 g (+ prior term). Attributes of the active member are mirrored on self, so planners use
+    the estimated lag transparently (``lag_scale``)."""
+
+    def __init__(self, card, scales=LAG_SCALES):
+        super().__init__(card)
+        self.members = {s: Posterior(card) for s in scales}
+        for s, m in self.members.items():
+            m.lag_scale = s
+        self._sync()
+
+    def objective(self, m):
+        L = m.precision(True)
+        return m.rWr - float(m.g @ np.linalg.solve(L, m.g))
+
+    def _sync(self):
+        best = min(self.members.values(), key=self.objective) if any(m.n_rows for m in self.members.values()) \
+            else self.members[1.0] if 1.0 in self.members else next(iter(self.members.values()))
+        for k in ("F", "F_raw", "g", "n_rows", "FAE", "FEE", "gE", "rWr", "lag_scale"):
+            setattr(self, k, getattr(best, k))
+
+    def add_rows_member(self, s, *args, **kw):
+        self.members[s].add_rows(*args, **kw)
+
+    def add_direct(self, idx, values, sds):
+        for m in self.members.values():
+            m.add_direct(idx, values, sds)
+        self._sync()
+
+    def copy(self):
+        q = LagProfilePosterior.__new__(LagProfilePosterior)
+        q.card = self.card
+        q.members = {s: m.copy() for s, m in self.members.items()}
+        q._sync()
+        return q
 
 
 def H_psi(card):

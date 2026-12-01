@@ -1,0 +1,97 @@
+{
+ "no_test_unseen_seeds": {
+  "ok": true,
+  "n_forbidden": 0,
+  "seed_min": 2000000,
+  "seed_max": 2300107,
+  "guard": "hydroid.learn.data.check_seed on every item"
+ },
+ "no_truth_features": {
+  "ok": true,
+  "descriptor_fields": [
+   "gt_parts",
+   "gt_rev",
+   "gt_hull",
+   "log_m",
+   "log_V",
+   "log_Lx",
+   "log_Ly",
+   "log_Lz",
+   "log_L",
+   "ar_y",
+   "ar_z",
+   "log_fill",
+   "log_rel_density",
+   "log_nprims",
+   "log_voltage",
+   "bg_z",
+   "cg_x",
+   "n_thr",
+   "log_TW",
+   "thr_tau",
+   "thr_logD",
+   "thr_limit",
+   "thr_rev",
+   "n_thr_planar",
+   "log_auth_u",
+   "log_auth_v",
+   "log_auth_r",
+   "n_fins",
+   "log_fin_area",
+   "fin_AR",
+   "fin_movable",
+   "fin_x",
+   "rev_logLD",
+   "n_hulls",
+   "hull_logLB",
+   "hull_logBT",
+   "hull_CB",
+   "hull_logspan",
+   "log_Fn_rated",
+   "n_sensors",
+   "has_dvl",
+   "imu_tactical"
+  ],
+  "hybrid_extra_fields": [
+   "prior_am_u",
+   "prior_am_v",
+   "prior_am_r",
+   "prior_dl_u",
+   "prior_dl_v",
+   "prior_dl_r",
+   "prior_dq_u",
+   "prior_dq_v",
+   "prior_dq_r",
+   "prior_k_u",
+   "prior_k_v",
+   "prior_k_r"
+  ],
+  "health_read": false,
+  "near_identical_feature_target_pairs": [],
+  "note": "features from Design (prims, thrusters w/o health, fins, hull, sensors) + PRIOR-chain predictions; tests/test_learn.py checks health/truth invariance"
+ },
+ "leave_family_out": {
+  "ok": true,
+  "folds": {
+   "rov": 75,
+   "torpedo": 75,
+   "mono": 75,
+   "multi": 75
+  },
+  "note": "assert in main(): train families disjoint from the held-out family; scalers/hyperparameters fit on train only"
+ },
+ "cv5_stratified": {
+  "fold_sizes": [
+   60,
+   60,
+   60,
+   60,
+   60
+  ]
+ },
+ "n_vehicles": 300,
+ "n_targets_finite": 3298,
+ "quick": true,
+ "card_hash_check": "every design regenerated from (family, seed) matched the DEV300 card hash",
+ "runtime_s": 167.54746913909912
+}

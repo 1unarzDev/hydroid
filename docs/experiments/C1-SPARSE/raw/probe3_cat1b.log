@@ -1,0 +1,1 @@
+{"veh": "cat", "Lx": 1.0, "cross": true, "param": "Xuu/m11", "secs": 498.8368353843689, "rss_mb": 356.032, "relsd_lb_cert": 1.2191117595847163, "relsd_lb_numeric": 0.9911424420162055, "numeric_status": "optimal_inaccurate", "lin_status": "optimal_inaccurate", "residual_slack": 0.0036578883101587305, "n_moments": 6310.0}

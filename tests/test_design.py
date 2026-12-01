@@ -179,3 +179,61 @@ def test_instructions_all_prims():
         for p in prims:
             s = PR.instruction(card, p)
             assert isinstance(s, str) and len(s) > 30
+
+
+# ------------------------------------------------------------------------------------------------ round 2
+from hydroid.design import genprior as G
+
+
+@pytest.fixture(scope="module")
+def gen_cell():
+    return R.Cell("rov", "pool18x12", 0, source="gen")
+
+
+def test_gen_prior_independent_of_truth(gen_cell):
+    card, tv = gen_cell.card, gen_cell.truth
+    assert getattr(card, "source", "") == "gen"
+    assert np.allclose(card.v.mrb, tv.mrb)                     # weighed mass is measured
+    phi_t = M.phi_of(M.in_class(tv), M.in_class(tv).params, card.names, card.free)
+    assert np.max(np.abs(phi_t - card.mu0) / card.sd0) > 0.3   # prior chain != truth chain
+    assert np.all(card.sd0 > 0)
+    th = tv.params["Theta"]
+    for d, b in ((0, "u"), (0, "u|u|"), (1, "v"), (1, "v|v|"), (2, "r"), (2, "r|r|")):
+        assert th[d, P.IDX[b]] <= 0                           # dissipativity guard
+
+
+def test_structure_ensemble_and_bias_cost(gen_cell):
+    card = gen_cell.card
+    assert card.extras and card.extra_sets and card.P_task.shape == (card.p, len(card.extras))
+    post = M.Posterior(card)
+    st = post.structures()
+    for idx, mE, S_ in st:
+        assert np.allclose(mE, 0) and np.allclose(S_, np.diag(card.sdE[idx] ** 2))
+    L = np.eye(card.p) * 5.0
+    assert M.bias_cost(card, L, L @ card.P_task, st) < 1e-9       # design absorbs extras like the tasks: no bias
+    assert M.bias_cost(card, L, np.zeros_like(card.P_task), st) >= 0
+
+
+def test_lag_profile_recovers_lag(gen_cell):
+    card, lib = gen_cell.card, gen_cell.lib
+    inc = M.in_class(gen_cell.truth)
+    inc.params["lag"] = 1.55 * np.asarray(card.v.params["lag"])
+    post = M.LagProfilePosterior(card)
+    ctx = dict(card=card, post=post, v_anchor=inc, w_params=gen_cell.w_params, eiv=False)
+    for lab in ("step +N 100% 8s", "doublet +X 100% 1.5s"):
+        pr = next(p for p in lib.prims if p.label == lab)
+        ex = S.execute(inc, pr.cmds, pr.psi0, np.random.default_rng(0), start_sd=0.0, cur_mag=0.0)
+        C2.C2Planner.credit(ctx, pr.cmds, dict(nu=ex["xs"][:, 3:6], nudot=ex["nudot_true"]))
+    assert post.lag_scale == 1.55
+
+
+def test_equal_tuning_grids():
+    for arm, g in BL.HYPER_GRIDS.items():
+        assert len(g) == BL.N_EVAL, arm
+    assert len(BL.FIN_MULTISINE) == BL.N_EVAL
+
+
+def test_ceiling_runs(gen_cell):
+    arm = BL.make_arm("ceiling", gen_cell.truth, gen_cell.card)
+    log, _, _ = R.run_arm(gen_cell, arm, 80.0)
+    assert len(log) > 1 and log[-1]["incidents"] == 0

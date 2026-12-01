@@ -1,0 +1,51 @@
+{
+ "experiment": "MVE-2-PRIOR",
+ "git_sha": "21283ca2ac3fd7fece63897292477c6d55924496",
+ "dirty": true,
+ "seeds": {
+  "dev_min": 2000000,
+  "max": 2300107,
+  "n": 300,
+  "families": {
+   "rov": [
+    2000000,
+    2000074
+   ],
+   "torpedo": [
+    2100001,
+    2100111
+   ],
+   "mono": [
+    2200001,
+    2200208
+   ],
+   "multi": [
+    2300002,
+    2300107
+   ]
+  },
+  "cv_fold_seed": 0,
+  "model_seeds": "ensemble PRNGKey(k), GP restarts rng(0)"
+ },
+ "cost_usd": 0.0,
+ "compute": "local CPU, nice 15, OMP_NUM_THREADS=4, JAX cpu",
+ "truth_tier": "T1-gen: HydroGen truth chain L0/L1 + truth perturbation layer (planar export); prior = independent PRIOR chain (L0); NOT an independent physical truth",
+ "vehicle_set_hash": "1abe469eb4c8a7ba",
+ "dev_dir": "/home/lunarz/.cache/marine-runs/2026-12/hydroid/dev300",
+ "command": "docs/experiments/MVE-2-PRIOR/run.py --quick",
+ "runtime_s": 167.56625151634216,
+ "deficit_proxy": {
+  "pool": [
+   18.0,
+   12.0
+  ],
+  "budget_s_per_mode": 60.0,
+  "eps_grid": [
+   0.0,
+   0.1,
+   0.3
+  ],
+  "tau_corr": 0.5,
+  "bollard_sd": 0.05
+ }
+}

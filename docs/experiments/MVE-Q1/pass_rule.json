@@ -166,14 +166,20 @@
   },
   "torpedo": {
    "qualifying_tasks_A": [
+    "heading",
     "speed"
    ],
    "qualifying_tasks_B": [
+    "heading",
     "speed"
    ],
-   "pass_A": false,
-   "pass_B": false,
+   "pass_A": true,
+   "pass_B": true,
    "qualifying_task_recipe_A": [
+    [
+     "heading",
+     "mpc"
+    ],
     [
      "speed",
      "ctpid"
@@ -181,6 +187,10 @@
     [
      "speed",
      "lqr"
+    ],
+    [
+     "speed",
+     "mpc"
     ]
    ],
    "detail": {
@@ -195,6 +205,12 @@
       "prior_regret": 0.0435431150429864,
       "oracle_vs_truth": 0.0,
       "prior_ge_3eps": false,
+      "oracle_vs_truth_le_eps3": true
+     },
+     "mpc": {
+      "prior_regret": 0.32285307754685333,
+      "oracle_vs_truth": 0.0009082767848962853,
+      "prior_ge_3eps": true,
       "oracle_vs_truth_le_eps3": true
      },
      "_nomodel_not_within_eps": true
@@ -227,6 +243,12 @@
       "prior_ge_3eps": true,
       "oracle_vs_truth_le_eps3": true
      },
+     "mpc": {
+      "prior_regret": 0.5105893095151284,
+      "oracle_vs_truth": 0.000265739634054463,
+      "prior_ge_3eps": true,
+      "oracle_vs_truth_le_eps3": true
+     },
      "_nomodel_not_within_eps": true
     }
    }
@@ -234,14 +256,14 @@
  },
  "dJ_negative": {
   "oracle": {
-   "frac_dJ_negative": 0.1656891495601173,
-   "n": 682
+   "frac_dJ_negative": 0.17069892473118278,
+   "n": 744
   },
   "oracle_mask": {
-   "frac_dJ_negative": 0.1436950146627566,
-   "n": 682
+   "frac_dJ_negative": 0.15053763440860216,
+   "n": 744
   }
  },
- "pass_A": false,
- "pass_B": false
+ "pass_A": true,
+ "pass_B": true
 }

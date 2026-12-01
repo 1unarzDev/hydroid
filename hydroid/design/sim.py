@@ -68,12 +68,11 @@ def reconstruct_actuator(v, lag, cmds, sub=SUB):
     cs = np.repeat(cmds, sub, axis=0)
     cs = np.concatenate([np.zeros((D, n)), cs], 0)[:L * sub]
     alpha = np.exp(-(DT_C / sub) / np.asarray(lag, float))
-    a = np.zeros(n)
-    out = np.zeros((L, n))
-    for k in range(L):
-        for j in range(sub):
-            a = cs[k * sub + j] + (a - cs[k * sub + j]) * alpha
-        out[k] = a
+    from scipy.signal import lfilter
+    full = np.zeros((L * sub, n))
+    for i in range(n):              # a[m] = alpha a[m-1] + (1 - alpha) c[m]  (exact for zero-order-held c)
+        full[:, i] = lfilter([1 - alpha[i]], [1, -alpha[i]], cs[:, i])
+    out = full[sub - 1::sub]
     applied = cs.reshape(L, sub, n)[:, -1]
     return out, applied
 
@@ -96,12 +95,12 @@ def execute(truth_v, cmds, psi0, rng, start_sd=0.2, cur_mag=0.02, start=(0.0, 0.
     return dict(xs=xs, nu=nu_m, nudot=nd_m, nudot_true=nd, a_true=np.asarray(a, float), x0=x0, cur=cur)
 
 
-def rows(v_anchor, card, nu, nudot, cmds, eiv=False):
+def rows(v_anchor, card, nu, nudot, cmds, eiv=False, lag=None):
     """Regressor rows (free columns), right side and actuator reconstruction (card's nominal lag and delay) for
     measured samples. ``v_anchor`` supplies the calibrated anchor values (bollard). With ``eiv`` also returns the
     errors-in-variables corrections at constant weights. Returns (A, b, a_est, applied, corr or None)."""
     from .model import row_weights
-    a_est, applied = reconstruct_actuator(card.v, card.v.params["lag"], cmds)
+    a_est, applied = reconstruct_actuator(card.v, card.v.params["lag"] if lag is None else lag, cmds)
     Af, bf, *_ = F.regressor(v_anchor, nu, a_est, P.phi_np(nu), nudot, "bollard")
     corr = eiv_corr(v_anchor, card, nu, nudot, a_est, row_weights(card, len(nu))) if eiv else None
     return Af, bf, a_est, applied, corr

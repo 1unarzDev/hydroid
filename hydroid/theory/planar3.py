@@ -251,24 +251,25 @@ def crit3(F, theta):
 
 def random_controls3(rng, B, K, lo, hi, X_center_gain=None):
     fam = rng.integers(0, 4, B)
-    out = np.empty((B, K, 4))
+    nT = len(lo)
+    out = np.empty((B, K, nT))
     for b in range(B):
         f = fam[b]
         if f == 0:
-            out[b] = rng.uniform(lo, hi, (K, 4))
+            out[b] = rng.uniform(lo, hi, (K, nT))
         elif f == 1:
             hold = int(rng.integers(1, max(2, K // 3)))
-            lv = rng.choice([0, 1], (K // hold + 1, 4))
+            lv = rng.choice([0, 1], (K // hold + 1, nT))
             lv = np.where(lv == 1, hi, lo)
             out[b] = np.repeat(lv, hold, 0)[:K] * rng.uniform(0.2, 1.0)
         elif f == 2:
             hold = int(rng.integers(1, max(2, K // 4)))
-            lv = rng.uniform(lo, hi, (K // hold + 1, 4))
+            lv = rng.uniform(lo, hi, (K // hold + 1, nT))
             out[b] = np.repeat(lv, hold, 0)[:K]
         else:
             tg = np.arange(K) / K
-            fr = rng.uniform(0.5, K / 4, (4, 3))
-            ph = rng.uniform(0, 2 * np.pi, (4, 3))
+            fr = rng.uniform(0.5, K / 4, (nT, 3))
+            ph = rng.uniform(0, 2 * np.pi, (nT, 3))
             x = np.sin(2 * np.pi * fr[..., None] * tg + ph[..., None]).sum(1).T
             x = x / np.abs(x).max(0, keepdims=True)
             out[b] = np.where(x > 0, x * hi, -x * lo) * rng.uniform(0.2, 1.0)
@@ -316,7 +317,11 @@ def random_admissible3(rng, veh, Lx, Ly, T, V, B, K=150, sub=1):
 # --------------------------------------------------------------------------------------------------------------- #
 # Direct optimisation (JAX + SLSQP); verification by Sim3 on a finer grid
 # --------------------------------------------------------------------------------------------------------------- #
-def make_optimizer3(veh, Lx, Ly, T, V, K, sub=2, margin=5e-3):
+def make_optimizer3(veh, Lx, Ly, T, V, K, sub=2, margin=5e-3, keep=None):
+    """keep: optional dict block -> kept regressor indices (e.g. {1: [1, 2, 3]} drops the sway gain column of an
+    underactuated vehicle whose sway force is identically zero)."""
+    keep = keep or {}
+    nT = len(veh["lo"])
     import jax
     jax.config.update("jax_enable_x64", True)
     import jax.numpy as jnp
@@ -343,8 +348,8 @@ def make_optimizer3(veh, Lx, Ly, T, V, K, sub=2, margin=5e-3):
                 jnp.array([ts[2], r, r * jnp.abs(r), u * v])]
 
     def unpack(z):
-        Tq = z[:4 * K].reshape(K, 4)
-        X0 = jnp.array([z[4 * K] * Lx, z[4 * K + 1] * Ly, z[4 * K + 2], 0.0, 0.0, 0.0])
+        Tq = z[:nT * K].reshape(K, nT)
+        X0 = jnp.array([z[nT * K] * Lx, z[nT * K + 1] * Ly, z[nT * K + 2], 0.0, 0.0, 0.0])
         return Tq, X0
 
     def rollout(z):
@@ -373,11 +378,13 @@ def make_optimizer3(veh, Lx, Ly, T, V, K, sub=2, margin=5e-3):
     def obj(z, which):
         F, _ = rollout(z)
         F = F + 1e-12 * jnp.eye(4)[None]
+        Fb = [F[b][jnp.ix_(jnp.array(keep[b]), jnp.array(keep[b]))] if b in keep else F[b] for b in range(3)]
         if which == "logdet":
-            return -sum(jnp.linalg.slogdet(F[b])[1] for b in range(3))
+            return -sum(jnp.linalg.slogdet(Fb[b])[1] for b in range(3))
         b, i = which
-        e = jnp.zeros(4).at[i].set(1.0)
-        return jnp.log(e @ jnp.linalg.solve(F[b], e))
+        ii = keep[b].index(i) if b in keep else i
+        e = jnp.zeros(Fb[b].shape[0]).at[ii].set(1.0)
+        return jnp.log(e @ jnp.linalg.solve(Fb[b], e))
 
     def pos(z):
         _, P = rollout(z)
@@ -385,13 +392,15 @@ def make_optimizer3(veh, Lx, Ly, T, V, K, sub=2, margin=5e-3):
 
     fns = (jax.jit(obj, static_argnums=1), jax.jit(jax.grad(obj), static_argnums=1), jax.jit(pos),
            jax.jit(jax.jacfwd(pos)))
-    bounds = [(lo[i % 4], hi[i % 4]) for i in range(4 * K)] + [(0, 1), (0, 1), (-np.pi, np.pi)]
+    bounds = [(lo[i % nT], hi[i % nT]) for i in range(nT * K)] + [(0, 1), (0, 1), (-np.pi, np.pi)]
     return fns, bounds
 
 
-def optimise3(veh, Lx, Ly, T, V, which, rng, K=30, sub=2, restarts=4, inits=(), maxiter=200, fb=None):
+def optimise3(veh, Lx, Ly, T, V, which, rng, K=30, sub=2, restarts=4, inits=(), maxiter=200, fb=None, keep=None):
     from scipy.optimize import minimize
-    (obj, gobj, pos, jpos), bounds = fb or make_optimizer3(veh, Lx, Ly, T, V, K, sub)
+    (obj, gobj, pos, jpos), bounds = fb or make_optimizer3(veh, Lx, Ly, T, V, K, sub, keep=keep)
+    keep = keep or {}
+    nT = len(veh["lo"])
     lo, hi = veh["lo"], veh["hi"]
     cands = [np.asarray(z, float) for z in inits]
     while len(cands) < restarts:
@@ -411,16 +420,21 @@ def optimise3(veh, Lx, Ly, T, V, which, rng, K=30, sub=2, restarts=4, inits=(), 
             nfail += 1
             continue
         z = r.x
-        Tq = np.clip(z[:4 * K].reshape(1, K, 4), lo, hi)
-        X0 = np.array([[np.clip(z[4 * K], 0, 1) * Lx, np.clip(z[4 * K + 1], 0, 1) * Ly, z[4 * K + 2], 0, 0, 0]])
+        Tq = np.clip(z[:nT * K].reshape(1, K, nT), lo, hi)
+        X0 = np.array([[np.clip(z[nT * K], 0, 1) * Lx, np.clip(z[nT * K + 1], 0, 1) * Ly, z[nT * K + 2], 0, 0, 0]])
         P, F, _ = sim.run(Tq, X0, T, sub=4 * sub)
         if not sim.admissible(P)[0]:
             nfail += 1
             continue
         best_val = None
         ld, rel = crit3(F, None) if False else (None, None)
-        sign, lds = np.linalg.slogdet(F[0])
-        val = -lds.sum() if which == "logdet" else np.log(np.linalg.inv(F[0, which[0]])[which[1], which[1]])
+        Fk = [F[0, b][np.ix_(keep[b], keep[b])] if b in keep else F[0, b] for b in range(3)]
+        if which == "logdet":
+            val = -sum(np.linalg.slogdet(Fb)[1] for Fb in Fk)
+        else:
+            b, i = which
+            ii = keep[b].index(i) if b in keep else i
+            val = np.log(np.linalg.inv(Fk[b])[ii, ii])
         if best is None or val < best["val"]:
             best = dict(val=val, T=Tq[0], X0=X0[0], F=F[0], nit=r.nit)
     if best is not None:

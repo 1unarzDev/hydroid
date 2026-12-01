@@ -34,8 +34,10 @@ class C2Planner:
     adaptive = True
 
     def __init__(self, name="c2", crit="A_HR", use_prior=True, lag_aware=True, lookahead=0, topk=6,
-                 plan_truth=None):
+                 plan_truth=None, bias_w=0.0, ridge=1e-3, lag_rel=None):
         self.name, self.crit, self.use_prior, self.lag_aware = name, crit, use_prior, lag_aware
+        self.bias_w, self.ridge = bias_w, ridge
+        self.lag_rel = M.REL_SD["LAG"] if lag_rel is None else lag_rel
         self.lookahead, self.topk = lookahead, topk
         self.plan_truth = plan_truth           # oracle-θ: (truth params dict, relative lag error) instead of posterior
 
@@ -48,16 +50,21 @@ class C2Planner:
             p, lag_rel = self.plan_truth
             lag_rel = lag_rel if self.lag_aware else None
         else:
-            p = I.plan_params(card, post.mean())
-            lag_rel = M.REL_SD["LAG"] if self.lag_aware else None
+            p = I.plan_params(card, post.mean(), lag=getattr(post, "lag_scale", 1.0) * np.asarray(card.v.params["lag"]))
+            lag_rel = self.lag_rel if (self.lag_aware and self.lag_rel > 0) else None
         return I.predict(lib, card, p, lag_rel=lag_rel, v_anchor=ctx.get("v_anchor"), latency=ctx["latency"])
 
     def choose(self, ctx, remaining):
         post = ctx["post"]
         pred = self._pred(ctx, post)
         ctx["last_pred"] = pred
-        L = post.precision(prior=self.use_prior)
-        i, score = I.greedy_pick(ctx["card"], L, pred, remaining, self.crit)
+        L = post.precision(prior=self.use_prior, ridge=self.ridge)
+        bias = None
+        if self.bias_w > 0 and ctx["card"].extras:
+            # model-form term uses the MAP (prior-including) precision: that is the estimator the data feed
+            bias = (self.bias_w, post.FAE, post.structures())
+        self._bias = bias
+        i, score = I.greedy_pick(ctx["card"], L, pred, remaining, self.crit, bias=bias)
         if i is None or not self.lookahead:
             return i
         # one-step lookahead: best pair (c1, c2) by total gain / total cost among the top-k first moves
@@ -67,10 +74,16 @@ class C2Planner:
         for c1 in cand:
             L1 = L + pred["F"][c1]
             g1 = I.gains(ctx["card"], L, pred["F"][c1:c1 + 1], self.crit)[0]
+            if bias is not None:
+                g1 += bias[0] * float(I.bias_gains(ctx["card"], L, bias[1], dict(F=pred["F"][c1:c1 + 1],
+                                                                                 C=pred["C"][c1:c1 + 1]), bias[2])[0])
             rem2 = remaining - pred["cost"][c1]
             ok = pred["ok"] & (pred["cost"] <= rem2)
             if np.any(ok):
                 g2 = I.gains(ctx["card"], L1, pred["F"], self.crit)
+                if bias is not None:
+                    C1 = bias[1] + pred["C"][c1]
+                    g2 = g2 + bias[0] * I.bias_gains(ctx["card"], L1, C1, pred, bias[2])
                 val = np.max(np.where(ok, (g1 + g2) / (pred["cost"][c1] + pred["cost"]), -np.inf))
             else:
                 val = g1 / pred["cost"][c1]
@@ -86,7 +99,7 @@ class C2Planner:
             return None
         pr = ctx["lib"].prims[i]
         pred = ctx["last_pred"]
-        L = ctx["post"].precision(prior=self.use_prior)
+        L = ctx["post"].precision(prior=self.use_prior, ridge=self.ridge)
         g = float(I.gains(ctx["card"], L, pred["F"][i:i + 1], self.crit)[0])
         return dict(index=i, label=pr.label, instruction=PR.instruction(ctx["card"], pr), cost_s=float(pred["cost"][i]),
                     expected_gain=g, criterion=self.crit, footprint=pr.box)
@@ -96,8 +109,24 @@ class C2Planner:
         """Update the posterior from what was actually executed (commands as logged, measurements)."""
         card = ctx["card"]
         cmds = np.asarray(executed_cmds, float)
-        Af, bf, a_est, _, _ = S.rows(ctx["v_anchor"], card, meas["nu"], meas["nudot"], cmds, eiv=False)
-        # effective-variance weights at the prior-mean card (fixed, identical for every arm)
-        w = M.row_weights(card, len(meas["nu"]), base_var=M.eff_var(card, ctx["w_params"], meas["nu"], a_est))
+        post = ctx["post"]
+        Af, bf, a_est, applied, _ = S.rows(ctx["v_anchor"], card, meas["nu"], meas["nudot"], cmds, eiv=False)
+        # effective-variance weights at the prior-mean card (fixed, identical for every arm): sensor noise through
+        # the model plus the force variance from the actuator-lag uncertainty (transients are down-weighted)
+        lagv = S.lag_extra_var(card, ctx["w_params"], meas["nu"], a_est, applied) if ctx.get("lag_w", True) else None
+        w = M.row_weights(card, len(meas["nu"]), extra_var=lagv,
+                          base_var=M.eff_var(card, ctx["w_params"], meas["nu"], a_est))
+        # EIV corrections depend on the measured channels only (thrust columns carry no measurement noise)
         corr = S.eiv_corr(ctx["v_anchor"], card, meas["nu"], meas["nudot"], a_est, w) if ctx.get("eiv", True) else None
-        ctx["post"].add_rows(Af, bf, w, corr)
+        E = M.extra_cols(card, meas["nu"]) if card.extras else None
+        if isinstance(post, M.LagProfilePosterior):
+            for s_, m_ in post.members.items():
+                if s_ == 1.0:
+                    A_s, b_s = Af, bf
+                else:
+                    A_s, b_s, *_ = S.rows(ctx["v_anchor"], card, meas["nu"], meas["nudot"], cmds,
+                                          lag=s_ * np.asarray(card.v.params["lag"]))
+                m_.add_rows(A_s, b_s, w, corr, E)
+            post._sync()
+        else:
+            post.add_rows(Af, bf, w, corr, E)

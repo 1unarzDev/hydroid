@@ -472,3 +472,131 @@ def _dense_row(mu, poly):
     for c, v in mu.row_exact(poly).items():
         r[c] += float(v)
     return r
+
+
+# --------------------------------------------------------------------------------------------------------------- #
+# Lag model trajectories (state p, u, q = actual thrust; command c piecewise constant)
+# --------------------------------------------------------------------------------------------------------------- #
+def simulate_lag(c_seg, p0, Pi1, kappa, T, ta, sub=2):
+    c_seg = np.atleast_2d(c_seg)
+    B, K = c_seg.shape
+    n = 2 * sub
+    h = T / (K * n)
+    N = K * n + 1
+    P = np.empty((B, N)); U = np.empty((B, N)); Q = np.empty((B, N))
+    P[:, 0], U[:, 0], Q[:, 0] = p0, 0.0, 0.0
+    x = np.stack([P[:, 0], U[:, 0], Q[:, 0]], 1)
+
+    def f(x, cc):
+        return np.stack([x[:, 1] / Pi1, x[:, 2] - kappa * x[:, 1] - x[:, 1] * np.abs(x[:, 1]), (cc - x[:, 2]) / ta], 1)
+    j = 0
+    for k in range(K):
+        cc = c_seg[:, k]
+        for _ in range(n):
+            k1 = f(x, cc); k2 = f(x + 0.5 * h * k1, cc); k3 = f(x + 0.5 * h * k2, cc); k4 = f(x + h * k3, cc)
+            x = x + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+            j += 1
+            P[:, j], U[:, j], Q[:, j] = x[:, 0], x[:, 1], x[:, 2]
+    w = np.ones(N); w[1:-1:2] = 4.0; w[2:-1:2] = 2.0; w *= h / 3.0
+    psi = np.stack([Q, -U, -U * np.abs(U)], 1)          # (B,3,N)
+    F = np.einsum("bin,bjn,n->bij", psi, psi, w)
+    return P, U, Q, F
+
+
+def random_admissible_lag(rng, B, Pi1, kappa, T, ta, K=360, sub=1, margin_steps=3.0):
+    """As random_admissible, with the braking supervisor acting on the command (lag makes braking later, so the
+    margin is larger: distance covered during ~2 ta is added). Rejection on the grid decides admissibility."""
+    c_raw = random_controls(rng, B, K)
+    v, D = braking_table(kappa)
+    p0 = rng.uniform(0, 1, B)
+    c_app = np.empty_like(c_raw)
+    x = np.stack([p0, np.zeros(B), np.zeros(B)], 1)
+    n = 2 * sub
+    h = T / (K * n)
+
+    def f(x, cc):
+        return np.stack([x[:, 1] / Pi1, x[:, 2] - kappa * x[:, 1] - x[:, 1] * np.abs(x[:, 1]), (cc - x[:, 2]) / ta], 1)
+    for k in range(K):
+        cc = c_raw[:, k].copy()
+        pc, uc = x[:, 0], x[:, 1]
+        dwall = np.where(uc > 0, (1 - pc) * Pi1, pc * Pi1)
+        need = np.interp(np.abs(uc), v, D) + np.abs(uc) * (margin_steps * T / K + 3 * ta) + 1e-6
+        cc = np.where(need >= dwall, -np.sign(uc), cc)
+        c_app[:, k] = cc
+        for _ in range(n):
+            k1 = f(x, cc); k2 = f(x + 0.5 * h * k1, cc); k3 = f(x + 0.5 * h * k2, cc); k4 = f(x + h * k3, cc)
+            x = x + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+    P, U, Q, F = simulate_lag(c_app, p0, Pi1, kappa, T, ta, sub=sub)
+    ok = (P.min(1) >= 0) & (P.max(1) <= 1)
+    return c_app, p0, F, ok
+
+
+def make_optimizer_lag(K, sub=4, margin=2e-3):
+    import jax
+    jax.config.update("jax_enable_x64", True)
+    import jax.numpy as jnp
+    n = 2 * sub
+
+    def rollout(z, prm):
+        Pi1, kappa, T, ta = prm[0], prm[1], prm[2], prm[3]
+        h = T / (K * n)
+        c_seg, p0 = z[:K], z[K]
+
+        def f(x, cc):
+            return jnp.array([x[1] / Pi1, x[2] - kappa * x[1] - x[1] * jnp.abs(x[1]), (cc - x[2]) / ta])
+
+        def seg(x, cc):
+            def step(x, _):
+                k1 = f(x, cc); k2 = f(x + 0.5 * h * k1, cc); k3 = f(x + 0.5 * h * k2, cc); k4 = f(x + h * k3, cc)
+                xn = x + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+                return xn, xn
+            return jax.lax.scan(step, x, None, length=n)
+        x0 = jnp.array([p0, 0.0, 0.0])
+        _, xs = jax.lax.scan(seg, x0, c_seg)
+        return jnp.concatenate([x0[None], xs.reshape(-1, 3)], 0), h
+
+    def info(z, prm):
+        xs, h = rollout(z, prm)
+        u, q = xs[:, 1], xs[:, 2]
+        psi = jnp.stack([q, -u, -u * jnp.abs(u)], 0)
+        w = jnp.ones(u.shape[0]).at[1:-1:2].set(4.0).at[2:-1:2].set(2.0) * h / 3
+        return (psi * w) @ psi.T
+
+    def obj(z, prm, which):
+        F = info(z, prm) + 1e-12 * jnp.eye(3)
+        if which == "logdet":
+            return -jnp.linalg.slogdet(F)[1]
+        e = jnp.zeros(3).at[which].set(1.0)
+        return jnp.log(e @ jnp.linalg.solve(F, e))
+
+    def pos(z, prm):
+        xs, _ = rollout(z, prm)
+        p = xs[:, 0]
+        return jnp.concatenate([p, 1.0 - p]) - margin
+    return (jax.jit(obj, static_argnums=2), jax.jit(jax.grad(obj), static_argnums=2), jax.jit(pos),
+            jax.jit(jax.jacfwd(pos)))
+
+
+def optimise_lag(Pi1, kappa, T, ta, which, rng, K=60, sub=4, restarts=5, inits=None, maxiter=300, fns=None):
+    from scipy.optimize import minimize
+    obj, gobj, pos, jpos = fns or make_optimizer_lag(K, sub)
+    prm = np.array([Pi1, kappa, T, ta], float)
+    cands = list(inits or [])
+    while len(cands) < restarts:
+        cands.append(np.concatenate([random_controls(rng, 1, K)[0] * 0.9, [rng.uniform(0.05, 0.95)]]))
+    designs, nrej = [], 0
+    for z0 in cands:
+        try:
+            r = minimize(lambda z: float(obj(z, prm, which)), np.asarray(z0, float),
+                         jac=lambda z: np.asarray(gobj(z, prm, which)), bounds=[(-1, 1)] * K + [(0, 1)],
+                         method="SLSQP", constraints=[{"type": "ineq", "fun": lambda z: np.asarray(pos(z, prm)),
+                                                       "jac": lambda z: np.asarray(jpos(z, prm))}],
+                         options={"maxiter": maxiter, "ftol": 1e-10})
+        except Exception as ex:  # noqa: BLE001
+            print("optimise_lag: restart failed", repr(ex)[:200]); nrej += 1; continue
+        c_seg = np.clip(r.x[:K], -1, 1); p0 = float(np.clip(r.x[K], 0, 1))
+        P, U, Q, F = simulate_lag(c_seg[None], p0, Pi1, kappa, T, ta, sub=4 * sub)
+        if P.min() < 0 or P.max() > 1:
+            nrej += 1; continue
+        designs.append(dict(c=c_seg, p0=p0, F=F[0]))
+    return designs, nrej
