@@ -20,3 +20,8 @@ Key: REMUS card N_r|r| −94 ≈ 12× CFD (F1b yaw moment 4–6× too strong; PR
 anchored card fits CFD 8–12 % (REMUS), 26–37 % (cat), 14–39 % (ROV).
 ## Gaps: ROV sway 0.25 m/s, spin 1.0 rad/s never finished; ROV fine surge failed ×3; cat fine arm cancelled → 2-mesh
 estimates (p = 2, Fs = 3). Cost ~225 core-h completed + ~200 failed/cancelled ≈ $1.0–1.8 (cap $9.7).
+
+## ERRATUM (2026-12-02, D0083)
+`post.forces` doubled the forces of double-body cases. Only the roboboat_cat anchors are affected, and they are exactly 2× too large; the corrected values are 0.5 × the stored ones (docs/experiments/GENX-CFD/bugscope.json). All cat CFD/card ratios halve: "card lacks lift 5.8–6.4×" becomes ≈ 2.9–3.2×.
+
+SUBOFF validation, REMUS, BlueROV2 and `hydroid/truth/t3_rov_anchors.json` are unaffected (half-domain symmetric bodies, or full domain), so no T3 result changes. The cat anchors did not feed any experiment's truth.

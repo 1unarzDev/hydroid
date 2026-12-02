@@ -1,0 +1,109 @@
+{
+ "experiment": "GENX-CFD",
+ "bug": "hydroid/cfd/post.py forces(): fac = 2 on every half domain (symmetry plane z = 0). For the double-body catamaran the half domain z >= 0 IS the wetted hull (the plane replaces the free surface), so the patch force is already the hull force; x2 doubled X, Y, N.",
+ "fix": "case.write_flow_case writes flowinfo.double_body; post.forces uses fac = 1 when double_body (GENX-CFD, working tree). Stored CFD-LEAN files NOT modified.",
+ "detection": "only geometry.from_design gtype 'hull' sets double_body (info half=True, double_body=True); checked hydroid.cfd.cases.body() for all four CFD-LEAN bodies",
+ "scope": {
+  "suboff (validation)": {
+   "affected": false,
+   "why": "axisymmetric hull, half domain z>=0 is the lower half of a body symmetric about z=0 -> x2 is correct; validation numbers (drag -2.1/-4.0/-4.5 %, Y' -10.7 %, N' +3.2 %) stand"
+  },
+  "remus100": {
+   "affected": false,
+   "why": "axisymmetric + cruciform fins symmetric about z=0 (z in [-0.096, 0.096]); x2 correct"
+  },
+  "bluerov2_heavy": {
+   "affected": false,
+   "why": "half=False (full domain), fac = 1; hydroid/truth/t3_rov_anchors.json (verbatim copy of CFD-LEAN bluerov2_heavy) is NOT affected; all T3-ROV results stand"
+  },
+  "roboboat_cat": {
+   "affected": true,
+   "why": "double-body, z in [-0.03 lid, 0.13]; domain z>=0 = wetted hull; every force-table entry, theta_hydro value and sd is 2x too large",
+   "evidence": "stored X at U 0.3/0.6/1.2 m/s = 2.01/2.07/2.23 x ITTC-57 friction on the wetted area (0.718 m2); corrected 1.00-1.12 x, a plausible form factor",
+   "cases": [
+    "all 19 medium + 2 coarse + 1 fine roboboat_cat cases (hydroid-cfdveh-1/-2)"
+   ],
+   "ratios_in_REPORT": "CFD/F1b, CFD/GEN, CFD/PRIOR force ratios for the cat (surge 0.14/0.48/1.72, sway 1.44/0.99/0.70, spin 0.78/4.85/4.28, drift 5.8-6.4x card) all halve; 'cat card lacks lift (5.8-6.4x under)' becomes ~2.9-3.2x; mesh GCI and fit_rms_rel unchanged (scale-free)"
+  }
+ },
+ "corrected_cat_theta_hydro": {
+  "X": {
+   "u": {
+    "stored": -0.3285617538702422,
+    "stored_sd": 0.14839573185055852,
+    "corrected": -0.1642808769351211,
+    "corrected_sd": 0.07419786592527926,
+    "ratio_corrected_over_stored": 0.5
+   },
+   "u|u|": {
+    "stored": -3.2637882077730778,
+    "stored_sd": 0.3020244330661173,
+    "corrected": -1.6318941038865389,
+    "corrected_sd": 0.15101221653305866,
+    "ratio_corrected_over_stored": 0.5
+   }
+  },
+  "Y": {
+   "v|v|": {
+    "stored": -139.18693858424132,
+    "stored_sd": 11.79809899811947,
+    "corrected": -69.59346929212066,
+    "corrected_sd": 5.899049499059735,
+    "ratio_corrected_over_stored": 0.5
+   },
+   "uv": {
+    "stored": -179.67354646781607,
+    "stored_sd": 9.409301713334523,
+    "corrected": -89.83677323390803,
+    "corrected_sd": 4.704650856667262,
+    "ratio_corrected_over_stored": 0.5
+   },
+   "ur": {
+    "stored": 40.56314797596941,
+    "stored_sd": 2.9889582121003064,
+    "corrected": 20.281573987984704,
+    "corrected_sd": 1.4944791060501532,
+    "ratio_corrected_over_stored": 0.5
+   },
+   "r|r|": {
+    "stored": -2.8994239888935516,
+    "stored_sd": 1.9143849304438092,
+    "corrected": -1.4497119944467758,
+    "corrected_sd": 0.9571924652219046,
+    "ratio_corrected_over_stored": 0.5
+   }
+  },
+  "N": {
+   "r|r|": {
+    "stored": -30.858258930453953,
+    "stored_sd": 4.247916631234393,
+    "corrected": -15.429129465226977,
+    "corrected_sd": 2.1239583156171964,
+    "ratio_corrected_over_stored": 0.5
+   },
+   "ur": {
+    "stored": -29.24703697818958,
+    "stored_sd": 2.5951817807948583,
+    "corrected": -14.62351848909479,
+    "corrected_sd": 1.2975908903974291,
+    "ratio_corrected_over_stored": 0.5
+   },
+   "uv": {
+    "stored": -40.03866037958067,
+    "stored_sd": 3.0811017482441034,
+    "corrected": -20.019330189790335,
+    "corrected_sd": 1.5405508741220517,
+    "ratio_corrected_over_stored": 0.5
+   },
+   "v|v|": {
+    "stored": -0.9152096413830733,
+    "stored_sd": 1.2625378664120368,
+    "corrected": -0.45760482069153663,
+    "corrected_sd": 0.6312689332060184,
+    "ratio_corrected_over_stored": 0.5
+   }
+  }
+ },
+ "downstream": "any consumer of hydroid.cfd.anchors.t3_vehicle('cat') or CFD-LEAN anchors.json vehicles.roboboat_cat (force_table too: divide X, Y, N, sd by 2)",
+ "genx_anchors": "GENX-CFD mono (the only double-body body here) ran with the fixed post.forces (flowinfo double_body=True verified in the local pilot); torpedo/sphere not double-body"
+}

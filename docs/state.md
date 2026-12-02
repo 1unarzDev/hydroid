@@ -44,7 +44,7 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 l
   letter-verdict = early-stop artefact; LS regret 0.135@620s -> 0.187@885s).
 - RUNNING: #3 REFSCORE-ALL, #5 OE-ABL, #6 MPC-WAVE (timing pilot -> sized design, cap $3).
 - paper-v7 worker started on papers/framework_v3 with \pending{REFSCORE-ALL|OE-ABL|MPC-WAVE}.
-- OPEN ISSUE D0082: post.forces double-body doubling bug (cat anchors ~2x); scope incl. T3 ROV truth pending (GENX-CFD/bugscope.json). Hold T3 claims.
+- D0082/D0083 RESOLVED: CFD double-body bug affects only cat anchors (2x); T3 ROV clean. Paper: cat lift 5.8-6.4x -> ~2.9-3.2x.
 - Next: fill slots -> fresh independent review -> fix -> report to owner.
 - GEN-X ACTIVE (D0081, heavy focus, wide boxes): groundwork workers genx-truth, genx-tasks, genx-cfd -> G0 gate -> G1-G3 -> G5 held-out.
 - Deferred: drift follow-up D, validation-driven experiment selection.
