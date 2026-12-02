@@ -897,38 +897,52 @@ def _seg_blocks(prob, block_s):
     return blk
 
 
-def oe_sandwich(res, block_s=10.0, hc=True):
+def oe_sandwich(res, block_s=10.0, hc=True, center=True, condition_input=True, variants=False):
     """Block-robust sandwich covariance of an OE fit: A^-1 (sum_b g_b g_b^T + J_g^T J_g) A^-1, g_b = J_b^T r_b over
     the residual rows of block b (segments chained, ~block_s s), global rows (priors) entering as information.
-    HC1 factor m / (m - n). Returns (cov_phi, cov_theta, info dict)."""
+    HC1 factor m / (m - n). ``center``: scores centred over blocks (the LM stops at a kink of the delay objective --
+    box-averaged zero-order-hold commands -- so the total score is not zero there; centring removes that common part).
+    ``condition_input``: the input-model parameters (delay, actuator lags) are held at their estimates (conditional
+    sandwich; their non-smooth score would otherwise leak into the phi block through A^-1). Returns (cov_phi,
+    cov_theta, info); with ``variants`` info["variants"] holds the phi covariance of every (condition, center) pair."""
     prob, x = res["prob"], res["x"]
     r, J = prob.jac(x)
     m, n = J.shape
     A = (J.T @ J).tocsc()
     Pt = prob.Pt
-    lu = OE._Solver((A + sp.diags(1e-12 * (A.diagonal() + 1e-12))).tocsr(), OE._band_perm(prob))
-    E = np.zeros((n, Pt))
-    E[np.arange(Pt), np.arange(Pt)] = 1.0
-    Z = lu.solve(E)                                           # A^-1 [:, :Pt]
-    JZ = np.asarray(J @ Z)                                    # (m, Pt)
+    npm = prob.pm.n
     seg = _row_segments(prob, m)
     sblk = _seg_blocks(prob, block_s)
     rb = np.where(seg >= 0, sblk[np.maximum(seg, 0)], -1)
     nb = int(sblk.max()) + 1
-    U = np.zeros((nb, Pt))
     dat = rb >= 0
-    np.add.at(U, rb[dat], JZ[dat] * r[dat, None])
-    Bm = U.T @ U
     glob = ~dat
-    if glob.any():
-        Bm += JZ[glob].T @ JZ[glob]
-    if hc:
-        Bm *= m / max(m - n, 1)
-    cov_t = 0.5 * (Bm + Bm.T)
-    npm = prob.pm.n
-    th = res["theta"]
-    G = prob.pm.jac(th[:npm])
-    return G @ cov_t[:npm, :npm] @ G.T, cov_t, dict(n_blocks=nb, block_s=block_s, m=m, n=n)
+    G = prob.pm.jac(res["theta"][:npm])
+    fac = m / max(m - n, 1) if hc else 1.0
+    out = {}
+    for cond in ((False, True) if variants else (condition_input,)):
+        dg = 1e-12 * (A.diagonal() + 1e-12)
+        if cond and prob.nio:
+            dg[npm:npm + prob.nio] += 1e12 * (A.diagonal()[npm:npm + prob.nio] + 1.0)
+        lu = OE._Solver((A + sp.diags(dg)).tocsr(), OE._band_perm(prob))
+        E = np.zeros((n, Pt))
+        E[np.arange(Pt), np.arange(Pt)] = 1.0
+        Z = lu.solve(E)                                       # A^-1 [:, :Pt]
+        JZ = np.asarray(J @ Z)                                # (m, Pt)
+        U = np.zeros((nb, Pt))
+        np.add.at(U, rb[dat], JZ[dat] * r[dat, None])
+        Jg = JZ[glob].T @ JZ[glob] if glob.any() else 0.0
+        for cen in ((False, True) if variants else (center,)):
+            Uc = U - U.mean(0) if cen else U
+            Bm = (Uc.T @ Uc * (nb / max(nb - 1, 1) if cen else 1.0) + Jg) * fac
+            ct = 0.5 * (Bm + Bm.T)
+            out[(cond, cen)] = (G @ ct[:npm, :npm] @ G.T, ct)
+    key = (condition_input, center)
+    info = dict(n_blocks=nb, block_s=block_s, m=m, n=n, hc1=fac, center=center, condition_input=condition_input,
+                score_total_theta=np.asarray((J.T @ r)[:Pt]).tolist())
+    if variants:
+        info["variants"] = {f"{'cond' if c else 'full'}_{'centered' if e else 'raw'}": v[0] for (c, e), v in out.items()}
+    return out[key][0], out[key][1], info
 
 
 class _WeightedProblem(OE.Problem):
@@ -1132,8 +1146,10 @@ def _estimate_log(log, struct, prior, method, anchors, qualify, dt_ee=0.02, sg_w
         pri = prior.oe_rows()
     res = OE.fit_oe(d, o, ee["phi"], seg_s=seg_s, noise=nz, mask=m_oe, est_input=est_input, prior=pri, **kw)
     covs = {"fim": res["cov"]}
-    cs, _, sinfo = oe_sandwich(res, block_s)
+    cs, _, sinfo = oe_sandwich(res, block_s, variants=True)
     covs["sandwich"] = cs
+    for k_, c_ in sinfo.pop("variants").items():
+        covs[f"sandwich_{k_}"] = c_
     binfo = None
     if n_boot:
         cb, draws, binfo = oe_bootstrap(res, n_boot, block_s, boot_maxit, rng, boot_kind)

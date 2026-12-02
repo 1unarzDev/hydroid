@@ -56,7 +56,8 @@ Workers (roster docs/agents.md; reports saved by orchestrator to experiments/<ID
 - MVE-Q1/Q1b DONE (D0028, D0033): ε = 0.10; suite cat{station,step,eight}, torpedo{speed}; ROV removed; P2b FAIL.
 - theory-c1 → C1-SPARSE (order ≥ 3 3-DOF via sparsity, lag, interval certificate, H1b underactuated test).
 - design-c2b (fresh, from design/HANDOFF.txt) → Q2-R2: ceil-2 (361 jobs) + tune-2 (181) running; report wave next.
-  Interim (do not quote): bias term flipped C2 worst→best on ROV pilot; ROV ready by 900 s; torpedo likely envelope verdict.
+  Trimmed per D0033 (760 jobs cancelled; minimal arms c2, c2_bias, best D-opt, protocol_ls, multisine at 10 seeds);
+  runners accept truth="F1b"; F1b re-run of minimal set est. $3–5, waits for F1B K9 acceptance.
 - MVE-2-PRIOR DONE (D0031): learned helps in-family, hurts out-of-family downstream; Pcal is strong baseline.
 - Launcher thread-oversubscription fixed (D0030; affinity pinning, numba workqueue, preflight log); canary-3 9/9;
   tripped batches #176–#183 being resubmitted under new names. cluster launcher VERIFIED (hydroid/cluster/RECIPE.txt; canary-1 ran on a free worker). All workers told to move grids there.
