@@ -375,3 +375,12 @@ experiments:
     importance: 5
     depends_on: [STRUCT-SEL]
     status: done
+  - id: REPRO
+    hypotheses: []
+    decision_it_changes: "whether headline numbers (P1, C2, C2b, drift, OE vs EE, STRUCT-SEL) reproduce from raw data with independent analysis code"
+    level: none
+    est_cost: {usd: 0}
+    p_changes_plan: 0.2
+    importance: 5
+    depends_on: [Q2-F1B, C2B, EST-OE, STRUCT-SEL]
+    status: running
