@@ -104,3 +104,9 @@ campaigns, a stalled cluster billing idle boxes, and thread/memory trips. Rules 
 | 6 | Conditional: Q2 F1b 2nd arena / DEV vehicles only if wave 2 shows C2 within 1.2× of best | C2 generality | $2.5 |
 | — | Reserve (reruns, preemption) | — | $2.5 |
 Total planned ≤ $19.5 of ~$21.
+**Addendum (owner +$10, envelope $60; D0043).** Usable ≈ $31. Added waves (same rules):
+| 7 | MVE-Q5 guided-manual vs autonomous vs unguided (H15) on F1b, est.core, simulated driver | manual pathway claim (C3) | $2.0 |
+| 8 | P3 with full identification pipelines on CFD-anchored truth (T3) vs F1b (after wave 3) | whether claims lose the realism qualifier | $3.0 |
+| 9 | MuJoCo ellipsoid-fluid T2b adapter + P3 pilot (local first) | second independent structure | $1.5 |
+| — | Extra reserve | — | $2.0 |
+Planned total ≤ $28 of ≈ $31.

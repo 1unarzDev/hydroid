@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-01 20:31 CST, loop iteration 19 (orchestrator). Wave 0 health canary submitted.
 **Phase:** loop started (D0016). G0 passed with fixes; G1 foundations + MVE in progress. All tracks build in parallel (D0015); local runs: INFRA-F1-3DOF → DIAG-0 → Q0 → {Q1,Q3,Q5} → Q2.
-**Budget:** crane envelope $50 (owner D0042: +$20, money being added), $28.65 spent. Efficient wave plan + rules in
+**Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10), $29.01 spent. Efficient wave plan + rules in
 plan.md §6 (approved cost cap per wave; no F1 waves; health canary; stall-cancel). Project crane, campaigns hydroid-*.
 
 ## Environment

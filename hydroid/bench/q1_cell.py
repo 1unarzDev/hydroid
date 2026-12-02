@@ -225,6 +225,101 @@ def tune_grid(v, recipe, runner, tp, mp_star, task, tname, grid, n):
                          grid_lo=list(map(float, grid[0])), grid_hi=list(map(float, grid[-1])))
 
 
+FAM_ID = {"rov": 1, "cat": 2, "torpedo": 3}
+
+
+def seed_models(fam, seed, dirs=5):
+    """Per-seed truth of the design module (HANDOFF UPDATE 2): genprior.draw_truth(fam, rng([seed, FAM_ID, 13]))
+    under F1b; M* / oracle_mask fitted on that truth; perturbations around that M* (rng 7); prior = prior chain."""
+    key = ("seed", fam, seed, dirs)
+    if key in _CACHE:
+        return _CACHE[key]
+    import numpy as np
+    from hydroid import fit as F
+    from hydroid import truth as TR
+    from hydroid.bench.q1 import LEVELS
+    from hydroid.design import genprior as G
+    v = G.draw_truth(fam, np.random.default_rng([int(seed), FAM_ID[fam], 13]))
+    TT = TR.factory("F1b", v)
+    cdir = os.environ.get("HYDROID_Q1_FITCACHE")      # optional on-disk cache of the per-seed oracle fits (local runs)
+    cpath = os.path.join(cdir, f"fit_{fam}_{int(seed)}.pkl") if cdir else None
+    if cpath and os.path.exists(cpath):
+        import pickle
+        p_star, p_mask = pickle.load(open(cpath, "rb"))
+    else:
+        p_star, _ = TT.fit_oracle(n=20000, cls="rich")
+        p_mask, _ = TT.fit_oracle(n=20000, cls="mask")
+        if cpath:
+            import pickle
+            os.makedirs(cdir, exist_ok=True)
+            pickle.dump((p_star, p_mask), open(cpath + ".tmp", "wb"))
+            os.replace(cpath + ".tmp", cpath)
+    pv, _ = G.prior_vehicle(fam)
+    rng = np.random.default_rng(7)
+    models = {"oracle": p_star, "oracle_mask": p_mask,
+              "prior": {k: np.array(x, float, copy=True) for k, x in pv.params.items()}}
+    vr = F.rich_view(v)
+    for L in LEVELS:
+        for d in range(dirs):
+            models[f"pert{int(L * 100)}_{d}"] = F.perturb_direction(vr, p_star, L, rng)
+    _CACHE[key] = (v, TT, models)
+    return _CACHE[key]
+
+
+def eval_seedtruth(cell, out, log, v0, TT0, task, tname, rs, recipe, chunk, info, t0):
+    """Q1-F1B eval with a different truth vehicle per eval seed (paired: seed s = truth draw s + disturbance/noise
+    variant s). Hyperparameters are the ones tuned on the base vehicle. One job = (task, recipe, seed chunk) x all
+    models, so each seed's oracle fits are paid once."""
+    import jax
+    import jax.numpy as jnp
+    import numpy as np
+    from hydroid import control as C
+    from hydroid import tasks as T
+    from hydroid.bench.q1 import stack
+    fam, h = cell["family"], cell["hyper"]
+    ep = TT0.make_episode(recipe, noisy=True)
+    f = jax.jit(jax.vmap(lambda tp, mp, g, ref, cur, x0, nz: ep(tp, mp, g, ref, cur, x0, nz),
+                         in_axes=(0, 0, 0, None, 0, None, 0)))
+    ref, x0 = jnp.asarray(task["ref"]), jnp.asarray(task["x0"])
+    path = os.path.join(out, info["tag"] + ".csv")
+    done = _done(path, lambda r: (r["model"], int(r["seed"])))
+    dirs = int(cell.get("dirs", 5))
+    n_ev = 0
+    for s in cell["seeds"]:
+        v, TT, models = seed_models(fam, s, dirs)
+        tp = TT.params(task)
+        names = {"nomodel": ["nomodel"], "mpc_true": ["mpc_true"]}.get(recipe) or list(models)
+        names = [m for m in names if (m, s) not in done]
+        if not names:
+            continue
+        var = T.variant(task, s)
+        mp_star = C.prep_model(v, models["oracle"])
+        items = []
+        for m in names:
+            mp = None if m == "nomodel" else (mp_star if m == "mpc_true" else C.prep_model(v, models[m]))
+            items.append(C.recipe_setup(v, mp, task, tname, rs, h))
+        rows = []
+        for i in range(0, len(items), chunk):
+            part = items[i:i + chunk]
+            pad = chunk - len(part)
+            part = part + [part[-1]] * pad
+            k = len(part)
+            c, b = f(stack([tp] * k), stack([it[0] for it in part]), stack([it[1] for it in part]), ref,
+                     jnp.asarray(np.repeat(var["cur"][None], k, 0)), x0,
+                     jnp.asarray(np.repeat(var["noise"][None], k, 0)))
+            c, b = np.asarray(c)[:k - pad], np.asarray(b)[:k - pad]
+            for m, cc, bb in zip(names[i:i + chunk], c, b):
+                rows.append(dict(truth=cell.get("truth"), family=fam, task=tname, env=task["env"], recipe=recipe,
+                                 stress=0, model=m, seed=s, cost=float(cc), nonfinite=bool(bb), h1=float(h[0]),
+                                 h2=float(h[1])))
+        _append(path, rows)
+        n_ev += len(rows)
+        log(f"{info['tag']}: seed {s} ({len(rows)} episodes) {time.time() - t0:.0f}s")
+        _CACHE.pop(("seed", fam, s, dirs), None)
+    info.update(n_eval=n_ev, wall_s=time.time() - t0, seed_truth=True)
+    return info
+
+
 def run_part(cell, out, log):
     import numpy as np
     from hydroid import control as C
@@ -246,6 +341,8 @@ def run_part(cell, out, log):
     tag = cell.get("tag") or f"{cell['kind']}_{fam}_{tname}_{recipe}_s{stress}"
     info = dict(cell=cell, tag=tag)
     t0 = time.time()
+    if cell["kind"] == "eval_seedtruth":
+        return eval_seedtruth(cell, out, log, v, TT, task, tname, rs, recipe, chunk, info, t0)
     if cell["kind"] == "tune":
         n = int(cell["grid"])
         if cell.get("points"):          # explicit extension points beyond an edge optimum (gidx = 10000 + k)
