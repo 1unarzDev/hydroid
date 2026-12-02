@@ -474,3 +474,12 @@ experiments:
     importance: 4
     depends_on: []
     status: running
+  - id: GENX-G0
+    hypotheses: [P2, H2]
+    decision_it_changes: "GEN-X stage 0: which family x thrust-layout x task cells have dynamic range for a control-ready question (gates G1-G5)"
+    level: F2
+    est_cost: {usd: 2.5}
+    p_changes_plan: 0.6
+    importance: 5
+    depends_on: []
+    status: running

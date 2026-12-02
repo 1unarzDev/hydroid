@@ -4,7 +4,7 @@
 **Phase:** CONTINUATION per docs/plan_next.md (owner-approved, ~$11 in current envelope). v6 paper in
 papers/framework_v3 (sole author Liam Bray, independent; D0072). Order: E,B,A parallel -> D -> C (after $1 Q1 gate) -> v7 + review.
 **Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $45.04 spent (after OE-SS); wave plan + rules in plan.md §6.
-**Running:** REAL-LOG (E, local, cap $0.3), T3-LS (B, hydroid-t3ls-1, cap $1.5), CTRL-EST (A, hydroid-ctrlest-1, cap $1.5).
+**Running:** REAL-LOG (E, cap $0.3), CTRL-EST (A, cap $1.5), GENX-G0 (generalization gate, cap $2.5). T3-LS done (D0073).
 Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 latest). Claims: claims.yaml.
 
 ## Environment
@@ -39,7 +39,7 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 l
 
 ## Active work
 - RUNNING: REAL-LOG (E), T3-LS (B), CTRL-EST (A); next D (drift: independent-noise ceiling + MECH-DRIFT 200-219, cap $1.8),
-  then C (second family; $1 Q1 gate, then $3), then paper v7 + independent review.
+  then GEN-X (D0074; replaces C; G0 running, G1-G5 need owner +$15-20), then paper v7 + independent review.
 - v6 evidence: REV-WAVES D0065, REV-LOCAL D0066, MECH-DRIFT D0067, REPRO2 D0069, OE-SS D0070; reviews D0068/D0071.
 - Verified, qualified thesis: under model-form error more of the same protocol data plateaus at a non-ready model
   (F1b, 4x budget); the class can be ready with the right data (phi* 0.013); readiness reached at eps 0.1 is usually
