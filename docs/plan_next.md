@@ -28,3 +28,30 @@ Every wave follows plan.md §6: pre-registered plan committed first, DEV pilot, 
 **Owner decisions (not compute):**
 - **Real-vehicle trial.** The study is sim + published data only, by owner rule. A pool trial would need hardware, pool time and a rule change.
 - **Venue and authorship (G4).**
+
+## Addendum 2026-12-02 15:40: generalization expansion (owner: "goal of the system was generalizability")
+Package C (one extra family, $4) is replaced by **GEN-X**, a population study over the procedural generator's families,
+hull shapes and thrust layouts (`hydroid/gen/grammar.py`):
+- Core families: rov (5 layouts), torpedo (incl. hover actuation), mono (boat/ASV), multi (catamaran, eqN/vM layouts).
+- Held-out families, used only for confirmation: sphere, glider, workclass.
+
+The earlier blocker: on F1b the cat and torpedo had no qualifying task (prior near-ready, no dynamic range). G0 must
+first find tasks with dynamic range for each family. Its rules are frozen on the core families and then applied unchanged
+to the held-out families.
+
+| Stage | Work | Cap |
+|---|---|---|
+| G0 | Task/qualification gate per family × layout (≈ 7 fam × 3–5 layouts × 5 draws): floor, φ*, no-model gap | $2.5 |
+| G1 | Core replication on qualified cells, 20 draws each: protocol_ls LS/EE plateau 900/1800/3600 s, φ* rich-data, clamp ablation | $4.0 |
+| G2 | Control-validated vs prediction structure selection per family (LS fits) | $2.0 |
+| G3 | Drift per family: ceiling + independent-noise ceiling, subset of cells (supersedes D for non-ROV) | $2.0 |
+| G4 | CFD anchors for 2 new shapes (monohull double-body, workclass/sphere) on the SUBOFF-validated pipeline | $6.0 |
+| G5 | Held-out-family confirmation (pre-registered predictions from G1–G3) | $1.5 |
+| — | Contingency ~20 % | $3.5 |
+| | **Total GEN-X** | **≈ $21.5** |
+
+**Funding:**
+- The remaining envelope after A, E, D and T3-LS is about $11; C's $4 is already counted in that figure.
+- GEN-X needs about **+$15–20**, which would make the envelope $75–80.
+- Wall time is about 2–3 days with parallel waves.
+- G0 starts now inside C's approved $4, because it is useful whatever the funding decision.
