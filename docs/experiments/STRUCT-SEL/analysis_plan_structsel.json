@@ -1,0 +1,35 @@
+{
+ "experiment": "STRUCT-SEL (D0053, D0054): control-validated vs prediction-based model-structure selection on CFD-anchored truth",
+ "written": "2026-12-02, before any STRUCT-SEL run (no fit, no validation flight, no regret evaluation on any seed has been made with this code)",
+ "owner": "worker struct-sel; code hydroid/design/structsel.py",
+ "decision_changed": "which model structure to fit (goal.md decision variable 'which model structure to fit'); RQ6",
+ "truth": "T3 ROV (hydroid.truth.t3_rov.draw, tier F1b:crossflow=0), identical to P3-T3 / STRUCT-T3; arena pool18x12",
+ "seeds": [420,421,422,423,424,425,426,427,428,429,430,431,432,433,434,435,436,437,438,439],
+ "dev_seed_for_code_check_only": "400 (STRUCT-T3 seed; used only to verify the pipeline runs and reproduces STRUCT-T3's base/aug fits; no setting is tuned on it)",
+ "data": "frozen protocol_ls arm (Q2-F1B DEV-best amp_scale 0.6, t_on 3.0, rotations True; budget 900 s) executed on the T3 truth; logged exactly as p3t3.protocol_oedata (pose 0.002 m / 0.003 rad, gyro 0.005 rad/s, 0.025 s grid, 4 s gaps). Train = first 70 % of the time span, held-out = last 30 % (as STRUCT-T3).",
+ "candidates": {
+  "base": "identifier class (GEN ROV card mask)",
+  "aug": "base + Y_uv + N_ur (STRUCT-T3 augmentation)",
+  "base_linquad": "base + est.oe.class_extras('linquad') (EST-OE generic Fossen extension; does NOT contain Y_uv / N_ur)"
+ },
+ "fitting": "est.oe.fit_oe on the TRAIN split; base from the GEN prior card (mine.oracle_phi of the prior params), aug and base_linquad warm-started from base exactly as p3t3.adequacy_t3 (maxit 80, base noise model). The SAME fitted card per class is (i) scored by criterion (a), (ii) flown by criterion (b), (iii) scored for true regret; no refit after selection.",
+ "card_to_controller": "OE scale-free coordinates C = M^-1 [Theta | kf, kr] -> planning params: template = GEN prior params (B, lag, kf); M = diag(kf_template / C[d,kf]); Theta row d = M_dd * C[d, basis]; kr = kf_template * mean_d(C[d,kr] / C[d,kf]); then design.model.sanitize with the GEN card (same for every class). Lag/delay = prior values for every class.",
+ "criteria": {
+  "a_primary": "prediction-based: lowest held-out penalised OE cost (est.oe.smooth_frozen on the held-out 30 %, every class with the BASE fit's noise model, as STRUCT-T3)",
+  "a_secondary_adequacy": "existing adequacy test: est.adequacy.predictive_test(base, X) for X in {aug, base_linquad}; none flags -> base; one flags -> that class; both flag -> the larger rel_gain",
+  "b_primary": "control-validated: synthesize the frozen LQR (q2r2_recipe_hyper_F1b) from each class's card and fly the C4B frozen validation segment on the TRUE vehicle in the pool (stop.validate.Validator on cell.T_exec, pool18x12 walls): first 33 % of the step task, realisation rep 0 of default_rng([910000, seed, 0, rep]) -- the SAME realisation for every class (paired); measured cost = C4B frozen stage cost on the logged state; pick the lowest. Water charged per flight = 7.4 s segment + 10 s overhead (C4B OVERHEAD_S) = 17.4 s; 3 classes = 52.2 s per seed.",
+  "b_secondary": "(b2) step + eight, first 33 % each, mean over 3 realisations (reps 0-2); water 3 classes x 3 reps x (7.4 + 10 + 11.0 + 10) s = 345.6 s per seed; reported, not part of the verdict"
+ },
+ "true_regret": "frozen MVE-Q1 relative regret, LQR only, tasks step + eight (mean of the clipped per-task relative regret, CAP 1e3), 3 paired variants, vs M* = T_eval.fit_oracle(cls='rich', anchor='bollard'), q2r2_recipe_hyper_F1b (design.run.regret_q1 recipe as C4B). ready iff regret <= eps = 0.10.",
+ "oracle": "the class with the lowest true regret on that seed",
+ "metrics": {
+  "frac_ready": "fraction of seeds whose chosen class has true regret <= 0.10 (Wilson 95 %), for a_primary, a_secondary, b_primary, b_secondary, oracle, and each fixed class",
+  "mean_regret": "mean true regret of the chosen class; paired difference (b_primary - a_primary) per seed with seed-bootstrap 95 % CI (4000 resamples, rng 7, percentile); also median difference and log1p-regret difference (secondary)",
+  "oracle_agreement": "fraction of seeds where the criterion picks the oracle class (Wilson 95 %); also the excess regret over the oracle",
+  "diagnostics": "per-seed within-seed Spearman of validated cost vs true regret over the 3 classes; adequacy flags; fitted Y_uv, N_ur; validated cost of M*; walls"
+ },
+ "success_rule": "(b_primary) SUCCEEDS iff frac_ready(b_primary) >= 0.70 (point estimate over the 20 seeds) AND the 95 % bootstrap CI of the paired mean regret difference (b_primary - a_primary) lies entirely below 0. Partial: exactly one of the two. Not supported: neither.",
+ "failure_handling": "a class whose OE fit raises on a seed is excluded from every criterion and from the oracle on that seed (reported); if the base fit fails the seed is dropped and reported; a non-finite validation flight gets the validator's 1e4 stage cost (C4B convention); no reruns except infrastructure failures (stall rule).",
+ "no_retuning": "nothing in this plan changes after any confirmatory result",
+ "budget": "one cluster wave (20 jobs + canary) after a one-line estimate to the orchestrator; cap $0.5"
+}
