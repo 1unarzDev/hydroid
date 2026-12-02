@@ -1,0 +1,11 @@
+{
+ "experiment": "T3-LS",
+ "decision": "D0073",
+ "verdict": {
+  "pre_registered": "model-form/data-limited even with LS (narrow: best mean final regret 0.44 [0.36,0.53] vs 0.40 bar; best ready@eps0.2 3/20)",
+  "estimator": "LS beats OE on same data 20/20 seeds (-0.35..-0.41) but no readiness",
+  "budget": "1800 vs 900 s: no change",
+  "uv_design": "worse than protocol_ls (+0.54)",
+  "caveat": "EE-aug pinned by tight Y_uv prior -> only LS-aug tests augmented class"
+ }
+}

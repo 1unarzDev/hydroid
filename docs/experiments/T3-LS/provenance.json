@@ -1,0 +1,78 @@
+{
+ "experiment": "T3-LS (plan_next package B; G4_final_check_v5 item 2), worker b-t3ls",
+ "plan": "analysis_plan.json",
+ "plan_sha256": "b26cc0cec07c012949b88711f82c23ca39cdeab6968de3338806a6b4ddcdf469",
+ "plan_commit": "689efff (committed alone, before any non-DEV run)",
+ "git_sha": "689effffdc2355cd426b28faf5931dd893ef4627",
+ "git_dirty": "f2180c4d (new hydroid/design/t3ls.py; shipped working tree of hydroid/)",
+ "campaign": {
+  "name": "hydroid-t3ls-1",
+  "project": "crane",
+  "push_sha": "bdae296e50e2ed690fac674e93d61a7431f786dc",
+  "created": "2026-12-02T21:26:19Z",
+  "runner": "hydroid.design.t3ls",
+  "jobs": 81,
+  "cells": 80,
+  "failed": 0,
+  "needs_mem_gb": 2.0,
+  "canary": "hydroid.cluster.canary_runner (auto-prepended), passed",
+  "job_hours": 3.36,
+  "finished": "2026-12-02T21:33Z (all 81 done in ~7 min; stall rule never triggered)"
+ },
+ "cost_usd": 0.11,
+ "cost_note": "crane spend $45.04 before submit -> $45.15 after (no other crane jobs queued/running in that window); hard cap $1.50",
+ "truth_tier": "T3",
+ "truth": "hydroid.truth.t3_rov (source factory:hydroid.truth.t3_rov:draw, truth F1b:crossflow=0), arena pool18x12",
+ "vehicle_set_hash": "8138cfb37ee04854",
+ "vehicle_set_hash_method": "hydroid.design.run.vehicle_hash over t3_rov.draw('rov', default_rng([seed, 1, 13])) for seeds 440-459",
+ "seeds": [
+  440,
+  441,
+  442,
+  443,
+  444,
+  445,
+  446,
+  447,
+  448,
+  449,
+  450,
+  451,
+  452,
+  453,
+  454,
+  455,
+  456,
+  457,
+  458,
+  459
+ ],
+ "dev_seed": 1000,
+ "paired_with": "REV-WAVES R1c (same seeds; uv design data identical: water time equal to < 1e-6 s and primitive counts equal on all 39 stored R1c runs)",
+ "oe_reference": "docs/experiments/REV-WAVES/structsel_runs/structsel_s<seed>_uv<budget>.json (20 at 900 s, 19 at 1800 s)",
+ "configs": {
+  "protocol_ls": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "uv": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true,
+   "uv": true,
+   "primitives.UV_DIRS": true
+  }
+ },
+ "budgets_s": [
+  900,
+  1800
+ ],
+ "regret_hyper": "q2r2_recipe_hyper_F1b.json (all cells)",
+ "code_changes": [
+  "new hydroid/design/t3ls.py (runner; wraps run.run_arm via a temporary PlainLSPosterior subclass + arm_credit hook, restored after the run)",
+  "new hydroid/design/t3ls_analyze.py (analysis)",
+  "no existing module edited"
+ ],
+ "raw_runs": "runs/ (80 cell JSONs); cluster copies in ~/.cache/marine-runs/2026-12/hydroid/cluster/hydroid-t3ls-1/results"
+}

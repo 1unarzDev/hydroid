@@ -1,0 +1,12 @@
+{
+ "experiment": "T3-LS",
+ "valid": true,
+ "verdict": "model-form/data-limited even with LS",
+ "rule_values": {"max_P_ready_end_eps0.2": "3/20 = 0.15 [0.05, 0.36] (ls/aug/protocol_ls/900 and /1800); bar >= 0.25 not met",
+                 "lowest_arm_mean_final_regret": "0.44 [0.36, 0.53] (ee/base/protocol_ls/1800); bar >= 0.40 met by point estimate, CI crosses 0.40",
+                 "any_checkpoint_eps0.2_secondary": "max 5/20 = 0.25 (ls/aug/protocol_ls), reported, does not change the verdict"},
+ "fragility": "rule met narrowly: the lowest mean (0.44) is within 0.04 of the 0.40 bar and its CI includes it; the best arm reaches eps 0.2 at some checkpoint on 5/20 seeds",
+ "estimator_effect": "LS beats OE on the same uv data on every seed (base 900: -0.35 [-0.58, -0.17], 20/20; aug 900: -0.39 [-0.64, -0.19], 20/20), but no LS/EE arm is ready at eps 0.1 on more than 1/20",
+ "proposed_paper_change": "G4 v5 item 2: the T3 non-readiness is no longer only an OE result; with LS and EE (prior-informed clamps, Case P) the best class/design reaches eps 0.1 on <= 1/20 and eps 0.2 on <= 3/20 at the end of 900-1800 s. Say 'model form or data (not the estimator)', not 'model form' alone: the u*v-augmented class helps LS only slightly (-0.04 to -0.05) and the EE augmented fit is prior-pinned (Y_uv ~ 0).",
+ "invariants": "diagnostics.json all_pass true"
+}

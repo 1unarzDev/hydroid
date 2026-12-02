@@ -1,0 +1,17 @@
+15:29:23 D2_A1030: refs ['ho_base', 'ho_aug', 'ho_base_linquad', 'all_linquad']; [{'name': 'rosbag2_2025_10_30-16_31_20', 'vehicle': 'BlueROV2 Heavy (8 thr), PX4 UUV; KTH Marinarium', 'lags': (-0.03999999999999915, -0.059999999999999165), 'fit_s': 826.12, 'eval_s': 312.58}]
+15:29:39 D2_A1030 boot 0/50 done
+15:30:00 D2_A1030 boot 5/50 done
+15:30:24 D2_A1030 boot 10/50 done
+15:30:46 D2_A1030 boot 15/50 done
+15:31:08 D2_A1030 boot 20/50 done
+15:31:31 D2_A1030 boot 25/50 done
+15:31:51 D2_A1030 boot 30/50 done
+15:32:12 D2_A1030 boot 35/50 done
+15:32:39 D2_A1030 boot 40/50 done
+15:33:04 D2_A1030 boot 45/50 done
+15:33:33 D2_A1030 boot 50/50 done
+15:33:34 D2_B1106m: refs ['ho_base', 'ho_aug', 'ho_base_linquad', 'all_linquad']; [{'name': 'rosbag2_2025_11_06-manual', 'vehicle': 'BlueROV2 Heavy (8 thr), PX4 UUV; KTH Marinarium', 'lags': (-0.059999999999999165, -0.03999999999999915), 'fit_s': 561.9, 'eval_s': 211.34}]
+15:33:48 D2_B1106m boot 0/50 done
+15:34:06 D2_B1106m boot 5/50 done
+15:34:24 D2_B1106m boot 10/50 done
+15:34:45 D2_B1106m boot 15/50 done

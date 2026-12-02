@@ -1,0 +1,257 @@
+{
+ "n_cells": 80,
+ "missing": [],
+ "own_ls_max_absdiff": 0.0,
+ "own_ls_ok": true,
+ "uv_data_match_r1c": {
+  "n": 39,
+  "max_water_diff": 4.745097612612881e-07,
+  "all_water_equal": true,
+  "nprim_equal_all": true,
+  "rows": [
+   {
+    "seed": 457,
+    "budget": 1800.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 440,
+    "budget": 1800.0,
+    "water_diff": 4.745097612612881e-07,
+    "nprim_equal": true
+   },
+   {
+    "seed": 449,
+    "budget": 1800.0,
+    "water_diff": 2.8750264391419478e-08,
+    "nprim_equal": true
+   },
+   {
+    "seed": 450,
+    "budget": 1800.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 452,
+    "budget": 1800.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 455,
+    "budget": 900.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 457,
+    "budget": 900.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 459,
+    "budget": 1800.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 450,
+    "budget": 900.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 442,
+    "budget": 900.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 451,
+    "budget": 900.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 453,
+    "budget": 900.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 455,
+    "budget": 1800.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 456,
+    "budget": 900.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 443,
+    "budget": 1800.0,
+    "water_diff": 2.53262214755523e-07,
+    "nprim_equal": true
+   },
+   {
+    "seed": 459,
+    "budget": 900.0,
+    "water_diff": 9.299583325628191e-10,
+    "nprim_equal": true
+   },
+   {
+    "seed": 444,
+    "budget": 900.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 456,
+    "budget": 1800.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 449,
+    "budget": 900.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 458,
+    "budget": 900.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 440,
+    "budget": 900.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 444,
+    "budget": 1800.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 447,
+    "budget": 1800.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 447,
+    "budget": 900.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 443,
+    "budget": 900.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 446,
+    "budget": 1800.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 445,
+    "budget": 1800.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 441,
+    "budget": 1800.0,
+    "water_diff": 4.521984919847455e-08,
+    "nprim_equal": true
+   },
+   {
+    "seed": 451,
+    "budget": 1800.0,
+    "water_diff": 3.743891738849925e-07,
+    "nprim_equal": true
+   },
+   {
+    "seed": 445,
+    "budget": 900.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 458,
+    "budget": 1800.0,
+    "water_diff": 3.4393497116980143e-07,
+    "nprim_equal": true
+   },
+   {
+    "seed": 441,
+    "budget": 900.0,
+    "water_diff": 2.5899339561874513e-08,
+    "nprim_equal": true
+   },
+   {
+    "seed": 448,
+    "budget": 900.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 453,
+    "budget": 1800.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 448,
+    "budget": 1800.0,
+    "water_diff": 1.7976435628952459e-07,
+    "nprim_equal": true
+   },
+   {
+    "seed": 452,
+    "budget": 900.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 454,
+    "budget": 900.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   },
+   {
+    "seed": 442,
+    "budget": 1800.0,
+    "water_diff": 4.336286565376213e-07,
+    "nprim_equal": true
+   },
+   {
+    "seed": 446,
+    "budget": 900.0,
+    "water_diff": 0.0,
+    "nprim_equal": true
+   }
+  ]
+ },
+ "regret_finite": true,
+ "hyper_sources": [
+  "q2r2_recipe_hyper_F1b.json"
+ ],
+ "wall_s": {
+  "mean": 142.83685278594493,
+  "max": 182.3717963695526
+ },
+ "all_pass": true
+}

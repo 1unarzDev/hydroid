@@ -1,0 +1,7 @@
+15:27:21 D2_A1030: refs ['ho_base', 'ho_aug', 'ho_base_linquad', 'all_linquad']; [{'name': 'rosbag2_2025_10_30-16_31_20', 'vehicle': 'BlueROV2 Heavy (8 thr), PX4 UUV; KTH Marinarium', 'lags': (-0.03999999999999915, -0.059999999999999165), 'fit_s': 573.36, 'eval_s': 252.76000000000002}]
+15:27:40 D2_A1030 boot 0/2 done
+15:27:52 D2_B1106m: refs ['ho_base', 'ho_aug', 'ho_base_linquad', 'all_linquad']; [{'name': 'rosbag2_2025_11_06-manual', 'vehicle': 'BlueROV2 Heavy (8 thr), PX4 UUV; KTH Marinarium', 'lags': (-0.059999999999999165, -0.03999999999999915), 'fit_s': 374.90000000000003, 'eval_s': 187.0}]
+15:28:06 D2_B1106m boot 0/2 done
+15:28:15 D1_unlimited: refs ['ho_base', 'ho_aug', 'ho_base_linquad', 'all_linquad']; [{'name': 'unlimited_cable__circle', 'vehicle': 'BlueROV2 standard (6 thr, vectored) + Newton gripper + ballast; ArduSub/Navigator', 'lags': (8.881784197001252e-16, 0.040000000000000924), 'fit_s': 32.7, 'eval_s': 2.62}, {'name': 'unlimited_cable__serpentine', 'vehicle': 'BlueROV2 standard (6 thr, vectored) + Newton gripper + ballast; ArduSub/Navigator', 'lags': (-0.01999999999999913, -0.01999999999999913), 'fit_s': 66.82000000000001, 'eval_s': 17.06}, {'name': 'unlimited_cable__random', 'vehicle': 'BlueROV2 standard (6 thr, vectored) + Newton gripper + ballast; ArduSub/Navigator', 'lags': (-0.07999999999999918, -0.0999999999999992), 'fit_s': 47.76, 'eval_s': 16.54}]
+15:28:29 D1_unlimited boot 0/2 done
+15:28:39 done dev B=2 wall 79 s

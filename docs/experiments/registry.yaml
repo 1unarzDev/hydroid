@@ -464,7 +464,7 @@ experiments:
     p_changes_plan: 0.4
     importance: 4
     depends_on: []
-    status: running
+    status: done  # D0073
   - id: CTRL-EST
     hypotheses: [H9, H4]
     decision_it_changes: "plan_next A: control-oriented estimators (H_R-weighted, prefiltered, validated-cost selection) vs LS plateau on F1b"
