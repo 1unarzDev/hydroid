@@ -1,7 +1,12 @@
 {
  "experiment": "P3-T3",
  "written": "2026-12-02, before any T3 Q1 or report result was seen (one local pilot cell, seed 400, prior/phi* regret only, was running for timing; its output had not been read)",
- "decisions": ["D0038 (P3 realism pre-registration: tau >= 0.6 vs F1b)", "D0046 (TTR analysis rules)", "D0048 (wave 8, cap $3)", "D0049 (drift finding)"],
+ "decisions": [
+  "D0038 (P3 realism pre-registration: tau >= 0.6 vs F1b)",
+  "D0046 (TTR analysis rules)",
+  "D0048 (wave 8, cap $3)",
+  "D0049 (drift finding)"
+ ],
  "truth": "T3 ROV = hydroid.truth.t3_rov.draw (CFD-LEAN BlueROV2 anchors, per-seed uniform draw over the +-1 sigma fit band x one per-row model-form factor U(0.7, 1.3); GEN-V1 non-hydrodynamic unit-to-unit draw as F1b; dissipativity guard) inside F1b with knob crossflow=0 (= the effect set active on every F1b ROV seed)",
  "seeds": "400-419 (fresh; never used)",
  "step1_q1": "Frozen Q1 rule (bench.q1b_analyze.evaluate, eps 0.1, t-intervals, Holm over tasks) on T3 ROV step and eight, primary recipes LQR + MPC as frozen (Holm over task x recipe; no-model gap vs the best-primary M* recipe), TTR claim recipe LQR, Q1-F1B frozen hyperparameters (lqr, mpc, nomodel); models M*_rich, oracle_mask (n=20000 fits on the T3 truth), prior (GEN prior chain). Task is a TTR task iff prior regret lo95 >= 0.3 AND no-model gap lo95 > 0.1 (Holm) AND oracle_mask regret vs M* <= 0.033. If neither task survives: report and stop (no report wave). If one survives: the report wave uses that task only.",
@@ -9,5 +14,13 @@
  "statistics": "q2f1b.analyze_c2b verbatim (RMST of TTR censored at 900 s, paired seed bootstrap 4000; KM; regret at 300/600/900; drift/re-exceedance per arm and eps).",
  "P3": "Kendall tau-b between F1b ranking (C2B seeds 200-219 analysis_c2b.json) and T3 ranking of the 5 arms {ceiling_ttr, c2b, protocol_ls, c2, prior}: (a) by RMST at eps 0.1, (b) by mean regret at 900 s. PASS iff tau >= 0.6 for both; each reported separately with a T3-seed bootstrap CI. Ties (e.g. RMST = 900 for never-ready arms) are ties in tau-b.",
  "reproduction_checks": "P1 headroom RMST(protocol_ls)/RMST(ceiling_ttr) at eps 0.1 reproduces iff point >= 1.3 (confirmed iff CI LB >= 1.3); drift reproduces iff >= 50 % of runs (pooled over arms) that cross eps 0.1 re-exceed it before 900 s, reported with counts per arm (and eps 0.2).",
- "no_retuning": "no arm, recipe or estimator hyperparameter changes"
+ "no_retuning": "no arm, recipe or estimator hyperparameter changes",
+ "addendum_D0058": {
+  "written": "2026-12-02, before any projected-card evaluation (D0058 reopening; audit: AUDIT-CARDS/audit.json, P3-T3/audit_sanitize.json)",
+  "projection_min": "applied uniformly to EVERY card that feeds a controller in the Q1 rule (M*_rich 'oracle', identifier-class 'oracle_mask', prior): per-thruster kr_i := max(kr_i, 1e-3 * kr_card_i) with kr_card = the identifier card's nominal per-thruster kr (genprior.make_card('rov').v.params['kr']); M := symmetrised, eigenvalues floored at 1e-3 * min diag(M_RB) only if not PD; NOTHING else (no prior-based kr floor, no gain merging, no damping or added-mass clamp)",
+  "projection_san_side_by_side": "design.model.sanitize(card, p) on oracle_mask and prior (M_dd >= 0.5 M_RB, diagonal damping dissipative vs card, kr >= 0.2 kr_card); M* raw as in the design regret (RegretEval J_star) and the audit",
+  "rule": "frozen Q1 rule (bench.q1b_analyze.evaluate, NaN-aware, primary lqr + mpc, Holm, no-model gap vs best-primary M*; no-model episodes reused from hydroid-p3t3q1-1, unaffected by projection) applied per variant; projection_min is the verdict variant, san reported alongside; seeds 400-419; Q1-F1B frozen hyperparameters",
+  "gate": "if ROV step-LQR qualifies (prior lo95 >= 0.3, no-model gap lo95 > 0.1 Holm, oracle_mask regret vs M* <= eps/3, all under projection_min) the staged design wave runs on step ONLY: ceiling_ttr, c2b, protocol_ls, c2 (+ prior via with_prior), seeds 400-419, pool18x12, frozen configs; design arms keep their own unchanged model path (run.model_params -> design sanitize, as on F1b); analysis and P3 exactly as in this plan (D0046 statistics, tau vs F1b C2B rankings of the 5 arms, P1 headroom >= 1.3, drift reproduction). Note: the F1b reference ranking was computed on the step+eight suite; T3 is step only (a difference in suite, reported).",
+  "otherwise": "report and stop"
+ }
 }
