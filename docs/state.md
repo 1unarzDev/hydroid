@@ -42,6 +42,7 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
   ($1.2) approved but gated on cluster health; local fallback.
 - cfd → CFD-LEAN: SUBOFF coarse/medium local (coarse drag −2.1 %); fine mesh needs cluster (cfdval-1 staged, $0.05);
   vehicle waves need per-wave go (cap $9.7).
+- paper-a → papers/framework_v0 skeleton (evidence-tagged; \todo slots for pending waves).
 - cluster-infra: idle (launcher done; --mem-gb flag still missing).
 - Staged for the cluster: Q2 F1b (tunef1b-2 ~$1.0 + 1-arena report incl. ceiling_ttr ~$0.9; design/HANDOFF.txt UPDATE
   2); EST-CORE multi-start coverage (cells_cov3_multistart.json, ~$0.7).

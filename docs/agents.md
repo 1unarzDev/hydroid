@@ -19,3 +19,4 @@
 | 14 | t2-tier | hydroid/adapters/ | T2-TIER | done (D0038) |
 | 17 | c4-stop | hydroid/stop/, experiments/C4-STOP/ | stopping rule + local calibration on F1b | running |
 | 19 | cfd | hydroid/cfd/, experiments/CFD-LEAN/ | wave 3: SUBOFF validation → REMUS/cat/BlueROV2 anchors (cap $9.7, per-wave go) | running |
+| 21 | paper-a | papers/framework_v0/ | framework paper skeleton from claims + reports (C3+C1+C4 centre) | running |
