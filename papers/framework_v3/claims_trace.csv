@@ -1,6 +1,6 @@
 section,claim,evidence_id,report_file,status,key,v3
 Abstract/Thesis,Under model-form error more of the same data converges to a non-ready pseudo-true model; which data matters (phi* 0.013; ceiling 0.70 by 1800 s); T3 needs richer class/constraints,REV-WAVES;Q2-F1B;AUDIT;STRUCT-T3;P3-T3,docs/experiments/REV-WAVES/REPORT.md;docs/experiments/Q2-F1B/REPORT.md;docs/experiments/P3-T3/REPORT.md,populated (synthesis),,updated v4: thesis reframed (D0068)
-Abstract;SecV-I;Tab1,OE 4-7x more accurate than same-sensor EE in params and 5-s prediction (ROV/cat),EST-OE,docs/experiments/EST-OE/REPORT.md,populated (exploratory logsim),,kept
+SecV-I;Tab1,OE 4-7x more accurate than same-sensor EE in params and 5-s prediction (ROV/cat),EST-OE,docs/experiments/EST-OE/REPORT.md,populated (exploratory logsim),,updated v6: re-tagged (not in abstract)
 SecV-I,Qualification cuts median parameter error 2-4x (M_u 14.7->3.7; D_u 19.6->6.0; D_uu 6.9->1.9; M_r 29->13),EST-QUAL,docs/experiments/EST-QUAL/REPORT.md,populated,,kept
 SecV-I,Naive masses 1.6-2.9x published; installed thrust ~half bench (k=0.48+-0.08 D2; 0.59+-0.10 D1),T4-DATA;EST-QUAL,docs/experiments/T4-DATA/REPORT.md;docs/experiments/EST-QUAL/REPORT.md,populated,,kept
 SecV-J,1-DOF certificate certified in exact arithmetic; lag-aware; Pi predictor,C1-SPARSE;MVE-Q3,docs/experiments/C1-SPARSE/REPORT.md;docs/experiments/MVE-Q3/REPORT.md,populated,,kept
@@ -23,20 +23,20 @@ SecIV-A,phi = M^-1[Theta|gains] card; exports; 50% failed thruster; ROS 2 param 
 SecIV-A,10-s segment qualification checks,EST-QUAL,docs/experiments/EST-QUAL/REPORT.md,populated,,kept
 SecIV-A,"OE multiple shooting 1-s segments, AR(1) knots 0.25 s, delay+lag",EST-OE,docs/experiments/EST-OE/REPORT.md,populated,,kept
 SecIV-A,Single-start OE wrong local optimum on ROV; multi-start; block sandwich default,EST-CORE,docs/experiments/EST-CORE/REPORT.md,populated,,kept
-SecIV-A,Design adapter: arms identical (<1e-8),EST-CORE,docs/experiments/EST-CORE/REPORT.md,populated,,kept
+SecIV-A,Design adapter: arms identical (<1e-8),EST-CORE,docs/experiments/EST-CORE/REPORT.md,populated,,kept v6 (condensed)
 SecIV-B,Lag removes chattering; exact rational certification; relaxations unit-tested,C1-SPARSE,docs/experiments/C1-SPARSE/REPORT.md,populated,,kept
 SecIV-B,1-DOF Pi groups; log-linear predictor,MVE-Q3,docs/experiments/MVE-Q3/REPORT.md,populated,,kept
 SecIV-C,"Primitive library, charged latency, H_R greedy C2 with bias term",Q2-BUILD,docs/experiments/Q2-BUILD/REPORT.md,populated (carried from v0),,kept
 SecIV-C,C2b posterior-rollout planner; decision time median 2.0 s,C2B,docs/experiments/Q2-F1B/c2b/REPORT.md,populated,,kept
 SecIV-C,C4 rule S_t = W_t + B_t; verdicts,C4-STOP,docs/experiments/C4-STOP/REPORT.md,populated,,kept
 SecV-I,"OE wins phi 80-90%, ms 85-100%; EE with GT velocity 0.33/0.46; delay ~6 ms",EST-OE,docs/experiments/EST-OE/REPORT.md,populated (exploratory),,kept
-SecV-I,Qualification detection: offsets 28/28 FP 0/52; bias 28/28; sag 31/31; deadband/NaN 100%; tether 79%; clean 99.9% usable; anchor k 3.6%,EST-QUAL,docs/experiments/EST-QUAL/REPORT.md,populated,,kept
+SecV-I,Qualification detection: offsets 28/28 FP 0/52; bias 28/28; sag 31/31; deadband/NaN 100%; tether 79%; clean 99.9% usable; anchor k 3.6%,EST-QUAL,docs/experiments/EST-QUAL/REPORT.md,populated,,"updated v6: condensed to offsets 28/28, FP 0/52, tether 79%, 99.9% usable"
 SecV-I,Manual ms ~0.30 vs naive 0.46-0.82; autopilot 0.97-1.43,EST-MINE,docs/experiments/EST-MINE/REPORT.md,populated,,kept
-SecV-I,"CL detection 0.88/0.95/0.87, FA 0/0/0.01; bias 0.25->0.045, 0.13->0.029; D2 96%/5%",EST-OE,docs/experiments/EST-OE/REPORT.md,populated,,kept
+SecV-I,"CL detection 0.88/0.95/0.87, FA 0/0/0.01; bias 0.25->0.045, 0.13->0.029; D2 96%/5%",EST-OE,docs/experiments/EST-OE/REPORT.md,populated,,"updated v6: condensed to 87-95%, FA <=0.01, D2 96%/5%; bias numbers cut"
 SecV-I,"Real-log requirements: offsets -0.32..+0.58 s, deadband 35-43%, sag 16.3->13.3 V, NaN 5-28%, tether 52-82 N",T4-DATA,docs/experiments/T4-DATA/REPORT.md,populated,,kept
 SecV-I,D1 limited vs unlimited M_u/k 31.6+-1.3 vs 29.5+-1.7,EST-QUAL,docs/experiments/EST-QUAL/REPORT.md,populated,,kept
-SecV-I;Tab2,D2 cross-bag 5-s surge NRMSE; D1 3/4 pairs; yaw mixed,EST-OE,docs/experiments/EST-OE/REPORT.md,populated,,kept
-SecV-I,Bands 0.93/0.94/0.93; parametric coverage 0.83 in-class vs 0.58-0.65 misspecified,EST-OE,docs/experiments/EST-OE/REPORT.md,populated,,kept
+SecV-I,D2 cross-bag 5-s surge NRMSE; D1 3/4 pairs; yaw mixed (inline: 0.61 vs 0.70; 1.56 vs 1.70; table removed v6),EST-OE,docs/experiments/EST-OE/REPORT.md,populated,,updated v6
+SecV-I,Bands 0.93/0.94/0.93; parametric coverage 0.83 in-class vs 0.58-0.65 misspecified,EST-OE,docs/experiments/EST-OE/REPORT.md,populated,,updated v6: bands sentence cut for space; misspecified coverage kept
 SecV-I,"Coverage: sandwich 0.918 in-class, 0.845 F1b (20-s blocks); FIM 0.848/0.743",EST-CORE,docs/experiments/EST-CORE/REPORT.md,populated,,kept
 SecV-J,99/99 cells certified; ratio 0.99986-1; 0/1784 exceed,C1-SPARSE,docs/experiments/C1-SPARSE/REPORT.md,populated,,kept
 SecV-J,"0 violations in 254,778 random + 730 optimised",MVE-Q3,docs/experiments/MVE-Q3/REPORT.md,populated,,kept
@@ -112,7 +112,7 @@ SecV-I,OE multi-start rov phi median 0.0639 -> 0.0640,REV-LOCAL,docs/experiments
 SecV-I,Torpedo OE/EE gain 1.2-2.4x (ratios of Table OE entries),EST-OE,docs/experiments/EST-OE/REPORT.md,populated,Table (derived),new
 SecIII;SecV-G,Signed vs clipped: P1 1.43 vs 1.45; C2b 0.94 vs 0.88; C2 0.97 vs 0.97; clipped fraction protocol_ls 0.15 vs <=0.10 others,REV-LOCAL,docs/experiments/REV-LOCAL/results.json;docs/experiments/REV-LOCAL/REPORT.md,populated,task3_reference_sensitivity.signed_vs_clipped; .clipped_fraction,new
 SecIII,Prior clamp binds on M* on 40/40 F1b seeds,REV-LOCAL,docs/experiments/REV-LOCAL/results.json;docs/experiments/REV-LOCAL/REPORT.md,populated,task3_reference_sensitivity.sanitized_mstar.reference_shift,new
-Abstract;SecV-D,"F1b ablation: kr clamp active 83% protocol_ls checkpoints (~3.2/4 thrusters), M_dd 59%; without clamps protocol_ls/c2 0/20 ready; protocol_ls median final regret 238 (min) / 1e3 cap (raw)",REV-WAVES,docs/experiments/REV-WAVES/analysis_rev.json;docs/experiments/REV-WAVES/REPORT.md,populated,"R2.clamp.protocol_ls; R2.per_variant.{raw,min}",new
+Abstract;SecV-D,"F1b ablation: kr clamp active 83% protocol_ls checkpoints (~3.2/4 thrusters), M_dd 59%; without clamps protocol_ls/c2 0/20 ready; protocol_ls median final regret 238 (min) / 1e3 cap (raw)",REV-WAVES,docs/experiments/REV-WAVES/analysis_rev.json;docs/experiments/REV-WAVES/REPORT.md,populated,"R2.clamp.protocol_ls; R2.per_variant.{raw,min}",updated v6: ceiling still 0.20 ready without clamps (G4 #1)
 SecV-D;SecV-F,Minimal admissibility step-LQR floor 29.6 on T3,P3-T3 reopen,docs/experiments/P3-T3/q1_t3_proj.json;docs/decisions.jsonl D0059,populated,D0059,new
 SecV-D;Tab struct,T3 MPC floor discrepancy = cross-machine float32 MPC; seed 419 explains +2.83 of eight gap; LQR agree,REV-LOCAL,docs/experiments/REV-LOCAL/results.json;docs/experiments/REV-LOCAL/REPORT.md,populated,task4_reconcile.t3; t3_mismatch_by_worker_pair,new
 SecV-E,"Within-seed Spearman: 1.0 on 11/20, 0.5 on 8, -0.5 on 1",STRUCT-SEL,docs/experiments/STRUCT-SEL/analysis_structsel.json,populated,spearman_val_regret_within_seed.values,new
@@ -129,7 +129,7 @@ SecV-K,K9 iid FIM 0.88 on F1b fails pre-set <0.85; K9b post hoc 0.44 vs in-class
 SecV-K,Ceiling extended to 1800 s not 3600 s (job limit; plan allowed),REV-WAVES,docs/experiments/REV-WAVES/REPORT.md,populated,REPORT intro,new
 SecV-B;SecVI,"Mechanism of drift: interpretation only, test pending",MECH-DRIFT (pending),--,pending,\pending{MECH-DRIFT},retired v4: MECH-DRIFT landed (rows below)
 Title;Abstract;Intro;SecV-A;SecVI,phi* (LS on rich noise-free data) mean LQR regret 0.013 on F1b,Q2-F1B,docs/experiments/Q2-F1B/diagnostics.json;docs/experiments/Q2-F1B/REPORT.md,populated,phi_star_mask_lqr_regret_mean,new v4
-Abstract;Intro;SecV-A,Ceiling ready eps 0.1 within 1800 s on 0.70 [0.48 0.85] of seeds 500-519,REV-WAVES,docs/experiments/REV-WAVES/analysis_rev.json;docs/experiments/REV-WAVES/REPORT.md,populated,R1a.per_budget.1800.ceiling_ttr,new v4
+Abstract;Intro;SecV-A,Ceiling ready eps 0.1 within 1800 s on 0.70 [0.48 0.85] of seeds 500-519,REV-WAVES,docs/experiments/REV-WAVES/analysis_rev.json;docs/experiments/REV-WAVES/REPORT.md,populated,R1a.per_budget.1800.ceiling_ttr,updated v6: = reached at some point; 0 still ready at end; 13/14 lose (G4 #3)
 Abstract;SecIII;SecV-C;Limitations,Design/readiness pipeline uses Case P sensing (velocity + IMU accelerations); LS/EE in CORE-TTR use velocity+acceleration,CORE-TTR,docs/experiments/CORE-TTR/analysis_plan_coreTTR.json;hydroid/design/sim.py,populated,estimators.ls; sim.py docstring line 6,new v4
 SecV-C,CORE-TTR OE used pose (sd 0.01 m) + heading + gyro z only,CORE-TTR,docs/experiments/CORE-TTR/analysis_plan_coreTTR.json,populated,estimators.oe,new v4
 SecV-C,"perr900 median vs phi*: OE 2.28, LS 1.21, EE 1.07",CORE-TTR,docs/experiments/CORE-TTR/results.json,populated,"per.protocol_ls.{oe,ls,ee}.perr900_median",new v4
@@ -157,3 +157,8 @@ SecV-C,"OE-SS perr900 2.67 [2.59 2.76] vs LS 1.21, EE 1.07; lowest on 0/20 seeds
 SecV-C,"OE-SS deviation: LS/EE recompute missed 1e-6 tolerance, max 0.09% relative (cross-CPU float32); verdict unchanged",OE-SS,docs/experiments/OE-SS/REPORT.md,populated,Deviation section,new v5
 SecV-I,OE does not make control-ready even with equal sensors,OE-SS;CORE-TTR,docs/experiments/OE-SS/results.json;docs/experiments/OE-SS/REPORT.md,populated,(as above),new v5
 Abstract;Intro;SecV-K,"REPRO2: all 23 revision headline items (REV-WAVES, REV-LOCAL, MECH-DRIFT, CORE-TTR) reproduce with independent code; OE-SS not covered",REPRO2,docs/experiments/REPRO2/REPORT.md;docs/experiments/REPRO2/results.json,populated,target table; proposed verdict,new v5
+SecIII;SecVI,Without clamps (raw/minimal) ceiling still ready on 0.20 of seeds; protocol_ls and C2 0/20,REV-WAVES,docs/experiments/REV-WAVES/REPORT.md;docs/experiments/REV-WAVES/analysis_rev.json,populated,"R2.per_variant.{raw,min}.ceiling_ttr",new v6
+Abstract;SecV-A,Ceiling 1800 s final regret 0.35 vs protocol_ls 0.19; 0/20 still ready at 1800 s,REV-WAVES,docs/experiments/REV-WAVES/REPORT.md;docs/experiments/REV-WAVES/analysis_rev.json,populated,R1a.per_budget.1800,new v6
+SecV-A;SecV-E,STRUCT-SEL and R1c classes fitted by OE (est.oe.fit_oe); R1c reuses STRUCT-SEL runner,STRUCT-SEL;REV-WAVES,docs/experiments/STRUCT-SEL/analysis_plan_structsel.json;docs/experiments/REV-WAVES/REPORT.md,populated,fitting,new v6
+SecV-B,MECH-DRIFT by arm: ceiling 3/5 drift runs not worse; ceiling rho -0.25,MECH-DRIFT,docs/experiments/MECH-DRIFT/REPORT.md;docs/experiments/MECH-DRIFT/results.json,populated,secondary.spearman_regret_vel.per_arm.ceiling_ttr,new v6
+SecV-G,Additional CI>1 cells: F1b 0-19 eps0.05 [1.03 1.36]; F1b 500-519 eps0.2 [1.09 2.74],REV-LOCAL;REV-WAVES,docs/experiments/REV-LOCAL/results.json;docs/experiments/REV-WAVES/analysis_rev.json,populated,task6_headroom_vs_eps.F1b_0-19.0.05; R1a.contrasts.900,new v6

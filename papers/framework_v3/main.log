@@ -258,24 +258,32 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 34.
  (umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-LaTeX Font Info:    Trying to load font information for T1+phv on input line 73
+LaTeX Font Info:    Trying to load font information for T1+phv on input line 74
 .
  (t1phv.fd
 File: t1phv.fd 2020/03/25 scalable font definitions for T1/phv.
 )
-Underfull \hbox (badness 4779) in paragraph at lines 74--78
+Underfull \hbox (badness 4779) in paragraph at lines 75--79
 []\T1/ptm/b/n/10 Structure and con-straints, judged by con-trol
  []
 
-[1
+
+Underfull \vbox (badness 4940) has occurred while \output is active []
+
+ [1
 
 
-] [2] [3]
+]
+[2] [3]
 File: fig_km.pdf Graphic file (type pdf)
 <use fig_km.pdf>
 File: fig_drift.pdf Graphic file (type pdf)
 <use fig_drift.pdf>
- [4] [5] [6] [7] [8] (main.bbl [9]
+ [4]
+Underfull \vbox (badness 1158) has occurred while \output is active []
+
+ [5]
+[6] [7] [8] (main.bbl [9]
 Underfull \hbox (badness 5217) in paragraph at lines 97--99
 []\T1/ptm/m/n/8 R. Mor-gan, R. Dad-son, and C. Bar-balata, ``Uncertainty-aware
  []
@@ -309,4 +317,4 @@ Before submitting the final camera ready copy, remember to:
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
  )
-Output written on main.xdv (10 pages, 97724 bytes).
+Output written on main.xdv (10 pages, 97996 bytes).
