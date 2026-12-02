@@ -1,0 +1,2905 @@
+{
+ "experiment": "MVE-Q1b",
+ "worker": "q1b",
+ "git_sha": "5ad3c79c140ad9016f37a32e71318456571cc673",
+ "dirty": true,
+ "truth_tier": "F1-planar",
+ "vehicle_set_hash": "ffe5878c3eb8bd44990d838cdffef099d65ba2cf61707ab44a6e6f81c52a9fb9",
+ "vehicles": {
+  "rov": "bluerov2_heavy",
+  "cat": "roboboat_cat",
+  "torpedo": "remus100"
+ },
+ "eval_seeds": [
+  100,
+  101,
+  102,
+  103,
+  104,
+  105,
+  106,
+  107,
+  108,
+  109,
+  110,
+  111,
+  112,
+  113,
+  114,
+  115,
+  116,
+  117,
+  118,
+  119
+ ],
+ "tune_seeds": [
+  1000,
+  1001
+ ],
+ "stress_spec": {
+  "yaw": 3.0,
+  "surge": 3.0
+ },
+ "campaigns": {
+  "hydroid-q1b-tune-1": {
+   "commit_shipped": "78acd8689c9ba0d804bc695579d7084a074b5c63+dirty-d3733cce",
+   "status": {
+    "counts": {
+     "done": 1,
+     "failed": 0,
+     "dead": 0,
+     "cancelled": 0,
+     "leased": 0,
+     "queued": 51
+    },
+    "jobs": {
+     "crane/hydroid-q1b-tune-1.0050": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0049": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0048": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0046": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0047": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0045": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0044": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0043": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0042": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0040": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0041": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0039": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0038": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0037": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0036": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0035": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0034": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0033": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0032": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0031": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0030": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0029": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0028": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0027": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0025": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0026": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0024": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0023": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0022": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0021": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0020": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0019": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0018": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0017": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0016": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0015": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0014": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (3 broken outcomes in a row)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0013": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (3 broken outcomes in a row)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0012": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": "seed 12: command exited 134: x73d6b9a0e740  (unknown)\n    @     0x73d6b9b05418  PyObject_Vectorcall\n    @     0x73d6b8120b42  jax::StrongLRUCache::Call()\n    @     0x73d6b8122c8c  jax::StrongLRUCache::VectorCall()\n    @     0x73d6b9b9942d  (unknown)\n    @     0x73d6b9af1e3f  _PyObject_FastCallDictTstate\n    @     0x73d6b9b12e1e  _PyObject_Call_Prepend\n    @     0x73d6b9bc266c  (unknown)\n    @     0x73d6b9aef9c2  _PyObject_MakeTpCall\n    @     0x73d6b9a0e740  (unknown)\n    @     0x73d6b9b05418  PyObject_Vectorcall\n    @     0x73d6b8120b42  jax::StrongLRUCache::Call()\n    @     0x73d6b8122c8c  jax::StrongLRUCache::VectorCall()\n    @     0x73d6b9b9942d  (unknown)\n    @     0x73d6b9af1e3f  _PyObject_FastCallDictTstate\n    @     0x73d6b9b12e1e  _PyObject_Call_Prepend\n    @     0x73d6b9bc266c  (unknown)\n    @     0x73d6b9aef9c2  _PyObject_MakeTpCall\n    @     0x73d6b9a0e740  (unknown)\n    @     0x73d6b9b05418  PyObject_Vectorcall\n    @     0x73d6b8133ddc  jax::WeakrefLRUCacheBase::Call()\n    @     0x73d6b81319c3  jax::WeakrefLRUCache::VectorCall()\n    @     0x73d6b9b9942d  (unknown)\n    @     0x73d6b9af1e08  _PyObject_FastCallDictTstate\n    @     0x73d6b9b12ea0  _PyObject_Call_Prepend\n    @     0x73d6b9bc266c  (unknown)\n    @     0x73d6b9aefa5f  _PyObject_MakeTpCall\n    @     0x73d6b9a0e740  (unknown)\n    @     0x73d6b9b05418  PyObject_Vectorcall\n    @     0x73d6b2f6f7d0  jax::(anonymous namespace)::PjitFunction::Call()\n    @     0x73d6b2f6de81  PjitFunction_tp_vectorcall\n    @     0x73d6b9a0f045  (unknown)\n    @     0x73d6b9b76d42  PyEval_EvalCode\n    @     0x73d6b9b95e48  (unknown)\n    @     0x73d6b9b05778  (unknown)\n    @     0x73d6b9b05418  PyObject_Vectorcall\n    @     0x73d6b9a0e740  (unknown)\n    @     0x73d6b9ba92ed  (unknown)\n    @     0x73d6b9ba8b6d  Py_RunMain\n    @     0x73d6b9b604a8  Py_BytesMain\n    @     0x73d6b973a24a  (unknown)\nbash: line 13:  8923 Aborted                 $W/venv-hydroid/bin/python -m hydroid.bench.q1_cell --job 12 --cells cells.json --ou",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0011": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (3 broken outcomes in a row)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0009": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (3 broken outcomes in a row)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0010": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (3 broken outcomes in a row)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0008": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": "seed 8: command exited 134: LLVM ERROR: pthread_create failed: Resource temporarily unavailable\nbash: line 13:  8836 Aborted                 $W/venv-hydroid/bin/python -m hydroid.bench.q1_cell --job 8 --cells cells.json --out \"$CRANE_RUN_DIR/artifacts\"\n",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0007": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": "seed 7: command exited 134: 0x7b2378398740  (unknown)\n    @     0x7b237848f418  PyObject_Vectorcall\n    @     0x7b2376aaab42  jax::StrongLRUCache::Call()\n    @     0x7b2376aacc8c  jax::StrongLRUCache::VectorCall()\n    @     0x7b237852342d  (unknown)\n    @     0x7b237847be3f  _PyObject_FastCallDictTstate\n    @     0x7b237849ce1e  _PyObject_Call_Prepend\n    @     0x7b237854c66c  (unknown)\n    @     0x7b23784799c2  _PyObject_MakeTpCall\n    @     0x7b2378398740  (unknown)\n    @     0x7b237848f418  PyObject_Vectorcall\n    @     0x7b2376aaab42  jax::StrongLRUCache::Call()\n    @     0x7b2376aacc8c  jax::StrongLRUCache::VectorCall()\n    @     0x7b237852342d  (unknown)\n    @     0x7b237847be3f  _PyObject_FastCallDictTstate\n    @     0x7b237849ce1e  _PyObject_Call_Prepend\n    @     0x7b237854c66c  (unknown)\n    @     0x7b23784799c2  _PyObject_MakeTpCall\n    @     0x7b2378398740  (unknown)\n    @     0x7b237848f418  PyObject_Vectorcall\n    @     0x7b2376abdddc  jax::WeakrefLRUCacheBase::Call()\n    @     0x7b2376abb9c3  jax::WeakrefLRUCache::VectorCall()\n    @     0x7b237852342d  (unknown)\n    @     0x7b237847be08  _PyObject_FastCallDictTstate\n    @     0x7b237849cea0  _PyObject_Call_Prepend\n    @     0x7b237854c66c  (unknown)\n    @     0x7b2378479a5f  _PyObject_MakeTpCall\n    @     0x7b2378398740  (unknown)\n    @     0x7b237848f418  PyObject_Vectorcall\n    @     0x7b23718f97d0  jax::(anonymous namespace)::PjitFunction::Call()\n    @     0x7b23718f7e81  PjitFunction_tp_vectorcall\n    @     0x7b2378399045  (unknown)\n    @     0x7b2378500d42  PyEval_EvalCode\n    @     0x7b237851fe48  (unknown)\n    @     0x7b237848f778  (unknown)\n    @     0x7b237848f418  PyObject_Vectorcall\n    @     0x7b2378398740  (unknown)\n    @     0x7b23785332ed  (unknown)\n    @     0x7b2378532b6d  Py_RunMain\n    @     0x7b23784ea4a8  Py_BytesMain\n    @     0x7b23780c424a  (unknown)\nbash: line 13:  8941 Aborted                 $W/venv-hydroid/bin/python -m hydroid.bench.q1_cell --job 7 --cells cells.json --out",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0005": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (3 broken outcomes in a row)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0006": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (3 broken outcomes in a row)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0004": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (3 broken outcomes in a row)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0003": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (3 broken outcomes in a row)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0002": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (3 broken outcomes in a row)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0001": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (3 broken outcomes in a row)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.0000": {
+      "status": "queued",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (3 broken outcomes in a row)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-1.canary": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     }
+    }
+   },
+   "n_jobs_with_metrics": 0,
+   "job_core_hours": 0.0
+  },
+  "hydroid-q1b-tune-2": {
+   "commit_shipped": "bd445d3470815bf590afe70ad5d63f0e6a64aecf",
+   "status": {
+    "counts": {
+     "done": 52,
+     "failed": 0,
+     "dead": 0,
+     "cancelled": 0,
+     "leased": 0,
+     "queued": 0
+    },
+    "jobs": {
+     "crane/hydroid-q1b-tune-2.0049": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0050": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0047": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0048": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0045": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0046": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0043": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0044": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0041": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0042": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0040": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0038": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0039": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0037": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0036": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0034": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0035": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0032": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0033": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0031": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0029": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0030": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0028": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0027": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0025": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0026": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0023": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0024": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0021": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0022": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0020": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0018": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0019": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0016": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0017": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0015": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0013": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0014": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0012": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0011": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0009": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0010": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0007": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0008": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0006": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0005": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0004": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0002": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0003": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0001": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.0000": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-2.canary": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     }
+    }
+   },
+   "n_jobs_with_metrics": 51,
+   "job_core_hours": 10.07
+  },
+  "hydroid-q1b-tune-3": {
+   "commit_shipped": "2fdc5c1efc58259621b1d43b3faff34f32868399+dirty-81e8b14c",
+   "status": {
+    "counts": {
+     "done": 5,
+     "failed": 0,
+     "dead": 0,
+     "cancelled": 0,
+     "leased": 0,
+     "queued": 0
+    },
+    "jobs": {
+     "crane/hydroid-q1b-tune-3.0003": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-3.0002": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-3.0001": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-3.canary": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-tune-3.0000": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     }
+    }
+   },
+   "n_jobs_with_metrics": 4,
+   "job_core_hours": 0.28
+  },
+  "hydroid-q1b-eval-1": {
+   "commit_shipped": "2fdc5c1efc58259621b1d43b3faff34f32868399+dirty-81e8b14c",
+   "status": {
+    "counts": {
+     "done": 170,
+     "failed": 0,
+     "dead": 0,
+     "cancelled": 0,
+     "leased": 0,
+     "queued": 0
+    },
+    "jobs": {
+     "crane/hydroid-q1b-eval-1.0168": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0166": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0167": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0164": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0165": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0162": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0163": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0160": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0161": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0158": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0159": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0156": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0157": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0154": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0155": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0152": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0153": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0150": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0151": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0148": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0149": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0146": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0147": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0144": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0145": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0142": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0143": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0140": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0141": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0138": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0139": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0136": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0137": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0134": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0135": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0132": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0133": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0131": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0129": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0130": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0127": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0128": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0125": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0126": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0123": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0124": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0121": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0122": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0119": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0120": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0117": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0118": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0116": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0115": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0114": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0113": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0112": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0110": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0111": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0108": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0109": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0106": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0107": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0104": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0105": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0102": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0103": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0100": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0101": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0098": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0099": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0096": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0097": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0095": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0093": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0094": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0091": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0092": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0089": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0090": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0088": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0086": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0087": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0084": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0085": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0082": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0083": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0081": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0079": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0080": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0077": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0078": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0075": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0076": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0073": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0074": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0071": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0072": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0069": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0070": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0067": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0068": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0065": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0066": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0063": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0064": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0062": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0060": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0061": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0059": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0057": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0058": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0055": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0056": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0053": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0054": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0051": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0052": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0049": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0050": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0047": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0048": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0045": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0046": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0044": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0043": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0042": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0041": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0039": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0040": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0038": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0037": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0035": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0036": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0034": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0033": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0032": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0031": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0030": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0028": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0029": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0026": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0027": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0025": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0023": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0024": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0021": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0022": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0019": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0020": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0018": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0016": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0017": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0014": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0015": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0012": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0013": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0010": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0011": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0008": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0009": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0006": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0007": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0004": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0005": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0002": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0003": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0001": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.0000": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-1.canary": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     }
+    }
+   },
+   "n_jobs_with_metrics": 169,
+   "job_core_hours": 29.34
+  },
+  "hydroid-q1b-eval-2": {
+   "commit_shipped": "6d542abf00305aefcedbb5bc1654aad667a31676+dirty-c679a093",
+   "status": {
+    "counts": {
+     "done": 26,
+     "failed": 0,
+     "dead": 0,
+     "cancelled": 0,
+     "leased": 0,
+     "queued": 0
+    },
+    "jobs": {
+     "crane/hydroid-q1b-eval-2.0023": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0024": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0021": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0022": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0019": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0020": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0017": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0018": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0015": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0016": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0013": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0014": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0011": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0012": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0009": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0010": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0008": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0006": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0007": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0004": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0005": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0002": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0003": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0001": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.canary": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1b-eval-2.0000": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     }
+    }
+   },
+   "n_jobs_with_metrics": 25,
+   "job_core_hours": 4.52
+  }
+ },
+ "cost_usd": {
+  "before": 0.0,
+  "after": 10.37,
+  "delta_project": 10.37,
+  "note": "`research eta -p crane` spent figure is project-wide (other hydroid waves ran concurrently); job_core_hours x ~$2.4/1000 core-h + per-box fixed is this campaign's share. tune-1 tripped (incident 176, thread exhaustion; 1 job done, 51 cancelled). Local hedge run for tune-2 job 4 (rov eight s0 p0) used in the freeze: cluster job 4 had not finished at freeze time."
+ },
+ "frozen_ref": "docs/experiments/MVE-Q1/frozen_tasks.json (D0028 + amendment_D0029)",
+ "mpc_hyper": "docs/experiments/MVE-Q1b/mpc_hyper.json",
+ "seeds": [
+  100,
+  101,
+  102,
+  103,
+  104,
+  105,
+  106,
+  107,
+  108,
+  109,
+  110,
+  111,
+  112,
+  113,
+  114,
+  115,
+  116,
+  117,
+  118,
+  119
+ ]
+}

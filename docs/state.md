@@ -1,6 +1,6 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-01 18:05 CST, loop iteration 12 (orchestrator). Cluster: $2.88 spent, ~520 jobs running.
+**Last updated:** 2026-12-01 19:15 CST, loop iteration 13 (orchestrator). Cluster: $10.37/30, burn $5.9/h → pacing.
 **Phase:** loop started (D0016). G0 passed with fixes; G1 foundations + MVE in progress. All tracks build in parallel (D0015); local runs: INFRA-F1-3DOF → DIAG-0 → Q0 → {Q1,Q3,Q5} → Q2.
 **Budget:** $30 rented compute, owner D0027: burn within ~3 days on many parallel boxes (project **crane**, campaigns
 hydroid-*, envelope set, until 2026-12-04T23Z; keep `research study set -p crane --by` IN THE PAST per wave or deadline_trim rents only ~1 box). Compute never limits scope (D0002). Local: ≤ 2–4 procs, MemAvailable > 2 GB.
@@ -22,11 +22,11 @@ hydroid-*, envelope set, until 2026-12-04T23Z; keep `research study set -p crane
 ## Premises and hypotheses (one line each)
 | ID | Status |
 |---|---|
-| P4 | Q1: passes as written, fails CI-strict (rov, torpedo); suite by frozen rule on Q1b (D0028) |
+| P4 | Q1b (D0033): cat {station,step,eight}, torpedo {speed}; ROV none (MPC on prior already ready) |
 | P1 | draft: design headroom ≥ 1.3× (MVE-Q2) |
 | P0 | sanity only |
 | P2 | NOT met ×3 (GEN-V0/V0b/L2); re-scoped to measured coefficients (D0022) |
-| P2b | new: generator damping deficit must not change rankings/verdicts (stress layer) |
+| P2b | FAILED (D0033): 75 % verdicts unchanged, τ 0.30 → damping realism matters (CFD/T2 priority) |
 | P3 | draft: T1 ranks agree with Stonefish/CFD-field truth |
 | H1 | split (D0023): 1-DOF predictive part FAILED → certificate only; Π rule predicts in 1-DOF |
 | H1a | 1-DOF valid + tight (median gap 1.51), not rounding-certified; 3-DOF loose |
@@ -53,14 +53,13 @@ Review: reviews/G1_midstudy_review.md + replies (8 actions accepted).
 
 ## Active work
 Workers (roster docs/agents.md; reports saved by orchestrator to experiments/<ID>/REPORT.md):
-- MVE-Q1 DONE (D0028): ε = 0.10 frozen; primary recipes lqr+mpc; suite via CI rule on MVE-Q1b (cluster, ≥ 20 seeds).
+- MVE-Q1/Q1b DONE (D0028, D0033): ε = 0.10; suite cat{station,step,eight}, torpedo{speed}; ROV removed; P2b FAIL.
 - theory-c1 → C1-SPARSE (order ≥ 3 3-DOF via sparsity, lag, interval certificate, H1b underactuated test).
 - design-c2b (fresh, from design/HANDOFF.txt) → Q2-R2: ceil-2 (361 jobs) + tune-2 (181) running; report wave next.
   Interim (do not quote): bias term flipped C2 worst→best on ROV pilot; ROV ready by 900 s; torpedo likely envelope verdict.
 - MVE-2-PRIOR DONE (D0031): learned helps in-family, hurts out-of-family downstream; Pcal is strong baseline.
 - Launcher thread-oversubscription fixed (D0030; affinity pinning, numba workqueue, preflight log); canary-3 9/9;
   tripped batches #176–#183 being resubmitted under new names. cluster launcher VERIFIED (hydroid/cluster/RECIPE.txt; canary-1 ran on a free worker). All workers told to move grids there.
-- q1b → MVE-Q1b on cluster (MPC tuning wave, 20-seed eval wave, frozen suite rule, P2b stress on qualifying cells).
 - CORE-CARD DONE: ModelCard (scale-free φ, anchors, envelope_check, uncertainty sets, JAX/ROS exports) + ROS 2 pkgs
   built in jazzy container; recommend node waits for a design planner API.
 - EST-OE DONE (D0032): OE no-DVL default (4–7× better than same-sensor EE in sim; modest real); K9 behaves on logsim

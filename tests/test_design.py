@@ -271,15 +271,18 @@ def test_truth_key_F1_matches_legacy_and_F1b_runs(gen_cell):
     e0 = S.execute(gen_cell.truth, pr.cmds, pr.psi0, np.random.default_rng(3))
     e1 = c1.T_exec.execute(pr.cmds, pr.psi0, np.random.default_rng(3))
     assert np.allclose(e0["xs"], e1["xs"], atol=1e-4) and np.allclose(e0["nudot"], e1["nudot"], atol=1e-3)
-    r0 = R.regret_q1(gen_cell, [gen_cell.card.mu0], n_var=1)["primary"][0]
-    r1 = R.regret_q1(c1, [c1.card.mu0], n_var=1)["primary"][0]
+    from hydroid.design import q1regret as Q        # lqr only: the MPC episode compiles slowly on a laptop
+    lq = lambda c: Q.RegretEval("rov", c.truth, c.p_rich, recipes=("lqr",), n_var=1, truth_obj=c.T_eval).regret(
+        [R.model_params(c, c.card.mu0)])["lqr"][0]
+    r0, r1 = lq(gen_cell), lq(c1)
     assert np.isclose(r0, r1, rtol=1e-3, atol=1e-4)
     cb = R.Cell("rov", "pool18x12", 0, source="gen", truth="F1b")
     assert cb.T_exec.tier == "F1b" and not np.allclose(cb.p_rich["M"], c1.p_rich["M"])
     arm = BL.make_arm("protocol", cb.truth, cb.card, None)
     log, phis, _ = R.run_arm(cb, arm, 120.0)
-    reg = R.regret_q1(cb, [phis[0], phis[-1]], n_var=1)
-    assert np.all(np.isfinite(reg["primary"]))
+    ev = Q.RegretEval("rov", cb.truth, cb.p_rich, recipes=("lqr",), n_var=1, truth_obj=cb.T_eval)
+    reg = ev.regret([R.model_params(cb, ph) for ph in (phis[0], phis[-1])])
+    assert np.all(np.isfinite(reg["lqr"])) and ev.hyper_source.startswith("q2r2_recipe_hyper")
     assert CR._tier({"truth": "gen"}) is None and CR._tier({"truth": "F1b"}) == "F1b" and CR._tier({}) is None
 
 

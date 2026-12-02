@@ -571,6 +571,8 @@ class Problem:
         self.kpairs = np.array(kp, int).reshape(-1, 2)
         self.kfirst = np.flatnonzero(segs.first) * nk
         self.Pt = self.pm.n + self.nio + 1            # + input model + gyro bias
+        self.prior = None                             # optional Gaussian prior on phi: (mu (p,), U (q, p)), U^T U = P0
+        self._th = None
         self.oD = self.Pt + 6 * S
         self.n = self.oD + 3 * nk * S
 
@@ -626,7 +628,15 @@ class Problem:
         Df = D.reshape(-1, 3)
         rp = (Df[self.kpairs[:, 1]] - nz.rho * Df[self.kpairs[:, 0]]) / nz.sw
         rf = Df[self.kfirst] / nz.sstat
-        return np.concatenate([rm.ravel(), rc.ravel(), rp.ravel(), rf.ravel(), self._tau_prior(self._io)])
+        return np.concatenate([rm.ravel(), rc.ravel(), rp.ravel(), rf.ravel(), self._tau_prior(self._io),
+                               self._phi_prior()])
+
+    def _phi_prior(self):
+        """MAP prior rows U (phi(theta) - mu) (est.core; empty without a prior or with frozen parameters)."""
+        if self.prior is None or self.freeze or self._th is None:
+            return np.zeros(0)
+        mu, U = self.prior
+        return U @ (self.pm.phi(self._th) - mu)
 
     TAU_PRIOR = (np.log(0.05), 2.0)          # weak prior on log actuator time constant (keeps it finite)
 
@@ -638,6 +648,7 @@ class Problem:
     def resid(self, x):
         th, b, X0, D = self.split(x)
         self._io = th[self.pm.n:]
+        self._th = th[:self.pm.n]
         tr = self._traj([th], X0[None], D[None])[0]
         return self._resid_from(tr, b, X0, D)
 
@@ -662,6 +673,7 @@ class Problem:
         tr = self._traj(ths, np.stack(X0s), np.stack(Ds))
         base = tr[0]
         self._io = th[npm:]
+        self._th = th[:npm]
         r = self._resid_from(base, b, X0, D)
         dth = (tr[1:1 + nth] - base) / np.array(hs)[:, None, None, None]          # (npm, S, L+1, 6)
         dX = (tr[1 + nth:7 + nth] - base) / h                                     # (6, S, L+1, 6)
@@ -725,6 +737,11 @@ class Problem:
             r3 = r2 + 3 * len(fk)
             rows.append(r3 + np.arange(self.nio - 1)); cols.append(npm + 1 + np.arange(self.nio - 1))
             vals.append(np.full(self.nio - 1, 1.0 / self.TAU_PRIOR[1]))
+        if self.prior is not None and not self.freeze:
+            r4 = r2 + 3 * len(fk) + (self.nio - 1 if self.nio else 0)
+            Gp = self.prior[1] @ self.pm.jac(th[:npm])                           # (q, npm)
+            ii, jj = np.nonzero(np.ones_like(Gp, bool))
+            rows.append(r4 + ii); cols.append(jj); vals.append(Gp[ii, jj])
         rr = np.concatenate(rows); cc = np.concatenate(cols); vv = np.concatenate(vals)
         nzm = vv != 0
         Jm = sp.csr_matrix((vv[nzm], (rr[nzm], cc[nzm])), shape=(len(r), self.n))
@@ -813,16 +830,21 @@ def _update_noise(prob, x, r, nom):
 
 
 def fit_oe(data, o, phi0, seg_s=1.0, noise=None, n_pass=2, maxit=40, meas_every=4, mask=None, verbose=False,
-           nk=4, est_input=True, iota0=None, delay_starts=(-0.05, -0.025, 0.0), start_iters=6, warm=None):
+           nk=4, est_input=True, iota0=None, delay_starts=(-0.05, -0.025, 0.0), start_iters=6, warm=None,
+           prior=None, problem_cls=None):
     """Fit the OE / disturbance-state model. phi0: initial C coordinates (e.g. an equation-error fit; projected onto
-    the constraints). Returns dict(phi, cov (FIM, C coords), theta, cov_theta, noise, x, prob, ...)."""
+    the constraints). Returns dict(phi, cov (FIM, C coords), theta, cov_theta, noise, x, prob, ...).
+    ``prior`` (est.core): (mu, U) Gaussian prior on the C coordinates, U^T U = prior precision -> MAP.
+    ``problem_cls``: Problem subclass (est.core weighted bootstrap); default Problem."""
     t0 = time.time()
     segs = make_segments(data, seg_s, mask=mask)
     if len(segs.i0) < 5:
         raise ValueError("too few segments for OE")
     nom = noise or Noise()
     nz = Noise(nom.meas.copy(), nom.cont.copy(), nom.rho.copy(), nom.sw.copy())
-    prob = Problem(data, o, segs, nz, meas_every, nk, est_input)
+    prob = (problem_cls or Problem)(data, o, segs, nz, meas_every, nk, est_input)
+    if prior is not None:
+        prob.prior = (np.asarray(prior[0], float), np.atleast_2d(np.asarray(prior[1], float)))
     if iota0 is not None and prob.nio:
         data.iota0 = np.asarray(iota0, float)
     x = prob.init_x(phi0)

@@ -334,5 +334,21 @@
   "oracle_floor_rule": "if oracle_mask regret vs M* lower... point estimate > eps/3 the task is flagged floor-limited and excluded from TTR claims",
   "primary_figure": "readiness curves over eps in {0.05,0.1,0.2,0.3}; eps=0.10 remains the frozen threshold",
   "followup": "membership stability on 10 DEV300 vehicles per family"
+ },
+ "suite_final_Q1b": {
+  "cat": [
+   "station",
+   "step",
+   "eight"
+  ],
+  "cat_extrapolation": [
+   "line_fast"
+  ],
+  "torpedo": [
+   "speed"
+  ],
+  "rov": [],
+  "source": "experiments/MVE-Q1b/suite_result.json",
+  "note": "F1 truth; re-evaluate membership on F1b before confirmatory use (D0033)"
  }
 }

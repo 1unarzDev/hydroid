@@ -248,7 +248,7 @@ experiments:
     p_changes_plan: 0.5
     importance: 5
     depends_on: [MVE-Q1]
-    status: running
+    status: done
   - id: CORE-CARD
     hypotheses: []
     decision_it_changes: "none directly (C8 infrastructure) - ModelCard export with validity envelope, uncertainty sets, ROS 2 skeleton"

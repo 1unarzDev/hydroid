@@ -108,13 +108,17 @@ def tuning(campaign, exp):
     return out
 
 
-def cells_report(exp, out, seeds=REPORT_SEEDS, arms=None, truth="gen"):
+def cells_report(exp, out, seeds=REPORT_SEEDS, arms=None, truth="gen", fams=None):
     """One job per (family, arena, seed, arm); the first arm of each (family, arena, seed) also writes the prior."""
     arms = arms or (TUNED + UNTUNED)
     tp = os.path.join(exp, "tuning.json")
     tj = json.load(open(tp)) if any(H12_TUNED_FROM.get(a, a) in TUNED for a in arms) else {}
     cells = []
-    for fam in FAMS:
+    for fam in (fams or FAMS):
+        if any(H12_TUNED_FROM.get(a, a) in TUNED for a in arms):
+            src = {H12_TUNED_FROM.get(a, a) for a in arms if H12_TUNED_FROM.get(a, a) in TUNED}
+            n = {tj[fam][a]["n_configs"] for a in src}
+            assert src <= set(tj[fam]) and n == {6}, f"tuning incomplete for {fam}: {n}"
         for an in ARENAS:
             for s in seeds:
                 for i, a in enumerate(arms):
@@ -489,6 +493,7 @@ def main():
     ap.add_argument("--campaign")
     ap.add_argument("--arms", nargs="+")
     ap.add_argument("--truth", default="gen")
+    ap.add_argument("--fams", nargs="+")
     a = ap.parse_args()
     if a.mode == "cells-hyper":
         print(cells_hyper(a.out, a.truth))
@@ -499,7 +504,7 @@ def main():
     elif a.mode == "tuning":
         tuning(a.campaign, a.exp)
     elif a.mode == "cells-report":
-        print(cells_report(a.exp, a.out, arms=a.arms, truth=a.truth))
+        print(cells_report(a.exp, a.out, arms=a.arms, truth=a.truth, fams=a.fams))
     elif a.mode == "report":
         report(a.campaign, a.exp)    # comma-separated campaigns
     else:

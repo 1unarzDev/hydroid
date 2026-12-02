@@ -1,0 +1,11 @@
+{
+ "id": "MVE-Q1b",
+ "valid": true,
+ "verdict": "Frozen rule (D0028+D0029) applied: suite cat {station, step, eight} (+extrap line_fast), torpedo {speed}; ROV removed from TTR claims (MPC on physics prior already ready). P2b FAILS (verdicts unchanged 75.3% < 90%; recipe-ranking tau mean 0.30 < 0.8) -> claims restricted to the unstressed damping range or generator damping must be fixed (L3). T0-like until F1b.",
+ "hypotheses": {
+  "P4": "passes for cat and torpedo; fails for rov (feedback/MPC makes characterization unnecessary)",
+  "P2b": "FAILED"
+ },
+ "by": "orchestrator",
+ "ts": "2026-12-02T01:15:00Z"
+}

@@ -10,7 +10,7 @@
 | 7 | learn-c6 | hydroid/learn/ | MVE-2-PRIOR | done (D0031); retired |
 | 7 | est-oe | hydroid/est/{oe,uq,adequacy,cldetect}.py | EST-OE | done (D0032); retired |
 | 8 | cluster-infra | hydroid/cluster/ | launcher, collector, canary | canary passed (RECIPE.txt); final report pending |
-| 9 | q1b | hydroid/bench/q1*.py, experiments/MVE-Q1b/ | MVE-Q1b cluster waves (frozen rule), P2b stress | running |
+| 9 | q1b | hydroid/bench/q1*.py | MVE-Q1b | done (D0033) |
 | 9 | core-card | hydroid/core/, ros/ | ModelCard + ROS 2 | done (23 tests; colcon OK) |
 | 9 | reviewer-g1 | none | mid-study critique | done → reviews/G1_midstudy_review.md (D0029) |
 | 11 | truth-f1b | hydroid/truth/, experiments/F1B/ | out-of-class truth + K9 acceptance | running |
