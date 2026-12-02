@@ -1,0 +1,40 @@
+{
+ "experiment": "REV-LOCAL",
+ "worker": "rev-local",
+ "decision": "D0063",
+ "git_sha": "6e01bb9c1b9f8a985d6be7bbad0c3d7a219ba01d",
+ "hydroid_pkg_dirty": false,
+ "compute": "local only, nice -n 15, 1 process, MemAvailable checked > 2 GB; no cluster",
+ "scripts": [
+  "scripts/stored.py",
+  "scripts/local.py",
+  "scripts/refscore.py",
+  "scripts/reconcile.py",
+  "scripts/oe_ms.py",
+  "scripts/assemble.py"
+ ],
+ "inputs": {
+  "stored": [
+   "docs/experiments/Q2-F1B/results_regret.csv",
+   "docs/experiments/Q2-F1B/c2b/results_regret.csv",
+   "docs/experiments/P3-T3/exploratory/results_regret.csv",
+   "*/results_prior.csv",
+   "docs/experiments/F1B/regret_{raw,summary}.csv",
+   "docs/experiments/Q1-F1B/{regret_table.csv,recipe_hyper.json}",
+   "docs/experiments/EST-OE/oe_vs_ee_logs.csv"
+  ],
+  "cluster": [
+   "hydroid-p3t3struct-1/-2, hydroid-structsel-2 (audit), hydroid-p3t3q1-1 eval_*.csv + provenance.json"
+  ]
+ },
+ "local_recompute": {
+  "refs": "Cell('rov','pool18x12',seed,source='gen',truth='F1b'); RegretEval LQR step+eight n_var 3 (noise: 12) against raw and design.model.sanitize'd M*_rich",
+  "mech": "re-run protocol_ls (Q2-F1B DEV-best h) with est.core; per-checkpoint regret + held-out prediction loss",
+  "oe": "EST-OE item-1 rov logs re-simulated (logsim, same seeds), OE single vs multi-start (oe_nll)"
+ },
+ "vehicles_hash": "b8d2f124c9c31274 (GEN-V1, genprior.draw_truth per seed)",
+ "cost_usd": 0.0,
+ "seeds": "stored 0-19,200-219,400-419; refs 40 F1b seeds; EST-OE 5 logs",
+ "truth_tier": "F1b,T3",
+ "vehicle_set_hash": "efb11b65/b8d2f124 (inherited from source experiments)"
+}

@@ -1,7 +1,7 @@
 """REV-LOCAL task 5: EST-OE rov item-1 logs, OE single start (EST-OE: EE w25 init) vs multi-start selected by the
 noise-aware -2 log-likelihood (est.core.oe_nll, the est.core multi-start criterion).
 
-Start sets: "single" = EE (pose-derived, SG w25) [EST-OE]; "ms_blind" = EE w11/w25/w51 + 3 log-normal jitters
+Start sets: "single" = EE (pose-derived, SG w25) [EST-OE]; "ms_blind" = EE w11/w25/w51 + 1 log-normal jitter
 (sd 0.3, fixed rng) of the EE w25 start (no truth information); "ms_core_auto" = est.core's default start set without a
 prior = EE + template nominal (in logsim the template IS the truth family nominal -> oracle-informed; reported only).
 
@@ -58,7 +58,7 @@ def run(seed, out):
     nz = OE.Noise(sw=np.maximum(np.array(fp["sigma"]) * 0.5, 1e-3))
     rng = np.random.default_rng([seed, 4242])
     starts = [("ee_w25", fp["phi"]), ("ee_w11", keep[11][3]["phi"]), ("ee_w51", keep[51][3]["phi"])]
-    starts += [(f"jit{i}", np.asarray(fp["phi"]) * np.exp(0.3 * rng.normal(size=len(fp["phi"])))) for i in range(3)]
+    starts += [(f"jit{i}", np.asarray(fp["phi"]) * np.exp(0.3 * rng.normal(size=len(fp["phi"])))) for i in range(1)]
     starts += [("nominal_oracle", ps)]
     fits = {}
     for lab, ph0 in starts:
@@ -73,7 +73,7 @@ def run(seed, out):
             fits[lab] = dict(nll=np.inf, error=repr(ex), wall_s=time.time() - t0)
         print(seed, lab, {k: (round(v, 4) if isinstance(v, float) else v) for k, v in fits[lab].items()}, flush=True)
     pick = lambda labs: min(labs, key=lambda l: fits[l]["nll"])
-    blind = pick(["ee_w25", "ee_w11", "ee_w51", "jit0", "jit1", "jit2"])
+    blind = pick(["ee_w25", "ee_w11", "ee_w51", "jit0"])
     auto = pick(["ee_w25", "nominal_oracle"])
     rec = dict(seed=seed, profile=prof, skill=sk, fits=fits, single=fits["ee_w25"], ms_blind_choice=blind,
                ms_blind=fits[blind], ms_core_auto_choice=auto, ms_core_auto=fits[auto])

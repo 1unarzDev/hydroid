@@ -1,0 +1,113 @@
+{
+ "experiment": "REV-WAVES (D0063 R1 + R2), worker rev-waves",
+ "plan": "analysis_plan_rev.json",
+ "plan_sha256": "a5685cf5fbefad6af5dfb2131a97dae447617b5b7a61cad818feb315533f1828",
+ "campaigns": {
+  "hydroid-revwaves-a-1": {
+   "push_sha": "674b63c11a8f4b3afa36ccf13922afd91f3dfa74",
+   "hydroid_head": "71b64151a046021cb2a180b8d9129d97620cfd6d",
+   "dirty": "61ce660c",
+   "cells": 220,
+   "created": "2026-12-02T15:30:43Z",
+   "runner": "hydroid.design.cluster_runner"
+  },
+  "hydroid-revwaves-c-1": {
+   "push_sha": "f327762c98995fc58736644b50fafbeed170fd18",
+   "hydroid_head": "71b64151a046021cb2a180b8d9129d97620cfd6d",
+   "dirty": "61ce660c",
+   "cells": 40,
+   "created": "2026-12-02T16:34:11Z",
+   "runner": "hydroid.design.structsel"
+  }
+ },
+ "jobs": {
+  "wave_a": {
+   "n": 220,
+   "failed": 0,
+   "job_hours": 40.04545692920685
+  },
+  "wave_c": {
+   "n": 39,
+   "failed": 0,
+   "job_hours": 31.177128690414957
+  }
+ },
+ "cost": {
+  "crane_spend_before": "$38.59",
+  "crane_spend_after": "spent $43.93 of $60.00",
+  "note": "crane spend is shared with concurrent CORE-TTR waves; per-campaign cost unavailable. At $2.4/1000 core-h the REV-WAVES compute is ~$0.15 plus per-box fixed costs; orchestrator confirmed combined spend within caps"
+ },
+ "seeds": {
+  "R1a": "F1b 500-519 (fresh)",
+  "R1b": "T3 440-459 (fresh)",
+  "R1c": "T3 440-459 (same vehicles as R1b)",
+  "R2": "F1b 0-19 (Q2-F1B seeds)"
+ },
+ "truth": {
+  "F1b": "genprior.truth_base('rov') + draw_truth, vehicle hash b8d2f124c9c31274",
+  "T3": "hydroid.truth.t3_rov (F1b:crossflow=0)"
+ },
+ "configs": {
+  "protocol_ls": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "c2": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "c2b": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "ceiling_ttr": "default (M 5, eps 0.1, LQR 1-variant proxy)",
+  "structsel_uv": "protocol_ls + steps X+Y, X-Y (35 %, 3 s; selected by amp_pref 0.42)"
+ },
+ "budgets": {
+  "protocol_ls": 3600,
+  "c2b": 3600,
+  "ceiling_ttr": 1800,
+  "ceiling_note": "ceiling_ttr run at 1800 s, not 3600 s (pre-registered rule): rollout cost ~budget^2, projected 2-5 h/job > 240-min job limit, no mid-run checkpoint; observed F1b 1800-s ceiling mean 37 min, max 53 min; 3600 cells for the ceiling not run"
+ },
+ "code_changes": [
+  "cluster_runner: cell keys budget, card_sanitize, eval_sanitize; clamp-binding diagnostics",
+  "run.SANITIZE switch (prior default = M.sanitize; min = p3t3.project_min; raw)",
+  "primitives.UV_DIRS (+X+Y, X-Y step templates, off by default); Protocol(uv=False)",
+  "p3t3.protocol_oedata(h, budget); structsel.run_seed(uv, budget); p3t3.submit --max-jobs 400",
+  "new hydroid/design/revwaves.py (cells, submit, collect, analysis)",
+  "defaults unchanged: tests/test_design.py 23 pass after edits"
+ ],
+ "reproduction": {
+  "protocol_ls": {
+   "n": 20,
+   "max_abs_diff": 0.26935577392578125,
+   "max_rel_diff": 0.008152390707914077,
+   "n_same_schedule": 20,
+   "n_bit_exact": 8,
+   "note": "float32 JAX on different box CPUs; Q2-F1B ran on other boxes"
+  },
+  "c2": {
+   "n": 20,
+   "max_abs_diff": 0.02573680877685547,
+   "max_rel_diff": 0.005803509890181258,
+   "n_same_schedule": 20,
+   "n_bit_exact": 8,
+   "note": "float32 JAX on different box CPUs; Q2-F1B ran on other boxes"
+  },
+  "ceiling_ttr": {
+   "n": 20,
+   "max_abs_diff": 0.024196624755859375,
+   "max_rel_diff": 0.0037671826665196,
+   "n_same_schedule": 20,
+   "n_bit_exact": 7,
+   "note": "float32 JAX on different box CPUs; Q2-F1B ran on other boxes"
+  }
+ },
+ "pilots": "DEV seed 1000 only (F1b protocol_ls 200 s, ceiling raw 450 s; T3 structsel uv 900 s), before report runs",
+ "cost_usd": 1.3,
+ "git_sha": "6aaa848+uncommitted runner switches (committed with this record)",
+ "truth_tier": "F1b,T3",
+ "vehicle_set_hash": "inherited Q2-F1B / P3-T3 sets"
+}

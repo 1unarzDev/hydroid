@@ -1,0 +1,195 @@
+{
+ "wave_a": {
+  "job_hours_wave_a": 40.04545692920685,
+  "n_runs": 220,
+  "failed_jobs": 0,
+  "nonfinite_regret_entries": 0,
+  "per_group": {
+   "R1a|c2b|prior": {
+    "n": 20,
+    "boundary_incidents": 0,
+    "mean_prims": 128.15,
+    "wall_s_mean": 462.69484637975694,
+    "wall_s_max": 553.5579102039337,
+    "dec_p99_max_s": 3.9037293969449833,
+    "final_clipfrac_mean": 0.0
+   },
+   "R1a|ceiling_ttr|prior": {
+    "n": 20,
+    "boundary_incidents": 0,
+    "mean_prims": 56.6,
+    "wall_s_mean": 2249.5425991773604,
+    "wall_s_max": 3172.2957878112793,
+    "dec_p99_max_s": 241.75849147268949,
+    "final_clipfrac_mean": 0.025
+   },
+   "R1a|protocol_ls|prior": {
+    "n": 20,
+    "boundary_incidents": 0,
+    "mean_prims": 67.0,
+    "wall_s_mean": 243.47056031227112,
+    "wall_s_max": 283.39437913894653,
+    "dec_p99_max_s": null,
+    "final_clipfrac_mean": 0.175
+   },
+   "R1b|c2b|prior": {
+    "n": 20,
+    "boundary_incidents": 0,
+    "mean_prims": 123.6,
+    "wall_s_mean": 268.5949280023575,
+    "wall_s_max": 569.1736719608307,
+    "dec_p99_max_s": 2.5724350990820675,
+    "final_clipfrac_mean": 0.0
+   },
+   "R1b|ceiling_ttr|prior": {
+    "n": 20,
+    "boundary_incidents": 0,
+    "mean_prims": 49.2,
+    "wall_s_mean": 1007.7545724630356,
+    "wall_s_max": 1516.9329886436462,
+    "dec_p99_max_s": 112.16679243132461,
+    "final_clipfrac_mean": 0.0
+   },
+   "R1b|protocol_ls|prior": {
+    "n": 20,
+    "boundary_incidents": 0,
+    "mean_prims": 67.35,
+    "wall_s_mean": 133.30468367338182,
+    "wall_s_max": 163.29669165611267,
+    "dec_p99_max_s": null,
+    "final_clipfrac_mean": 0.0
+   },
+   "R2|c2|prior": {
+    "n": 20,
+    "boundary_incidents": 0,
+    "mean_prims": 31.5,
+    "wall_s_mean": 198.45346207618712,
+    "wall_s_max": 325.4332523345947,
+    "dec_p99_max_s": 0.189364704079926,
+    "final_clipfrac_mean": 0.05
+   },
+   "R2|ceiling_ttr|min": {
+    "n": 20,
+    "boundary_incidents": 0,
+    "mean_prims": 27.95,
+    "wall_s_mean": 888.5308538198472,
+    "wall_s_max": 1533.971022605896,
+    "dec_p99_max_s": 283.0115085314028,
+    "final_clipfrac_mean": 0.125
+   },
+   "R2|ceiling_ttr|prior": {
+    "n": 20,
+    "boundary_incidents": 0,
+    "mean_prims": 30.5,
+    "wall_s_mean": 793.1767094612121,
+    "wall_s_max": 1671.4054763317108,
+    "dec_p99_max_s": 277.8168073984333,
+    "final_clipfrac_mean": 0.05
+   },
+   "R2|ceiling_ttr|raw": {
+    "n": 20,
+    "boundary_incidents": 0,
+    "mean_prims": 27.6,
+    "wall_s_mean": 944.1479571342468,
+    "wall_s_max": 1690.6973464488983,
+    "dec_p99_max_s": 282.5930959126867,
+    "final_clipfrac_mean": 0.175
+   },
+   "R2|protocol_ls|prior": {
+    "n": 20,
+    "boundary_incidents": 0,
+    "mean_prims": 17.1,
+    "wall_s_mean": 18.51107475757599,
+    "wall_s_max": 23.74497365951538,
+    "dec_p99_max_s": null,
+    "final_clipfrac_mean": 0.15
+   }
+  }
+ },
+ "wave_c": {
+  "n": 39,
+  "wall_s_mean": 2877.88880219215,
+  "wall_s_max": 6375.836394071579,
+  "errors": {
+   "900": {},
+   "1800": {}
+  }
+ },
+ "R2_clamp_binding": {
+  "protocol_ls": {
+   "frac_checkpoints_kr_clamp_binds": [
+    0.8342105263157894,
+    0.8333333333333334,
+    0.8355263157894738
+   ],
+   "frac_checkpoints_kr_negative": [
+    0.7991228070175439,
+    0.763450292397661,
+    0.8222222222222223
+   ],
+   "frac_checkpoints_Mdd_clamp_binds": [
+    0.5925438596491228,
+    0.4885964912280702,
+    0.6817251461988303
+   ],
+   "mean_n_thrusters_clamped": [
+    3.221052631578947,
+    3.2125730994152044,
+    3.228362573099415
+   ]
+  },
+  "c2": {
+   "frac_checkpoints_kr_clamp_binds": [
+    0.7623549345389675,
+    0.6286624048466065,
+    0.8810681316436376
+   ],
+   "frac_checkpoints_kr_negative": [
+    0.706484440298908,
+    0.5385606807562954,
+    0.8602210704895301
+   ],
+   "frac_checkpoints_Mdd_clamp_binds": [
+    0.6803796565854286,
+    0.5019431204615986,
+    0.8519304410013461
+   ],
+   "mean_n_thrusters_clamped": [
+    2.9597642197612215,
+    2.3668754113782504,
+    3.4845567046150348
+   ]
+  }
+ },
+ "reproduction_vs_Q2F1B": {
+  "protocol_ls": {
+   "n": 20,
+   "max_abs_diff": 0.26935577392578125,
+   "max_rel_diff": 0.008152390707914077,
+   "n_same_schedule": 20,
+   "n_bit_exact": 8,
+   "note": "float32 JAX on different box CPUs; Q2-F1B ran on other boxes"
+  },
+  "c2": {
+   "n": 20,
+   "max_abs_diff": 0.02573680877685547,
+   "max_rel_diff": 0.005803509890181258,
+   "n_same_schedule": 20,
+   "n_bit_exact": 8,
+   "note": "float32 JAX on different box CPUs; Q2-F1B ran on other boxes"
+  },
+  "ceiling_ttr": {
+   "n": 20,
+   "max_abs_diff": 0.024196624755859375,
+   "max_rel_diff": 0.0037671826665196,
+   "n_same_schedule": 20,
+   "n_bit_exact": 7,
+   "note": "float32 JAX on different box CPUs; Q2-F1B ran on other boxes"
+  }
+ },
+ "checks": {
+  "boundary_incidents_total": 0,
+  "nonfinite_regret_entries": 0,
+  "regret_cap_1e3_note": "raw/min cards that destabilise LQR score the regret cap 1e3 (q1regret.CAP); means under raw/min are cap-dominated, report medians/readiness"
+ }
+}

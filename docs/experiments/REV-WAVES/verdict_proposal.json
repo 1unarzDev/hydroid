@@ -1,0 +1,19 @@
+{
+ "experiment": "REV-WAVES (D0063 R1 + R2)",
+ "R1a_F1b_budget_ext": {
+  "reading_rule": "model_form_supported (pre-registered rule)",
+  "protocol_ls": "regret plateaus at 0.19/0.19/0.18 at 900/1800/3600 s (paired 3600-1800 -0.003 [-0.010, 0.004]); ever-ready at eps 0.1 is 2/20 at every budget, final-state ready 0/20; at eps 0.2 95 % reach it, 65 % [43, 82] still ready at 3600 s",
+  "ceiling_ttr_1800s": "ever-ready at eps 0.1 is 0.65 by 900 s and 0.70 [0.48, 0.85] by 1800 s, but final-state ready is 0/20 at 1800 s; it re-exceeds with hysteresis on 13/14 seeds that crossed",
+  "c2b": "final regret 1.2 flat; ready at eps 0.1 on 1/20",
+  "headroom_P1_eps0.1": "1.87 [1.45, 2.68] at 900 s, 2.28 [1.62, 3.93] at 1800 s (protocol_ls 90 % censored)",
+  "caveat": "ceiling_ttr budget is 1800 s, not 3600 s (240-min job limit)"
+ },
+ "R1b_T3_step": "nothing becomes ready at eps <= 0.2 for protocol_ls at any budget. Final regret: protocol_ls 0.46 flat; ceiling 0.47 -> 0.39 (paired -0.08 [-0.12, -0.04]); c2b 0.98. Data quantity does not reach readiness.",
+ "R1c_structsel_uv": "the u*v protocol does NOT make the augmented class ready: 0/20 [0, 0.16] at 900 s and 0/19 at 1800 s. aug - base at 900 s is -0.002 [-0.043, 0.049]. Fitted Y_uv median -18 (900 s) and -25 (1800 s), against CFD -32 +- 11. More data does not help (aug 1800-900: +0.01 [-0.13, 0.10]).",
+ "R2_san_abl": {
+  "headroom_depends_on_clamps": true,
+  "detail": "Without prior clamps (raw, or minimal projection kr >= 1e-3 card) protocol_ls and c2 are never ready at eps 0.1 (0/20) and their median final regret is at the 1e3 cap (raw) or about 240 (min). The P1 ratio then collapses to 1.10 [1.00, 1.23] (protocol_ls 100 % censored), against 1.43 [1.19, 1.81] with clamps. The kr clamp binds at 83 % of protocol_ls checkpoints (kr < 0 at 80 %) and 76 % of c2 checkpoints. The M_dd clamp binds at 59 % / 68 %.",
+  "drift_depends_on_clamps": "false by the pre-registered rule (ceiling hysteresis re-exceedance 0.75 raw/min vs 0.50 prior; difference 0.25 < 0.3)"
+ },
+ "reproduction": "R2 prior variant reproduces Q2-F1B: same schedule on 20/20 seeds for all three arms; max relative regret difference 0.8 % (float32 across box CPUs)"
+}

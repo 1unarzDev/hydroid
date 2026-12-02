@@ -1,0 +1,13 @@
+{
+ "experiment": "REV-LOCAL",
+ "verdict": {
+  "drift": "robust under hysteresis+noise floor for ceiling (14/21 at eps0.1) and protocol_ls eps0.1 (5/8); marginal protocol_ls eps0.2; only 5/29 eps0.1-reachers ready at 900 s",
+  "mechanism": "NOT RUN",
+  "reference": "signed vs clipped minor; sanitized M* reference: P1 eps0.1 -> 1.05 both seed sets; C2/C2b deficits shrink",
+  "reconcile": "T3 MPC floor gap = cross-machine float32 MPC nonreproducibility (seed 419); F1B vs Q1-F1B = untuned vs tuned MPC denominators",
+  "OE": "multi-start leaves rov OE phi median 0.064",
+  "headroom_vs_eps": "CI>1 only F1b eps0.1 and T3 eps0.2-0.3"
+ },
+ "recorded_by": "orchestrator",
+ "decision": "D0066"
+}

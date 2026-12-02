@@ -1,0 +1,15 @@
+{
+ "reproduction": {
+  "stored_ratios_match_reports": "P1 1.43/1.33/1.14 (eps 0.1), C2 0.97, C2b 0.94 recomputed exactly from stored csv",
+  "mech_rerun_max_abs_regret_vs_stored": [],
+  "t3_floor_reproduction": "struct 5.547/4.226, audit 5.337/7.018 recomputed exactly with the q1b_analyze.paired definition (mean-oracle denominator)",
+  "oe_single_start_vs_stored": 0.00315611690498864
+ },
+ "caveats": [
+  "sanitized-M* rescoring is post hoc: the ceiling's internal rollouts used raw M*",
+  "true-dynamics controller reference (3c) not computed: headline recipe is LQR; only an MPC true-dynamics controller exists (truth.make_episode 'mpc_true'), and LQR(M*) vs mpc_true is recipe-dominated (F1B report)",
+  "noise floor = variant-sampling SD of the 3-variant regret (evaluation itself is deterministic)",
+  "mechanism check on protocol_ls reruns only (ceiling reruns ~1.5 h each locally, not run)"
+ ],
+ "memory": "MemAvailable 4.4-9.9 GB during runs"
+}

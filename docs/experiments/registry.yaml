@@ -392,7 +392,7 @@ experiments:
     p_changes_plan: 0.5
     importance: 5
     depends_on: []
-    status: running
+    status: done  # REV-WAVES/ D0065
   - id: SAN-ABL
     hypotheses: [P1]
     decision_it_changes: "whether F1b headroom/drift depend on prior-informed sanitization (raw / minimal / clamps)"
@@ -401,7 +401,7 @@ experiments:
     p_changes_plan: 0.5
     importance: 5
     depends_on: []
-    status: running
+    status: done  # REV-WAVES/ D0065
   - id: R3-LOCAL
     hypotheses: []
     decision_it_changes: "drift robustness (hysteresis, noise floor), mechanism, regret-reference sensitivity, discrepancy reconciliation, clipped mass, OE multi-start"
@@ -410,7 +410,7 @@ experiments:
     p_changes_plan: 0.5
     importance: 5
     depends_on: []
-    status: running
+    status: done  # REV-LOCAL/ D0066; mechanism item not run -> MECH-DRIFT
   - id: CORE-TTR
     hypotheses: [H4]
     decision_it_changes: "C3 effect on time-to-ready on out-of-class truth (OE vs EE vs naive)"
@@ -420,3 +420,12 @@ experiments:
     importance: 5
     depends_on: []
     status: done
+  - id: MECH-DRIFT
+    hypotheses: [H9]
+    decision_it_changes: "whether held-out prediction loss keeps improving while control regret worsens after readiness (mechanism of drift / prediction-control misalignment)"
+    level: F2
+    est_cost: {usd: 0.4}
+    p_changes_plan: 0.3
+    importance: 4
+    depends_on: [R3-LOCAL]
+    status: running

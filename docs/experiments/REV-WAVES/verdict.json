@@ -1,0 +1,14 @@
+{
+ "experiment": "REV-WAVES",
+ "verdict": {
+  "R1": "model_form_supported: protocol_ls plateaus 900->3600 s (final regret 0.19->0.18; ready eps0.1 2/20 any time, 0/20 at end); T3 never ready; ceiling ready 0.70 but drifts (13/14)",
+  "R1c": "not supported: u.v excitation moves Y_uv toward CFD but no readiness (0/20)",
+  "R2": "P1 headroom and estimated-arm readiness exist only with prior-informed clamps (minimal/raw: P1 1.10, 0/20 ready); drift robust to clamps",
+  "hypotheses": {
+   "P1": "qualified (clamp- and reference-dependent)",
+   "H9": "model-form limit supported"
+  }
+ },
+ "recorded_by": "orchestrator",
+ "decision": "D0065"
+}
