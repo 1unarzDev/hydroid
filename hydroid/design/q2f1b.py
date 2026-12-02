@@ -43,7 +43,7 @@ def cells_report(out, tuning, best_dopt, arms=None):
         for i, a in enumerate(arms):
             h = tj[a]["best"] if a in tj else None
             cells.append(dict(mode="report", arena=ARENA, seed=s, arm=a, h=h, with_prior=(i == 0), suite=SUITE,
-                              **COMMON))
+                              est=5400 if a.startswith("ceiling") else 600, **COMMON))
     json.dump(cells, open(out, "w"), indent=1)
     return len(cells)
 
@@ -56,8 +56,13 @@ def submit(cells_path, campaign, est, mem_gb, purpose, go=False):
     base = os.path.join(S.ROOT, campaign)
     jp = os.path.join(base, "jobs.json")
     J = json.load(open(jp))
+    cells = json.load(open(cells_path))
     for j in J["jobs"]:
         j["needs"]["mem_gb"] = 1.0 if j["job_id"].endswith(".canary") else float(mem_gb)
+        if not j["job_id"].endswith(".canary"):
+            c = cells[int(j["job_id"].rsplit(".", 1)[1])]
+            if "est" in c:
+                j["est_seconds"] = int(c["est"])
     json.dump(J, open(jp, "w"), indent=1)
     print(f"{len(J['jobs'])} jobs, needs.mem_gb={mem_gb} -> {jp}")
     if not go:
