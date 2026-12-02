@@ -86,13 +86,30 @@ def _patched(shadow):
     return cm()
 
 
-def run_job(fam, seed, arm_name, out, budget=900.0, n_var=3, ls_regret=True):
+def run_job(fam, seed, arm_name, out, budget=900.0, n_var=3, ls_regret=True, tasks=None, recipes=None, h=None):
+    """tasks / recipes / h: explicit suite, regret recipes and arm hyperparameters (cluster cells: docs/ is not
+    shipped); default = Q1b suite, primary recipes (lqr, mpc), Q2-R2 tuning.json."""
     from ..design import run as R, baselines as BL, info as I
     t0 = time.time()
     cell = R.Cell(fam, ARENA, seed, source="gen", truth=TRUTH)
-    cell.suite = suite(fam)
+    cell.suite = list(tasks) if tasks else suite(fam)
     card = cell.card
-    h = tuned_h(fam, arm_name)
+    h = tuned_h(fam, arm_name) if h is None else h
+    rec = tuple(recipes) if recipes else None
+    ck = os.path.join(out, f"ckpt_regret_{fam}_s{seed}_{arm_name}.json")
+
+    def regret_ckpt(models, key):
+        """Chunked regret with a checkpoint file (interruptible boxes)."""
+        done = json.load(open(ck)) if os.path.exists(ck) else {}
+        part = done.get(key, {})
+        n0 = len(next(iter(part.values()))) if part else 0
+        for i in range(n0, len(models), 8):
+            rr = R.regret_q1(cell, models[i:i + 8], n_var=n_var, recipes=rec)
+            for kk, vv in rr.items():
+                part.setdefault(kk, []).extend(np.asarray(vv, float).tolist())
+            done[key] = part
+            json.dump(done, open(ck, "w"))
+        return {kk: np.asarray(vv) for kk, vv in part.items()}
     arm = BL.make_arm(arm_name, cell.truth, card, h)
     snaps, shadow_snaps, rates, shadow_rates, shadow_phis = [], [], [], [], []
     orig = arm.choose
@@ -119,20 +136,21 @@ def run_job(fam, seed, arm_name, out, budget=900.0, n_var=3, ls_regret=True):
     t_run = time.time() - t0
     assert len(snaps) == len(log), (len(snaps), len(log))
     if ls_regret or not shadow_phis:
-        reg = R.regret_q1(cell, phis, n_var=n_var)
+        reg = regret_ckpt(phis, "deployed")
     else:          # deployed plain-LS model scored at the final primitive only (compute; see REPORT limitations)
         reg = {k: np.full(len(phis), np.nan) for k in ("primary",)}
-        reg["primary"][-1] = R.regret_q1(cell, [phis[-1]], n_var=n_var)["primary"][0]
+        reg["primary"][-1] = R.regret_q1(cell, [phis[-1]], n_var=n_var, recipes=rec)["primary"][0]
     res = dict(fam=fam, seed=seed, arm=arm_name, h=h, truth=TRUTH, arena=ARENA, suite=cell.suite, budget=budget,
+               recipes=list(rec) if rec else ["lqr", "mpc"],
                t=[r["t"] for r in log], prim=[r["prim"] for r in log], type=[r["type"] for r in log],
                hr_err=[r["hr_err"] for r in log], incidents=log[-1]["incidents"],
                regret={k: np.asarray(v).tolist() for k, v in reg.items()},
                hyper_source=next(iter(cell._reval.values())).hyper_source, wall_run_s=t_run)
     if shadow_phis:
-        reg_s = R.regret_q1(cell, shadow_phis, n_var=n_var)
+        reg_s = regret_ckpt(shadow_phis, "shadow")
         res["regret_shadow"] = {k: np.asarray(v).tolist() for k, v in reg_s.items()}
     # model-class regret at the prior mean and at the pseudo-true phi* (the identifier class's own floor)
-    reg0 = R.regret_q1(cell, [card.mu0, cell.phi_star], n_var=n_var)
+    reg0 = R.regret_q1(cell, [card.mu0, cell.phi_star], n_var=n_var, recipes=rec)
     res["regret_prior"] = float(reg0["primary"][0])
     res["regret_phistar"] = float(reg0["primary"][1])
     res["psi_star"] = ((cell.phi_star - card.mu0) / card.sd0).tolist()
@@ -147,19 +165,20 @@ def run_job(fam, seed, arm_name, out, budget=900.0, n_var=3, ls_regret=True):
     return res
 
 
-def oracle_job(fam, seed, out, mult=10, grid=(900.0, 1800.0, 3600.0, 6300.0, 9000.0), n_var=3):
+def oracle_job(fam, seed, out, mult=10, grid=(900.0, 1800.0, 3600.0, 6300.0, 9000.0), n_var=3, tasks=None,
+               recipes=None):
     """Ground truth for 'infeasible': the oracle-theta design (C2 criterion planned with the true parameters) with
     mult x T_max; true regret at the grid times. infeasible_true iff regret > eps at every grid time."""
     from ..design import run as R, baselines as BL
     t0 = time.time()
     cell = R.Cell(fam, ARENA, seed, source="gen", truth=TRUTH)
-    cell.suite = suite(fam)
+    cell.suite = list(tasks) if tasks else suite(fam)
     arm = BL.make_arm("oracle", cell.truth, cell.card)
     with _patched(shadow=False):
         log, phis, dec = R.run_arm(cell, arm, mult * 900.0)
     ks = R.on_grid(log, np.array(grid))
-    reg = R.regret_q1(cell, [phis[k] for k in ks], n_var=n_var)
-    res = dict(fam=fam, seed=seed, arm="oracle", mult=mult, grid=list(grid), k=[int(k) for k in ks],
+    reg = R.regret_q1(cell, [phis[k] for k in ks], n_var=n_var, recipes=tuple(recipes) if recipes else None)
+    res = dict(fam=fam, seed=seed, arm="oracle", suite=cell.suite, recipes=list(recipes) if recipes else ["lqr", "mpc"], mult=mult, grid=list(grid), k=[int(k) for k in ks],
                n_prims=len(log) - 1, t_end=log[-1]["t"],
                regret={k: np.asarray(v).tolist() for k, v in reg.items()}, wall_s=time.time() - t0)
     with open(os.path.join(out, f"oracle_{fam}_s{seed}.json"), "w") as f:

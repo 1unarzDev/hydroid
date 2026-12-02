@@ -24,13 +24,13 @@ from . import analyze as A, rule as RU
 
 
 class ModelClassRegret:
-    def __init__(self, fam, n_var=3, recipes=("lqr", "mpc")):
+    def __init__(self, fam, n_var=3, recipes=("lqr", "mpc"), suite=None):
         from ..design import run as R, model as M, q1regret as Q
         from .. import planar as P
         self.M, self.P = M, P
         self.card = R.Cell(fam, "pool18x12", 0, source="gen").card
         self.v = self.card.v
-        suite = list(Q.frozen()["suite_final_Q1b"][fam])
+        suite = list(suite) if suite else list(Q.frozen()["suite_final_Q1b"][fam])
         p0 = self.params(self.card.mu0)
         self.ev = Q.RegretEval(fam, self.v, p0, recipes=recipes, n_var=n_var, tasks=suite)
 
@@ -78,7 +78,7 @@ def sample_stat(mcr, snap, cov, q, m=16, seed=0):
     return (float(np.quantile(fin, q)) if fin else np.nan), vals
 
 
-def run_lqr(raw, fams, hr_path, m=16):
+def run_lqr(raw, fams, hr_path, m=16, suite=None):
     """LQR-only sub-study: every snapshot gets (i) the actual model-class regret at the extreme points (fim / sandwich,
     mixture / chi2 radius, directions from H_lqr) and (ii) the 0.95-quantile over m posterior draws."""
     from . import hr as HR
@@ -92,7 +92,7 @@ def run_lqr(raw, fams, hr_path, m=16):
         if os.path.exists(f):
             continue
         if tr["fam"] not in mcrs:
-            mcrs[tr["fam"]] = ModelClassRegret(tr["fam"], recipes=("lqr",))
+            mcrs[tr["fam"]] = ModelClassRegret(tr["fam"], recipes=("lqr",), suite=suite)
         mcr = mcrs[tr["fam"]]
         e = hrs[tr["fam"]]
         s0 = np.asarray(e["sd0"])

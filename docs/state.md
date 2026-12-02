@@ -57,7 +57,8 @@ Locally meanwhile: C4-STOP; Q1-F1B fallback; CFD coarse/medium; then a paper-(a)
 
 ## Open issues
 - Local machine at memory limit (cluster-ops): heavy runs go to the cluster only; no pgrep -f waiters.
-- Q1-F1B local cells 11/15/17/18 never ran (killed waiter) → audit worker checks impact, resubmits if needed (≤ $0.25).
+- Q1-F1B never-run local cells: audited, NO impact (cluster covered all points); secondary mpc_true floor used
+  pre-refreeze settings (≤1.5 % understated) — noted in diagnostics.json.
 - Generator: BlueROV2 truth-chain quadratic yaw damping +0.07 (non-physical; clamped in design) → gen fix.
 - Launcher lacks --mem-gb; lost_worker trips (#186/#188) likely from over-packing F1b jobs (~2.3 GB).
 - rov OE single-start local optimum: EST-OE rov numbers to re-check with multi-start.

@@ -20,7 +20,7 @@ import time
 import numpy as np
 
 
-def compute(fam, recipes=("lqr", "mpc"), rel_h=0.05):
+def compute(fam, recipes=("lqr", "mpc"), rel_h=0.05, suite=None):
     """Per task and recipe: design.model.compute_HR restricted to that task, then re-normalised from the noise-free
     nominal task cost J0 (compute_HR's denominator) to the cost the frozen regret divides by, i.e. the mean over the
     frozen noisy task variants (current + sensor noise), here of the prior card controlling itself (designer-side:
@@ -28,7 +28,7 @@ def compute(fam, recipes=("lqr", "mpc"), rel_h=0.05):
     from ..design import model as M, run as R, q1regret as Q
     from .. import tasks as T
     card = copy.copy(R.Cell(fam, "pool18x12", 0, source="gen").card)
-    suite = list(Q.frozen()["suite_final_Q1b"][fam])
+    suite = list(suite) if suite else list(Q.frozen()["suite_final_Q1b"][fam])
     p0 = M.sanitize(card, M.assemble(card.v, card, card.mu0))
     ev = Q.RegretEval(fam, card.v, p0, recipes=recipes, n_var=3, tasks=suite)
     orig = M.design_tasks
@@ -53,6 +53,9 @@ def compute(fam, recipes=("lqr", "mpc"), rel_h=0.05):
     finally:
         M.design_tasks = orig
     out["H_R"] = np.mean(Hs, 0).tolist()
+    out["recipes"] = list(recipes)
+    if "H_lqr" not in out:
+        out["H_lqr"] = out["H_R"]
     s = card.sd0
     out["tr_Hpsi"] = float(np.trace(np.asarray(out["H_R"]) * np.outer(s, s)))
     out["note"] = ("Gauss-Newton H_R per task x recipe at the prior mean (design.model.compute_HR), re-normalised "
