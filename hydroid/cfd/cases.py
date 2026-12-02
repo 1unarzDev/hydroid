@@ -117,7 +117,9 @@ def run_case(name, level, cond, root, nproc=1, docker=False, n_iter=None, keep=F
     cd = os.path.join(root, cid)
     shutil.rmtree(cd, ignore_errors=True)
     os.makedirs(cd)
-    n_iter = n_iter or 3000
+    # bluff open frame: steady RANS force histories oscillate (no steady state); cap and use the tail mean, with the
+    # half peak-to-peak oscillation entering the force uncertainty (report.vehicle)
+    n_iter = n_iter or (1200 if b["kind_hint"] == "frame" else 3000)
     C.write_flow_case(cd, info, dict(cond, nproc=nproc), n_iter=n_iter, nu=b["nu"], rho=b["rho"])
     C.copy_mesh(mesh_dir(root, name, level), cd)
     t0 = time.time()
