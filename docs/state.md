@@ -1,6 +1,6 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-02 04:55 CST, loop iteration 30 (orchestrator).
+**Last updated:** 2026-12-02 04:10 CST, loop iteration 30 (orchestrator).
 **Phase:** confirmatory reads landing. Paper centre: C3 + C1 + C4 + readiness-drift finding; C2 negative with headroom (D0049).
 **Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $29.84 spent; wave plan + rules in plan.md §6.
 **Cluster:** RECOVERED ~05:09Z (completions resumed). Running: hydroid-q1f1b-eval-1 (44 leased), hydroid-cfdveh-1 (51 queued).
