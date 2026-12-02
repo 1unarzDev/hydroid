@@ -1,0 +1,96 @@
+{
+ "experiment": "F1B-ADMIT",
+ "worker": "f1b-admit",
+ "git_sha": "0fc61ded21a9504fa9d46c94d69af87fa0ab05db",
+ "plan_commit": "535abb2",
+ "plan_sha256": "4b46e087665abfb3c4a83dc6adf578cdb03d6465399ab4fa669f36ea2b2c6eda",
+ "dirty": true,
+ "shipped": {
+  "push_sha": "a55063456c289f9a9d6b13026b1b82e1edae9839",
+  "hydroid_head": "535abb23877cda27dd02d42670ffbe66a464ea63",
+  "dirty_hash": "688dabb6"
+ },
+ "runner": "hydroid/bench/f1badmit.py (new, uncommitted; sha256[:16] 8d818deeef1743d1)",
+ "code_reused": [
+  "hydroid/truth/f1b_run.py (fim_coverage, TrajSampler, _in_class)",
+  "hydroid/bench/q1_cell.py (eval_seedtruth, seed_models, gen_vehicle)"
+ ],
+ "truth_tier": "F1b (hydroid.truth.factory('F1b', v), default knobs); K9b in-class arm = F1 restricted to identifier mask",
+ "vehicles": "genprior.draw_truth('rov', default_rng([seed,1,13])) (GEN-V1 truth chain)",
+ "vehicle_set_hash": "478f4c23ea8e0667",
+ "seeds": {
+  "k9b": [
+   700,
+   701,
+   702,
+   703,
+   704,
+   705,
+   706,
+   707,
+   708,
+   709,
+   710,
+   711,
+   712,
+   713,
+   714,
+   715,
+   716,
+   717,
+   718,
+   719
+  ],
+  "floor": [
+   720,
+   721,
+   722,
+   723,
+   724,
+   725,
+   726,
+   727,
+   728,
+   729,
+   730,
+   731,
+   732,
+   733,
+   734,
+   735,
+   736,
+   737,
+   738,
+   739
+  ],
+  "k9b_rep_rng": "[seed,16]",
+  "k9b_pseudo_true_seed": 12345,
+  "dev_not_reported": [
+   9001,
+   9002,
+   100
+  ]
+ },
+ "hyperparameters": {
+  "lqr_step": [
+   12.915496650148826,
+   1.291549665014884
+  ],
+  "lqr_eight": [
+   1.6681005372000557,
+   0.03593813663804628
+  ],
+  "source": "Q1-F1B suite_result.json"
+ },
+ "campaign": "hydroid-f1badmit-1",
+ "jobs": 21,
+ "compute": "vast-cpu box (worker vast-cpu-63715125), 1 thread/job; local DEV pilot nice 15",
+ "job_core_hours": 0.56,
+ "cost_usd": 0.05,
+ "cost_note": "0.56 core-h x ~$2.4/1000 core-h = $0.0013 marginal + share of box fixed cost ($0.03-0.07); $0.05 is an upper-bound estimate; cap $0.80",
+ "n_rows": {
+  "k9b": 40,
+  "floor": 120
+ },
+ "ts": "2026-12-02T21:55:00Z"
+}

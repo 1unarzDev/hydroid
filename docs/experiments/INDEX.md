@@ -25,3 +25,4 @@
 | OE-SS | D0070 | same-sensor OE (Case P velocity): never ready, final regret 1.82 vs LS 0.19, perr 2.67 (worst) → "most faithful / fidelity misaligned" claim RETRACTED |
 | T3-LS | D0073 | LS/EE on T3 (no OE): still not ready (best ε0.2 3/20; regret ≥0.44); LS beats OE 20/20 seeds; 2× budget no change; u·v design worse → "not the estimator; model form or data" |
 | REAL-LOG | D0076 | real BlueROV2 logs: prediction plateaus with more data (D2 bags); control proxy inconclusive; prediction vs control selectors disagree 3/3 units (opposite on D1); readiness untestable |
+| F1B-ADMIT | D0077 | K9b PASSES on fresh F1b (0.949 / 0.421); eight admitted at nominal level (0.0021 [−0.028, 0.032] < ε/3) but not under Bonferroni optional-stopping correction; step admitted |

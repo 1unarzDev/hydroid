@@ -1,0 +1,9 @@
+{
+ "experiment": "F1B-ADMIT",
+ "decision": "D0077",
+ "verdict": {
+  "K9b": "PASS on fresh draws (in-class 0.949, out-of-class 0.421)",
+  "eight": "ADMITTED at nominal level: floor 0.0021 [-0.0275,0.0318] < eps/3; NOT robust to Bonferroni optional-stopping correction (UB 0.0393)",
+  "step": "admitted, -0.082 [-0.172,0.007]"
+ }
+}

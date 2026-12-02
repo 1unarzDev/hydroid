@@ -1,0 +1,11 @@
+{
+ "id": "F1B-ADMIT",
+ "valid": true,
+ "proposed_by": "worker f1b-admit",
+ "verdict": "K9b PASSES on 20 fresh F1b ROV draws (in-class 0.949 >= 0.90, out-of-class 0.421 < 0.85). ROV eight ADMITTED at look 1 (n = 20 fresh vehicles): LQR identifier-class floor 0.0021 [-0.0275, 0.0318] < eps/3 = 0.0333; nominal-level admission, not robust to the pre-registered Bonferroni-over-3-looks sensitivity (UB 0.0393). Step floor -0.082 [-0.172, 0.007] (UB < eps/3).",
+ "hypotheses": {
+  "K9b": "pass on fresh draws (pre-registered replication of the post-hoc protocol)",
+  "P4": "rov step and eight floors below eps/3 on fresh vehicles (LQR)"
+ },
+ "ts": "2026-12-02T21:55:00Z"
+}

@@ -1,0 +1,52 @@
+{
+ "experiment": "OE-ABL",
+ "source": "owner priority 5 (docs/reviews/OWNER_PRIORITIES_2026-12-02.md): ablate output error's failure across 10+ vehicles -- multi-step loss, prior weight, delay/lag estimation, each toggled separately; also run OE once on T3",
+ "written": "2026-12-02, before any non-DEV run. DEV only: F1b seed 0 (first primitives, code check / timing) and T3 seed 1000 (code check / timing). Seeds 620-631 and T3 seeds 440-459 never run with OE before this plan; nothing below is tuned on them",
+ "question": "Which OE factor, if any, toggled alone from the OE-SS configuration, moves OE's final regret to within the LS 95 % CI, or reduces OE's perr900 below LS, on fresh F1b ROVs?",
+ "decision_changed": "paper wording on why OE fails on F1b (V-C / V-D / VI): 'a fixable estimator setting' (name the factor) vs 'not explained by loss horizon, prior weight or delay/lag estimation'",
+ "code": "hydroid/est/oe_abl.py (new; runner, cells). OE problem = hydroid.est.oe_ss.problem_cls (OE-SS, unchanged); stream = est.core_ttr.run_design loop without the OE arm (same cell, arm, arm seed, rng draw order, accounting, ls posterior)",
+ "block_F1b": {
+  "cells": "ROV, pool18x12, truth F1b on genprior.draw_truth('rov', default_rng([seed,1,13])), suite {step, eight}, recipe LQR, seeds 620-631 (12 fresh vehicles), design protocol_ls with Q2-F1B frozen h {amp_scale 0.6, t_on 3.0, rotations true}, budget 900 s water time, Case P sensing (OE outputs = the Case P velocity draws ex['nu'] that ls is credited with, sig_v (0.01, 0.01, 0.005); OE-SS)",
+  "baseline_config": "OE-SS: est.core.estimate(method='oe', qualify=False, in-primitive mask), seg_s 1.0 s, nk 4 disturbance knots per segment (0.25 s), meas_every 4, n_pass 2 (EM noise), multi-start {ee, prior, nominal} chosen by oe_nll, delay + actuator lag estimated (InputModel, delay multi-start), MAP with the CORE-TTR card prior (delta method + 2 % slack), projection to anchored coordinates with the bollard observations",
+  "arms": {
+   "base": "OE-SS config",
+   "h_short": "factor (i) horizon: seg_s 0.1 s = one measurement interval (each segment's predicted end state is matched to the next segment's state through the continuity rows: one-step-ahead prediction error), nk 1",
+   "h_long": "factor (i) horizon: seg_s 3.0 s multi-step simulation horizon, nk 12 (knot spacing 0.25 s as base)",
+   "p_x0.1": "factor (ii) prior precision x 0.1 (prior cov x 10)",
+   "p_x10": "factor (ii) prior precision x 10 (prior cov / 10)",
+   "p_off": "factor (ii) prior removed (ML); the prior mean kept as a multi-start start (starts = nominal + prior mean as user start + ee)",
+   "io_fixed": "factor (iii) delay and actuator lag fixed at the true values (truth vehicle delay_s and lag: the F1b truth uses the drawn vehicle's delay and first-order lag) instead of estimated"
+  },
+  "oe_checkpoints": "OE refitted from scratch on all motion segments so far at the last completion <= each of 300, 450, 600, 750, 900 s (grid G); a completion with no motion yet = prior + bollard. ls evaluated at every completion (CORE-TTR) and on G. The grid (instead of every completion as in CORE-TTR / OE-SS) keeps all 7 arms and the T3 block under the $1.80 cap; it does not affect final regret or perr900 (the 900-s grid point is the last completion <= 900 s)",
+  "oe_failure": "an OE fit that raises -> previous estimate carried (counted); none earlier -> prior"
+ },
+ "metrics_primary": {
+  "final_regret": "LQR relative regret (frozen MVE-Q1, mean over step + eight, 3 variants, cap 1e3) at the last completion <= 900 s; per arm mean with seed-bootstrap 95 % CI",
+  "p_ready": "P(ready at eps 0.1 and 0.2 by 900 s) = fraction of seeds with regret <= eps at some checkpoint of G; ls reported on G (primary, comparable) and at every completion (reference)",
+  "perr900": "prior-sd-scaled RMS parameter error vs phi* at the last completion <= 900 s; per arm median with seed-bootstrap CI"
+ },
+ "paired_vs_base": "per arm A != base: mean(final regret A - base), median(perr900 A) - median(perr900 base), P(ready A) - P(ready base) at eps 0.1 / 0.2; paired seed bootstrap 95 % CI; also each arm vs ls (mean final regret diff, perr median diff)",
+ "bootstrap": "paired seed bootstrap over the 12 seeds, 4000 resamples, numpy default_rng(7), percentile 95 % CI (CORE-TTR / OE-SS)",
+ "decision_rule": {
+  "regret_rescue": "arm A 'moves OE to within the LS CI' iff mean final regret(A) <= upper bound of the seed-bootstrap 95 % CI of mean final regret(ls) on seeds 620-631",
+  "perr_rescue": "arm A 'reduces perr below LS' iff median perr900(A) < median perr900(ls) (point)",
+  "material_effect": "arm A 'moves OE' (without rescuing it) iff the paired 95 % CI of mean(final regret A - base) excludes 0",
+  "answer": "the list of arms meeting regret_rescue or perr_rescue (by factor); 'none' if the list is empty. Factors with a material_effect are reported separately"
+ },
+ "block_T3": {
+  "cells": "T3 ROV (hydroid.truth.t3_rov, run.Cell('rov','pool18x12',seed, source=T3.SOURCE, truth='F1b:crossflow=0')), seeds 440-459, design protocol_ls (P3.PROTOCOL_H, UV_DIRS False), budget 900 s, the T3-LS run loop (run.run_arm unchanged; same executed data as stored T3-LS protocol_ls900)",
+  "oe": "OE-SS base config on the Case P velocity of all motion segments executed by 900 s (one fit at the end of the budget), projected with the bollard observations",
+  "metric": "end-of-budget regret by the T3-LS recipe (t3ls.to_params: assemble + sanitize; q1regret.RegretEval LQR, step + eight, 3 variants, vs M*_rich on T_eval); paired vs stored T3-LS ls/base protocol_ls 900: mean diff OE - LS with seed-bootstrap CI (as above), n OE better, P(ready eps 0.1 / 0.2) for OE; perr reported",
+  "invariant": "recomputed ls/base end-of-budget regret equals the stored T3-LS value (|diff| <= 1e-3 absolute; float differences across box CPUs were up to 4e-2 in OE-SS, so a larger gap is reported, analysis uses the stored LS)",
+  "label": "separate block, descriptive; first block to cut if the projected cost exceeds the cap"
+ },
+ "invariants_diagnostics": [
+  "all 84 F1b cells and 20 T3 cells present; missing seeds dropped from the paired statistics involving them and reported",
+  "ls on seeds 620-631 is identical across the 7 arms of a seed (|diff| <= 1e-6 at every completion; same stream) else reported",
+  "OE failures (carried estimates) counted per arm; OE wall per refit per arm; chosen multi-start per arm; estimated delay / lag per arm; re-estimated measurement noise per arm"
+ ],
+ "exclusions": "none planned; failed jobs rerun once under a new campaign name",
+ "no_retuning": "no arm setting, grid or estimator hyperparameter changes after any non-DEV result",
+ "compute": "cluster project crane, campaign hydroid-oeabl-1, rented boxes, needs.mem_gb declared, canary first, HARD cap $1.80, cancel if 30 min without completions. Cut order if the projected cost exceeds the cap: T3 block, then p_x0.1 (each cut recorded as a deviation)",
+ "labels": "exploratory ablation (one-at-a-time, no full factorial; 7 arms, no multiplicity correction; CIs descriptive)"
+}

@@ -1,0 +1,34 @@
+{
+ "experiment": "MPC-WAVE",
+ "owner_item": "OWNER_PRIORITIES_2026-12-02 item 6 (scope test): one MPC design wave on the ROV, tuned protocol vs clairvoyant planner",
+ "written": "2026-12-02, after the DEV seed-1000 timing pilot was started and before any report-seed (640-659) run",
+ "cells": "ROV, pool18x12, truth F1b (GEN-V1 aligned vehicles, per-seed genprior.draw_truth, as Q2-F1B), Case P sensing (design.sim default), prior-informed constraints (run.SANITIZE='prior', default), estimator est.core, suite {step, eight}, water-time budget B = 900 s, report seeds 640-659 (fresh), DEV seed 1000 (timing only, not analysed)",
+ "arms": {
+  "protocol_ls": "Q2-F1B DEV-best config {amp_scale 0.6, t_on 3.0, rotations true}; not re-tuned (tuned on the LQR objective; stated as a caveat)",
+  "ceiling_ttr": "RolloutCeilingTTR, M = 5 candidates, eps 0.1, selection objective = frozen Q1 relative regret with the MPC recipe (h = {recipes: [mpc]}, one variant), clairvoyant noise stream; compute uncharged"
+ },
+ "recipe": "regret recipe MPC with the Q1-F1B frozen M* MPC hyperparameters (docs/experiments/Q1-F1B/recipe_hyper.json: rov step (278.26, 16.87), eight (5.99, 1.39); shipped as hydroid/design/mpcwave_recipe_hyper_F1b.json); no re-tuning on these seeds. LQR regret on the same estimated cards is computed as a secondary column (LQR hyperparameters as Q2-F1B)",
+ "metric": "frozen MVE-Q1 relative regret (clipped at 0 per task, mean over step + eight, 3 paired variants, cap 1e3), MPC recipe, at t = 0 and at every primitive completion",
+ "primary_metrics": {
+  "readiness": "P(ready at eps 0.1 / 0.2) by 900 s (first crossing) and at the end (regret at the last completion <= eps), Wilson 95 % CIs; eps 0.05 / 0.3 also reported",
+  "RMST": "restricted mean TTR at B = 900 s (min(TTR, B), 1-s floor), per arm, seed bootstrap 4000",
+  "final_regret": "regret at the last completion <= 900 s, mean (bootstrap CI) and median",
+  "P1": "RMST(protocol_ls) / RMST(ceiling_ttr) at eps 0.1 (also 0.05/0.2/0.3), paired seed bootstrap (4000, seed 7) 95 % CI; censoring-dominated flag when both arms > 50 % censored",
+  "drift": "hysteresis re-exceedance after first readiness: >= 2 consecutive completions with regret > 1.5 eps (REV-WAVES definition), as a fraction of seeds that crossed eps; single re-exceedance also reported"
+ },
+ "comparison_rules": {
+  "question": "Does the LQR picture (protocol_ls plateau ~0.19, ceiling reaches then loses readiness, headroom ~1.4) hold under MPC? Answered per metric.",
+  "lqr_reference": "Q2-F1B (seeds 0-19, 900 s): P1 1.43 [1.19, 1.81]; ready by 900 s at eps 0.1 ceiling 0.50 / protocol_ls 0.20; eps 0.2 0.80 / 0.95; final regret 0.24 / 0.20. REV-WAVES R1a (seeds 500-519, 900 s): protocol_ls final regret 0.19 [0.17, 0.20], ceiling ready 0.65 by 900 s, hysteresis re-exceedance 13/14 crossed at eps 0.1; P1 1.87 [1.45, 2.68]",
+  "plateau": "holds iff protocol_ls mean final MPC regret > 0.1 AND ready-at-end (eps 0.1) <= 0.30 AND the paired change in regret 900 s - 600 s has CI upper bound <= 0.02; 'same level' iff the final-regret CI contains 0.19",
+  "ceiling_reaches_then_loses": "holds iff ceiling ready by 900 s at eps 0.1 >= 0.5 AND hysteresis re-exceedance among crossed seeds >= 0.5",
+  "headroom": "holds iff P1 point >= 1.3; confirmed iff CI lower bound >= 1.3; 'same magnitude' iff the CI overlaps the LQR CI [1.19, 1.81]; 'no headroom' iff the CI includes 1.0",
+  "secondary": "the same blocks on the LQR column (protocol_ls LQR regret on new seeds = replication of the LQR plateau; ceiling LQR regret is NOT the LQR ceiling since it selected on MPC)"
+ },
+ "cost_control": {
+  "cap_usd": 3.0,
+  "rule": "measure the ceiling-MPC job time on DEV seed 1000 first; project 20 seeds x (ceiling + protocol_ls) at $0.025 per core-h + per-box fixed; if the projection exceeds $3.00, reduce seeds (minimum 10, lowest seeds first: 640..) and, if still over, prune the ceiling (M 5 -> 3 candidates); the reduction is recorded in planned_deviation below BEFORE the report run. Any ceiling job projected > 240 min is pruned the same way.",
+  "planned_deviation": "PENDING: filled in from the DEV timing before submit"
+ },
+ "guardrails": "boundary incidents, non-finite regrets, decision latency p99, hyper_source = 'given' (override applied); any failure -> verdict invalid",
+ "no_retuning": "no hyperparameter (MPC recipe, protocol_ls, ceiling M) is changed after any report-seed result is seen"
+}

@@ -1,0 +1,31 @@
+{
+ "all_k9b_vehicles_present": true,
+ "all_floor_vehicles_present": true,
+ "nonfinite_floor_episodes": {
+  "step": 0,
+  "eight": 0
+ },
+ "k9b_nonfinite": false,
+ "jobs": {
+  "done": 21,
+  "failed": 0,
+  "cancelled": 0
+ },
+ "replication_check": "Q1-F1B seed 100 eight lqr reproduced (oracle 5.991922 identical, oracle_mask 6.126078 vs 6.126079)",
+ "k9b_spread": {
+  "in_class": [
+   0.9292307692307692,
+   0.963076923076923
+  ],
+  "out_of_class": [
+   0.3723076923076923,
+   0.46307692307692305
+  ]
+ },
+ "in_class_misfit_over_noise_median": 0.011698197344875899,
+ "deviations": [
+  "runner is a new module (hydroid/bench/f1badmit.py) reusing frozen functions; mem_gb set by post-dry-run jobs.json edit (stop.validate pattern), no change to submit.py",
+  "K9b on ROV only (cat/torpedo informational in F1B, not run)"
+ ],
+ "invariants_pass": true
+}

@@ -518,7 +518,7 @@ experiments:
     p_changes_plan: 0.5
     importance: 5
     depends_on: []
-    status: running
+    status: done  # D0077
   - id: OE-ABL
     hypotheses: [H4]
     decision_it_changes: "owner #5: OE failure ablation (multi-step loss, prior weight, lag) on 12 F1b vehicles + OE on T3"
