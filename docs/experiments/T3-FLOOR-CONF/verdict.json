@@ -1,0 +1,9 @@
+{
+ "experiment": "T3-FLOOR-CONF",
+ "decision": "D0078",
+ "verdict": {
+  "step_LQR": "CONFIRMED: identifier+P vs M* floor -0.262 [-0.370,-0.162], 17/20 <0",
+  "step_MPC": "NOT CONFIRMED: +5.97 [3.38,9.41]",
+  "note": "'bounded fit beats M*' is LQR-specific"
+ }
+}

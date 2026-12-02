@@ -1,0 +1,10 @@
+{
+ "id": "R1C-FIN",
+ "valid": true,
+ "verdict": "Q1 NOT READY; Q2 INCONCLUSIVE (primary: uv design, LS, selector b)",
+ "summary": "At matched 900-s pool time, the u*v-exciting design leaves LS-aug unready: 0/20 at eps 0.1 and 0.2 at end of budget (Wilson [0, 0.16]); mean final regret 0.99 [0.89, 1.09]. Validation flight picks aug on 7/20 = 0.35 [0.18, 0.57] (oracle picks aug 14/20); selected - oracle +0.012 [0.005, 0.021]; held-out prediction picks aug 11/20, selected - oracle +0.032 [0.016, 0.050]; b - a -0.019 [-0.041, -0.000].",
+ "proposed_decisions": [
+  "R1c closed: richer u*v excitation at the tuned pool time does not make the augmented class ready on fresh T3 vehicles (LS and wide-prior EE); the uv design remains worse than protocol_ls for every estimator x class (+0.55 to +0.77)",
+  "Validation-flight selection beats held-out prediction (paired, both designs and both estimators) and is near-oracle on protocol_ls data (LS 19/20 agreement, +0.001), but it does not reliably pick the augmented class on uv data"
+ ]
+}

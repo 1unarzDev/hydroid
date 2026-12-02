@@ -1,0 +1,13 @@
+{
+ "id": "T3-FLOOR-CONF",
+ "valid": true,
+ "verdict": {
+  "step/lqr": "CONFIRMED",
+  "step/mpc": "NOT CONFIRMED"
+ },
+ "summary": "Fresh seeds 480-499, AUDIT code frozen: identifier+P vs M* floor step/LQR -0.262, seed-bootstrap 95% [-0.370, -0.162] (17/20 seeds < 0, 0 diverge) -> CONFIRMED; step/MPC +5.97 [3.38, 9.41] (0/20 < 0) -> NOT CONFIRMED.",
+ "proposed_decisions": [
+  "Promote 'identifier+P beats M* on step/LQR' from post hoc to confirmatory (T3, fresh seeds), with the prior-informed-constraint qualifier",
+  "Do not claim it for MPC: under MPC identifier+P is far worse than M* (floor ~6x); the claim is controller-specific"
+ ]
+}

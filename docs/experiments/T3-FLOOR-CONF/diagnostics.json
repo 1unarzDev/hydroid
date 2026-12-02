@@ -1,0 +1,10 @@
+{
+ "all_pass": true,
+ "checks": {
+  "seeds_complete": "20/20 seeds in every tested row; 21/21 jobs done, 0 failed",
+  "mstar_finite": "M* cost finite on all seeds/tasks/recipes",
+  "nonfinite_tested_rows": "step/lqr/oracle_mask_san 0/20, step/mpc/oracle_mask_san 0/20",
+  "per_seed_from_analyze_audit": "per-seed floors taken verbatim from structsel.analyze_audit per_seed",
+  "frozen_code": "structsel.run_audit / analyze_audit unchanged vs commit 0fc61de"
+ }
+}

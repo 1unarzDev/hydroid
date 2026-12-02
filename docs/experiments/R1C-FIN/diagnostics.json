@@ -1,0 +1,14 @@
+{
+ "all_pass": true,
+ "checks": {
+  "cells_complete": "40/40 (20 seeds x 2 designs), 0 failed jobs; 2 jobs requeued once by the scheduler then completed",
+  "regret_finite": "all final and 60-s checkpoint regrets finite (40/40)",
+  "own_ls_equals_increment_ls": "max |own PlainLS mean - summed-increment LS mean| = 0.0 on 40/40",
+  "water_time": "uv 878-907 s, protocol_ls 878-908 s (last primitive may finish past 900 s, as in T3-LS); uv design executed 3.1 u*v steps per run on average",
+  "validation_flights": "0 diverged/bad validation episodes across 40 runs x 4 cards x 2 tasks x 3 realisations",
+  "heldout_split": "test set = 6-7 primitives (uv), 8-9 (protocol_ls) after 0.7 x water time",
+  "selectors_truth_free": "selectors a/b/b2 read only held-out rows / pool measured costs; true regret used only for evaluation and the oracle reference",
+  "ee_wide_not_pinned": "ee_wide fitted Y_uv median -44.6 (range -100..-25) on uv vs LS -43.7 (-108..-24): the widened prior does not pin it",
+  "regret_hyper": "q2r2_recipe_hyper_F1b.json (same as STRUCT-SEL / T3-LS)"
+ }
+}

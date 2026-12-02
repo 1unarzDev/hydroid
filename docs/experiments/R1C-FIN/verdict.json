@@ -1,0 +1,9 @@
+{
+ "experiment": "R1C-FIN",
+ "decision": "D0078",
+ "verdict": {
+  "Q1": "NOT READY: LS-aug 0/20 at eps 0.1/0.2 at matched pool time (uv design); final regret 0.99",
+  "Q2": "INCONCLUSIVE: validation flight picks aug 7/20 (oracle 14/20) but beats prediction selector (-0.019 [-0.041,-0.0004]) and is within +0.012 of oracle",
+  "uv_design": "worse than protocol_ls (+0.55..0.77)"
+ }
+}

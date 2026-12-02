@@ -83,7 +83,7 @@ def curves(runs, refs, ref, clipped=True):
         for s, rows in ss.items():
             s = int(s)
             d = refs.get(s)
-            if d is None or (ref != "raw" and d.get(ref) is None):
+            if ref != "raw" and (d is None or d.get(ref) is None):
                 continue
             cur = []
             for t, _, rk in rows:
