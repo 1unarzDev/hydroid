@@ -1,0 +1,33 @@
+{
+ "experiment": "REPRO2",
+ "worker": "repro2",
+ "git_sha": "0281cbc48acc4da44728943900a82d75e2d14877",
+ "hydroid_pkg_dirty": true,
+ "cost_usd": 0.0,
+ "compute": "local only, nice -n 15, one process, MemAvailable ~10 GB; no cluster, no new simulations",
+ "seeds": {
+  "REV-WAVES R1a": "500-519",
+  "REV-WAVES R2": "0-19",
+  "REV-LOCAL s1": "0-19, 200-219, 400-419 (T3)",
+  "REV-LOCAL s3b": "0-19, 200-219; sigma from refs seeds 0-3, 200-201",
+  "MECH-DRIFT": "0-19",
+  "CORE-TTR": "600-619 (multisine OE 19: seed 606 incomplete)"
+ },
+ "truth_tier": "F1b (all targets); T3 seeds 400-419 in REV-LOCAL s1 pooling",
+ "vehicle_set_hash": "b8d2f124c9c31274 (GEN-V1 F1b draws; inherited from source experiments; T3 = F1b crossflow 0)",
+ "inputs": {
+  "REV-WAVES": "~/.cache/marine-runs/2026-12/hydroid/cluster/hydroid-revwaves-a-1/results/*/artifacts/arm_*.json (220, no duplicates)",
+  "REV-LOCAL": "docs/experiments/{Q2-F1B,Q2-F1B/c2b,P3-T3/exploratory}/results_regret.csv + REV-LOCAL/raw/refs.jsonl",
+  "MECH-DRIFT": "docs/experiments/MECH-DRIFT/raw/rerun_s*_*.json (40)",
+  "CORE-TTR": "~/.cache/marine-runs/2026-12/hydroid/cluster/hydroid-corettr-4/results/*/artifacts/design_*.json (138 chunk files)"
+ },
+ "scripts": [
+  "scripts/common.py",
+  "scripts/t1_revwaves.py",
+  "scripts/t3_revlocal.py",
+  "scripts/t5_mechdrift.py",
+  "scripts/t6_corettr.py",
+  "scripts/assemble.py"
+ ],
+ "independence": "no study analysis script imported or copied; REV-WAVES/analysis_rev.json and REV-LOCAL/scripts/refscore.py read only after own numbers, to diagnose two non-target differences"
+}

@@ -1,0 +1,8 @@
+{
+ "experiment": "REPRO2",
+ "decision": "D0069",
+ "verdict": {
+  "reproduced": "23/23 headline items (REV-WAVES R1a/R2, REV-LOCAL drift + sanitized ref, MECH-DRIFT, CORE-TTR) with independent code",
+  "notes": "sanitized-M* P1 seeds 0-19 = 1.045 (print 1.04); REV-LOCAL sigma from 6 seeds not 7 (prose); c2 clamp fractions per-seed averaged"
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "ok": true,
+ "independent_code": true,
+ "duplicates": {
+  "revwaves_a": [],
+  "corettr_checkpoints": 0
+ },
+ "incomplete": [
+  [
+   "multisine",
+   606,
+   "oe",
+   20,
+   27
+  ]
+ ],
+ "consistency": {
+  "REV-LOCAL raw-reference rescoring vs stored lqr (max abs)": 2.86102294921875e-06,
+  "CORE-TTR assembled chunks vs regret_runs.csv (max abs)": 0.0,
+  "MECH-DRIFT rerun vs stored regret (max rel)": 0.008152390707914077,
+  "REV-WAVES ceiling own regret == variant-matched eval": true,
+  "REV-WAVES R2 prior-variant P1 (should be Q2-F1B 1.43)": 1.4266978780520718
+ },
+ "notes": [
+  "sigma 0.023 is the max over seeds of the SD of the SIGNED (unclipped) 3-of-12 variant regret of the phi* card (repro 0.0233; median 0.0141 vs 0.014). The clipped regret gives 0.0071 max. refs.jsonl holds noise costs for 6 seeds (0-3, 200, 201); REV-LOCAL REPORT says 7 seeds: prose miscount, value unaffected.",
+  "REV-LOCAL s3b seeds 0-19: 1.0446 prints as 1.04 vs claimed 1.05 (0.5 % rel., within the 1 % rule); CI [0.94, 1.19] vs [0.94, 1.18]; ready 0.05 vs 0.15 reproduced.",
+  "REV-WAVES R2 c2 clamp fraction: checkpoint-pooled 0.81 (kr) / 0.75 (M_dd) vs reported 0.76 / 0.68. The report uses the mean of per-seed fractions; seed-weighted repro gives 0.762 / 0.680 (exact). protocol_ls is unaffected (18 checkpoints on most seeds): 0.834 either way.",
+  "Drift counts identical whether checkpoints are restricted to t <= 900 s or not (REV-LOCAL, MECH-DRIFT).",
+  "CORE-TTR multisine (exploratory) needs the 19-seed set (drop 606, its OE chunks were cancelled) to give the stored 1.267 / 1.430 perr medians; with 20 seeds for ls/ee: 1.265 / 1.416."
+ ]
+}

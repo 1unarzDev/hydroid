@@ -1,0 +1,7 @@
+{
+ "id": "REPRO2",
+ "valid": true,
+ "verdict": "23/23 headline items of REV-WAVES, REV-LOCAL (s1, s3b), MECH-DRIFT and CORE-TTR reproduce from raw data with independent code. Non-target differences explained (c2 clamp seed-weighting; sigma uses signed regret; REV-LOCAL '7 seeds' is 6).",
+ "by": "repro2",
+ "ts": "2026-12-02"
+}

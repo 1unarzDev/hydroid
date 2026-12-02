@@ -438,3 +438,12 @@ experiments:
     importance: 4
     depends_on: [CORE-TTR]
     status: running
+  - id: REPRO2
+    hypotheses: []
+    decision_it_changes: "whether revision (v3/v4) headline numbers reproduce from raw data with independent code (G3 #4)"
+    level: none
+    est_cost: {usd: 0}
+    p_changes_plan: 0.1
+    importance: 4
+    depends_on: [REV-WAVES, REV-LOCAL, MECH-DRIFT, CORE-TTR]
+    status: done  # D0069 23/23
