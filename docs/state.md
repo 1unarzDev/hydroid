@@ -28,7 +28,7 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 | H3 | KILLED (C2 D0047, C2b D0049 on fresh seeds); C2 reported as negative result with headroom finding |
 | H4 | exploratory support: qualification helps; autopilot-only logs insufficient (D0026) |
 | H5 | exploratory support (run-to-run spread ≫ CI; K9 on out-of-class tiers) |
-| H6 | in progress (C4-STOP) |
+| H6 | NOT supported for parameter-UQ stopping (D0050); C4b validation-based stopping in dev |
 | H7 | KILLED (D0031) |
 | H8 | partial: downstream disagreement detector AUROC 0.86; fallback = Pcal (D0031) |
 | H9 | partial: adequacy test meets bar on cat only (D0032) |
@@ -37,7 +37,8 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 | others (H2, H10, H11, H13, H14, H16) | draft |
 
 ## Active work (workers: docs/agents.md)
-- c4-stop → C4-STOP: cluster wave hydroid-c4stop-1 GO (59 jobs, ≤ $1.0; ROV step/eight LQR + cat cells).
+- C4-STOP DONE (D0050): parameter-UQ stopping fails on F1b (FIM false stops; sandwich never stops); envelope verdict OK.
+- c4b → C4B: validation-based stopping (DEV, then fresh seeds 300–319; cap $1.5).
 - Q1-F1B DONE (D0045): frozen rule → TTR cells on F1b = ROV step + eight (LQR; eight marginal); cat/torpedo priors
   near-ready (no dynamic range); ROV model-form floor 80–140 % (H9/C9). Q2 F1b wave retargeted to ROV.
 - CFD-LEAN DONE (D0048): SUBOFF validated; T3 anchors REMUS/cat/ROV (anchors.json); REMUS card N_r|r| ≈ 12× CFD;

@@ -1,0 +1,92 @@
+{
+ "cat|c2:deployed": {
+  "runs": 8,
+  "anytime_coverage": {
+   "fim_mixture": 0.0,
+   "fim_chi2": 0.0,
+   "fim_unit": 0.0,
+   "sandwich_mixture": 0.0,
+   "sandwich_chi2": 0.0,
+   "sandwich_unit": 0.0
+  },
+  "H_spearman": -0.3784692018884056,
+  "H_median_ratio_q_over_R": 38192.37577540596,
+  "median_q": 38.55542656903673,
+  "median_R_minus_floor": -0.3746127635240555
+ },
+ "cat|protocol_ls:shadow_core": {
+  "runs": 10,
+  "anytime_coverage": {
+   "fim_mixture": 0.0,
+   "fim_chi2": 0.0,
+   "fim_unit": 0.0,
+   "sandwich_mixture": 0.0,
+   "sandwich_chi2": 0.0,
+   "sandwich_unit": 0.0
+  },
+  "H_spearman": 0.2264506936632921,
+  "H_median_ratio_q_over_R": 56494.8198859096,
+  "median_q": 58.3443618208732,
+  "median_R_minus_floor": -0.3844015449285507
+ },
+ "rov|c2:deployed": {
+  "runs": 10,
+  "anytime_coverage": {
+   "fim_mixture": 0.0,
+   "fim_chi2": 0.0,
+   "fim_unit": 0.0,
+   "sandwich_mixture": 0.0,
+   "sandwich_chi2": 0.0,
+   "sandwich_unit": 0.0
+  },
+  "H_spearman": 0.48575684098974214,
+  "H_median_ratio_q_over_R": 144.44794236282019,
+  "median_q": 197.8477078576936,
+  "median_R_minus_floor": 0.7578747123479843
+ },
+ "rov|protocol_ls:shadow_core": {
+  "runs": 10,
+  "anytime_coverage": {
+   "fim_mixture": 0.0,
+   "fim_chi2": 0.0,
+   "fim_unit": 0.0,
+   "sandwich_mixture": 0.0,
+   "sandwich_chi2": 0.0,
+   "sandwich_unit": 0.0
+  },
+  "H_spearman": 0.5304134901282962,
+  "H_median_ratio_q_over_R": 151.83093495484542,
+  "median_q": 29.59087138794927,
+  "median_R_minus_floor": 0.17829713970422745
+ },
+ "torpedo|c2:deployed": {
+  "runs": 10,
+  "anytime_coverage": {
+   "fim_mixture": 0.0,
+   "fim_chi2": 0.0,
+   "fim_unit": 0.0,
+   "sandwich_mixture": 0.3,
+   "sandwich_chi2": 0.0,
+   "sandwich_unit": 0.0
+  },
+  "H_spearman": 0.2670894160330583,
+  "H_median_ratio_q_over_R": 24.495425749404383,
+  "median_q": 0.554443879962536,
+  "median_R_minus_floor": 0.061138058081269264
+ },
+ "torpedo|protocol_ls:shadow_core": {
+  "runs": 9,
+  "anytime_coverage": {
+   "fim_mixture": 0.2222222222222222,
+   "fim_chi2": 0.0,
+   "fim_unit": 0.0,
+   "sandwich_mixture": 0.0,
+   "sandwich_chi2": 0.0,
+   "sandwich_unit": 0.0
+  },
+  "H_spearman": 0.22124540214420688,
+  "H_median_ratio_q_over_R": 21.371822145968963,
+  "median_q": 0.1046349980001392,
+  "median_R_minus_floor": 0.018802091479301453
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "id": "C4-STOP",
+ "valid": true,
+ "verdict": "Parameter-uncertainty stopping rule NOT supported on F1b: FIM-based variants stop falsely (ROV C2 3/3; cat 7/7); sandwich/bias variants never stop (miss all truly-ready runs). Anytime guarantee fails under model-form error; H_R quadratic map ranks regret poorly. Infeasibility reference mislabels because more data worsens the model. Envelope verdict mostly correct. Value of stopping: plug-in FIM-expected stop beats end-of-budget model in 7/10 ROV runs.",
+ "hypotheses": {
+  "H6": "not supported (parameter-UQ stopping under model-form error)"
+ },
+ "by": "orchestrator",
+ "ts": "2026-12-02T10:50:00Z"
+}

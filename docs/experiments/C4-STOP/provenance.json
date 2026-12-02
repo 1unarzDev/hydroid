@@ -1,0 +1,212 @@
+{
+ "experiment": "C4-STOP",
+ "worker": "c4-stop",
+ "git_sha": "9932d736ceffe607ead8ca045380d1e1d16d40f6",
+ "dirty": true,
+ "truth_tier": "F1b (truth.factory)",
+ "arena": "pool18x12",
+ "design_truth_source": "gen (genprior.draw_truth, rng [seed, fam, 13])",
+ "estimator": "est.core via est.design_adapter (patched_design); protocol_ls: plain LS deployed + shadow est.core posterior on the same segments",
+ "arms_h": "docs/experiments/Q2-R2/tuning.json best (F1 tuning; reused on F1b)",
+ "regret": "frozen MVE-Q1 relative regret, Q1b suite (cat station/step/eight; torpedo speed), recipes lqr+mpc (primary = mean), 3 paired variants, hyperparameters q2r2_recipe_hyper_F1b.json",
+ "eps": 0.1,
+ "seeds": {
+  "cat:c2": [
+   0,
+   1,
+   3,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "cat:protocol_ls": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "rov:c2": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "rov:protocol_ls": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "torpedo:c2": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "torpedo:protocol_ls": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   9
+  ]
+ },
+ "oracle_seeds": [
+  "cat:0",
+  "cat:1",
+  "cat:2",
+  "cat:3",
+  "cat:4",
+  "cat:5",
+  "cat:6",
+  "cat:7",
+  "cat:8",
+  "cat:9",
+  "rov:0",
+  "rov:1",
+  "rov:2",
+  "rov:3",
+  "rov:4",
+  "rov:5",
+  "rov:6",
+  "rov:7",
+  "rov:8",
+  "rov:9",
+  "torpedo:0",
+  "torpedo:1",
+  "torpedo:2",
+  "torpedo:3",
+  "torpedo:4",
+  "torpedo:5",
+  "torpedo:6",
+  "torpedo:7",
+  "torpedo:8",
+  "torpedo:9"
+ ],
+ "oracle": "design.baselines.oracle (C2 criterion planned with the true parameters), budget 10 x 900 s",
+ "H_R": "hydroid/stop/hr.py -> hr_suite.json (suite-restricted Gauss-Newton, J0/J_noisy renormalised)",
+ "variants": {
+  "fim": [
+   "fim",
+   "mixture",
+   false
+  ],
+  "sandwich": [
+   "sandwich",
+   "mixture",
+   false
+  ],
+  "sandwich_bias": [
+   "sandwich",
+   "mixture",
+   true
+  ],
+  "fim_bias": [
+   "fim",
+   "mixture",
+   true
+  ],
+  "fim_chi2": [
+   "fim",
+   "chi2",
+   false
+  ],
+  "sandwich_bias_chi2": [
+   "sandwich",
+   "chi2",
+   true
+  ],
+  "fim_expected": [
+   "fim",
+   "expected",
+   false
+  ],
+  "fim_q": [
+   "fim",
+   "quantile",
+   false
+  ],
+  "sandwich_q": [
+   "sandwich",
+   "quantile",
+   false
+  ],
+  "sandwich_bias_q": [
+   "sandwich",
+   "quantile",
+   true
+  ]
+ },
+ "config": {
+  "delta1": 0.025,
+  "delta2": 0.025,
+  "bias_scale": 1.0,
+  "fut_window": 5,
+  "fut_min_t": 300.0,
+  "info_horizon": 9000.0,
+  "T_max": 900.0
+ },
+ "cost": {
+  "where": "local CPU, nice 15, 1 process (earlyoom killed 4 jobs when 2 ran; rerun)",
+  "run_wall_s": 58087.8,
+  "oracle_wall_s": 12438.3,
+  "cost_usd": 0.0
+ },
+ "command": "/home/lunarz/hydroid/hydroid/stop/analyze.py --raw docs/experiments/C4-STOP/raw --out docs/experiments/C4-STOP",
+ "numpy": "2.5.5",
+ "cluster": {
+  "campaign": "hydroid-c4stop-1",
+  "runner": "hydroid.stop.cluster_runner",
+  "jobs": 59,
+  "cells": "cluster_cells.json",
+  "submitted": "2026-12-02 ~01:40 CST by c4-stop (orchestrator go; needs.mem_gb=3.0 patched into jobs.json; --rented-only)",
+  "estimate_usd": "0.3-0.6 (upper bound; ~32 core-h)",
+  "pending_at_report": [
+   "cat c2 seed 2 (job 32)",
+   "cat c2 seed 4 (job 34)"
+  ],
+  "local": [
+   "torpedo (all), cat c2 seeds 0,1,5,6 run locally; 4 torpedo/7 jobs lost to earlyoom and rerun; torpedo protocol_ls s7 lost 3x"
+  ]
+ },
+ "tuning_note": "arm h from Q2-R2 tuning.json (F1-tuned) reused on F1b for all families",
+ "reanalyze": "PYTHONPATH=~/hydroid python -m hydroid.stop.analyze --raw docs/experiments/C4-STOP/raw --out docs/experiments/C4-STOP (after /tmp sync of cluster artifacts into raw/)",
+ "post_hoc_flags": [
+  "*_losocal variants (LOSO H scale)",
+  "infeasible_alt reference",
+  "ext_* NaN->inf conservative rule",
+  "H_R J0/J_noisy renormalisation (hr.py) introduced after first torpedo look"
+ ],
+ "cost_usd": 0.5,
+ "vehicle_set_hash": "b8d2f124c9c31274 (+cat, torpedo)"
+}

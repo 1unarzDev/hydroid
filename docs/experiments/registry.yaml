@@ -311,7 +311,7 @@ experiments:
     p_changes_plan: 0.5
     importance: 5
     depends_on: [EST-CORE, F1B]
-    status: running
+    status: done
   - id: Q2-F1B
     hypotheses: [P1, H3]
     decision_it_changes: confirmatory C2 test on gate truth (ROV LQR)
@@ -339,3 +339,12 @@ experiments:
     importance: 5
     depends_on: [CFD-LEAN, Q2-F1B, C2B]
     status: proposed
+  - id: C4B
+    hypotheses: [H6]
+    decision_it_changes: "whether validation-based stopping (short in-pool closed-loop validation, keep best-validated card) gives low false-sufficient rate and avoids readiness drift (fresh seeds 300-319)"
+    level: F2
+    est_cost: {usd: 1.5}
+    p_changes_plan: 0.6
+    importance: 5
+    depends_on: [C4-STOP, C2B]
+    status: running
