@@ -1,0 +1,38 @@
+{
+ "experiment": "REV-WAVES (D0063 R1 BUDGET-EXT + R2 SAN-ABL), worker rev-waves",
+ "written": "2026-12-02, before any REV-WAVES run (only DEV-seed 1000 timing pilots precede report runs)",
+ "code": "runner-level switches only, no algorithm change: cluster_runner cell keys budget / card_sanitize / eval_sanitize; run.SANITIZE (prior = M.sanitize clamps [default, unchanged], min = p3t3.project_min [kr >= 1e-3 kr_card; M eigen-floored only if not PD], raw = none); primitives.UV_DIRS + Protocol(uv=True) add steps X+Y / X-Y (combined surge + sway, amp_pref 0.7*amp_scale, same t_on) after the +Y step; structsel.run_seed(uv, budget). Defaults reproduce previous behaviour.",
+ "common": "ROV, pool18x12, est.core, frozen MVE-Q1 relative regret LQR (clipped at 0 per task, 3 paired variants), regret at t = 0 and every primitive completion; M* = p_rich raw (unchanged); arms with frozen configs: protocol_ls {amp_scale 0.6, t_on 3, rotations} (Q2-F1B DEV-best), c2 {lag_rel 0, lookahead 0} (Q2-F1B DEV-best), c2b {horizon 8, eps_plan 0.1, kappa 4} (C2B DEV-best), ceiling_ttr default (M 5, eps 0.1, LQR one-variant proxy). No retuning.",
+ "R1a": {
+  "cells": "truth F1b (vehicle hash b8d2f124c9c31274), suite step + eight, seeds 500-519 (fresh), arms protocol_ls, c2b, ceiling_ttr (first job writes prior-only)",
+  "budget": "one run per seed/arm at 3600 s, evaluated at checkpoints B in {900, 1800, 3600} using only completions <= B. ceiling_ttr: 3600 s if DEV-pilot-projected wave cost fits the $2.0 cap with the rest of REV-WAVES and jobs < 240 min, else 1800 s (decision recorded in provenance before report runs; its 3600 cells then reported as not run).",
+  "note": "for adaptive arms (c2b, ceiling_ttr) a 3600-s run evaluated at 900 s is the 3600-s policy's anytime state, not a 900-s-budget run (c2b/ceiling use remaining budget); protocol_ls is budget-independent up to truncation."
+ },
+ "R1b": {
+  "cells": "T3 ROV truth (hydroid.truth.t3_rov, as P3-T3 exploratory D0059), suite step only (LQR), seeds 440-459 (fresh), same three arms and budget rule as R1a"
+ },
+ "R1_metrics": {
+  "per_arm_per_B_per_eps (eps 0.05, 0.1, 0.2)": "fraction ready by B (any completion <= B with regret <= eps; Wilson 95 % CI); RMST of TTR censored at B (1-s floor; seed bootstrap 4000, seed 7); final-state readiness = regret at the last completion <= B is <= eps (Wilson CI)",
+  "final_regret": "regret at last completion <= B: mean (bootstrap CI), median; paired differences regret(1800)-regret(900), regret(3600)-regret(1800) per arm (mean, median, bootstrap CI; n improved/worse)",
+  "drift": "per eps and B: n crossed eps by B; hysteresis re-exceedance = after the first crossing, >= 2 consecutive completions with regret > 1.5 eps before B (fraction of crossed, Wilson CI); single-checkpoint re-exceedance (C2B definition) reported alongside; fraction of crossed seeds ready at B (final-state)",
+  "contrasts": "P1 headroom RMST(protocol_ls)/RMST(ceiling_ttr) and RMST(protocol_ls)/RMST(c2b) per B and eps (paired seed bootstrap CI, censoring flags); mean-regret ratio protocol_ls/ceiling at each B"
+ },
+ "R1_reading_rule": {
+  "data_quantity_supported": "protocol_ls final-state ready at eps 0.1 by 3600 s >= 0.70 (point) on F1b",
+  "model_form_supported": "protocol_ls final-state ready at eps 0.1 by 3600 s <= 0.30 AND protocol_ls mean final regret at 3600 s > 0.10 AND paired regret(3600)-regret(1800) CI includes 0 or is > 0 (plateau)",
+  "otherwise": "mixed: report as partly data-limited; thesis wording must be softened",
+  "ceiling_drift_persists": "hysteresis re-exceedance among crossed seeds >= 0.5 at the longest ceiling budget"
+ },
+ "R1c": {
+  "cells": "STRUCT-SEL runner (structsel.run_seed, frozen classes base / aug (+Y_uv, N_ur) / base_linquad, frozen selection rules, greedy 2nd analysis) on T3 seeds 440-459; protocol_ls + uv segments; primary 900 s budget (excitation at equal water time); secondary 1800 s (excitation + quantity)",
+  "outcomes": "fixed-class readiness (regret <= 0.10; Wilson CI) and mean/median regret of base, aug, base_linquad; paired aug - base regret (bootstrap CI, n aug better); selectors (a) heldout, (b) control-validated: frac ready, mean regret, paired b - a; fitted Y_uv (vs CFD -32 +- 11) and N_ur; 900 vs 1800 paired per class. Reference (unpaired, different seeds): STRUCT-SEL 420-439 aug 1.292, base 1.287, ready 0/20.",
+  "rule": "richer excitation makes the augmented class ready iff fixed aug frac ready >= 0.70 at 900 s uv (STRUCT-SEL bar); 'improves' iff paired aug - base CI < 0; otherwise readiness stays limited"
+ },
+ "R2": {
+  "cells": "truth F1b, suite step + eight, seeds 0-19 (Q2-F1B seeds), 900 s; ceiling_ttr run separately under card_sanitize raw / min / prior (its objective sees the variant); protocol_ls and c2 run once (their trajectories do not depend on the controller-card projection; c2 planning model unchanged) with regret recomputed under all three variants (eval_sanitize); prior-only per variant",
+  "outcomes": "per variant: P1 headroom RMST(protocol_ls)/RMST(ceiling_ttr) and RMST(protocol_ls)/RMST(c2) at eps 0.1 and 0.2 (paired seed bootstrap CI); fraction ready; final regret (mean CI); drift (hysteresis and single-checkpoint) per arm; fraction of checkpoints where the clamp binds (kr clamp active per thruster, M_dd clamp) per arm",
+  "rule": "headroom depends on the clamps iff the P1 point at eps 0.1 under raw or min lies outside the prior-variant CI, or the P1 at-point verdict (>= 1.3) flips; drift depends on the clamps iff ceiling hysteresis re-exceedance fraction differs by >= 0.3 between variants",
+  "reproduction_check": "prior-variant protocol_ls and c2 regrets must equal Q2-F1B results_regret.csv for seeds 0-19 (max abs diff < 1e-6); ceiling_ttr prior variant compared as reproduction"
+ },
+ "budget_rules": "plan.md section 6: one-line estimate to orchestrator and explicit go before each cluster wave; needs.mem_gb declared; total cap $2.0"
+}
