@@ -1,0 +1,13 @@
+{
+ "experiment": "OE-SS",
+ "decision": "D0070",
+ "status": "valid with deviation (1e-6 reproduction tolerance too tight; max 0.09% rel, verdict invariant)",
+ "verdict": {
+  "pre_registered": "RETRACTED",
+  "numbers": "OE-SS never ready (eps 0.1 and 0.2); final regret 1.82 [1.72,1.94] vs LS 0.187; perr900 2.67 vs LS 1.21, EE 1.07 (lowest on 0/20 seeds)",
+  "keep": "OE (pose or velocity outputs) never control-ready on F1b and has higher parameter error than LS/EE"
+ },
+ "hypotheses": {
+  "H9": "'fidelity misaligned with control' via OE retracted; prediction-vs-control misalignment rests on STRUCT/STRUCT-SEL (+MECH-DRIFT exploratory)"
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "experiment": "OE-SS",
+ "complete": {
+  "oess_seeds": 20,
+  "missing": [],
+  "corettr_missing": [],
+  "ok": true
+ },
+ "oe_failures": 0,
+ "n_oe_refits": 308,
+ "invariant_ls_ee_reproduction": {
+  "preregistered_tol_abs": 1e-06,
+  "ok_at_preregistered_tol": false,
+  "n_fail": 22,
+  "of": 40,
+  "max_abs_regret_diff": 0.0395,
+  "max_rel_regret_diff": 0.00093,
+  "median_rel_regret_diff": 6.9e-06,
+  "max_perr_diff": 9e-06,
+  "max_phi_diff": 0.00027,
+  "checkpoint_times_and_primitive_sequence_identical": true,
+  "reading": "same executed stream (identical primitive sequence and completion times); float32/JAX numerics differ across box CPUs at <= 0.1 % of regret. The 1e-6 tolerance was too tight; the analysis uses the STORED ls / ee values as pre-registered, and the decision is identical with the recomputed values (/tmp sensitivity: perr medians 1.214 / 1.075 / 2.668, diff 1.633, RETRACTED)"
+ },
+ "oe_fit": {
+  "starts_chosen": {
+   "nominal": 140,
+   "prior": 120,
+   "ee": 48
+  },
+  "reestimated_meas_sd_median": [
+   0.0084,
+   0.0081,
+   0.0045
+  ],
+  "sig_v": [
+   0.01,
+   0.01,
+   0.005
+  ],
+  "quality_flag_note": "fit_quality flags every fit (meas_noise_inflation vs the POSE nominal noise 0.002/0.002/0.003); spurious for velocity outputs: residuals are at the Case P noise level",
+  "at_sign_boundary": {
+   "none": 214,
+   "u_u": 73,
+   "v_v": 17,
+   "both": 2
+  },
+  "delay_s_median": 0.112
+ },
+ "wall_update_s": {
+  "median": 266.3626907414291,
+  "p90": 620.7857255255337,
+  "n": 308
+ },
+ "valid_proposal": "valid with deviation (invariant tolerance); orchestrator to rule"
+}

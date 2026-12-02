@@ -546,6 +546,8 @@ class Noise:
 
 
 class Problem:
+    ST = ST                                   # measured state indices (subclasses may change them, e.g. est.oe_ss)
+
     def __init__(self, data: OEData, o: OESpec, segs: Segs, noise: Noise, meas_every=2, nk=4, est_input=True):
         self.d, self.o, self.sg, self.nz = data, o, segs, noise
         self.pm = ParamMap(o)
@@ -617,7 +619,7 @@ class Problem:
 
     def _resid_from(self, tr, b, X0, D):
         nz = self.nz
-        pred = tr[:, self.J][:, :, ST]                                  # (S, nJ, 4)
+        pred = tr[:, self.J][:, :, self.ST]                                  # (S, nJ, 4)
         pred[..., 3] += b
         rm = (pred - self.Y) / nz.meas * self.M
         if len(self.pairs):
@@ -693,16 +695,16 @@ class Problem:
         Mf = self.M / nz.meas                                                     # (S, nJ, 4)
         ridx = np.arange(S * nJ * 4).reshape(S, nJ, 4)
         for i in range(npar):
-            v = dth[i][:, self.J][:, :, ST] * Mf
+            v = dth[i][:, self.J][:, :, self.ST] * Mf
             rows.append(ridx.ravel()); cols.append(np.full(ridx.size, i)); vals.append(v.ravel())
         rows.append(ridx[..., 3].ravel()); cols.append(np.full(S * nJ, npar)); vals.append(Mf[..., 3].ravel())
         segk = np.repeat(np.arange(S), nJ * 4).reshape(S, nJ, 4)
         for q in range(6):
-            v = dX[q][:, self.J][:, :, ST] * Mf
+            v = dX[q][:, self.J][:, :, self.ST] * Mf
             rows.append(ridx.ravel()); cols.append((self.Pt + 6 * segk + q).ravel()); vals.append(v.ravel())
         for g in range(3 * nk):
             m, q = divmod(g, 3)
-            v = dD[g][:, self.J][:, :, ST] * Mf
+            v = dD[g][:, self.J][:, :, self.ST] * Mf
             rows.append(ridx.ravel()); cols.append((self.oD + 3 * (nk * segk + m) + q).ravel()); vals.append(v.ravel())
         r0 = S * nJ * 4
         npair = len(self.pairs)

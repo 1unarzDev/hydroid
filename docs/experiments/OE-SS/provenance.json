@@ -1,0 +1,48 @@
+{
+ "experiment": "OE-SS",
+ "decision": "D0068",
+ "analysis_plan": "analysis_plan.json (commit 0281cbc, before any report-seed run)",
+ "git_sha": "0281cbc48acc",
+ "dirty_hash": "d24e1710",
+ "dirty_note": "shipped working tree = 0281cbc + uncommitted: hydroid/est/oe_ss.py (new), est/oe.py (Problem.ST attribute), est/core_ttr.py (segs carry nu); dirty.diff in ~/.cache/marine-runs/2026-12/hydroid/cluster/hydroid-oess-1/push",
+ "push_sha": "1f811b88aed8",
+ "campaign": "hydroid-oess-1 (40 jobs + canary, 0 failed, 19:39-20:48 UTC 2026-12-02, rented boxes)",
+ "cost_usd": 0.76,
+ "cost_note": "crane 'spent' moved $44.28 -> $45.04 while only this campaign ran; cap $1.00 not reached",
+ "seeds": [
+  600,
+  601,
+  602,
+  603,
+  604,
+  605,
+  606,
+  607,
+  608,
+  609,
+  610,
+  611,
+  612,
+  613,
+  614,
+  615,
+  616,
+  617,
+  618,
+  619
+ ],
+ "design": "protocol_ls (amp_scale 0.6, t_on 3.0, rotations true)",
+ "truth_tier": "F1b (hydroid.truth.factory) on genprior.draw_truth('rov', default_rng([seed,1,13]))",
+ "vehicle_set_hash": "b8d2f124c9c31274",
+ "paired_with": "CORE-TTR hydroid-corettr-4 stored ls / ee / oe(pose) runs",
+ "oe_sensors": {
+  "outputs": "Case P velocity u, v, r (identical draws ex['nu'] given to ls / ee)",
+  "sig_v": [
+   0.01,
+   0.01,
+   0.005
+  ],
+  "acceleration_used": false
+ },
+ "dev": "local pilot Q2 seed 0, 4 primitives (ls reproduced Q2-F1B 2.33/4.93/1.144)"
+}

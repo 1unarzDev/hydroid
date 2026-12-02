@@ -1,0 +1,23 @@
+{
+ "experiment": "OE-SS",
+ "proposed_verdict": "RETRACTED",
+ "rule": "analysis_plan.json decision_rule",
+ "basis": {
+  "perr900_median": {
+   "ls": 1.2135523408942717,
+   "ee": 1.0749512308004985,
+   "oess": 2.667711241424666
+  },
+  "oess_perr_lowest": false,
+  "final_regret_diff_oess_minus_ls": 1.6328756742179393,
+  "ci": [
+   1.531318042948842,
+   1.7486428545694799
+  ]
+ },
+ "reading": "With the same velocity sensors OE is again never control-ready (0/20 at eps 0.1 and 0.2), but it is also the LEAST faithful estimator (perr900 median 2.67 vs ls 1.21, ee 1.07; worse than pose-OE 2.28; 0/20 seeds below ls). The fidelity-vs-control misalignment reading has no support: OE is worse on both axes.",
+ "valid": "proposed valid with one deviation (ls/ee reproduction tolerance 1e-6 missed at <= 0.1 % relative; decision unaffected)",
+ "proposed_decisions": [
+  "retract 'most physically faithful estimator is never control-ready' / 'fidelity misaligned with control' (abstract, V-C, V-D, VI); keep only 'OE (pose or velocity outputs) is never ready on F1b and has higher parameter error than ls / ee'"
+ ]
+}

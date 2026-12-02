@@ -248,7 +248,8 @@ def run_design(c, out, max_steps=None):
                     R.arm_credit(dict(ctx, post=posts[e]), pr.cmds, ex)
                     wall[e].append(time.perf_counter() - w0)
                 xs = ex["xs"]
-                segs.append(dict(step=k, cmds=np.asarray(pr.cmds, float), xs=xs, x0=np.asarray(ex["x0"], float)))
+                segs.append(dict(step=k, cmds=np.asarray(pr.cmds, float), xs=xs, x0=np.asarray(ex["x0"], float),
+                                 nu=np.asarray(ex["nu"], float)))   # Case P velocity (OE-SS)
                 spd = float(np.hypot(xs[-1, 3], xs[-1, 4]))
                 used = (PR.setup_time(pr, card.v.speeds) + pr.duration +
                         PR.reset_time(card, xs[-1, :2], xs[-1, 2], spd, lib.a_brake, card.v.speeds))

@@ -437,7 +437,7 @@ experiments:
     p_changes_plan: 0.5
     importance: 4
     depends_on: [CORE-TTR]
-    status: running
+    status: done  # D0070 RETRACTED
   - id: REPRO2
     hypotheses: []
     decision_it_changes: "whether revision (v3/v4) headline numbers reproduce from raw data with independent code (G3 #4)"
