@@ -1,6 +1,6 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-02 00:20 CST, loop iteration 26 (orchestrator).
+**Last updated:** 2026-12-02 04:55 CST, loop iteration 30 (orchestrator).
 **Phase:** confirmatory reads landing. Paper centre: C3 + C1 + C4 + readiness-drift finding; C2 negative with headroom (D0049).
 **Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $29.84 spent; wave plan + rules in plan.md §6.
 **Cluster:** RECOVERED ~05:09Z (completions resumed). Running: hydroid-q1f1b-eval-1 (44 leased), hydroid-cfdveh-1 (51 queued).
@@ -39,6 +39,7 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 ## Active work (workers: docs/agents.md)
 - C4-STOP DONE (D0050): parameter-UQ stopping fails on F1b (FIM false stops; sandwich never stops); envelope verdict OK.
 - c4b → C4B: validation-based stopping (DEV, then fresh seeds 300–319; cap $1.5).
+- p3-t3 → P3-T3: ROV on CFD-anchored truth (Q1 rule check, then frozen arms on seeds 400–419; τ ≥ 0.6; cap $3).
 - Q1-F1B DONE (D0045): frozen rule → TTR cells on F1b = ROV step + eight (LQR; eight marginal); cat/torpedo priors
   near-ready (no dynamic range); ROV model-form floor 80–140 % (H9/C9). Q2 F1b wave retargeted to ROV.
 - CFD-LEAN DONE (D0048): SUBOFF validated; T3 anchors REMUS/cat/ROV (anchors.json); REMUS card N_r|r| ≈ 12× CFD;
