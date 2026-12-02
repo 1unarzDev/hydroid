@@ -31,7 +31,7 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 | H6 | NOT supported: parameter-UQ (D0050) and validation-based (D0054; reference cost unobservable in pool) |
 | H7 | KILLED (D0031) |
 | H8 | partial: downstream disagreement detector AUROC 0.86; fallback = Pcal (D0031) |
-| H9 | prediction-based adequacy NOT met (8/20); but 2 terms remove 7.5× control floor with 0.6 % prediction gain (D0053) |
+| H9 | prediction adequacy NOT met; control-validated selection beats prediction on regret (D0057); readiness data-limited |
 | H12 | not supported (D0041) |
 | H15 | untested (wave 7, MVE-Q5) |
 | others (H2, H10, H11, H13, H14, H16) | draft |
