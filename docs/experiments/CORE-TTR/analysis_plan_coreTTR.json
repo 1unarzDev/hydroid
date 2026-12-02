@@ -1,0 +1,36 @@
+{
+ "experiment": "CORE-TTR",
+ "written": "2026-12-02, before any report-seed run (only local timing pilots on Q2-F1B seed 0, max 3-6 primitives, and the log pathway on seed 0; seeds 600-619 never run before)",
+ "question": "Does the estimation core (C3) shorten time-to-control-ready on out-of-class truth, with the design held fixed?",
+ "decision_changed": "which estimator / data pathway turns executed manoeuvres (or an existing log) into the controller's model",
+ "cells": "ROV, pool18x12, truth F1b (hydroid.truth.factory 'F1b' on genprior.draw_truth('rov', default_rng([seed, 1, 13])), GEN-V1 aligned set hash b8d2f124c9c31274), suite = Q1-F1B frozen ROV tasks {step, eight}, recipe LQR, report seeds 600-619 (fresh)",
+ "designs": {"protocol_ls": {"amp_scale": 0.6, "t_on": 3.0, "rotations": true}, "multisine": {"band": "low", "amp_min": 0.0}, "source": "Q2-F1B tuning.json DEV-best (frozen, no retuning)"},
+ "same_designs": "each (design, seed) is executed ONCE on the truth with the Q2-F1B loop (same accounting, arm names, rng draw order); every primitive is credited to all three estimators -> paired by construction, identical water time; estimator choice charges no water time",
+ "estimators": {
+  "ls": "naive LS: est.design_adapter.CorePosterior(card, 'ls') (no prior information, no EIV, no weights, no lag profile, no qualification); velocity + acceleration measurements (design Case P)",
+  "ee": "est.core EE: CorePosterior(card, 'core') = the current design estimator (prior MAP, EIV, effective-variance + lag weights, lag profile, structure ensemble); same measurements as ls",
+  "oe": "est.core OE: est.core.estimate(VehicleLog, method='oe', qualify=False, mask=in-primitive samples), core defaults (multi-start ee/prior/nominal, delay + lag free, seg 1 s, dt 0.025) on pose (x, y; sd 0.01 m) + heading (sd 0.005 rad) + gyro z (sd 0.005 rad/s) logged from the same executed trajectories with an independent noise rng; scale-free thr_per class of the identifier mask; prior = card prior through the delta method + 2 % relative class slack; refit from scratch at every completion that added motion data; projected to the anchored design coordinates by GLS with the OE FIM covariance plus the bollard load-cell observations (same as ls/ee). Before any motion data: prior + bollard. OE failure at a checkpoint -> previous estimate carried (counted)"
+ },
+ "regret_model_convention": "phi -> design.run.model_params (anchored kf, M_RB, lag/delay entries from the calibrated template exactly as for every Q2 arm); estimated OE delay/lag not used by the controller (same for all estimators)",
+ "metric": "frozen MVE-Q1 relative regret, LQR, mean over step+eight, 3 paired variants, cap 1e3, at t=0 and at every primitive completion; budget B = 900 s",
+ "ttr": "TTR(eps) = first completion time with regret <= eps; not ready by B -> censored at B; RMST at B = mean of min(TTR, B), 1 s floor; KM fraction-ready by time (30-s grid)",
+ "eps": [0.05, 0.1, 0.2],
+ "primary": "design protocol_ls, eps = 0.10: ratio RMST(ls) / RMST(oe), paired seed bootstrap (4000, seed 7) 95 % CI. PASS iff point >= 1.2; 'confirmed' iff CI lower bound >= 1.2; kill/negative if point < 1.1. Censoring-dominated flag when both arms censored on > 50 % of seeds (verdict statistic unchanged; fixed-budget regret ratios at 300/600/900 s reported next to it)",
+ "secondary": [
+  "ratios ls/ee and ee/oe for each design and each eps (same bootstrap)",
+  "fraction ready by 900 s per (design, estimator, eps)",
+  "final regret (last completion <= 900 s): mean, median, bootstrap CI; paired ratios",
+  "drift (hysteresis): among runs that reach eps, fraction that later have regret > 1.5 eps on >= 2 consecutive checkpoints",
+  "estimator wall-clock per update: median / p90 / mean per estimator (ls, ee: incremental update; oe: full refit incl. multi-start); total per run; regret evaluation excluded",
+  "parameter error perr (prior-sd-scaled RMS vs phi*) at 900 s, for reference only"
+ ],
+ "log_pathway": {
+  "cells": "same seeds 600-619 and per-seed F1b ROV; mission log = hydroid.est.logsim.simulate(profile 'lawnmower', richness 'med', T 600 s, defects on, seed+70000, truth = F1b Truth object, open water)",
+  "estimator": "est.core OE with qualification ON (mining), prior as above -> estimate at water time 0; then completion manoeuvre = protocol_ls sequence without bollard pulls, truncated at 120 s water time (pool, same execution model); OE on the completion segments with the log posterior (sandwich cov) as prior after each primitive",
+  "metrics": "regret at 0 s (log only) and at each completion checkpoint; fraction ready by 0 s and by end of completion per eps; TTR_log censored at 900 s when not ready by the end of the completion (conservative: no further water time is modelled); RMST ratio RMST(protocol_ls + ls from scratch) / RMST(logpath) and vs protocol_ls + oe, paired bootstrap; fixed-budget regret at 120 s vs scratch",
+  "label": "exploratory (if cheap)"
+ },
+ "exclusions": "none planned; failed jobs rerun under a new campaign name; a seed missing for any estimator is dropped from the paired ratios involving it (reported)",
+ "no_retuning": "no estimator or design hyperparameter is changed after report results",
+ "labels": "primary = confirmatory for C3 on F1b (one family, one arena, one recipe); everything else exploratory"
+}

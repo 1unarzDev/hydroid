@@ -1,0 +1,2382 @@
+[
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 600,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 600,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 600,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 600,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 600,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 600,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 600,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 600,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 601,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 601,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 601,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 601,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 601,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 601,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 601,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 601,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 602,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 602,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 602,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 602,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 602,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 602,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 602,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 602,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 603,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 603,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 603,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 603,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 603,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 603,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 603,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 603,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 604,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 604,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 604,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 604,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 604,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 604,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 604,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 604,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 605,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 605,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 605,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 605,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 605,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 605,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 605,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 605,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 606,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 606,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 606,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 606,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 606,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 606,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 606,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 606,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 607,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 607,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 607,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 607,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 607,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 607,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 607,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 607,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 608,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 608,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 608,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 608,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 608,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 608,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 608,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 608,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 609,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 609,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 609,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 609,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 609,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 609,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 609,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 609,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 610,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 610,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 610,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 610,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 610,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 610,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 610,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 610,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 611,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 611,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 611,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 611,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 611,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 611,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 611,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 611,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 612,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 612,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 612,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 612,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 612,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 612,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 612,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 612,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 613,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 613,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 613,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 613,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 613,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 613,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 613,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 613,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 614,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 614,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 614,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 614,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 614,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 614,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 614,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 614,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 615,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 615,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 615,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 615,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 615,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 615,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 615,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 615,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 616,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 616,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 616,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 616,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 616,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 616,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 616,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 616,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 617,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 617,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 617,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 617,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 617,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 617,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 617,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 617,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 618,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 618,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 618,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 618,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 618,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 618,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 618,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 618,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 619,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "protocol_ls",
+  "seed": 619,
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "chunk": [
+   12,
+   1000000
+  ],
+  "est": 7225
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 619,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   0,
+   11
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 619,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   12,
+   16
+  ],
+  "est": 4950
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 619,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   17,
+   20
+  ],
+  "est": 5210
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 619,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   21,
+   23
+  ],
+  "est": 4690
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 619,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   24,
+   26
+  ],
+  "est": 5275
+ },
+ {
+  "mode": "design",
+  "design": "multisine",
+  "seed": 619,
+  "h": {
+   "band": "low",
+   "amp_min": 0.0
+  },
+  "chunk": [
+   27,
+   1000000
+  ],
+  "est": 3975
+ },
+ {
+  "mode": "log",
+  "seed": 600,
+  "est": 1200
+ },
+ {
+  "mode": "log",
+  "seed": 601,
+  "est": 1200
+ },
+ {
+  "mode": "log",
+  "seed": 602,
+  "est": 1200
+ },
+ {
+  "mode": "log",
+  "seed": 603,
+  "est": 1200
+ },
+ {
+  "mode": "log",
+  "seed": 604,
+  "est": 1200
+ },
+ {
+  "mode": "log",
+  "seed": 605,
+  "est": 1200
+ },
+ {
+  "mode": "log",
+  "seed": 606,
+  "est": 1200
+ },
+ {
+  "mode": "log",
+  "seed": 607,
+  "est": 1200
+ },
+ {
+  "mode": "log",
+  "seed": 608,
+  "est": 1200
+ },
+ {
+  "mode": "log",
+  "seed": 609,
+  "est": 1200
+ },
+ {
+  "mode": "log",
+  "seed": 610,
+  "est": 1200
+ },
+ {
+  "mode": "log",
+  "seed": 611,
+  "est": 1200
+ },
+ {
+  "mode": "log",
+  "seed": 612,
+  "est": 1200
+ },
+ {
+  "mode": "log",
+  "seed": 613,
+  "est": 1200
+ },
+ {
+  "mode": "log",
+  "seed": 614,
+  "est": 1200
+ },
+ {
+  "mode": "log",
+  "seed": 615,
+  "est": 1200
+ },
+ {
+  "mode": "log",
+  "seed": 616,
+  "est": 1200
+ },
+ {
+  "mode": "log",
+  "seed": 617,
+  "est": 1200
+ },
+ {
+  "mode": "log",
+  "seed": 618,
+  "est": 1200
+ },
+ {
+  "mode": "log",
+  "seed": 619,
+  "est": 1200
+ }
+]
