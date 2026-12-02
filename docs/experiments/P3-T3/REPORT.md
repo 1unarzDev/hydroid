@@ -31,3 +31,15 @@ KEY: two terms that remove a ~7.5× control floor improve held-out prediction by
 adequacy tests cannot see control-relevant structure; adequacy must be judged by control performance (cf. D0049).
 q1b_analyze.evaluate NaN fix: non-finite → regret +inf, n_nonfinite reported; finite cases unchanged; Q1-F1B / MVE-Q1b
 unaffected; re-applied to P3-T3 gives same verdict. Stall rule applied to seeds 402, 413 (rerun as struct-2).
+
+# AUDIT (D0057; in hydroid-structsel-2; not pre-registered; audit_sanitize.json)
+Raw base oracle card (fit_ls, bollard) has negative per-thruster kr (seed 400: 0.12, −1.75, −0.45, 0.18) and low M_vv;
+augmented card has neither. Shared-gain conversion alone doesn't fix it (mean kr < 0; step LQR 26.0, 5/20 diverge).
+Floors vs M* raw → converted + sanitized (kr floored at 0.2 × card kr — imposes prior physics):
+base: step LQR 7.50 (10 div) → −0.225 [−0.32, −0.14] (0 div); eight LQR 4.14 → 0.165 [0.11, 0.22]; step MPC 5.34
+(reported 5.55; unexplained) → 3.43 [1.77, 5.09]; eight MPC 7.02 → 0.293 [0.13, 0.45].
+aug: step LQR −0.112 → −0.133; eight LQR 0.066 → 0.051; step MPC 0.116 → 0.332 [0.14, 0.52]; eight MPC −0.076 → −0.078.
+Paired base_san − aug_san: eight LQR +0.114 [0.087, 0.143] (20/20 aug better); step MPC +3.09 [1.82, 4.69] (20/20);
+eight MPC +0.37 [0.20, 0.58] (18/20); step LQR −0.092 [−0.18, −0.004] (base better).
+READING: the step-LQR "7.5 floor" headline was an unsanitized-card artefact; a real structure deficit remains on eight
+LQR and both MPC tasks.

@@ -1,0 +1,55 @@
+{
+ "experiment": "STRUCT-SEL (D0053, D0054) + AUDIT of STRUCT-T3 floors",
+ "plans": {
+  "main": "analysis_plan_structsel.json (frozen 2026-12-02 12:20Z before any run; sha256 in plan_freeze.sha256)",
+  "greedy": "analysis_plan_structsel_greedy.json (pre-declared 2nd analysis, written after main freeze, before any run)",
+  "audit": "not pre-registered; orchestrator request; docs/experiments/P3-T3/audit_sanitize.json"
+ },
+ "code": "hydroid/design/structsel.py (new; uncommitted working tree on HEAD af939cb1a4317feaba198f4887a1c88cadc9ce58)",
+ "reused": [
+  "hydroid/design/p3t3.py protocol_oedata, AUG_TERMS, aug_view, submit",
+  "hydroid/stop/validate.py Validator, val_seeds",
+  "hydroid/est/oe.py fit_oe, smooth_frozen, class_extras",
+  "hydroid/est/adequacy.py predictive_test",
+  "hydroid/design/q1regret.py RegretEval",
+  "hydroid/bench/q1_cell.py eval_seedtruth (audit)"
+ ],
+ "dev_check": "local pilot seed 400 (STRUCT-T3 seed, not confirmatory): pipeline check only; OE->controller round-trip verified exact on the prior card (regret 1.874 -> 1.874)",
+ "waves": {
+  "hydroid-structsel-1": "dry run + refused submit (purpose string too short): nothing ran",
+  "hydroid-structsel-2": "40 jobs + canary (20 STRUCT-SEL seeds 420-439, 20 audit seeds 400-419), 41 done, 0 failed, ~7 job-h, estimated cost <= $0.15 (cap $0.5; burn CLI not available to this worker)"
+ },
+ "raw": "~/.cache/marine-runs/2026-12/hydroid/cluster/hydroid-structsel-2/results",
+ "outputs": [
+  "analysis_structsel.json",
+  "diagnostics.json",
+  "verdict_proposal.json",
+  "../P3-T3/audit_sanitize.json"
+ ],
+ "cost_usd": 0.15,
+ "truth_tier": "T3",
+ "vehicle_set_hash": "t3_rov",
+ "seeds": [
+  420,
+  421,
+  422,
+  423,
+  424,
+  425,
+  426,
+  427,
+  428,
+  429,
+  430,
+  431,
+  432,
+  433,
+  434,
+  435,
+  436,
+  437,
+  438,
+  439
+ ],
+ "git_sha": "working tree"
+}

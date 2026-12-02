@@ -40,10 +40,10 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 - C4-STOP DONE (D0050): parameter-UQ stopping fails on F1b (FIM false stops; sandwich never stops); envelope verdict OK.
 - C4B DONE (D0054): validation stopping never stops (absolute bound can't certify relative regret); best-card
   median better 15–16/20 but mean criterion missed.
-- struct-sel → STRUCT-SEL: control-validated vs prediction-based structure selection on T3 seeds 420–439 (cap $0.5).
 - P3-T3 DONE (D0052): ROV no TTR task on CFD truth (identifier floor fails; missing u·v lift). P3 not met.
-- STRUCT-T3 DONE (D0053) — FLOOR NUMBERS UNDER AUDIT (D0056: possible unsanitized-oracle artefact): +Y_uv,N_ur fixes T3 ROV floor (7.5 → −0.11); prediction test misses it (0.6 % gain).
-  KEY FINDING: control-relevant structure invisible to prediction criteria. Next STRUCT-SEL (control-validated selection).
+- STRUCT-T3 CORRECTED (D0057): step-LQR 7.5 floor was unsanitized-card artefact; real smaller deficit on eight-LQR
+  and MPC. STRUCT-SEL (D0057): control-validated selection beats prediction (−0.157 regret; 15/20 oracle agreement);
+  readiness data-limited (0/20). AUDIT-CARDS running (earlier results).
 - Q1-F1B DONE (D0045): frozen rule → TTR cells on F1b = ROV step + eight (LQR; eight marginal); cat/torpedo priors
   near-ready (no dynamic range); ROV model-form floor 80–140 % (H9/C9). Q2 F1b wave retargeted to ROV.
 - CFD-LEAN DONE (D0048): SUBOFF validated; T3 anchors REMUS/cat/ROV (anchors.json); REMUS card N_r|r| ≈ 12× CFD;

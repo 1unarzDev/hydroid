@@ -35,7 +35,7 @@ EXP = os.path.join(HYD, "docs", "experiments", "STRUCT-SEL")
 
 
 # ------------------------------------------------------------------------------------------------ card -> params
-def card_params(fit, template, card):
+def card_params(fit, template, card, sanitize=True):
     """OE scale-free coordinates (C = M^-1 [Theta | kf, kr], identical thrusters) -> planning params dict.
     M_dd = kf_template / C[d, kf]; Theta_d = M_dd C[d, basis]; kr = kf_template * mean_d C[d, kr] / C[d, kf]."""
     from .. import planar as P
@@ -58,7 +58,104 @@ def card_params(fit, template, card):
     p["M"], p["Theta"] = M, Th
     p["kf"] = np.full_like(np.asarray(template["kf"], float), kf0)
     p["kr"] = np.full_like(np.asarray(template["kr"], float), kf0 * float(np.mean(ratio)))
-    return MD.sanitize(card, p)
+    return MD.sanitize(card, p) if sanitize else p
+
+
+# ------------------------------------------------------------------------------------------------ AUDIT (P3-T3 floors)
+def project_shared(params, truth, spec, extra, template, card, sanitize):
+    """A force-unit parameter dict -> scale-free shared-gain coordinates of the class (C = M^-1 Theta; kf, kr = the
+    per-thruster means over M_dd, as mine.oracle_phi) -> planning params via card_params (the STRUCT-SEL path)."""
+    from ..est import oe as OE
+    o = OE.from_mine_spec(spec, extra)
+    M, Th = params["M"], params["Theta"]
+    K = Th.shape[1]
+    C = np.hstack([np.linalg.inv(M) @ Th, np.zeros((3, 6))])
+    kf, kr = float(np.mean(params["kf"])), float(np.mean(params["kr"]))
+    for d in range(3):
+        C[d, K + 2 * d], C[d, K + 2 * d + 1] = kf / M[d, d], kr / M[d, d]
+    phi = np.concatenate([C[d, o.rows[d]] for d in range(3)])
+    return card_params(dict(names=o.flat_names, phi=phi), template, card, sanitize=sanitize)
+
+
+def run_audit(s, out):
+    """AUDIT of the STRUCT-T3 identifier-class floors (orchestrator request; NOT part of the frozen STRUCT-SEL plan).
+    Same models as p3t3.run_struct (M*_rich, base oracle_mask, augmented fit_ls n = 20000 bollard), plus each class
+    projected to shared thruster gains (_proj) and projected + design.model.sanitize (_san); LQR + MPC, step + eight,
+    Q1-F1B frozen hyperparameters, paired variant = seed (bench.q1_cell.eval_seedtruth)."""
+    from .. import fit as F, planar as P, tasks as T
+    from ..bench import q1_cell as QC
+    from ..est import mine as MN
+    from ..truth import t3_rov as T3
+    from . import genprior as G, p3t3 as P3, run as R
+    t0 = time.time()
+    cell = R.Cell("rov", P3.ARENA, s, source=T3.SOURCE, truth=T3.TRUTH)
+    TE = cell.T_eval
+    nu, a, ph, nd = TE.truth_samples(20000, 0, None)
+    p_aug, _ = F.fit_ls(P3.aug_view(cell.truth), nu, a, ph, nd, anchor="bollard")
+    pv, _ = G.prior_vehicle("rov")
+    spec = MN.make_spec(cell.truth, db=0.0, gamma=0.0)
+    aug = {d_: [P.IDX[b]] for d_, b in P3.AUG_TERMS}
+    models = {"oracle": cell.p_rich, "oracle_mask": cell.p_star, "oracle_mask_aug": p_aug}
+    for nm, extra in (("oracle_mask", None), ("oracle_mask_aug", aug)):
+        for suf, san in (("_proj", False), ("_san", True)):
+            models[nm + suf] = project_shared(models[nm], cell.truth, spec, extra, pv.params, cell.card, san)
+    QC.seed_models = lambda fam, ss, dirs=0: (cell.truth, TE, models)
+    for tname in P3.SUITE:
+        task = T.tasks_for(cell.truth)[tname]
+        for recipe in ("lqr", "mpc"):
+            cl = dict(truth="T3-rov", kind="eval_seedtruth", family="rov", task=tname, recipe=recipe,
+                      hyper=P3.Q1_HYPER[tname][recipe], seeds=[s], dirs=0, models=list(models))
+            info = dict(cell=cl, tag=f"eval_audit_s{s}_{tname}_{recipe}")
+            QC.eval_seedtruth(cl, out, lambda m: print(m, flush=True), cell.truth, TE, task, tname, recipe, recipe,
+                              1 if recipe == "mpc" else 3, info, time.time())
+    gains = {k: dict(kf=np.asarray(v["kf"]).tolist(), kr=np.asarray(v["kr"]).tolist(),
+                     M=np.diag(v["M"]).tolist()) for k, v in models.items()}
+    json.dump(dict(seed=s, gains=gains), open(os.path.join(out, f"audit_s{s}.json"), "w"), indent=1, default=float)
+    return dict(wall_s=time.time() - t0)
+
+
+def analyze_audit(res_dir, out_path):
+    import csv
+    import glob
+    from collections import defaultdict
+    from ..bench import q1b_analyze as QA
+    J, NF = defaultdict(dict), defaultdict(dict)
+    for f in glob.glob(os.path.join(res_dir, "**", "eval_audit_*.csv"), recursive=True):
+        for r in csv.DictReader(open(f)):
+            J[(r["task"], r["recipe"], r["model"])][int(r["seed"])] = float(r["cost"])
+            NF[(r["task"], r["recipe"], r["model"])][int(r["seed"])] = r["nonfinite"] == "True"
+    fl = {}
+    models = ("oracle_mask", "oracle_mask_proj", "oracle_mask_san", "oracle_mask_aug", "oracle_mask_aug_proj",
+              "oracle_mask_aug_san")
+    for t in ("step", "eight"):
+        for rc in ("lqr", "mpc"):
+            ko = (t, rc, "oracle")
+            for m in models:
+                km = (t, rc, m)
+                if km not in J or ko not in J:
+                    continue
+                ss = sorted(set(J[km]) & set(J[ko]))
+                a = np.array([J[km][i] for i in ss])
+                b = np.array([J[ko][i] for i in ss])
+                fin = np.isfinite(a) & ~np.array([NF[km][i] for i in ss])
+                dd = (a[fin] - b[fin]) / b.mean()
+                mean, lo, hi = QA.tci(dd) if fin.sum() > 1 else (np.nan, np.nan, np.nan)
+                fl[f"{t}/{rc}/{m}"] = dict(n=len(ss), n_nonfinite=int((~fin).sum()), finite_mean=mean,
+                                           finite_ci=[lo, hi],
+                                           finite_median=float(np.median(dd)) if fin.any() else None,
+                                           le_eps3=bool(fin.all() and mean <= QA.EPS / 3),
+                                           per_seed={str(i): (float((J[km][i] - J[ko][i]) / b.mean())
+                                                              if np.isfinite(J[km][i]) else None) for i in ss})
+    res = dict(audit="AUDIT of STRUCT-T3 identifier-class floors (orchestrator request 2026-12-02; not part of the "
+                     "frozen STRUCT-SEL plan)",
+               variants={"raw": "models exactly as STRUCT-T3 (per-thruster kf/kr from fit_ls/fit_oracle, bollard)",
+                         "_proj": "shared-gain projection: C = M^-1 Theta, kf/kr = per-thruster means over M_dd, back to "
+                                  "planning params with the GEN prior kf as scale (structsel.card_params, no clamp)",
+                         "_san": "_proj + design.model.sanitize (M_dd >= 0.5 M_RB, diagonal damping dissipative, "
+                                 "kr >= 0.2 kr_card)"},
+               reference="M* = cell.p_rich raw in every row (rich class, unchanged)", eps3=QA.EPS / 3, floors=fl)
+    json.dump(res, open(out_path, "w"), indent=1, default=float)
+    return res
 
 
 # ------------------------------------------------------------------------------------------------ one seed
@@ -365,8 +462,9 @@ def analyze_greedy(runs, ss):
 
 
 # ------------------------------------------------------------------------------------------------ cells / runner
-def cells(out, seeds=SEEDS):
-    cs = [dict(kind="structsel", seed=int(s), tag=f"structsel_s{s}") for s in seeds]
+def cells(out, seeds=SEEDS, audit_seeds=tuple(range(400, 420))):
+    cs = [dict(kind="structsel", seed=int(s), tag=f"structsel_s{s}") for s in seeds] + \
+        [dict(kind="audit", seed=int(s), tag=f"audit_s{s}") for s in audit_seeds]
     json.dump(cs, open(out, "w"), indent=1)
     return len(cs)
 
@@ -384,7 +482,7 @@ def run_job(argv):
     cs = raw.get("jobs") if isinstance(raw, dict) else raw
     c = cs[a.job]
     os.makedirs(a.out, exist_ok=True)
-    m = run_seed(int(c["seed"]), a.out)
+    m = run_audit(int(c["seed"]), a.out) if c.get("kind") == "audit" else run_seed(int(c["seed"]), a.out)
     json.dump(m, open(os.path.join(a.out, "metrics.json"), "w"))
     print(json.dumps(m))
 
@@ -394,7 +492,7 @@ def main(argv=None):
     if any(x == "--job" or x.startswith("--job=") for x in argv):
         return run_job(argv)
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["cells", "submit", "analyze", "one"])
+    ap.add_argument("mode", choices=["cells", "submit", "analyze", "one", "audit-one", "audit"])
     ap.add_argument("--out")
     ap.add_argument("--cells")
     ap.add_argument("--campaign")
@@ -410,9 +508,16 @@ def main(argv=None):
     elif a.mode == "one":
         os.makedirs(a.out, exist_ok=True)
         print(json.dumps(run_seed(a.seed, a.out)))
+    elif a.mode == "audit-one":
+        os.makedirs(a.out, exist_ok=True)
+        print(json.dumps(run_audit(a.seed, a.out)))
+    elif a.mode == "audit":
+        o = analyze_audit(a.res, a.out)
+        print(json.dumps({k: {kk: v[kk] for kk in ("n_nonfinite", "finite_mean", "finite_ci")}
+                          for k, v in o["floors"].items()}, indent=1, default=float))
     elif a.mode == "submit":
         from . import p3t3 as P3
-        return P3.submit(a.cells, a.campaign, "hydroid.design.structsel", a.est, a.mem_gb, "hydroid STRUCT-SEL", a.go)
+        return P3.submit(a.cells, a.campaign, "hydroid.design.structsel", a.est, a.mem_gb, "hydroid STRUCT-SEL: control-validated vs prediction structure selection on T3 ROV + sanitize audit of STRUCT-T3 floors", a.go)
     else:
         o = analyze(a.res, a.exp)
         print(json.dumps(dict(rule=o["rule"], summary={k: {kk: vv for kk, vv in v.items() if kk != "picks"}

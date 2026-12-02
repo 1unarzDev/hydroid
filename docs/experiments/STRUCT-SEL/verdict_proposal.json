@@ -1,0 +1,49 @@
+{
+ "experiment": "STRUCT-SEL",
+ "verdict": "PARTIAL",
+ "rule": "b SUCCEEDS iff frac_ready(b) >= 0.70 AND 95% CI of paired mean regret (b - a) < 0",
+ "c1": {
+  "frac_ready_b": [
+   0.0,
+   0.0,
+   0.16113012549493322
+  ],
+  "met": false
+ },
+ "c2": {
+  "mean_diff": [
+   -0.15705476105213165,
+   -0.2788048019260168,
+   -0.05939493395388125
+  ],
+  "met": true,
+  "n_b_better": 8,
+  "n_ties": 12,
+  "n_a_better": 0
+ },
+ "reading": "PARTIAL. Control-validated selection beats prediction-based selection on deployed regret (mean -0.157 [-0.279, -0.059]; 8 better, 0 worse, 12 ties) and matches the oracle class on 15/20 seeds vs 10/20, at 52 s extra water per seed; but no candidate class is control-ready on any seed from 900 s of protocol_ls data, so readiness is data-limited, not structure-limited, on T3.",
+ "greedy_second_analysis": {
+  "b_minus_a_mean": [
+   -0.035797661542892455,
+   -0.05969197034835815,
+   -0.008305003643035888
+  ],
+  "b_frac_Y_uv": [
+   0.45,
+   0.25819502085709295,
+   0.6579179916924003
+  ],
+  "a_frac_N_ur": [
+   0.6,
+   0.3865779423152061,
+   0.7811960325858074
+  ],
+  "frac_ready_both": 0.0,
+  "reads": "does not reliably find Y_uv/N_ur-like terms"
+ },
+ "audit_pointer": "docs/experiments/P3-T3/audit_sanitize.json: STRUCT-T3 LQR divergence of the base oracle is an unsanitized-card artefact; structure deficit remains on eight LQR and MPC.",
+ "suggested_claim_updates": [
+  "C3/C9: 'judge structure by control' supported as a relative ranking (Spearman within seed median 1.0), not as a readiness certificate",
+  "D0053 headline needs the audit qualifier"
+ ]
+}

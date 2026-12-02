@@ -25,4 +25,4 @@
 | 30 | c4b | hydroid/stop/validate.py | C4B | done (D0054) |
 | 30 | p3-t3 | t3_rov, p3t3.py | P3-T3, STRUCT-T3 | done (D0052, D0053) |
 | 32 | paper-v1 | papers/framework_v1/ | reframe draft | done (D0055) |
-| 33 | struct-sel | hydroid/design/structsel.py, experiments/STRUCT-SEL/ | control-validated vs prediction structure selection (T3 seeds 420–439) | running |
+| 33 | struct-sel | structsel.py | STRUCT-SEL + audit | done (D0057) |

@@ -1,0 +1,11 @@
+{
+ "id": "STRUCT-SEL",
+ "valid": true,
+ "verdict": "PARTIAL: control-validated structure selection beats prediction-based selection on deployed regret (-0.157 [-0.279,-0.059]; oracle agreement 15/20 vs 10/20; within-seed rank correlation 1.0) but no class is control-ready from protocol_ls data (0/20, data-limited), so the readiness criterion fails. Greedy CFD-agnostic selection: small but consistent advantage for (b) (18/20), does not reliably rediscover the CFD terms.",
+ "hypotheses": {
+  "H9": "control-validated relative selection supported; readiness not shown",
+  "H14": "structure discovery partial"
+ },
+ "by": "orchestrator",
+ "ts": "2026-12-02T14:00:00Z"
+}

@@ -365,4 +365,13 @@ experiments:
     p_changes_plan: 0.6
     importance: 5
     depends_on: [STRUCT-T3, C4B]
+    status: done
+  - id: AUDIT-CARDS
+    hypotheses: []
+    decision_it_changes: "whether unsanitized (negative-kr) identifier/oracle cards contaminated earlier floor/regret numbers (MVE-Q1b, Q1-F1B, Q2-F1B, C2B, C4-STOP, C4B)"
+    level: none
+    est_cost: {usd: 0.1}
+    p_changes_plan: 0.4
+    importance: 5
+    depends_on: [STRUCT-SEL]
     status: running
