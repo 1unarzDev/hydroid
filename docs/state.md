@@ -1,9 +1,9 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-02 13:30 CST, loop iteration 32 (orchestrator).
+**Last updated:** 2026-12-02 12:52 CST, loop iteration 32 (orchestrator).
 **Phase:** MAJOR REVISION (D0063): R1/R2 done (D0065), R3 done (D0066), R4 done (D0064). Now: MECH-DRIFT
 (cluster, cap $0.4) + paper v3 (papers/framework_v3), then independent re-review.
-**Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $43.93 spent (crane ledger 13:00); wave plan + rules in plan.md §6.
+**Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $43.93 spent (crane ledger ~12:40); wave plan + rules in plan.md §6.
 **Running:** MECH-DRIFT worker (campaign hydroid-mechdrift-1); paper-v3 worker (framework_v3, slot \pending{MECH-DRIFT}).
 Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 latest). Claims: claims.yaml.
 
