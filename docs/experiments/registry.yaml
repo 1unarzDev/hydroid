@@ -303,3 +303,12 @@ experiments:
     importance: 5
     depends_on: [T2-TIER]
     status: proposed
+  - id: C4-STOP
+    hypotheses: [H6]
+    decision_it_changes: "when to stop (sufficient/infeasible); false-sufficient rate of FIM vs sandwich vs sandwich+bias allowance on F1b"
+    level: F2
+    est_cost: {usd: 0, local_cpu_hours: 4}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: [EST-CORE, F1B]
+    status: running

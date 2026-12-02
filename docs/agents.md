@@ -17,3 +17,4 @@
 | 12 | design-c2b | hydroid/design/, experiments/Q2-R2/ | Q2-R2 completion from handoff (ceiling, tuning, report wave, analysis) | running |
 | 13 | est-core | hydroid/est/core.py | EST-CORE | done (D0037); cov-3 cancelled; retired |
 | 14 | t2-tier | hydroid/adapters/ | T2-TIER | done (D0038) |
+| 17 | c4-stop | hydroid/stop/, experiments/C4-STOP/ | stopping rule + local calibration on F1b | running |
