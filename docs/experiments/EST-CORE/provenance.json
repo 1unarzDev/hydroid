@@ -53,5 +53,7 @@
  "command": [
   "python -m hydroid.cluster.submit --runner hydroid.est.core_runner --cells docs/experiments/EST-CORE/cells_*.json --campaign hydroid-estcore-cov-{1,2,3} --rented-only",
   "CAMP=... TAG=... python3 -I docs/experiments/EST-CORE/analyze.py"
- ]
+ ],
+ "cost_usd": 1.0,
+ "git_sha": "fff83be6463b6f7ca5576f5f31769ea61a82afb7"
 }

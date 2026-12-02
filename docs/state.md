@@ -29,8 +29,8 @@ hydroid-*, envelope set, until 2026-12-04T23Z; keep `research study set -p crane
 | P2b | FAILED (D0033): 75 % verdicts unchanged, τ 0.30 → damping realism matters (CFD/T2 priority) |
 | P3 | FAILED on Stonefish pilot (D0038; Stonefish structurally crude → stress tier); CFD = realism anchor |
 | H1 | split (D0023): 1-DOF predictive part FAILED → certificate only; Π rule predicts in 1-DOF |
-| H1a | 1-DOF valid + tight (median gap 1.51), not rounding-certified; 3-DOF loose |
-| H1b | untested: coupled multi-DOF prediction (C1-SPARSE) |
+| H1a | SUPPORTED 1-DOF (D0040): formally certified (exact SOS), order 4 tightness 0.76–0.88, lag-aware |
+| H1b | NOT supported (D0040): 3-DOF bound arena-insensitive at order 3; Π regression wins |
 | H2 | draft: ≤ k groups explain multi-DOF precision |
 | H3 | pilot NOT met (D0024): C2 ties cat, loses ROV (model-form bias), torpedo-basin ≈ prior; R2 running |
 | H4 | exploratory (EST-MINE): qualification helps; mining = efficiency only; autopilot logs insufficient |
@@ -55,7 +55,7 @@ Review: reviews/G1_midstudy_review.md + replies (8 actions accepted).
 ## Active work
 Workers (roster docs/agents.md; reports saved by orchestrator to experiments/<ID>/REPORT.md):
 - MVE-Q1/Q1b DONE (D0028, D0033): ε = 0.10; suite cat{station,step,eight}, torpedo{speed}; ROV removed; P2b FAIL.
-- theory-c1 → C1-SPARSE (order ≥ 3 3-DOF via sparsity, lag, interval certificate, H1b underactuated test).
+- C1-SPARSE DONE (D0040): 1-DOF certified + lag-aware; 3-DOF arena-blind; H1b not supported.
 - design-c2b (fresh, from design/HANDOFF.txt) → Q2-R2: ceil-2 (361 jobs) + tune-2 (181) running; report wave next.
   Trimmed per D0033 (760 jobs cancelled; minimal arms c2, c2_bias, best D-opt, protocol_ls, multisine at 10 seeds);
   runners accept truth="F1b"; F1b re-run of minimal set est. $3–5, waits for F1B K9 acceptance.

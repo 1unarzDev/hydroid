@@ -12,5 +12,15 @@
  "status_proposal": {
   "1dof_bound": "[checked, certified] order 3 (and order 4 at 3 cells)",
   "3dof_bound": "valid (certified), [approx, loose], arena-blind at order 3"
- }
+ },
+ "id": "C1-SPARSE",
+ "valid": true,
+ "by": "orchestrator",
+ "final": true,
+ "orchestrator_verdict": "H1a: 1-DOF bound formally certified (exact rational SOS) at order 3 on all cells and order 4 on probes, tightness 0.76-0.88, lag-aware (0.97 on thrust gain). H1b NOT supported: 3-DOF certified bound valid but arena-insensitive at order 3; Pi regression predicts better in the underactuated test. C1 claim = certified, lag-aware finite-horizon arena certificate in 1-DOF/decoupled modes + Pi scaling as predictor.",
+ "hypotheses": {
+  "H1a": "supported in 1-DOF (certified); 3-DOF valid but loose",
+  "H1b": "not supported at reachable orders"
+ },
+ "ts": "2026-12-02T02:40:00Z"
 }

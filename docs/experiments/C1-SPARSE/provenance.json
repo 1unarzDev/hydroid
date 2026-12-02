@@ -27,5 +27,8 @@
   "status_file": "/home/lunarz/.cache/marine-runs/2026-12/hydroid/cluster/hydroid-c1-dense3-1/results/_status.json",
   "usd": "see final report (research eta / collect)"
  },
- "dirty_note": "other workers' uncommitted edits present; nothing committed by this worker"
+ "dirty_note": "other workers' uncommitted edits present; nothing committed by this worker",
+ "cost_usd": 1.2,
+ "truth_tier": "F0 theory",
+ "vehicle_set_hash": "1-DOF grid + planar cat"
 }
