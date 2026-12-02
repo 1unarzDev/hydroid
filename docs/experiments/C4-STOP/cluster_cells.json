@@ -1,0 +1,1037 @@
+[
+{
+"mode": "hr",
+"fam": "rov",
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+]
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 0,
+"arm": "c2",
+"h": {
+"lag_rel": 0.0,
+"lookahead": 1
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 1,
+"arm": "c2",
+"h": {
+"lag_rel": 0.0,
+"lookahead": 1
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 2,
+"arm": "c2",
+"h": {
+"lag_rel": 0.0,
+"lookahead": 1
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 3,
+"arm": "c2",
+"h": {
+"lag_rel": 0.0,
+"lookahead": 1
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 4,
+"arm": "c2",
+"h": {
+"lag_rel": 0.0,
+"lookahead": 1
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 5,
+"arm": "c2",
+"h": {
+"lag_rel": 0.0,
+"lookahead": 1
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 6,
+"arm": "c2",
+"h": {
+"lag_rel": 0.0,
+"lookahead": 1
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 7,
+"arm": "c2",
+"h": {
+"lag_rel": 0.0,
+"lookahead": 1
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 8,
+"arm": "c2",
+"h": {
+"lag_rel": 0.0,
+"lookahead": 1
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 9,
+"arm": "c2",
+"h": {
+"lag_rel": 0.0,
+"lookahead": 1
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 0,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 0.6,
+"t_on": 3.0,
+"rotations": true
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 1,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 0.6,
+"t_on": 3.0,
+"rotations": true
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 2,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 0.6,
+"t_on": 3.0,
+"rotations": true
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 3,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 0.6,
+"t_on": 3.0,
+"rotations": true
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 4,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 0.6,
+"t_on": 3.0,
+"rotations": true
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 5,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 0.6,
+"t_on": 3.0,
+"rotations": true
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 6,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 0.6,
+"t_on": 3.0,
+"rotations": true
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 7,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 0.6,
+"t_on": 3.0,
+"rotations": true
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 8,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 0.6,
+"t_on": 3.0,
+"rotations": true
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "rov",
+"seed": 9,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 0.6,
+"t_on": 3.0,
+"rotations": true
+},
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "oracle",
+"fam": "rov",
+"seed": 0,
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+]
+},
+{
+"mode": "oracle",
+"fam": "rov",
+"seed": 1,
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+]
+},
+{
+"mode": "oracle",
+"fam": "rov",
+"seed": 2,
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+]
+},
+{
+"mode": "oracle",
+"fam": "rov",
+"seed": 3,
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+]
+},
+{
+"mode": "oracle",
+"fam": "rov",
+"seed": 4,
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+]
+},
+{
+"mode": "oracle",
+"fam": "rov",
+"seed": 5,
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+]
+},
+{
+"mode": "oracle",
+"fam": "rov",
+"seed": 6,
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+]
+},
+{
+"mode": "oracle",
+"fam": "rov",
+"seed": 7,
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+]
+},
+{
+"mode": "oracle",
+"fam": "rov",
+"seed": 8,
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+]
+},
+{
+"mode": "oracle",
+"fam": "rov",
+"seed": 9,
+"tasks": [
+"step",
+"eight"
+],
+"recipes": [
+"lqr"
+]
+},
+{
+"mode": "run",
+"fam": "cat",
+"seed": 1,
+"arm": "c2",
+"h": {
+"lag_rel": 0.6,
+"lookahead": 0
+},
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "cat",
+"seed": 2,
+"arm": "c2",
+"h": {
+"lag_rel": 0.6,
+"lookahead": 0
+},
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "cat",
+"seed": 3,
+"arm": "c2",
+"h": {
+"lag_rel": 0.6,
+"lookahead": 0
+},
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "cat",
+"seed": 4,
+"arm": "c2",
+"h": {
+"lag_rel": 0.6,
+"lookahead": 0
+},
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "cat",
+"seed": 6,
+"arm": "c2",
+"h": {
+"lag_rel": 0.6,
+"lookahead": 0
+},
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "cat",
+"seed": 7,
+"arm": "c2",
+"h": {
+"lag_rel": 0.6,
+"lookahead": 0
+},
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "cat",
+"seed": 8,
+"arm": "c2",
+"h": {
+"lag_rel": 0.6,
+"lookahead": 0
+},
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "cat",
+"seed": 9,
+"arm": "c2",
+"h": {
+"lag_rel": 0.6,
+"lookahead": 0
+},
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+],
+"ls_regret": true,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "cat",
+"seed": 0,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 1.0,
+"t_on": 3.0,
+"rotations": false
+},
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+],
+"ls_regret": false,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "cat",
+"seed": 1,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 1.0,
+"t_on": 3.0,
+"rotations": false
+},
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+],
+"ls_regret": false,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "cat",
+"seed": 2,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 1.0,
+"t_on": 3.0,
+"rotations": false
+},
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+],
+"ls_regret": false,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "cat",
+"seed": 3,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 1.0,
+"t_on": 3.0,
+"rotations": false
+},
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+],
+"ls_regret": false,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "cat",
+"seed": 4,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 1.0,
+"t_on": 3.0,
+"rotations": false
+},
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+],
+"ls_regret": false,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "cat",
+"seed": 5,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 1.0,
+"t_on": 3.0,
+"rotations": false
+},
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+],
+"ls_regret": false,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "cat",
+"seed": 6,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 1.0,
+"t_on": 3.0,
+"rotations": false
+},
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+],
+"ls_regret": false,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "cat",
+"seed": 7,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 1.0,
+"t_on": 3.0,
+"rotations": false
+},
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+],
+"ls_regret": false,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "cat",
+"seed": 8,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 1.0,
+"t_on": 3.0,
+"rotations": false
+},
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+],
+"ls_regret": false,
+"ext_lqr": true
+},
+{
+"mode": "run",
+"fam": "cat",
+"seed": 9,
+"arm": "protocol_ls",
+"h": {
+"amp_scale": 1.0,
+"t_on": 3.0,
+"rotations": false
+},
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+],
+"ls_regret": false,
+"ext_lqr": true
+},
+{
+"mode": "oracle",
+"fam": "cat",
+"seed": 0,
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+]
+},
+{
+"mode": "oracle",
+"fam": "cat",
+"seed": 1,
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+]
+},
+{
+"mode": "oracle",
+"fam": "cat",
+"seed": 2,
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+]
+},
+{
+"mode": "oracle",
+"fam": "cat",
+"seed": 3,
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+]
+},
+{
+"mode": "oracle",
+"fam": "cat",
+"seed": 4,
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+]
+},
+{
+"mode": "oracle",
+"fam": "cat",
+"seed": 6,
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+]
+},
+{
+"mode": "oracle",
+"fam": "cat",
+"seed": 7,
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+]
+},
+{
+"mode": "oracle",
+"fam": "cat",
+"seed": 8,
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+]
+},
+{
+"mode": "oracle",
+"fam": "cat",
+"seed": 9,
+"tasks": [
+"station",
+"step",
+"eight"
+],
+"recipes": [
+"lqr",
+"mpc"
+]
+}
+]

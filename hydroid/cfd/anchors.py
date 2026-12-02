@@ -37,7 +37,7 @@ ROWS = ("X", "Y", "N")
 # the ROV have pure sway / pure yaw at u = 0, so linear v, r and their u-scaled Munk/lift parts separate.
 BASES = {
     "torpedo": {"X": ["u|u|"], "Y": ["uv", "v|v|", "ur", "r|r|"], "N": ["uv", "v|v|", "ur", "r|r|"]},
-    "cat": {"X": ["u", "u|u|"], "Y": ["v", "v|v|", "uv", "ur", "r|r|"], "N": ["r", "r|r|", "ur", "uv", "v|v|"]},
+    "cat": {"X": ["u", "u|u|"], "Y": ["v|v|", "uv", "ur", "r|r|"], "N": ["r|r|", "ur", "uv", "v|v|"]},
     "rov": {"X": ["u", "u|u|", "uu"], "Y": ["v", "v|v|", "uv", "ur"], "N": ["r", "r|r|", "uv", "ur"]},
 }
 # X rows are fitted on the straight-ahead states only (the basis has no even v^2 / r^2 surge terms except rr, and

@@ -1,0 +1,189 @@
+{
+ "experiment": "Q2-F1B",
+ "label": "confirmatory per D0045 cells (ROV step+eight, LQR, F1b gate truth); seeds pre-registered (hypotheses.md P1; C2 >= 1.2x per orchestrator brief / plan wave 6; H3 kill 1.1)",
+ "git_sha": "30c80a2627ce8d626178014f8b7dbdd133fdb242",
+ "dirty_hydroid": true,
+ "push_commits": {
+  "tune": "183d45d1e82b3d51f97815619005078e805c9362+dirty-103744b6",
+  "report": "30c80a2627ce8d626178014f8b7dbdd133fdb242+dirty-06e21a88"
+ },
+ "campaigns": [
+  "hydroid-q2f1b-tune-1",
+  "hydroid-q2f1b-report-1"
+ ],
+ "truth_tier": "F1b (hydroid.truth.factory 'F1b') on GEN-V1 aligned vehicles",
+ "vehicle_set_hash": "b8d2f124c9c31274",
+ "family": "rov",
+ "vehicle": "rov",
+ "per_seed_truth": "genprior.draw_truth('rov', default_rng([seed, 1, 13]))",
+ "arena": "pool18x12",
+ "suite": [
+  "step",
+  "eight"
+ ],
+ "suite_source": "docs/experiments/Q1-F1B/suite_result.json (D0045)",
+ "recipe": "lqr (MPC not run: not a confirmatory F1b cell and not free -- doubles regret evaluations)",
+ "estimator": "core (est.design_adapter.patched_design, D0037)",
+ "reported_seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "dev_seeds_tuning": [
+  1000,
+  1001,
+  1002
+ ],
+ "tuning_arena": "pool18x12",
+ "tuning_objective": "mean over DEV runs of log1p(0.5*(LQR suite regret at 600 s + at 900 s))",
+ "tuning_budget": {
+  "c2": {
+   "n_configs": 6,
+   "n_dev_runs": 3,
+   "best": {
+    "lag_rel": 0.0,
+    "lookahead": 0
+   },
+   "best_objective": 0.40747912604017283
+  },
+  "c2_bias": {
+   "n_configs": 6,
+   "n_dev_runs": 3,
+   "best": {
+    "bias_w": 0.5,
+    "lookahead": 0
+   },
+   "best_objective": 0.3894375912778599
+  },
+  "ljung_D": {
+   "n_configs": 6,
+   "n_dev_runs": 3,
+   "best": {
+    "use_prior": true,
+    "ridge": 0.0001
+   },
+   "best_objective": 0.5438638019246494
+  },
+  "ljung_HR": {
+   "n_configs": 6,
+   "n_dev_runs": 3,
+   "best": {
+    "use_prior": false,
+    "ridge": 0.0001
+   },
+   "best_objective": 1.0338905994761542
+  },
+  "multisine": {
+   "n_configs": 6,
+   "n_dev_runs": 3,
+   "best": {
+    "band": "low",
+    "amp_min": 0.0
+   },
+   "best_objective": 1.162152392373666
+  },
+  "protocol_ls": {
+   "n_configs": 6,
+   "n_dev_runs": 3,
+   "best": {
+    "amp_scale": 0.6,
+    "t_on": 3.0,
+    "rotations": true
+   },
+   "best_objective": 0.18894529063036028
+  },
+  "rhD": {
+   "n_configs": 6,
+   "n_dev_runs": 3,
+   "best": {
+    "use_prior": false,
+    "ridge": 1.0
+   },
+   "best_objective": 0.4554068308383113
+  },
+  "rhD_HR": {
+   "n_configs": 6,
+   "n_dev_runs": 3,
+   "best": {
+    "use_prior": true,
+    "ridge": 0.0001
+   },
+   "best_objective": 0.44208592675931335
+  }
+ },
+ "dev_picks": {
+  "c2_variant": "c2_bias",
+  "best_base": "protocol_ls",
+  "best_fixed": "protocol_ls"
+ },
+ "best_dopt_run": "rhD_HR",
+ "arms": [
+  "ceiling_ttr",
+  "c2",
+  "c2_bias",
+  "rhD_HR",
+  "protocol_ls",
+  "multisine",
+  "prior (pseudo-arm)"
+ ],
+ "budget_s": 900.0,
+ "L_dec_s": 1.0,
+ "eps_frozen": 0.1,
+ "eps_set": [
+  0.05,
+  0.1,
+  0.2,
+  0.3
+ ],
+ "regret": "frozen MVE-Q1 relative regret, LQR, mean over step+eight (clipped at 0 per task), 3 paired variants, cap 1e3, at t=0 and every primitive completion",
+ "analysis_plan": "analysis_plan.json (written before report results; DEV picks fixed before report submit)",
+ "compute": {
+  "tune_job_h": 10.6,
+  "report_job_h": 9.1,
+  "est_cost_usd": 0.5,
+  "cost_note": "about $0.025/job-h incl. box overhead, +-50%; crane ledger is shared with other workers so not attributable exactly"
+ },
+ "ceiling_note": "ceiling_ttr = rollout-improvement TTR ceiling (M=5 candidates, LQR one-variant regret proxy, clairvoyant noise); not a global optimum, compute not charged as water time",
+ "jax": "0.12.1",
+ "numpy": "2.5.5",
+ "cost_usd": 0.5,
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ]
+}

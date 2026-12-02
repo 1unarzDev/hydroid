@@ -13,5 +13,15 @@
  "C2": "ratio = RMST(best non-oracle baseline among protocol_ls, multisine, DEV-best D-opt) / RMST(C2 variant) at eps = 0.10, paired seed bootstrap 95 % CI; C2 variant (c2 vs c2_bias) = lower DEV tuning objective, fixed before report results. PASS iff point >= 1.2; CI lower >= 1.2 'confirmed'; H3 kill rule Delta < 1.1 also stated",
  "ablation": "c2 vs c2_bias RMST ratio and regret at 900 s, same bootstrap",
  "guardrails": "boundary incidents per arm, clipped fraction (lqr_clipfrac) per arm at 900 s, decision latency vs charged L_dec",
- "no_retuning": "C2 and baseline hyperparameters are the DEV-best configs from hydroid-q2f1b-tune-1; no change after report results"
+ "no_retuning": "C2 and baseline hyperparameters are the DEV-best configs from hydroid-q2f1b-tune-1; no change after report results",
+ "fixed_picks_amendment": {
+  "written": "2026-12-02, after tune-1, before report-1 submit (orchestrator GO message); supersedes the point-estimate picks in P1/C2 for the verdict",
+  "c2_variant": "c2_bias (DEV objective 0.389 vs c2 0.407)",
+  "best_non_oracle_baseline_C2_test": "protocol_ls (DEV-best arm overall, 0.189)",
+  "best_fixed_protocol_P1": "protocol_ls (DEV-best fixed protocol; multisine 1.162)",
+  "best_dopt_arm_run": "rhD_HR (DEV 0.442)",
+  "secondary": "report-wave point-estimate picks (lowest RMST) reported alongside, not used for the verdict",
+  "ceiling_ttr": "jobs run to completion whatever their wall time (est 5400 s); not shortened after seeing data",
+  "fairness_caveat": "D-opt grids (ljung_D, ljung_HR, rhD, rhD_HR) give only 2 distinct DEV results per arm over 6 configs (use_prior/ridge mostly inert under est.core) -> smaller effective tuning budget"
+ }
 }

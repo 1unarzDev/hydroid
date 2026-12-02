@@ -20,5 +20,5 @@
 | 17 | c4-stop | hydroid/stop/, experiments/C4-STOP/ | stopping rule + local calibration on F1b | running |
 | 19 | cfd | hydroid/cfd/, experiments/CFD-LEAN/ | wave 3: SUBOFF validation → REMUS/cat/BlueROV2 anchors (cap $9.7, per-wave go) | running |
 | 21 | paper-a | papers/framework_v0/ | paper skeleton | done (D0044) |
-| 26 | q2-f1b | hydroid/design/ runners, experiments/Q2-F1B/ | decisive C2 test on F1b ROV step/eight LQR (per-wave go; cap $1.9) | running |
+| 26 | q2-f1b | design runners | Q2-F1B | done (D0047) |
 | 27 | q1f1b-audit | — | audit never-run cells | done: no impact, $0 |

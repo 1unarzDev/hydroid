@@ -146,6 +146,10 @@ def analyze(exp):
         out["per_arm"][a] = d
     tj = json.load(open(os.path.join(exp, "tuning.json")))["rov"]
     c2a = min(("c2", "c2_bias"), key=lambda a: tj[a]["best_objective"])
+    # verdict picks fixed on DEV before the report wave (analysis_plan.json fixed_picks_amendment)
+    dev_base = min((a for a in BASE if a in tj and a in arms), key=lambda a: tj[a]["best_objective"])
+    dev_fixed = min((a for a in FIXED if a in tj and a in arms), key=lambda a: tj[a]["best_objective"])
+    out["dev_picks"] = dict(c2_variant=c2a, best_base=dev_base, best_fixed=dev_fixed)
     key = lambda a, e: (out["per_arm"][a][f"eps{e}"]["rmst"], out["per_arm"][a]["regret900"]["mean"])
 
     def ratio(num, den, e):
@@ -168,12 +172,17 @@ def analyze(exp):
         bs = [a for a in BASE if a in arms and len(seeds[a]) >= 5]
         bf = min(fx, key=lambda a: key(a, e))
         bb = min(bs, key=lambda a: key(a, e))
-        r = dict(best_fixed=bf, best_base=bb, c2_variant=c2a)
+        r = dict(best_fixed=dev_fixed, best_base=dev_base, c2_variant=c2a, posthoc_best_fixed=bf, posthoc_best_base=bb)
         if "ceiling_ttr" in arms:
-            r["P1"] = ratio(bf, "ceiling_ttr", e)
+            r["P1"] = ratio(dev_fixed, "ceiling_ttr", e)
+            r["P1_posthoc_pick"] = ratio(bf, "ceiling_ttr", e)
             r["P1_prior_vs_ceiling"] = ratio("prior", "ceiling_ttr", e)
-        r["C2"] = ratio(bb, c2a, e)
-        r["C2_other_variant"] = ratio(bb, "c2_bias" if c2a == "c2" else "c2", e)
+        r["C2"] = ratio(dev_base, c2a, e)
+        r["C2_posthoc_pick"] = ratio(bb, c2a, e)
+        r["C2_other_variant"] = ratio(dev_base, "c2_bias" if c2a == "c2" else "c2", e)
+        for o in BASE:
+            if o in arms:
+                r[f"C2_vs_{o}"] = ratio(o, c2a, e)
         r["bias_ablation_c2_over_c2bias"] = ratio("c2", "c2_bias", e)
         out["ratios"][str(e)] = r
     p1, c2 = out["ratios"]["0.1"].get("P1"), out["ratios"]["0.1"]["C2"]

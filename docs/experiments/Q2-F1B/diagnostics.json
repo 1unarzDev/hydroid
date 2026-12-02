@@ -1,0 +1,94 @@
+{
+ "runs_per_arm": {
+  "c2": 20,
+  "c2_bias": 20,
+  "ceiling_ttr": 20,
+  "multisine": 20,
+  "protocol_ls": 20,
+  "rhD_HR": 20
+ },
+ "runs_expected_per_arm": {
+  "c2": 20,
+  "c2_bias": 20,
+  "ceiling_ttr": 20,
+  "multisine": 20,
+  "protocol_ls": 20,
+  "rhD_HR": 20
+ },
+ "missing_runs": {},
+ "equal_water_time_budget": {
+  "budget_s": 900.0,
+  "identical_grid_all_runs": true,
+  "credited_only_completed_by_grid_time": true
+ },
+ "boundary_incidents_total": 0,
+ "boundary_incidents_by_arm": {
+  "c2": 0,
+  "c2_bias": 0,
+  "ceiling_ttr": 0,
+  "multisine": 0,
+  "protocol_ls": 0,
+  "rhD_HR": 0
+ },
+ "decision_latency": {
+  "charged_s": 1.0,
+  "ceiling_ttr": {
+   "p50": 8.90319899449787,
+   "p99": 178.46260961862285,
+   "n": 630,
+   "exceeds_charge_p99": true
+  },
+  "c2": {
+   "p50": 0.05928973667323589,
+   "p99": 0.12670220753643663,
+   "n": 650,
+   "exceeds_charge_p99": false
+  },
+  "c2_bias": {
+   "p50": 0.06901204700261587,
+   "p99": 0.1358192656375468,
+   "n": 705,
+   "exceeds_charge_p99": false
+  },
+  "rhD_HR": {
+   "p50": 0.06030091596767306,
+   "p99": 0.5994202409201529,
+   "n": 649,
+   "exceeds_charge_p99": false
+  }
+ },
+ "regret": {
+  "rows": 3536,
+  "nonfinite": 0,
+  "frac_at_cap_1e3": 0.0,
+  "by_family_frac_rel_regret_gt_1": {
+   "rov": 0.396210407239819
+  }
+ },
+ "scope": "ROV pool18x12 only (D0045); FAMS/ARENAS fields of the generic diagnostic overridden",
+ "clipped_fraction_lqr_at_900s": {
+  "c2": 0.05,
+  "c2_bias": 0.025,
+  "ceiling_ttr": 0.05,
+  "multisine": 0.0,
+  "phi_star_mask": null,
+  "prior": null,
+  "protocol_ls": 0.15,
+  "rhD_HR": 0.025
+ },
+ "prior_guard": [
+  "see results_prior.csv guard column"
+ ],
+ "phi_star_mask_lqr_regret_mean": 0.012969748296018224,
+ "censoring_eps0.1_frac_ready": {
+  "c2": 0.0,
+  "c2_bias": 0.05,
+  "ceiling_ttr": 0.5,
+  "multisine": 0.0,
+  "phi_star_mask": 1.0,
+  "prior": 0.0,
+  "protocol_ls": 0.2,
+  "rhD_HR": 0.0
+ },
+ "tuning_degeneracy": "D-opt grids (ljung_D, ljung_HR, rhD, rhD_HR): 2 distinct DEV objectives over 6 configs each; c2 6, c2_bias 6, protocol_ls 6, multisine 3 distinct"
+}

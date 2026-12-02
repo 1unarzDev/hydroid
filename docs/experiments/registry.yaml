@@ -312,3 +312,21 @@ experiments:
     importance: 5
     depends_on: [EST-CORE, F1B]
     status: running
+  - id: Q2-F1B
+    hypotheses: [P1, H3]
+    decision_it_changes: confirmatory C2 test on gate truth (ROV LQR)
+    level: F2
+    est_cost: {usd: 0.5}
+    p_changes_plan: 0.8
+    importance: 5
+    depends_on: [Q1-F1B]
+    status: done
+  - id: C2B
+    hypotheses: [H3, P1]
+    decision_it_changes: "whether a readiness-aimed posterior-rollout planner captures the 1.43x headroom (fresh seeds 200-219)"
+    level: F2
+    est_cost: {usd: 2.0}
+    p_changes_plan: 0.7
+    importance: 5
+    depends_on: [Q2-F1B]
+    status: running

@@ -19,13 +19,13 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 | ID | Status |
 |---|---|
 | P4 | F1b (D0045): only ROV step/eight (LQR) qualify; cat/torpedo priors near-ready (no dynamic range) |
-| P1 | NOT met under regret ceiling (D0041; ceiling not TTR-optimal) → F1b re-run with ceiling_ttr staged |
+| P1 | F1b ROV (D0047): headroom 1.43× [1.19, 1.81] vs best fixed protocol — pass at point, not CI-confirmed |
 | P2 | NOT met on independent measured vehicles (D0022) |
 | P2b | FAILED (D0033): damping realism changes verdicts/rankings |
 | P3 | FAILED on Stonefish pilot (D0038); CFD-anchored truth = pre-registered realism anchor |
 | H1a | SUPPORTED 1-DOF: formally certified, lag-aware (D0040) |
 | H1b | NOT supported: 3-DOF bound arena-insensitive at order 3 (D0040) |
-| H3 | NOT met on F1 (D0041): fixed multisine beats C2 on ROV TTR |
+| H3 | KILLED for C2 on F1b ROV (D0047): 0.97× vs protocol_ls; successor C2b (TTR posterior rollouts) in dev |
 | H4 | exploratory support: qualification helps; autopilot-only logs insufficient (D0026) |
 | H5 | exploratory support (run-to-run spread ≫ CI; K9 on out-of-class tiers) |
 | H6 | in progress (C4-STOP) |
@@ -48,15 +48,8 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 - Staged for the cluster: Q2 F1b (tunef1b-2 ~$1.0 + 1-arena report incl. ceiling_ttr ~$0.9; design/HANDOFF.txt UPDATE
   2); EST-CORE multi-start coverage (cells_cov3_multistart.json, ~$0.7).
 
-- q2-f1b → Q2-F1B: tune-1 done (DEV picks: c2_bias, rhD_HR; protocol_ls strongest 0.189; multisine poor on F1b); report-1
-  GO (120 jobs, ≤ $1.5); analysis pre-registered (D0046).
-
-## Next (in order, when the cluster is healthy; plan.md §6)
-1. Health canary → 2. Q1-F1B (wave 1) → 3. Q2 F1b (wave 2) → 4. CFD validation + vehicles (wave 3) →
-5. CORE-TTR (wave 10, D0044: C3 objective-level test) → C4 calibration if needed → 6. multi-start coverage → 7. MVE-Q5 → 8. P3 on CFD truth → 9. MuJoCo T2b.
-Locally meanwhile: C4-STOP; Q1-F1B fallback; CFD coarse/medium; then a paper-(a) outline from claims.yaml.
-
-## Open issues
+- Q2-F1B DONE (D0047): headroom 1.43× exists; C2 fails (0.97×), kill rule met; c2 bias term causes blow-ups.
+- c2b → C2B: readiness-aimed posterior-rollout planner; DEV only, then fresh seeds 200–219; cap $2.0.
 - Local machine at memory limit (cluster-ops): heavy runs go to the cluster only; no pgrep -f waiters.
 - Q1-F1B never-run local cells: audited, NO impact (cluster covered all points); secondary mpc_true floor used
   pre-refreeze settings (≤1.5 % understated) — noted in diagnostics.json.

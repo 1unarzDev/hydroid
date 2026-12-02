@@ -1,0 +1,104 @@
+{
+ "experiment": "Q2-F1B",
+ "label": "confirmatory on the D0045 cells (ROV step+eight, LQR, F1b gate truth, pool18x12); seeds 0-19; DEV picks fixed before report wave",
+ "P1_headroom": {
+  "definition": "RMST@900s TTR(protocol_ls, DEV-best fixed) / TTR(ceiling_ttr), eps 0.10",
+  "value": 1.43,
+  "ci95": [
+   1.19,
+   1.81
+  ],
+  "threshold": 1.3,
+  "verdict": "PASS (point >= 1.3; not confirmed: CI lower 1.19 < 1.3)",
+  "context": "ceiling ready 50% of seeds by 900 s vs protocol_ls 20%; eps sweep: 0.05 -> 1.17 [1.04, 1.36] (censoring-dominated), 0.2 -> 1.09 [0.75, 1.77], 0.3 -> 1.09 [0.77, 1.76]; regret at 300 s ceiling 0.33 vs protocol_ls 2.53, at 900 s 0.24 vs 0.20 (headroom is in time, not in final model)",
+  "prior_only_vs_ceiling_eps0.1": [
+   1.54,
+   1.25,
+   2.03
+  ]
+ },
+ "C2_vs_best_baseline": {
+  "definition": "RMST TTR(protocol_ls, DEV-best non-oracle) / TTR(c2_bias, DEV-chosen variant), eps 0.10",
+  "value": 0.97,
+  "ci95": [
+   0.87,
+   1.07
+  ],
+  "threshold": 1.2,
+  "verdict": "FAIL; H3 kill rule (Delta < 1.1) met",
+  "censoring_dominated": true,
+  "censored_frac": {
+   "protocol_ls": 0.8,
+   "c2_bias": 0.95
+  },
+  "fixed_budget_regret_ratio_base_over_c2": {
+   "300s": 1.02,
+   "600s": 0.07,
+   "900s": 0.08
+  },
+  "eps0.2": [
+   0.59,
+   0.46,
+   0.81
+  ],
+  "eps0.3": [
+   0.95,
+   0.64,
+   1.8
+  ],
+  "c2_vs_other_baselines_eps0.1": {
+   "rhD_HR": [
+    1.05,
+    1.0,
+    1.15
+   ],
+   "multisine": [
+    1.05,
+    1.0,
+    1.15
+   ]
+  },
+  "note": "c2_bias final LQR regret > 1 on 7/20 seeds (max 14.8); protocol_ls 0/20 (max 0.35)"
+ },
+ "bias_ablation": {
+  "c2_over_c2bias_eps0.1": [
+   1.05,
+   1.0,
+   1.15
+  ],
+  "eps0.2": [
+   1.23,
+   1.02,
+   1.59
+  ],
+  "regret900_mean": {
+   "c2": 0.8,
+   "c2_bias": 2.47
+  },
+  "reading": "bias term speeds early eps 0.2 readiness slightly but produces heavy-tailed regret blow-ups; unbiased c2 also lost to protocol_ls (0.93 [0.84, 0.99])"
+ },
+ "guardrails": {
+  "boundary_incidents": 0,
+  "clipfrac_lqr_900s": "protocol_ls 0.15, others <= 0.05",
+  "decision_latency": "ceiling_ttr p99 178 s >> charged 1 s (oracle compute, not charged); c2/rhD within charge"
+ },
+ "proposed_reading": "On the gate truth, adaptive design headroom exists over the best fixed protocol (P1 seed passes at 1.43x, not confirmed), but C2 as built does not capture it: it ties the tuned practitioner protocol on TTR and is far worse on final regret. Per hypotheses.md P1/H3 the C2 algorithm (current form) is killed on F1b ROV; headroom points to a better-objective adaptive planner (the ceiling's TTR-scored rollouts) as the open direction.",
+ "fairness_caveats": [
+  "D-opt grids gave 2 distinct DEV results per arm (smaller effective tuning budget)",
+  "3 DEV vehicles only, one arena",
+  "ceiling_ttr uses clairvoyant truth rollouts with a one-variant LQR proxy; compute not charged",
+  "single family/arena (ROV pool18x12); MPC not evaluated",
+  "Karras RLS, safe GP, DAD arms absent"
+ ],
+ "cost_usd_est": 0.5,
+ "id": "Q2-F1B",
+ "valid": true,
+ "by": "orchestrator",
+ "final": true,
+ "verdict": "Confirmatory (F1b, ROV LQR): P1 headroom 1.43 [1.19,1.81] passes at point, not confirmed; C2 (c2_bias) vs protocol_ls 0.97 [0.87,1.07] FAILS, H3 kill rule met; bias term causes heavy-tailed regret blow-ups.",
+ "hypotheses": {
+  "P1": "pass at point, not confirmed",
+  "H3": "KILLED for C2 in current form (F1b ROV)"
+ },
+ "ts": "2026-12-02T08:45:00Z"
+}
