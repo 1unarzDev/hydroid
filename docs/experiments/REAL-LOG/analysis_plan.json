@@ -1,0 +1,59 @@
+{
+ "experiment": "REAL-LOG (plan_next package E): do the plateau and choose-by-control sim findings show up on the published BlueROV2 logs D1/D2?",
+ "written": "2026-12-02, before any evaluation on the held-out portion. A dev run used ONLY the training portion (fit on its first 70 %, scored on its last 30 %) to check the code; nothing was tuned on it except one bug fix (an unexcited input row, see fitting.unexcited_rows). Log-level metadata of the whole log (duration, fraction of usable samples, lags from T4-DATA qualify) was read; no fit, prediction or control score has been computed on the held-out portion.",
+ "owner": "worker e-reallog; code docs/experiments/REAL-LOG/run.py (sha256 ceb28d36267abb632306ded96f88d8540849521b045f1a29ae75f72447dfe310 at freeze; main phase = `run.py main 50`)",
+ "env": "~/.cache/hydroid-venv python, OMP_NUM_THREADS=4, JAX_PLATFORMS=cpu, nice -n 15, local only",
+ "truth_tier": "T4 (real logs, no truth model)",
+ "units": {
+  "D2_A1030": "D2 KTH Marinarium BlueROV2 Heavy, manual bag 2025-10-30 (no sway command in the log: sway row unexcited -> prior row)",
+  "D2_B1106m": "D2 manual bag 2025-11-06",
+  "D1_unlimited": "D1 DFKI/Genoa standard BlueROV2, unlimited-cable runs circle + serpentine + random pooled (each split separately, fits pooled). Secondary unit: little usable data (closed-loop windows, mocap gaps). Stabilized D2 bag and D1 limited-cable runs excluded (closed loop / tether, T4-DATA)."
+ },
+ "split": "per log, by time: training portion = first 70 % of the usable time span, held-out = last 30 % (as STRUCT-SEL). Usable samples = T4-DATA qualify weights (open-loop, valid command) x mocap gap mask eroded by the SG half-window.",
+ "signals": "u, v from mocap body velocity; r from mocap angular rate (D2) or differentiated heading markers (D1); SG(25 samples, order 2) at 0.02 s for nu, nu_dot and the wrench; wrench f = (X, Y, N) from command through the T200 bench map at logged voltage and the thruster geometry, shifted by the qualify lags (surge lag for X, Y; yaw lag for N).",
+ "identifier_classes": {
+  "base": "sim GEN rov identifier mask: surge {u, u|u|, vr}, sway {v, v|v|, ur}, yaw {r, r|r|, uv} + input gain + constant bias per row",
+  "aug": "base + Y_uv + N_ur (STRUCT-SEL aug)",
+  "base_linquad": "base + est.oe.class_extras('linquad') cross terms (STRUCT-SEL base_linquad)"
+ },
+ "fitting": {
+  "estimator": "plain weighted LS per row in scale-free acceleration form nu_dot_d = sum_k c_k phi_k + g_d f_d + b_d (as the sim's PlainLS: per-axis constant weights, tiny ridge 1e-8 on column-normalised regressors); M_dd = 1/g_d, Theta_d = c/g_d, bias_d = b_d/g_d. g_d <= 0 -> fit invalid (counted).",
+  "constraints": "design.model.sanitize with the GEN rov card, i.e. the sim pipeline's prior-informed clamps: M_dd >= 0.5 M_RB, own-axis linear/quadratic damping <= 0.1 x prior nominal (dissipative). Actuators, lag and delay = GEN rov card (the same for every model; bench-map thrust scale absorbed in M). Clamp counts reported.",
+  "unexcited_rows": "a row whose input f_d has std < 1 % of the largest row's std over the fit data is set to the prior-mean card row scaled by fitted/prior surge mass (thrust-scale consistency) and flagged (D2_A1030 sway).",
+  "prefixes": "first 25 / 50 / 75 / 100 % (by time) of each log's training portion"
+ },
+ "metrics": {
+  "pred_primary_ms5": "held-out 5-s open-loop multi-step velocity NRMSE: the fitted model (sanitized M, Theta + fitted bias) is simulated from the measured initial velocity, driven by the logged wrench, over every fully usable 5-s held-out window (starts >= 2.5 s apart); per-DOF RMS error / held-out std, capped at 10, mean over u, v, r.",
+  "pred_secondary_os1": "held-out one-step equation-error residual NRMSE of the acceleration regression, mean over rows.",
+  "ctrl_primary_pr_ens": "PSEUDO-REGRET, ensemble held-out reference: frozen MVE-Q1 relative LQR regret (tasks step + eight, 3 paired variants, CAP 1e3, F1b recipe hyperparameters as STRUCT-SEL, design.q1regret.RegretEval) with the truth replaced by a reference plant fitted on the HELD-OUT portion only; one reference per class (base, aug, base_linquad); score = mean over the three references.",
+  "ctrl_secondary_pr_all": "pseudo-regret against base_linquad fitted on ALL data of the unit (training + held-out), the brief's example proxy.",
+  "ctrl_sensitivity_pr_ens_loo": "ensemble reference leaving out the candidate's own class (guards against a class favouring a reference of its own form)."
+ },
+ "why_this_proxy": "Without a truth model the only plant available is a data-fitted one. The primary control proxy uses plants fitted on data disjoint from every training prefix (no mechanical shrinkage as the prefix grows, unlike the ALL-data reference, which contains 70 % of the training data and therefore must favour the 100 % prefix) and symmetric across the three candidate classes. It is the sim regret definition with the truth swapped for held-out-data plants, so it answers: does the controller synthesised from training data behave as the controller synthesised from independent data of the same vehicle would, on those plants? It CANNOT see model-form error shared by all fitted classes (the dominant T3 cause in the sim), so it is a lower bound on control-relevant error, not regret.",
+ "uncertainty": "moving-block bootstrap (5-s blocks, B = 50, rng 7) of the fit data of each prefix, refit and rescore; references and held-out windows fixed. 95 % percentile intervals. Paired quantities (prefix gains, class differences) computed within replicate.",
+ "test_i_plateau": {
+  "class": "base (the identifier class); aug and base_linquad reported",
+  "statistic": "G = (m(50 %) - m(100 %)) / m(50 %) per unit and metric (m in {pred_primary_ms5, ctrl_primary_pr_ens}; also 25 % -> 100 %), bootstrap CI",
+  "rule": "PLATEAU iff point G < 0.10 and CI upper < 0.25; IMPROVING iff CI lower > 0.10; else INCONCLUSIVE. Pseudo-regret values below 0.005 at both 50 % and 100 % are called PLATEAU (floor) regardless of G (relative gains on ~0 are noise).",
+  "level": "also reported: m(100 %) for the control proxy vs eps 0.10 (NOT a readiness test: pseudo-regret is not regret)",
+  "transfer_claim": "the sim plateau 'shows up' on real data iff the base class is PLATEAU on pred_primary and on ctrl_primary for both D2 units; D1 reported as secondary."
+ },
+ "test_ii_selection": {
+  "candidates": "base, aug, base_linquad fitted on the 100 % training prefix",
+  "a_primary": "prediction: argmin pred_primary_ms5 on held-out",
+  "a_secondary": "argmin pred_secondary_os1",
+  "b_primary": "control: argmin ctrl_primary_pr_ens",
+  "b_secondary": "argmin ctrl_secondary_pr_all; argmin ctrl_sensitivity_pr_ens_loo",
+  "ties": "control scores within 0.005 of the minimum are a tie (reported as tie; the simpler class in base < aug < base_linquad order is the pick)",
+  "report": "picks per unit (point fit) and pick frequencies over bootstrap replicates; DISAGREE iff a_primary != b_primary on the point fit; bootstrap disagreement fraction. Sim reference: STRUCT-SEL (a) picked base_linquad 19/20, (b) spread base 3 / aug 4 / base_linquad 13."
+ },
+ "cannot_check": [
+  "readiness (true regret <= 0.10) and true regret: no truth model",
+  "whether the control-selected class has lower TRUE regret than the prediction-selected one (STRUCT-SEL's PASS criterion)",
+  "model-form error common to all three fitted classes (all references are themselves fitted classes)",
+  "control-validated selection by flying the vehicle (no new water time; logs are fixed)"
+ ],
+ "failure_handling": "a class fit that is invalid (g <= 0) is excluded from that replicate's metrics and picks (counted); a missing reference reduces the ensemble to the remaining references (reported); NaN multi-step windows count at the cap.",
+ "cost_cap_usd": 0.3,
+ "compute": "local only (expected ~15 min CPU); cluster not needed"
+}
