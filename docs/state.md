@@ -47,7 +47,7 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 - Staged for the cluster: Q2 F1b (tunef1b-2 ~$1.0 + 1-arena report incl. ceiling_ttr ~$0.9; design/HANDOFF.txt UPDATE
   2); EST-CORE multi-start coverage (cells_cov3_multistart.json, ~$0.7).
 
-- Launch fresh worker for Q2 F1b RETARGETED to ROV step/eight LQR (HANDOFF.txt UPDATE 2 + D0045), estimate first, cap $1.9.
+- q2-f1b → Q2-F1B: decisive C2 test on ROV step/eight (LQR), F1b; per-wave go; cap $1.9.
 
 ## Next (in order, when the cluster is healthy; plan.md §6)
 1. Health canary → 2. Q1-F1B (wave 1) → 3. Q2 F1b (wave 2) → 4. CFD validation + vehicles (wave 3) →
