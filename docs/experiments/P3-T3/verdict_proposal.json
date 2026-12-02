@@ -164,5 +164,138 @@
   },
   "part2_reading": "H9 NOT met: the held-out predictive test flags the base class on 8/20 (0.40 [0.22, 0.61]) and flags the augmented class against +linquad on 13/20 (0.65 [0.43, 0.82]); base vs +linquad 14/20. Median held-out cost gain of adding Y_uv + N_ur is 0.6 %: the two terms that remove a 7.5x control floor are nearly invisible to a prediction-error adequacy test on protocol_ls data (remaining T3 effects outside every class also keep the augmented class flagged).",
   "implication": "Q1 membership of ROV step on T3 would change with an augmented identifier class (floor passes) - that needs an identifier-class change (algorithm), not run; adequacy for control needs a control-aware criterion, not held-out prediction cost."
+ },
+ "reopen_D0058": {
+  "label": "confirmatory per analysis_plan.json addendum_D0058 (written and committed before the run)",
+  "verdict_variant": "projection_min (kr_i >= 1e-3 kr_card_i, M PD; nothing else)",
+  "step_lqr_qualifies_min": false,
+  "step_lqr_qualifies_san": true,
+  "min": {
+   "step_lqr": {
+    "prior": 3.000531462665827,
+    "prior_ci": [
+     2.401509590611159,
+     3.599553334720495
+    ],
+    "mask_floor": {
+     "mean": 29.556764874934288,
+     "ci": [
+      13.237692710422142,
+      45.87583703944644
+     ],
+     "n_nonfinite": 0
+    },
+    "verdict": "prior + no-model conditions pass; FLOOR-LIMITED (29.6 [13.2, 45.9], 0 diverge)"
+   },
+   "eight_lqr": "prior condition fails (-0.20 [-0.54, 0.14]); floor 43.6",
+   "floors": {
+    "eight/lqr/oracle_mask": {
+     "mean": 43.57985379658671,
+     "ci": [
+      13.954505829214177,
+      73.20520176395925
+     ],
+     "n_nonfinite": 0
+    },
+    "eight/mpc/oracle_mask": {
+     "mean": 3.7661584108618187,
+     "ci": [
+      1.1903700981476852,
+      6.341946723575952
+     ],
+     "n_nonfinite": 0
+    },
+    "step/lqr/oracle_mask": {
+     "mean": 29.556764874934288,
+     "ci": [
+      13.237692710422142,
+      45.87583703944644
+     ],
+     "n_nonfinite": 0
+    },
+    "step/mpc/oracle_mask": {
+     "mean": 4.2166031002765,
+     "ci": [
+      2.1903094112093595,
+      6.242896789343641
+     ],
+     "n_nonfinite": 0
+    }
+   }
+  },
+  "san": {
+   "step_lqr": "qualifies: floor -0.22 [-0.33, -0.11]",
+   "eight_lqr": "prior fails; floor 0.063",
+   "floors": {
+    "eight/lqr/oracle_mask": {
+     "mean": 0.06302196550235711,
+     "ci": [
+      0.02375197866609946,
+      0.10229195233861477
+     ],
+     "n_nonfinite": 0
+    },
+    "eight/mpc/oracle_mask": {
+     "mean": 0.20371402204196606,
+     "ci": [
+      0.07902814321031905,
+      0.3283999008736131
+     ],
+     "n_nonfinite": 0
+    },
+    "step/lqr/oracle_mask": {
+     "mean": -0.2200094782148927,
+     "ci": [
+      -0.32850838020537126,
+      -0.11151057622441414
+     ],
+     "n_nonfinite": 0
+    },
+    "step/mpc/oracle_mask": {
+     "mean": 2.5511565583133176,
+     "ci": [
+      1.703805578880701,
+      3.3985075377459344
+     ],
+     "n_nonfinite": 0
+    }
+   }
+  },
+  "nomodel_gap": {
+   "step": [
+    1.8937070810407834,
+    1.5141897004407818,
+    2.273224461640785
+   ],
+   "eight": [
+    1.9974102718565299,
+    0.5647920019705741,
+    3.4300285417424856
+   ]
+  },
+  "split_by_admissibility": {
+   "kr_neg_seeds": [
+    400,
+    401,
+    402,
+    403,
+    404,
+    409,
+    410,
+    413,
+    418,
+    419
+   ],
+   "step_lqr_floor_median": {
+    "min_kr_neg": 50.5,
+    "min_admissible": 6.35,
+    "san_kr_neg": -0.18,
+    "san_admissible": -0.27
+   },
+   "reading": "on the 10 seeds whose raw mask card is ALREADY admissible (kr >= 0, M PD) the floor is 7.5 mean / 6.4 median >> eps/3: inadmissibility explains the 10/20 raw divergences but not the floor. The design sanitize rescues it through prior-informed clamps (kr >= 0.2 kr_card, diagonal damping <= 0.1 x card nominal, M_dd >= 0.5 M_RB), which projection_min deliberately excludes."
+  },
+  "design_wave": "NOT RUN: step-LQR does not qualify under the verdict variant (pre-registered stop). Staged cells kept: cells/report_step_cells.json.",
+  "P3": "not evaluable (no T3 TTR cell under projection_min); qualifier stays",
+  "cost_usd": "<= 0.12 (proj-1 tripped: canary + 3 broken, cancelled; proj-2 3.9 job-h)"
  }
 }

@@ -258,5 +258,351 @@
    ]
   },
   "local_smoke": "seed 999 protocol_ls log + 4 OE fits (local, ~2 min, ~3 GB) before submit; test_design.py skipped per orchestrator"
+ },
+ "reopen_D0058": {
+  "incident": "hydroid-p3t3proj-1 tripped (#196): run_proj omitted models['oracle'] that bench.q1_cell.eval_seedtruth reads -> KeyError; fixed (raw M* kept for mpc_true only, not evaluated), reproduced on seed 400 locally, campaign cancelled and resubmitted as hydroid-p3t3proj-2 (21/21 done). Incident #196 still open for the orchestrator to close.",
+  "admissibility_raw": {
+   "409": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 6.133806950559395,
+     "M_mineig": 0.4378064679978945
+    },
+    "oracle_mask": {
+     "kr_neg": 4,
+     "kr_min": -2.0606771581577146,
+     "M_mineig": 0.3562969719460767
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   },
+   "402": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 5.406300668018736,
+     "M_mineig": 0.42499578309167885
+    },
+    "oracle_mask": {
+     "kr_neg": 2,
+     "kr_min": -0.6168224929783988,
+     "M_mineig": 0.3431939543855662
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   },
+   "414": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 4.708345853701271,
+     "M_mineig": 0.4343115286451871
+    },
+    "oracle_mask": {
+     "kr_neg": 0,
+     "kr_min": 0.7260762067721268,
+     "M_mineig": 0.37450526155095853
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   },
+   "418": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 5.718542493833618,
+     "M_mineig": 0.4256161106573439
+    },
+    "oracle_mask": {
+     "kr_neg": 2,
+     "kr_min": -0.4136496744513414,
+     "M_mineig": 0.356180331329093
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   },
+   "408": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 5.04242271839362,
+     "M_mineig": 0.4271808158357727
+    },
+    "oracle_mask": {
+     "kr_neg": 0,
+     "kr_min": 1.078622688477313,
+     "M_mineig": 0.3740385348437545
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   },
+   "416": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 4.597078176189813,
+     "M_mineig": 0.42301950679452205
+    },
+    "oracle_mask": {
+     "kr_neg": 0,
+     "kr_min": 1.9421128937205583,
+     "M_mineig": 0.3879739625974803
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   },
+   "419": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 4.793752412550365,
+     "M_mineig": 0.4250233604997387
+    },
+    "oracle_mask": {
+     "kr_neg": 1,
+     "kr_min": -0.624887832285463,
+     "M_mineig": 0.3632402408447166
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   },
+   "410": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 5.29975300282884,
+     "M_mineig": 0.43240472365802185
+    },
+    "oracle_mask": {
+     "kr_neg": 1,
+     "kr_min": -0.918685489688813,
+     "M_mineig": 0.3771632874340394
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   },
+   "411": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 4.725894614711747,
+     "M_mineig": 0.44905530923581793
+    },
+    "oracle_mask": {
+     "kr_neg": 0,
+     "kr_min": 0.5961907236827229,
+     "M_mineig": 0.3886698911652047
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   },
+   "403": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 3.923818754781707,
+     "M_mineig": 0.4109919314339412
+    },
+    "oracle_mask": {
+     "kr_neg": 4,
+     "kr_min": -3.4860993595230583,
+     "M_mineig": 0.3151406244190553
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   },
+   "400": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 5.403648359913156,
+     "M_mineig": 0.4453793197779785
+    },
+    "oracle_mask": {
+     "kr_neg": 2,
+     "kr_min": -1.7456491060156172,
+     "M_mineig": 0.3626090646011313
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   },
+   "413": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 5.007860037862922,
+     "M_mineig": 0.425653770020508
+    },
+    "oracle_mask": {
+     "kr_neg": 4,
+     "kr_min": -1.6955935828056947,
+     "M_mineig": 0.3469371292866599
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   },
+   "407": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 6.248168327649101,
+     "M_mineig": 0.45246573453830846
+    },
+    "oracle_mask": {
+     "kr_neg": 0,
+     "kr_min": 1.4392877978191985,
+     "M_mineig": 0.3751220348982762
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   },
+   "415": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 6.056197680988918,
+     "M_mineig": 0.4433598957704356
+    },
+    "oracle_mask": {
+     "kr_neg": 0,
+     "kr_min": 1.299828909484893,
+     "M_mineig": 0.3929257590775641
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   },
+   "401": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 6.741054882519933,
+     "M_mineig": 0.4376296791829568
+    },
+    "oracle_mask": {
+     "kr_neg": 1,
+     "kr_min": -0.7681251671429143,
+     "M_mineig": 0.372452826878116
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   },
+   "406": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 5.298398024110613,
+     "M_mineig": 0.4246012516161879
+    },
+    "oracle_mask": {
+     "kr_neg": 0,
+     "kr_min": 1.660784219308824,
+     "M_mineig": 0.37506518447634174
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   },
+   "417": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 4.601891220050039,
+     "M_mineig": 0.44518048316745534
+    },
+    "oracle_mask": {
+     "kr_neg": 0,
+     "kr_min": 1.0136924231508553,
+     "M_mineig": 0.38408543060115075
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   },
+   "412": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 4.509491103707152,
+     "M_mineig": 0.4434493402381536
+    },
+    "oracle_mask": {
+     "kr_neg": 0,
+     "kr_min": 0.5151177637898419,
+     "M_mineig": 0.37824476141980834
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   },
+   "405": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 4.9522700397493375,
+     "M_mineig": 0.42953615534505163
+    },
+    "oracle_mask": {
+     "kr_neg": 0,
+     "kr_min": 0.191653496297702,
+     "M_mineig": 0.36178193316386387
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   },
+   "404": {
+    "oracle": {
+     "kr_neg": 0,
+     "kr_min": 5.089627387046336,
+     "M_mineig": 0.44853531274206077
+    },
+    "oracle_mask": {
+     "kr_neg": 4,
+     "kr_min": -2.4865774810593755,
+     "M_mineig": 0.3595599339093043
+    },
+    "prior": {
+     "kr_neg": 0,
+     "kr_min": 36.61640112952839,
+     "M_mineig": 0.840654773217321
+    }
+   }
+  },
+  "identity_checks": "M* (rich) has kr >= 0 and PD M on all 20 seeds, so projection_min leaves it unchanged; prior unchanged by both; no-model rows reused from hydroid-p3t3q1-1"
  }
 }

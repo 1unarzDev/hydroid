@@ -532,12 +532,14 @@ def run_proj(c, out):
         models[k + "_san"] = p if k == "oracle" else M.sanitize(cell.card, p)
     adm = {k: dict(kr_neg=int(np.sum(np.asarray(p["kr"]) < 0)), kr_min=float(np.min(p["kr"])),
                    M_mineig=float(np.linalg.eigvalsh(0.5 * (p["M"] + p["M"].T)).min())) for k, p in raw.items()}
+    names = list(models)
+    models["oracle"] = raw["oracle"]          # eval_seedtruth reads models["oracle"] (mpc_true only); not evaluated
     QC.seed_models = lambda fam, ss, dirs=0: (cell.truth, TE, models)
     for tname in SUITE:
         task = T.tasks_for(cell.truth)[tname]
         for recipe in ("lqr", "mpc"):
             cl = dict(truth="T3-rov", kind="eval_seedtruth", family="rov", task=tname, recipe=recipe,
-                      hyper=Q1_HYPER[tname][recipe], seeds=[s], dirs=0, models=list(models))
+                      hyper=Q1_HYPER[tname][recipe], seeds=[s], dirs=0, models=names)
             info = dict(cell=cl, tag=f"eval_proj_s{s}_{tname}_{recipe}")
             QC.eval_seedtruth(cl, out, lambda m: print(m, flush=True), cell.truth, TE, task, tname, recipe, recipe,
                               1 if recipe == "mpc" else 3, info, time.time())

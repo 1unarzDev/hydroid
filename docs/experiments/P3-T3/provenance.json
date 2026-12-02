@@ -166,5 +166,14 @@
    "hydroid/bench/q1b_analyze.py: evaluate NaN-aware (backward compatible)"
   ],
   "results": "docs/experiments/P3-T3/struct_t3.json; raw: ~/.cache/marine-runs/2026-12/hydroid/cluster/hydroid-p3t3struct-{1,2}/results"
+ },
+ "reopen_D0058": {
+  "campaigns": {
+   "hydroid-p3t3proj-1": "tripped (KeyError), cancelled",
+   "hydroid-p3t3proj-2": "21/21 done"
+  },
+  "job_hours": 3.93,
+  "code": "hydroid/design/p3t3.py: project_min, run_proj, proj_rule (modes cells-proj, proj)",
+  "results": "docs/experiments/P3-T3/q1_t3_proj.json"
  }
 }

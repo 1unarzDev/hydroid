@@ -1,0 +1,1982 @@
+[
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 400,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 400,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 400,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 400,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 401,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 401,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 401,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 401,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 402,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 402,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 402,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 402,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 403,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 403,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 403,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 403,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 404,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 404,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 404,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 404,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 405,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 405,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 405,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 405,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 406,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 406,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 406,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 406,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 407,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 407,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 407,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 407,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 408,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 408,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 408,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 408,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 409,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 409,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 409,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 409,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 410,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 410,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 410,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 410,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 411,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 411,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 411,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 411,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 412,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 412,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 412,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 412,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 413,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 413,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 413,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 413,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 414,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 414,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 414,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 414,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 415,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 415,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 415,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 415,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 416,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 416,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 416,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 416,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 417,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 417,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 417,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 417,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 418,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 418,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 418,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 418,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 419,
+  "arm": "ceiling_ttr",
+  "h": null,
+  "with_prior": true,
+  "suite": [
+   "step"
+  ],
+  "est": 5400,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 419,
+  "arm": "c2b",
+  "h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 1800,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 419,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ },
+ {
+  "mode": "report",
+  "arena": "pool18x12",
+  "seed": 419,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "with_prior": false,
+  "suite": [
+   "step"
+  ],
+  "est": 600,
+  "fam": "rov",
+  "source": "factory:hydroid.truth.t3_rov:draw",
+  "truth": "F1b:crossflow=0",
+  "tasks": [
+   "step"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "estimator": "core"
+ }
+]
