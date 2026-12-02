@@ -1,0 +1,51 @@
+{
+ "experiment": "CTRL-EST",
+ "decision": "plan_next.md package A (G3 review v3 section 2g / item 11)",
+ "analysis_plan": "analysis_plan.json (commit 483cf47, committed alone before any report-seed run)",
+ "git_sha": "c1e75a622353",
+ "dirty_hash": "1e4071c3",
+ "dirty_note": "shipped working tree = c1e75a6 + uncommitted hydroid/est/ctrl_est.py (new) and hydroid/est/ctrl_est_hr_rov.json (copy of C4-STOP hr_suite.json['rov']); dirty.diff in ~/.cache/marine-runs/2026-12/hydroid/cluster/hydroid-ctrlest-2/push",
+ "push_sha": "889ddf6755d0",
+ "campaign": "hydroid-ctrlest-2 (20 jobs + canary, 0 failed, 21:42-22:05 UTC 2026-12-02, rented boxes, needs.mem_gb 3); hydroid-ctrlest-1 tripped at start (missing H_R file), no results used",
+ "cost_usd": 0.05,
+ "cost_note": "1.16 job-h measured (20 x ~210 s + canary) -> ~$0.003 core + box fixed share; crane 'spent' moved $45.15 -> $45.48 over the window while other hydroid campaigns also ran, so $0.33 is a hard upper bound; cap $1.50 not reached",
+ "seeds": [
+  600,
+  601,
+  602,
+  603,
+  604,
+  605,
+  606,
+  607,
+  608,
+  609,
+  610,
+  611,
+  612,
+  613,
+  614,
+  615,
+  616,
+  617,
+  618,
+  619
+ ],
+ "dev_seeds": [
+  1000
+ ],
+ "design": "protocol_ls (amp_scale 0.6, t_on 3.0, rotations true), 900 s, Case P sensing, SANITIZE='prior'",
+ "truth_tier": "F1b",
+ "truth_detail": "hydroid.truth.factory 'F1b' on genprior.draw_truth('rov', default_rng([seed,1,13]))",
+ "vehicle_set_hash": "b8d2f124c9c31274",
+ "paired_with": "CORE-TTR hydroid-corettr-4 stored ls / ee runs (chunk c0)",
+ "frozen": {
+  "gamma": 1.0,
+  "kappa": 1.0,
+  "H_R": "C4-STOP hr_suite.json rov (step+eight, LQR)",
+  "val_task": "step",
+  "val_frac": 0.33,
+  "val_flight_s": 7.4
+ },
+ "code": "hydroid/est/ctrl_est.py"
+}

@@ -1,0 +1,68 @@
+{
+ "experiment": "CTRL-EST",
+ "campaign": "hydroid-ctrlest-2 (20 jobs + canary, 0 failed; 3 jobs re-queued once after a box loss, then done)",
+ "n_seeds": 20,
+ "seeds_missing": [],
+ "seeds_incomplete": [],
+ "invariant_stream_identical": {
+  "passed": true,
+  "failures": []
+ },
+ "invariant_reproduction": {
+  "rule": "max abs diff <= 0.05 AND median per-seed max abs diff <= 1e-3",
+  "max_abs": 0.1035308837890625,
+  "median_abs": 0.0,
+  "passed": false,
+  "detail": "15/20 seeds bit-exact for ls and ee; 5 seeds (610, 612, 617, 618, 619) differ at a few checkpoints; largest 0.1035 abs = 0.27 % relative (seed 612 ls); all other diffs <= 0.008 abs, <= 0.13 % rel; primitive sequence and times identical on 20/20; float32/JAX differences across box CPUs as in OE-SS. Analysis uses the stored CORE-TTR values (pre-registered)."
+ },
+ "validation": {
+  "flight_s": 7.4,
+  "rounds_per_seed": [
+   18
+  ],
+  "nonfinite_or_capped_costs": 0,
+  "bad_flights": 0,
+  "rank_agreement": {
+   "spearman_median": 0.7999999999999999,
+   "spearman_mean": 0.4336596733883903,
+   "n": 348,
+   "frac_pick_is_true_best": 0.5862068965517241
+  }
+ },
+ "band_rad_s": [
+  0.17888688981976122,
+  41.75781686900218
+ ],
+ "band_note": "upper edge 41.8 rad/s > Nyquist 31.4 rad/s; capped at 0.8 Nyquist = 25.1 rad/s (as pre-registered)",
+ "tuned": {
+  "gamma": 1.0,
+  "kappa": 1.0,
+  "source": "DEV seed 1000 (analysis_plan.json tuning.dev_result)"
+ },
+ "wall_update_s": {
+  "ls": {
+   "median": 0.0007895794697105885,
+   "p90": 0.0015197021421045067
+  },
+  "ee": {
+   "median": 0.007955160923302174,
+   "p90": 0.014664855040609838
+  },
+  "hr": {
+   "median": 0.0007732410449534655,
+   "p90": 0.0015122349839657545
+  },
+  "pf": {
+   "median": 0.0030487319454550743,
+   "p90": 0.005836717085912824
+  }
+ },
+ "job_wall_s": {
+  "mean": 166.06736784429523
+ },
+ "deviations": [
+  "ctrlest-1 tripped (3 FileNotFoundError: H_R file read from docs/, not shipped); fixed by shipping a byte-identical copy hydroid/est/ctrl_est_hr_rov.json; rerun as ctrlest-2 (no result from ctrlest-1 used)",
+  "reproduction invariant missed (max abs 0.1035 > 0.05); stored values used as pre-registered",
+  "exploratory analysis code (vs-ee pairs, rank agreement, matched-checkpoint) added to ctrl_est.analyze after results; pre-registered statistics unchanged"
+ ]
+}

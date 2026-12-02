@@ -1,0 +1,24 @@
+{
+ "experiment": "CTRL-EST",
+ "verdict_by_rule": "BEATS_PLATEAU",
+ "rule_trigger": "val_charged only: final regret diff vs ls -0.060 [-0.085, -0.035], P(ready eps0.1) 0.50 vs 0.45. hr: +0.002 [-0.014, 0.014]; pf: -0.000 [-0.008, 0.009] (both NO_GAIN)",
+ "proposed_verdict": "valid_with_deviations; recommended reading: NO control-oriented gain (rule result is an artefact of the charged clock)",
+ "reasons": [
+  "val_charged's last checkpoint <= 900 s is checkpoint 9 (stream ~620 s) on every seed; ls at that same checkpoint is 0.135 and val - ls there is -0.007 [-0.028, 0.012]. The rule compared val at ~620 s of data with ls at ~885 s, and ls regret rises from 0.135 (620 s) to 0.187 (885 s)",
+  "on the free clock val picks ee at 900 s on 20/20 seeds, so its final regret equals ee's (0.147); ee is not a control-oriented estimator (already in CORE-TTR)",
+  "hr and pf (the control-oriented fits) change nothing: final regret 0.189 / 0.187 vs 0.187, P(ready) 0.50 / 0.45 vs 0.45",
+  "P(ready) increase of val_charged over ls is +0.05 [-0.15, 0.25]; RMST ratio ls/val_charged 0.92 [0.84, 1.01] (val_charged slower)"
+ ],
+ "exploratory_findings": [
+  "validated selection on the free clock: P(ready eps0.1) 0.60 [0.40, 0.80] vs ls 0.45 and ee 0.30 (val-ee +0.30 [0.10, 0.50]); RMST ratio ls/val 1.11 [1.00, 1.25] -- picks whichever card dips below eps first, free validation water assumed",
+  "ls regret is not flat: mean 0.135 at checkpoint 9 (~620 s, after the 2nd bollard pull) rising to 0.187 at 885 s; the 900-s 'plateau' includes a late rise"
+ ],
+ "deviations": [
+  "reproduction invariant missed: max abs 0.1035 (0.27 % rel) > 0.05, 15/20 seeds bit-exact, stream identical 20/20; stored values used as pre-registered",
+  "ctrlest-1 tripped (H_R file not shipped); rerun ctrlest-2 with a byte-identical shipped copy"
+ ],
+ "proposed_decisions": [
+  "paper: add CTRL-EST as the identification-for-control baseline: H_R-weighted and band-pass prefiltered LS do not move the F1b plateau (final regret, readiness unchanged); validated selection mostly selects EE",
+  "do not claim 'control-oriented fitting beats the plateau'; orchestrator to rule whether the letter-of-rule BEATS_PLATEAU stands (rule flaw: charged clock compares at unequal data)"
+ ]
+}

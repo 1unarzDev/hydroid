@@ -1,0 +1,10 @@
+{
+ "experiment": "CTRL-EST",
+ "decision": "D0079",
+ "status": "valid with deviation (reproduction 0.27% rel; ctrlest-1 tripped, rerun as ctrlest-2)",
+ "verdict": {
+  "pre_registered_letter": "BEATS_PLATEAU (val_charged -0.060 [-0.085,-0.035])",
+  "orchestrator_ruling": "reported as pre-registered, but attributed to early stopping: charged validation shortens the stream to ~620 s; matched-checkpoint val-LS -0.007 [-0.028,0.012]. H_R weighting (+0.002) and prefilter (-0.000) no gain.",
+  "finding": "LS regret falls to 0.135 at ~620 s then rises to 0.187 by 885 s: more same-kind data makes LS worse late (consistent with drift)"
+ }
+}
