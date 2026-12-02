@@ -42,7 +42,7 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
   median better 15–16/20 but mean criterion missed.
 - struct-sel → STRUCT-SEL: control-validated vs prediction-based structure selection on T3 seeds 420–439 (cap $0.5).
 - P3-T3 DONE (D0052): ROV no TTR task on CFD truth (identifier floor fails; missing u·v lift). P3 not met.
-- STRUCT-T3 DONE (D0053): +Y_uv,N_ur fixes T3 ROV floor (7.5 → −0.11); prediction test misses it (0.6 % gain).
+- STRUCT-T3 DONE (D0053) — FLOOR NUMBERS UNDER AUDIT (D0056: possible unsanitized-oracle artefact): +Y_uv,N_ur fixes T3 ROV floor (7.5 → −0.11); prediction test misses it (0.6 % gain).
   KEY FINDING: control-relevant structure invisible to prediction criteria. Next STRUCT-SEL (control-validated selection).
 - Q1-F1B DONE (D0045): frozen rule → TTR cells on F1b = ROV step + eight (LQR; eight marginal); cat/torpedo priors
   near-ready (no dynamic range); ROV model-form floor 80–140 % (H9/C9). Q2 F1b wave retargeted to ROV.
