@@ -1,11 +1,11 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-02 04:10 CST, loop iteration 30 (orchestrator).
+**Last updated:** 2026-12-02 11:35 CST, loop iteration 31 (orchestrator).
 **Phase:** MAJOR REVISION after final independent review (D0063): R1 budget-ext, R2 sanitization ablation, R3 local
 analyses, R4 CORE-TTR, then paper v3 + re-review.
-**Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $29.84 spent; wave plan + rules in plan.md §6.
-**Cluster:** RECOVERED ~05:09Z (completions resumed). Running: hydroid-q1f1b-eval-1 (44 leased), hydroid-cfdveh-1 (51 queued).
-Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 latest). Claims: claims.yaml.
+**Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); ≈$43.3 spent (CORE-TTR $0.75 incl.); wave plan + rules in plan.md §6.
+**Running:** REV-WAVES (R1 budget-ext wave A done, R1c/STRUCT-SEL wave B hydroid-revwaves-c-1 cap $0.4; agent adbc445); REV-LOCAL R3 (agent a2ca36d resumed 11:35 — refs 4/20 seeds).
+Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 latest). Claims: claims.yaml.
 
 ## Environment
 - Repo `~/hydroid` (local git, never pushed). Venv `~/.cache/hydroid-venv` (py3.12); `PYTHONPATH=~/hydroid`,
