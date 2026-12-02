@@ -158,7 +158,15 @@ def summarize(rows, oracle):
         info_fp_alt = sum(1 for r in info_f if alt(r) is False)
         fut_fp_alt = sum(1 for r in fut_f if alt(r) is False)
         fut_never = sum(1 for r in fut_f if r["k_first_ready"] < 1)
+        # value of stopping under model-form error (D0049): true regret of the model at the sufficient stop vs the
+        # model the same run would have delivered at the end of the budget
+        rb = [r["regret_budget"] for r in suff]
+        rs = [r["regret_first_sufficient"] for r in suff]
+        better = [a < b for a, b in zip(rs, rb)]
         out.append(dict(variant=v, view=vk, fam=fam, n_runs=n, n_sufficient=len(suff), n_false_sufficient=len(fs),
+                        stop_vs_budget_better=int(sum(better)),
+                        median_regret_stop_minus_budget=float(np.median(np.subtract(rs, rb))) if suff else np.nan,
+                        median_regret_budget_of_stopped=float(np.median(rb)) if suff else np.nan,
                         fs_rate=p, fs_lo=lo, fs_hi=hi, fs_per_run=pu, fs_per_run_lo=lou, fs_per_run_hi=hiu,
                         median_regret_at_stop=float(np.median([r["regret_first_sufficient"] for r in suff]))
                         if suff else np.nan,

@@ -175,5 +175,6 @@
     "median_s_to_reexceed": 255.5661401630873
    }
   }
- }
+ },
+ "tests_test_design_rerun_by_orchestrator": "23 passed (2026-12-02)"
 }
