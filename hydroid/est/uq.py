@@ -191,6 +191,8 @@ def smoother_windows(sm, data, L, stride):
 
 def pseudo_bma(costs):
     c = np.asarray(costs, float)
+    if not np.isfinite(c).any():
+        return np.full(len(c), 1.0 / len(c))
     z = -(c - np.nanmin(c)) / 2.0
     w = np.exp(np.where(np.isfinite(z), z, -np.inf))
     return w / w.sum()

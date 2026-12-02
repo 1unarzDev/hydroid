@@ -1,0 +1,18 @@
+part,config,family,reps,n,coverage_FIM,coverage_sandwich,misfit_over_noise,k9_pass,knobs,wall_s
+k9,F1,rov,200,400,0.9215384615384615,0.9426923076923077,1.0840327323550152,False,"""F1""",7.6
+k9,F1,cat,100,400,0.9484615384615385,0.943076923076923,1.236342494919628,False,"""F1""",3.2
+k9,F1,torpedo,100,400,0.9318181818181818,0.9427272727272727,0.8385637784145646,False,"""F1""",4.3
+k9,F1b_default,rov,200,400,0.8811538461538462,0.9465384615384616,4.101454663998529,False,{},7.0
+k9,F1b_default,cat,100,400,0.9346153846153846,0.9453846153846154,2.7645231508962946,False,{},6.3
+k9,F1b_default,torpedo,100,400,0.8881818181818182,0.9463636363636364,4.756853896103975,False,{},5.1
+k9,F1b_only_crossflow,rov,200,400,0.8830769230769231,0.946923076923077,3.644249730986468,False,"{""crossflow"": 1.0, ""advance"": 0.0, ""xflow"": 0.0, ""jet"": 0.0, ""coanda"": 0.0, ""prop_rudder"": 0.0, ""wall"": 0.0, ""memory"": 0.0, ""tether"": 0.0}",4.4
+k9,F1b_only_advance,rov,200,400,0.9019230769230769,0.9488461538461539,1.4661011951645622,False,"{""crossflow"": 0.0, ""advance"": 1.0, ""xflow"": 0.0, ""jet"": 0.0, ""coanda"": 0.0, ""prop_rudder"": 0.0, ""wall"": 0.0, ""memory"": 0.0, ""tether"": 0.0}",4.6
+k9,F1b_only_xflow,rov,200,400,0.9165384615384615,0.9438461538461539,1.161121430950663,False,"{""crossflow"": 0.0, ""advance"": 0.0, ""xflow"": 1.0, ""jet"": 0.0, ""coanda"": 0.0, ""prop_rudder"": 0.0, ""wall"": 0.0, ""memory"": 0.0, ""tether"": 0.0}",5.8
+k9,F1b_only_jet,rov,200,400,0.9215384615384615,0.9426923076923077,1.0840333619376548,False,"{""crossflow"": 0.0, ""advance"": 0.0, ""xflow"": 0.0, ""jet"": 1.0, ""coanda"": 0.0, ""prop_rudder"": 0.0, ""wall"": 0.0, ""memory"": 0.0, ""tether"": 0.0}",4.7
+k9,F1b_only_coanda,rov,200,400,0.9188461538461539,0.941923076923077,1.1011234928400762,False,"{""crossflow"": 0.0, ""advance"": 0.0, ""xflow"": 0.0, ""jet"": 0.0, ""coanda"": 1.0, ""prop_rudder"": 0.0, ""wall"": 0.0, ""memory"": 0.0, ""tether"": 0.0}",4.4
+k9,F1b_only_wall,rov,200,400,0.9215384615384615,0.9426923076923077,1.0840379499315833,False,"{""crossflow"": 0.0, ""advance"": 0.0, ""xflow"": 0.0, ""jet"": 0.0, ""coanda"": 0.0, ""prop_rudder"": 0.0, ""wall"": 1.0, ""memory"": 0.0, ""tether"": 0.0}",1.6
+k9,F1b_only_memory,rov,200,400,0.9173076923076923,0.9434615384615385,1.3507946490029408,False,"{""crossflow"": 0.0, ""advance"": 0.0, ""xflow"": 0.0, ""jet"": 0.0, ""coanda"": 0.0, ""prop_rudder"": 0.0, ""wall"": 0.0, ""memory"": 1.0, ""tether"": 0.0}",5.4
+k9,F1b_only_tether,rov,200,400,0.8903846153846153,0.948076923076923,2.471800687491941,False,"{""crossflow"": 0.0, ""advance"": 0.0, ""xflow"": 0.0, ""jet"": 0.0, ""coanda"": 0.0, ""prop_rudder"": 0.0, ""wall"": 0.0, ""memory"": 0.0, ""tether"": 1.0}",5.1
+k9,F1b_top_of_range,rov,200,400,0.8861538461538462,0.9465384615384616,5.045402741212462,False,"{""crossflow"": 1.4, ""advance"": 1.35, ""xflow"": 2.5, ""jet"": 1.0, ""coanda"": 3.0, ""prop_rudder"": 4.0, ""wall"": 3.0, ""memory"": 1.67, ""tether"": 2.0}",5.8
+k9,F1b_top_of_range,cat,100,400,0.9361538461538461,0.9492307692307692,3.2985531499579275,False,"{""crossflow"": 1.4, ""advance"": 1.35, ""xflow"": 2.5, ""jet"": 1.0, ""coanda"": 3.0, ""prop_rudder"": 4.0, ""wall"": 3.0, ""memory"": 1.67, ""tether"": 2.0}",5.5
+k9,F1b_top_of_range,torpedo,100,400,0.8881818181818182,0.9463636363636364,5.172612248601219,False,"{""crossflow"": 1.4, ""advance"": 1.35, ""xflow"": 2.5, ""jet"": 1.0, ""coanda"": 3.0, ""prop_rudder"": 4.0, ""wall"": 3.0, ""memory"": 1.67, ""tether"": 2.0}",5.4

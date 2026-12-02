@@ -23,7 +23,7 @@ MODELS = (["truth", "oracle", "oracle_mask", "prior"] +
           [f"pert{L}_{d}" for L in (25, 50, 100) for d in range(10)])
 SEEDS = list(range(100, 120))   # D0029 amendment: eval seeds 100-119 (0-4 were exploratory)
 # models per MPC eval job (pilot: thr ~8 s/episode at 400 steps, ~15 s at 815-905 steps; torpedo ~2.5 s)
-MCHUNK = {"eight": 3}
+MCHUNK = {"eight": 2}   # boxes ran ~2.5x slower than the local pilot (wave A)
 
 
 def frozen():
@@ -71,7 +71,7 @@ def eval_cells(mpc_hyper, mchunk):
             cells.append(dict(parts=parts, tag=f"fast_{fam}_s{stress}"))
             for t in ts:
                 h = mpc_hyper[f"s{stress}"][fam][t]["h"]
-                mc = MCHUNK.get(t, mchunk) if fam != "torpedo" else 17
+                mc = MCHUNK.get(t, mchunk) if fam != "torpedo" else 9
                 for j in range(0, len(MODELS), mc):
                     ms = MODELS[j:j + mc]
                     cells.append(dict(kind="eval", family=fam, task=t, recipe="mpc", stress=stress, hyper=h,
@@ -86,7 +86,7 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--split", type=int, default=4)
     ap.add_argument("--mpc-hyper")
-    ap.add_argument("--mchunk", type=int, default=5)
+    ap.add_argument("--mchunk", type=int, default=3)
     a = ap.parse_args()
     cells = tune_cells(a.split) if a.wave == "tune" else eval_cells(json.load(open(a.mpc_hyper)), a.mchunk)
     json.dump(cells, open(a.out, "w"), indent=1)

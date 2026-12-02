@@ -1,0 +1,20 @@
+[17:46:13] k9 F1 rov: FIM 0.922 sandwich 0.943 misfit/noise 1.08
+[17:46:16] k9 F1 cat: FIM 0.948 sandwich 0.943 misfit/noise 1.24
+[17:46:20] k9 F1 torpedo: FIM 0.932 sandwich 0.943 misfit/noise 0.84
+[17:46:27] k9 F1b_default rov: FIM 0.881 sandwich 0.947 misfit/noise 4.10
+[17:46:33] k9 F1b_default cat: FIM 0.935 sandwich 0.945 misfit/noise 2.76
+[17:46:38] k9 F1b_default torpedo: FIM 0.888 sandwich 0.946 misfit/noise 4.76
+[17:46:43] k9 F1b_only_crossflow rov: FIM 0.883 sandwich 0.947 misfit/noise 3.64
+[17:46:47] k9 F1b_only_advance rov: FIM 0.902 sandwich 0.949 misfit/noise 1.47
+[17:46:53] k9 F1b_only_xflow rov: FIM 0.917 sandwich 0.944 misfit/noise 1.16
+[17:46:58] k9 F1b_only_jet rov: FIM 0.922 sandwich 0.943 misfit/noise 1.08
+[17:47:02] k9 F1b_only_coanda rov: FIM 0.919 sandwich 0.942 misfit/noise 1.10
+[17:47:04] k9 F1b_only_wall rov: FIM 0.922 sandwich 0.943 misfit/noise 1.08
+[17:47:09] k9 F1b_only_memory rov: FIM 0.917 sandwich 0.943 misfit/noise 1.35
+[17:47:14] k9 F1b_only_tether rov: FIM 0.890 sandwich 0.948 misfit/noise 2.47
+[17:47:20] k9 F1b_top_of_range rov: FIM 0.886 sandwich 0.947 misfit/noise 5.05
+[17:47:26] k9 F1b_top_of_range cat: FIM 0.936 sandwich 0.949 misfit/noise 3.30
+[17:47:31] k9 F1b_top_of_range torpedo: FIM 0.888 sandwich 0.946 misfit/noise 5.17
+[17:47:31] part k9 done in 86s
+[17:49:01] k9traj F1 rov: FIM 0.436 sandwich 0.425 misfit/noise 2.82
+[17:50:35] k9traj F1 cat: FIM 0.457 sandwich 0.438 misfit/noise 2.70

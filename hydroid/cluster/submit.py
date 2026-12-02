@@ -13,6 +13,10 @@ What it does (nothing is committed in ~/hydroid):
     one-commit repo at ~/.cache/marine-runs/2026-12/hydroid/cluster/<campaign>/push and bundles it to the coordinator;
   * writes rc-job/1 py_command jobs (one per cell, + a 1-3 min canary job running hydroid.cluster.canary_runner at
     priority 0 unless --no-canary-job, in which case cell 0 is flagged canary) to <campaign>/jobs.json;
+  * threads are truly bounded: hydroid.cluster.launch pins each job to $HYDROID_THREADS cores (sched_setaffinity,
+    slot = $CRANE_ISOLATION_ID) before anything imports, so XLA/LLVM/OpenMP pools size to it (unpinned, one JAX+numba
+    job made 121 threads on a 20-core host and 8 of them died at a 400-pid limit; pinned: 8 threads each, 8/8 ran);
+    it logs a HYDROID-PREFLIGHT line (threads, affinity, ulimit -u, pids.max) to command.log;
   * the run line builds a cached venv at /workspace/venv-hydroid (flock-guarded, installed once per box per dep set),
     sets threads + JAX_PLATFORMS=cpu and runs the runner; per-job timings go to metrics.json (hyd_install_s, hyd_run_s);
   * submits with `research submit -p crane jobs.json`.
@@ -131,10 +135,11 @@ def run_line(name, runner, job, threads, deps):
         f'flock -u 9; exec 9>&-; T1=$(date +%s); '
         f'TH={threads}; export OMP_NUM_THREADS=$TH MKL_NUM_THREADS=$TH OPENBLAS_NUM_THREADS=$TH NUMBA_NUM_THREADS=$TH '
         f'HYDROID_THREADS=$TH JAX_PLATFORMS=cpu XLA_PYTHON_CLIENT_PREALLOCATE=false '
-        f'XLA_FLAGS="--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=$TH" '
+        f'XLA_FLAGS="--xla_cpu_multi_thread_eigen=false --xla_force_host_platform_device_count=1" '
+        f'NUMBA_THREADING_LAYER=workqueue TF_NUM_INTEROP_THREADS=1 TF_NUM_INTRAOP_THREADS=$TH '
         f'JAX_COMPILATION_CACHE_DIR=$W/jaxcache-hydroid NUMBA_CACHE_DIR=$W/numbacache-hydroid '
         f'PYTHONPATH="$S" PYTHONUNBUFFERED=1; cd "$S"; '
-        f'set +e; {V}/bin/python -m {runner} --job {job} --cells cells.json --out "$CRANE_RUN_DIR/artifacts"; RC=$?; set -e; '
+        f'set +e; {V}/bin/python -m hydroid.cluster.launch {runner} --job {job} --cells cells.json --out "$CRANE_RUN_DIR/artifacts"; RC=$?; set -e; '
         f'T2=$(date +%s); '
         f'{V}/bin/python - "$CRANE_RUN_DIR" $((T1-T0)) $((T2-T1)) "${{INSTALLED:-0}}" $RC $T0 <<\'PYEOF\'\n'
         'import json, math, os, sys\n'

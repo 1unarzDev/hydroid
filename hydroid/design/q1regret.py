@@ -30,8 +30,13 @@ PRIMARY = ("lqr", "mpc")
 CAP = 1e3          # relative regret cap for nonfinite / blown-up episodes
 
 
+FROZEN_COPY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "q2r2_frozen_tasks.json")
+
+
 def frozen():
-    with open(FROZEN) as f:
+    """docs/experiments/MVE-Q1/frozen_tasks.json; on cluster boxes (only hydroid/ ships) the verbatim package copy."""
+    path = FROZEN if os.path.exists(FROZEN) else FROZEN_COPY
+    with open(path) as f:
         return json.load(f)
 
 

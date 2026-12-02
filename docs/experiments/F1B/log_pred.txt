@@ -1,0 +1,21 @@
+[17:42:16] pred rov F1 Mstar_rich: nrmse_1step_vs_std=6.06e-15 nrmse_1step_vs_increment=6.36e-14 nrmse_2s_vs_std=1.59e-14 nrmse_2s_vs_increment=1.7e-14 nrmse_10s_vs_std=1.52e-14 nrmse_10s_vs_increment=1.68e-14
+[17:42:21] pred rov F1 Mstar_mask: nrmse_1step_vs_std=0.0195 nrmse_1step_vs_increment=0.166 nrmse_2s_vs_std=0.0696 nrmse_2s_vs_increment=0.0564 nrmse_10s_vs_std=0.0707 nrmse_10s_vs_increment=0.0607
+[17:42:36] pred rov F1b Mstar_rich: nrmse_1step_vs_std=0.0771 nrmse_1step_vs_increment=0.558 nrmse_2s_vs_std=0.185 nrmse_2s_vs_increment=0.159 nrmse_10s_vs_std=0.189 nrmse_10s_vs_increment=0.18
+[17:42:42] pred rov F1b Mstar_mask: nrmse_1step_vs_std=0.171 nrmse_1step_vs_increment=1.45 nrmse_2s_vs_std=0.33 nrmse_2s_vs_increment=0.311 nrmse_10s_vs_std=0.327 nrmse_10s_vs_increment=0.333
+[17:42:49] pred cat F1 Mstar_rich: nrmse_1step_vs_std=1.24e-15 nrmse_1step_vs_increment=1.16e-14 nrmse_2s_vs_std=4.55e-15 nrmse_2s_vs_increment=3.69e-15 nrmse_10s_vs_std=4.51e-15 nrmse_10s_vs_increment=3.5e-15
+[17:42:53] pred cat F1 Mstar_mask: nrmse_1step_vs_std=0.019 nrmse_1step_vs_increment=0.176 nrmse_2s_vs_std=0.081 nrmse_2s_vs_increment=0.0649 nrmse_10s_vs_std=0.0922 nrmse_10s_vs_increment=0.073
+[17:43:07] pred cat F1b Mstar_rich: nrmse_1step_vs_std=0.031 nrmse_1step_vs_increment=0.264 nrmse_2s_vs_std=0.107 nrmse_2s_vs_increment=0.0813 nrmse_10s_vs_std=0.108 nrmse_10s_vs_increment=0.079
+[17:43:12] pred cat F1b Mstar_mask: nrmse_1step_vs_std=0.0739 nrmse_1step_vs_increment=0.62 nrmse_2s_vs_std=0.232 nrmse_2s_vs_increment=0.169 nrmse_10s_vs_std=0.243 nrmse_10s_vs_increment=0.169
+[17:43:37] pred rov F1 Mstar_rich: nrmse_1step_vs_std=6.06e-15 nrmse_1step_vs_increment=6.36e-14 nrmse_2s_vs_std=1.59e-14 nrmse_2s_vs_increment=1.7e-14 nrmse_10s_vs_std=1.52e-14 nrmse_10s_vs_increment=1.68e-14
+[17:43:42] pred rov F1 Mstar_mask: nrmse_1step_vs_std=0.0195 nrmse_1step_vs_increment=0.166 nrmse_2s_vs_std=0.0696 nrmse_2s_vs_increment=0.0564 nrmse_10s_vs_std=0.0707 nrmse_10s_vs_increment=0.0607
+[17:43:57] pred rov F1b Mstar_rich: nrmse_1step_vs_std=0.0771 nrmse_1step_vs_increment=0.558 nrmse_2s_vs_std=0.185 nrmse_2s_vs_increment=0.159 nrmse_10s_vs_std=0.189 nrmse_10s_vs_increment=0.18
+[17:44:03] pred rov F1b Mstar_mask: nrmse_1step_vs_std=0.171 nrmse_1step_vs_increment=1.45 nrmse_2s_vs_std=0.33 nrmse_2s_vs_increment=0.311 nrmse_10s_vs_std=0.327 nrmse_10s_vs_increment=0.333
+[17:44:10] pred cat F1 Mstar_rich: nrmse_1step_vs_std=1.24e-15 nrmse_1step_vs_increment=1.16e-14 nrmse_2s_vs_std=4.55e-15 nrmse_2s_vs_increment=3.69e-15 nrmse_10s_vs_std=4.51e-15 nrmse_10s_vs_increment=3.5e-15
+[17:44:16] pred cat F1 Mstar_mask: nrmse_1step_vs_std=0.019 nrmse_1step_vs_increment=0.176 nrmse_2s_vs_std=0.081 nrmse_2s_vs_increment=0.0649 nrmse_10s_vs_std=0.0922 nrmse_10s_vs_increment=0.073
+[17:44:32] pred cat F1b Mstar_rich: nrmse_1step_vs_std=0.031 nrmse_1step_vs_increment=0.264 nrmse_2s_vs_std=0.107 nrmse_2s_vs_increment=0.0813 nrmse_10s_vs_std=0.108 nrmse_10s_vs_increment=0.079
+[17:44:38] pred cat F1b Mstar_mask: nrmse_1step_vs_std=0.0739 nrmse_1step_vs_increment=0.62 nrmse_2s_vs_std=0.232 nrmse_2s_vs_increment=0.169 nrmse_10s_vs_std=0.243 nrmse_10s_vs_increment=0.169
+[17:44:51] pred torpedo F1 Mstar_rich: nrmse_1step_vs_std=3.61e-15 nrmse_1step_vs_increment=1.22e-13 nrmse_2s_vs_std=2.88e-14 nrmse_2s_vs_increment=6.1e-14 nrmse_10s_vs_std=1.32e-13 nrmse_10s_vs_increment=1.19e-13
+[17:44:54] pred torpedo F1 Mstar_mask: nrmse_1step_vs_std=0.000945 nrmse_1step_vs_increment=0.0196 nrmse_2s_vs_std=0.0156 nrmse_2s_vs_increment=0.0229 nrmse_10s_vs_std=0.0312 nrmse_10s_vs_increment=0.0222
+[17:45:42] pred torpedo F1b Mstar_rich: nrmse_1step_vs_std=0.0369 nrmse_1step_vs_increment=0.811 nrmse_2s_vs_std=0.262 nrmse_2s_vs_increment=0.368 nrmse_10s_vs_std=0.625 nrmse_10s_vs_increment=0.452
+[17:45:44] pred torpedo F1b Mstar_mask: nrmse_1step_vs_std=0.207 nrmse_1step_vs_increment=4.59 nrmse_2s_vs_std=0.802 nrmse_2s_vs_increment=1.15 nrmse_10s_vs_std=1.57 nrmse_10s_vs_increment=1.14
+[17:45:45] part pred done in 134s

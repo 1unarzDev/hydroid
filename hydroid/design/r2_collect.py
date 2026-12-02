@@ -68,8 +68,9 @@ def tuning(campaign, exp):
 
 def cells_report(exp, out, seeds=REPORT_SEEDS, arms=None, truth="gen"):
     """One job per (family, arena, seed, arm); the first arm of each (family, arena, seed) also writes the prior."""
-    tj = json.load(open(os.path.join(exp, "tuning.json")))
     arms = arms or (TUNED + UNTUNED)
+    tp = os.path.join(exp, "tuning.json")
+    tj = json.load(open(tp)) if any(a in TUNED for a in arms) else {}
     cells = []
     for fam in FAMS:
         for an in ARENAS:
@@ -251,13 +252,15 @@ def main():
     ap.add_argument("--out")
     ap.add_argument("--exp", default=os.path.expanduser("~/hydroid/docs/experiments/Q2-R2"))
     ap.add_argument("--campaign")
+    ap.add_argument("--arms", nargs="+")
+    ap.add_argument("--truth", default="gen")
     a = ap.parse_args()
     if a.mode == "cells-tune":
         print(cells_tune(a.out))
     elif a.mode == "tuning":
         tuning(a.campaign, a.exp)
     elif a.mode == "cells-report":
-        print(cells_report(a.exp, a.out))
+        print(cells_report(a.exp, a.out, arms=a.arms, truth=a.truth))
     elif a.mode == "report":
         report(a.campaign, a.exp)    # comma-separated campaigns
     else:

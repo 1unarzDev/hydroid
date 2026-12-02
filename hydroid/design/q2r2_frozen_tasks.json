@@ -1,0 +1,338 @@
+{
+ "status": "FROZEN PARTIAL by orchestrator 2026-12-01 (D0028): eps, cost, weights, recipes, decision rule frozen; per-family suite membership is computed by the frozen rule below from MVE-Q1b (>=20 eval seeds, MPC on all families), not chosen by hand.",
+ "eps": 0.1,
+ "eps_definition": "in-envelope regret = mean over in-envelope tasks of the paired relative task-cost increase [J(K_r(M)) - J(K_r(M*))]^+ / J(K_r(M*)), per recipe r",
+ "recipes": [
+  "ctpid",
+  "lqr",
+  "mpc"
+ ],
+ "nomodel_arm": "tuned on truth with >= the recipes' budget",
+ "task_cost": "mean over control steps of the tracking stage cost (sp, spsi[, su] normalised) + 0.01 * mean squared command",
+ "task_params": {
+  "DT_C": 0.1,
+  "SUB": 5,
+  "EIGHT_FRAC": 0.6,
+  "step": "min-jerk move sized so the peak speed equals pool speed (>= 6 s), +12 s settle",
+  "sensor_std": [
+   0.02,
+   0.02,
+   0.01,
+   0.01,
+   0.01,
+   0.005
+  ],
+  "current_variant": "magnitude x U(0.7,1.3), direction U(0,2pi), gust phase U(0,2pi)",
+  "eval_seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "tune_seeds": [
+   1000,
+   1001
+  ]
+ },
+ "mpc": {
+  "solver": "lm",
+  "IT_LM": 40,
+  "H": 20,
+  "block": 1
+ },
+ "families": {
+  "cat": {
+   "in_envelope": [
+    "eight",
+    "station",
+    "step"
+   ],
+   "dropped_in_envelope": [],
+   "extrapolation": [
+    "line_fast"
+   ],
+   "envelope_infeasible": [],
+   "weights": "w_tau = 1 / (|T_in| * J_tau(K_r(M*)))",
+   "frozen_hyperparameters": {
+    "station": {
+     "ctpid": {
+      "bandwidth": 4.678428381140587,
+      "integral": 1.2915496650148828
+     },
+     "lqr": {
+      "R_scale": 12.915496650148826,
+      "vel_weight": 0.21544346900318845
+     },
+     "nomodel": {
+      "bandwidth": 2.404264305120127,
+      "force_scale": 2.404264305120127
+     }
+    },
+    "step": {
+     "ctpid": {
+      "bandwidth": 2.4646201110333394,
+      "integral": 1.2915496650148828
+     },
+     "lqr": {
+      "R_scale": 12.915496650148826,
+      "vel_weight": 0.21544346900318845
+     },
+     "nomodel": {
+      "bandwidth": 5.323873907182787,
+      "force_scale": 0.49033297922127644
+     }
+    },
+    "eight": {
+     "ctpid": {
+      "bandwidth": 2.4646201110333394,
+      "integral": 1.2915496650148828
+     },
+     "lqr": {
+      "R_scale": 12.915496650148826,
+      "vel_weight": 0.03593813663804628
+     },
+     "nomodel": {
+      "bandwidth": 5.323873907182787,
+      "force_scale": 0.49033297922127644
+     }
+    },
+    "line_fast": {
+     "ctpid": {
+      "bandwidth": 4.678428381140587,
+      "integral": 0.46415888336127775
+     },
+     "lqr": {
+      "R_scale": 12.915496650148826,
+      "vel_weight": 0.21544346900318845
+     },
+     "nomodel": {
+      "bandwidth": 2.404264305120127,
+      "force_scale": 26.104709539073546
+     }
+    }
+   }
+  },
+  "rov": {
+   "in_envelope": [
+    "eight",
+    "step"
+   ],
+   "dropped_in_envelope": [
+    "station"
+   ],
+   "extrapolation": [],
+   "envelope_infeasible": [
+    "line_fast"
+   ],
+   "weights": "w_tau = 1 / (|T_in| * J_tau(K_r(M*)))",
+   "frozen_hyperparameters": {
+    "station": {
+     "ctpid": {
+      "bandwidth": 4.678428381140587,
+      "integral": 0.46415888336127775
+     },
+     "lqr": {
+      "R_scale": 12.915496650148826,
+      "vel_weight": 0.21544346900318845
+     },
+     "nomodel": {
+      "bandwidth": 2.404264305120127,
+      "force_scale": 5.323873907182787
+     }
+    },
+    "step": {
+     "ctpid": {
+      "bandwidth": 4.678428381140587,
+      "integral": 0.1668100537200059
+     },
+     "lqr": {
+      "R_scale": 12.915496650148826,
+      "vel_weight": 0.21544346900318845
+     },
+     "nomodel": {
+      "bandwidth": 2.404264305120127,
+      "force_scale": 5.323873907182787
+     }
+    },
+    "eight": {
+     "ctpid": {
+      "bandwidth": 4.678428381140587,
+      "integral": 0.46415888336127775
+     },
+     "lqr": {
+      "R_scale": 12.915496650148826,
+      "vel_weight": 0.21544346900318845
+     },
+     "nomodel": {
+      "bandwidth": 2.404264305120127,
+      "force_scale": 5.323873907182787
+     }
+    },
+    "line_fast": {}
+   }
+  },
+  "torpedo": {
+   "in_envelope": [
+    "heading",
+    "speed"
+   ],
+   "dropped_in_envelope": [
+    "line"
+   ],
+   "extrapolation": [
+    "line_fast"
+   ],
+   "envelope_infeasible": [],
+   "weights": "w_tau = 1 / (|T_in| * J_tau(K_r(M*)))",
+   "frozen_hyperparameters": {
+    "heading": {
+     "ctpid": {
+      "bandwidth": 4.678428381140587,
+      "integral": 0.001
+     },
+     "lqr": {
+      "R_scale": 0.003593813663804626,
+      "vel_weight": 278.2559402207126
+     },
+     "nomodel": {
+      "bandwidth": 128.0,
+      "force_scale": 128.0
+     },
+     "mpc": {
+      "effort": 56.23413251903491,
+      "dist_gain": 0.09486832980505142
+     }
+    },
+    "speed": {
+     "ctpid": {
+      "bandwidth": 4.678428381140587,
+      "integral": 0.46415888336127775
+     },
+     "lqr": {
+      "R_scale": 0.02782559402207126,
+      "vel_weight": 278.2559402207126
+     },
+     "nomodel": {
+      "bandwidth": 5.323873907182787,
+      "force_scale": 26.104709539073546
+     },
+     "mpc": {
+      "effort": 56.23413251903491,
+      "dist_gain": 0.5334838230116771
+     }
+    },
+    "line": {
+     "ctpid": {
+      "bandwidth": 4.678428381140587,
+      "integral": 0.05994842503189409
+     },
+     "lqr": {
+      "R_scale": 0.02782559402207126,
+      "vel_weight": 278.2559402207126
+     },
+     "nomodel": {
+      "bandwidth": 57.80486848874767,
+      "force_scale": 57.80486848874767
+     },
+     "mpc": {
+      "effort": 56.23413251903491,
+      "dist_gain": 0.003
+     }
+    },
+    "line_fast": {
+     "ctpid": {
+      "bandwidth": 8.880756924556986,
+      "integral": 0.1668100537200059
+     },
+     "lqr": {
+      "R_scale": 7.742636826811277e-06,
+      "vel_weight": 46.41588833612782
+     },
+     "nomodel": {
+      "bandwidth": 1.085767046637963,
+      "force_scale": 26.104709539073546
+     },
+     "mpc": {
+      "effort": 3.1622776601683795,
+      "dist_gain": 0.003
+     }
+    }
+   }
+  }
+ },
+ "primary_recipes": [
+  "lqr",
+  "mpc"
+ ],
+ "secondary_recipes": [
+  "ctpid"
+ ],
+ "recipe_note": "ctpid frozen gains tuned on exact M* are fragile (10-1000x cost blow-ups under model error), inflating dynamic range; ctpid is reported but not used for readiness verdicts or suite membership.",
+ "suite_rule": "A task is in-envelope for family F iff for some PRIMARY recipe: lower 95% CI of prior-proxy regret >= 3*eps AND lower 95% CI of (nomodel cost - best primary oracle cost)/oracle cost > eps, over >=20 paired eval seeds (MVE-Q1b). Tasks where the tuned nomodel arm is within eps of oracle are dropped (feedback makes characterization unnecessary). A family with no qualifying task is removed from TTR claims and reported.",
+ "dropped_now": {
+  "rov": [
+   "station (nomodel 20% better than oracle)",
+   "line_fast (envelope-infeasible)"
+  ],
+  "torpedo": [
+   "line (nomodel within eps)"
+  ]
+ },
+ "eval_seeds_q1b": [
+  100,
+  101,
+  102,
+  103,
+  104,
+  105,
+  106,
+  107,
+  108,
+  109,
+  110,
+  111,
+  112,
+  113,
+  114,
+  115,
+  116,
+  117,
+  118,
+  119
+ ],
+ "tune_seeds": [
+  1000,
+  1001
+ ],
+ "amendment_D0029": {
+  "ts": "2026-12-01T23:20Z",
+  "before_eval_results": true,
+  "eval_seeds_q1b": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "multiplicity": "Holm over task x primary-recipe within each family (family-wise alpha 0.05) for both CI conditions",
+  "oracle_floor_rule": "if oracle_mask regret vs M* lower... point estimate > eps/3 the task is flagged floor-limited and excluded from TTR claims",
+  "primary_figure": "readiness curves over eps in {0.05,0.1,0.2,0.3}; eps=0.10 remains the frozen threshold",
+  "followup": "membership stability on 10 DEV300 vehicles per family"
+ }
+}

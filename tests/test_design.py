@@ -238,3 +238,21 @@ def test_ceiling_runs(gen_cell):
     arm = BL.make_arm("ceiling", gen_cell.truth, gen_cell.card)
     log, _, _ = R.run_arm(gen_cell, arm, 80.0)
     assert len(log) > 1 and log[-1]["incidents"] == 0
+
+
+def test_q1_regret_signed_and_clipfrac(gen_cell):
+    from hydroid.design import q1regret as Q
+    ev = Q.RegretEval("rov", gen_cell.truth, gen_cell.p_rich, recipes=("lqr",), n_var=1)
+    out = ev.regret([gen_cell.p_rich, R.model_params(gen_cell, gen_cell.card.mu0)])
+    assert abs(out["lqr"][0]) < 1e-6 and abs(out["lqr_signed"][0]) < 1e-6     # M* against itself
+    assert out["lqr"][1] >= max(out["lqr_signed"][1], 0) - 1e-12
+    assert 0 <= out["lqr_clipfrac"][1] <= 1
+    assert set(Q.suite("rov")) == set(ev.tasks)
+
+
+def test_plain_ls_arm_and_truth_factory(gen_cell):
+    arm = BL.make_arm("protocol_ls", gen_cell.truth, gen_cell.card, None)
+    log, phis, _ = R.run_arm(gen_cell, arm, 200.0)
+    assert len(log) > 1 and np.all(np.isfinite(phis[-1]))
+    c2 = R.Cell("rov", "pool18x12", 0, source="factory:hydroid.design.genprior:draw_truth")
+    assert np.allclose(c2.truth.params["Theta"], gen_cell.truth.params["Theta"])

@@ -193,7 +193,10 @@ def cell_p23(vn, tier, sd, truth_factory=None):
     t = np.arange(log.t_span[0] + 2, log.t_span[1] - 2, 0.02)
     lnd, rep, fn = ee_pos_fit(log, spec, tmap, t, seed, 25)
     fp = MN.fit_rows(spec, fn, rep.sample_weights(t) * fn["ok"])
-    d = OE.oe_data_logsim(lnd, spec, rep, fn["lag"])
+    # all data with pose coverage (defect-free logs; assisted-heading segments kept: the OE disturbance-state model is a
+    # prediction-error method, and on torpedo the qualification flags most of the calibration split)
+    d = OE.oe_data_logsim(lnd, spec, rep, fn["lag"],
+                          weights=np.ones(len(np.arange(lnd.t_span[0] + 2.0, lnd.t_span[1] - 2.0, 0.025))))
     span = d.t[-1] - d.t[0]
     train = d.t < d.t[0] + 0.7 * span
     cal = ~train
@@ -292,7 +295,10 @@ def cell_pseudo_true(vn, tier, truth_factory=None, T=2400.0):
     t = np.arange(log.t_span[0] + 2, log.t_span[1] - 2, 0.02)
     lnd, rep, fn = ee_pos_fit(log, spec, tmap, t, seed, 25)
     fp = MN.fit_rows(spec, fn, rep.sample_weights(t) * fn["ok"])
-    d = OE.oe_data_logsim(lnd, spec, rep, fn["lag"])
+    # all data with pose coverage (defect-free logs; assisted-heading segments kept: the OE disturbance-state model is a
+    # prediction-error method, and on torpedo the qualification flags most of the calibration split)
+    d = OE.oe_data_logsim(lnd, spec, rep, fn["lag"],
+                          weights=np.ones(len(np.arange(lnd.t_span[0] + 2.0, lnd.t_span[1] - 2.0, 0.025))))
     res = OE.fit_oe(d, OE.from_mine_spec(spec), fp["phi"], noise=OE.Noise(sw=np.maximum(np.array(fp["sigma"]) * 0.5, 1e-3)))
     return [dict(vehicle=vn, tier=tier, seed=seed, kind="pseudo_true", T=T, truth=TF.get("label", ""),
                  names=json.dumps(res["names"]), phi=json.dumps(res["phi"].tolist()),

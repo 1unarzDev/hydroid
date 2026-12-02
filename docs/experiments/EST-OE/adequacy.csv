@@ -1,0 +1,13 @@
+vehicle,tier,n,role,dist_flag_rate,pred_linquad_flag_rate,pred_lin_flag_rate,any_flag_rate,w_mask,w_lin,w_linquad
+rov,in,10,false_alarm,0.2,0.1,0.1,0.2,0.54644,0.22815,0.22541
+rov,mis,10,power,1,0.8,0.7,1,0.066667,0.066667,0.86667
+rov,out,10,power,1,0.8,0.9,1,0.033333,0.033337,0.93333
+cat,in,10,false_alarm,0.2,0,0,0.2,0.64702,0.26143,0.091556
+cat,mis,10,power,1,1,1,1,1.1594e-109,1.0642e-51,1
+cat,out,10,power,1,1,0.9,1,4.2775e-76,0.49987,0.50013
+torpedo,in,5,false_alarm,1,0,0,1,0.54244,0.28142,0.17614
+torpedo,mis,5,power,1,0,0,1,0.58107,0.26365,0.15528
+torpedo,out,5,power,1,0,0,1,0.5554,0.2434,0.2012
+all,in,25,false_alarm,0.36,0.04,0.04,0.36,0.58587,0.25211,0.16201
+all,mis,25,power,1,0.72,0.68,1,0.14288,0.079396,0.77772
+all,out,25,power,1,0.72,0.72,1,0.12441,0.26196,0.61363
