@@ -1,7 +1,8 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
 **Last updated:** 2026-12-02 04:10 CST, loop iteration 30 (orchestrator).
-**Phase:** experimental phase complete for this budget round (D0062); manuscript v2 → independent review → revision.
+**Phase:** MAJOR REVISION after final independent review (D0063): R1 budget-ext, R2 sanitization ablation, R3 local
+analyses, R4 CORE-TTR, then paper v3 + re-review.
 **Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $29.84 spent; wave plan + rules in plan.md §6.
 **Cluster:** RECOVERED ~05:09Z (completions resumed). Running: hydroid-q1f1b-eval-1 (44 leased), hydroid-cfdveh-1 (51 queued).
 Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 latest). Claims: claims.yaml.

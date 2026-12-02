@@ -29,4 +29,4 @@
 | 35 | audit-cards | — | integrity audit | done (D0058) |
 | 36 | repro | — | independent reproduction | done (D0060) |
 | 37 | paper-v2 | papers/framework_v2/ | consolidated draft | done (9 pp, 93 traced claims) |
-| 38 | reviewer-final | none | adversarial T-RO-level review of v2 with claim checking | running |
+| 38 | reviewer-final | none | final review | done → reviews/G2_final_review_v2.md (D0063) |

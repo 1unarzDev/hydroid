@@ -384,3 +384,39 @@ experiments:
     importance: 5
     depends_on: [Q2-F1B, C2B, EST-OE, STRUCT-SEL]
     status: done
+  - id: BUDGET-EXT
+    hypotheses: [P1, H3]
+    decision_it_changes: "data quantity vs model form: extend budgets to 1800/3600 s (F1b ROV fresh seeds 500-519, T3 step), drift persistence, u*v-exciting STRUCT-SEL"
+    level: F2
+    est_cost: {usd: 1.0}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: []
+    status: running
+  - id: SAN-ABL
+    hypotheses: [P1]
+    decision_it_changes: "whether F1b headroom/drift depend on prior-informed sanitization (raw / minimal / clamps)"
+    level: F2
+    est_cost: {usd: 0.3}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: []
+    status: running
+  - id: R3-LOCAL
+    hypotheses: []
+    decision_it_changes: "drift robustness (hysteresis, noise floor), mechanism, regret-reference sensitivity, discrepancy reconciliation, clipped mass, OE multi-start"
+    level: F2
+    est_cost: {usd: 0.0}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: []
+    status: running
+  - id: CORE-TTR
+    hypotheses: [H4]
+    decision_it_changes: "C3 effect on time-to-ready on out-of-class truth (OE vs EE vs naive)"
+    level: F2
+    est_cost: {usd: 1.5}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: []
+    status: running
