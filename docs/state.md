@@ -55,7 +55,8 @@ Review: reviews/G1_midstudy_review.md + replies (8 actions accepted).
 Workers (roster docs/agents.md; reports saved by orchestrator to experiments/<ID>/REPORT.md):
 - MVE-Q1 DONE (D0028): ε = 0.10 frozen; primary recipes lqr+mpc; suite via CI rule on MVE-Q1b (cluster, ≥ 20 seeds).
 - theory-c1 → C1-SPARSE (order ≥ 3 3-DOF via sparsity, lag, interval certificate, H1b underactuated test).
-- design-c2 → Q2-R2 (bias term via structure ensemble, PRIOR-chain priors, equal tuning, regret ceiling).
+- design-c2b (fresh, from design/HANDOFF.txt) → Q2-R2: ceil-2 (361 jobs) + tune-2 (181) running; report wave next.
+  Interim (do not quote): bias term flipped C2 worst→best on ROV pilot; ROV ready by 900 s; torpedo likely envelope verdict.
 - learn-c6 → MVE-2-PRIOR (learned vs physics prior on DEV300, leave-one-family-out; H7 deficit link; H8 OOD).
 - Launcher thread-oversubscription fixed (D0030; affinity pinning, numba workqueue, preflight log); canary-3 9/9;
   tripped batches #176–#183 being resubmitted under new names. cluster launcher VERIFIED (hydroid/cluster/RECIPE.txt; canary-1 ran on a free worker). All workers told to move grids there.
@@ -77,6 +78,12 @@ Done (key results; details in experiments/<ID>/REPORT.md):
 - LIT-CLOSE (D0017).
 Next: freeze Q1 → MVE-Q2 formal + P2b stress cells; MVE-Q5 (guided manual vs autonomous) once Q2-R2 + EST-OE land;
 per-vehicle controller bandwidth (class-keyed gains confound); WS-ros skeleton; G1 review.
+
+## Open issues
+- One-core gap: hydroid/design uses its own estimator; est core assumes identical thrusters/bench deadband/no prior →
+  port prior + EIV + lag profiling + per-thruster gains into hydroid/est (C3 owner) before Q2 formal.
+- Generator: BlueROV2 truth chain quadratic yaw damping +0.07 (non-physical; clamped in design) → gen fix.
+- Q1 recipe hyperparameter grid too narrow (edge optima ROV lqr R_scale, mpc dist_gain) → widen in Q1b.
 
 ## Blockers / owner decisions pending
 - Owner question (non-blocking): catamaran draft/section shape, and was identified sway added mass a22 = 15.09

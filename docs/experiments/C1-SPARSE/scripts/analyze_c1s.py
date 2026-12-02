@@ -118,3 +118,41 @@ if os.path.exists(f"{R}/raw/h1b_sdp.jsonl") and os.path.exists(f"{R}/raw/h1b_tra
 
 json.dump(diag, open(f"{R}/diagnostics.json", "w"), indent=1, default=float)
 print(json.dumps(diag, indent=1, default=float)[:6000])
+
+# ---------------- cluster (dense order 3 3-DOF, order 4 1-DOF)
+import glob
+CR = os.path.expanduser("~/.cache/marine-runs/2026-12/hydroid/cluster/hydroid-c1-dense3-1/results")
+cl = [json.load(open(f)) for f in glob.glob(f"{CR}/*/artifacts/result_*.json")]
+rows = []
+for d in cl:
+    c = d["cell"]
+    rows.append(dict(tag=d["tag"], kind=c["kind"], veh=c.get("veh"), yt=c.get("yt"), m22=c.get("m22"), Lx=c.get("Lx"),
+                     Pi1=c.get("Pi1"), lag=c.get("lag"), order=c.get("order", 3), dense=c.get("dense"), param=d["param"],
+                     relsd_lb_cert=d["relsd_lb_cert"], relsd_lb_numeric=d["relsd_lb_numeric"],
+                     numeric_status=d.get("numeric_status"), residual_slack=d["residual_slack"], total_s=d["total_s"],
+                     rss_mb=d["rss_mb"]))
+CLdf = pd.DataFrame(rows)
+CLdf.to_csv(f"{R}/results_cluster.csv", index=False)
+diag["cluster"] = rows
+if len(CLdf) and os.path.exists(f"{R}/results_h1b.csv"):
+    H = pd.read_csv(f"{R}/results_h1b.csv")
+    dd = CLdf[(CLdf.veh == "catdiff")]
+    if len(dd):
+        H = H.merge(dd[["yt", "m22", "Lx", "relsd_lb_cert"]].rename(columns={"relsd_lb_cert": "lb_dense"}), on=["yt", "m22", "Lx"], how="left")
+        H.to_csv(f"{R}/results_h1b.csv", index=False)
+        Hd = H.dropna(subset=["lb_dense"])
+        if len(Hd) >= 4:
+            best = Hd.best.values
+            comp = [dict(predictor="SDP_dense3_cert", n_cells=len(Hd), spearman_vs_achieved=spearman(Hd.lb_dense, best),
+                         violations=int((Hd.lb_dense > best).sum()), tightness_median=float((Hd.lb_dense / best).median()))]
+            yv = np.log(best); n = len(Hd)
+            X = np.c_[np.ones(n), np.log(Hd.Pi1u), np.log(Hd.Pi1v)]
+            pr_ = np.empty(n)
+            for i in range(n):
+                m = np.ones(n, bool); m[i] = False
+                cf, *_ = np.linalg.lstsq(X[m], yv[m], rcond=None); pr_[i] = X[i] @ cf
+            comp.append(dict(predictor="Pi_regression_loo_same_cells", n_cells=n, spearman_vs_achieved=spearman(np.exp(pr_), best)))
+            comp.append(dict(predictor="SDP_sparse3_cert_same_cells", n_cells=n, spearman_vs_achieved=spearman(Hd.lb_cert, best)))
+            diag["h1b_dense"] = comp
+            print(json.dumps(comp, indent=1))
+json.dump(diag, open(f"{R}/diagnostics.json", "w"), indent=1, default=float)

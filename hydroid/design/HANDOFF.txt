@@ -1,0 +1,66 @@
+Q2-R2 handoff (design-c2 worker, 2026-12-01 ~18:10 CST). Ownership: hydroid/design/, tests/test_design.py,
+docs/experiments/Q2-BUILD/, docs/experiments/Q2-R2/. Venv ~/.cache/hydroid-venv; PYTHONPATH=~/hydroid; nice 15.
+
+CODE STATE (tests/test_design.py: 19 pass, ~2.5 min)
+- model.py: Card, priors, Posterior (EIV-corrected MAP), LagProfilePosterior (shared estimator, lag profiled over
+  LAG_SCALES), PlainLSPosterior (protocol_ls arm), structure ensemble (EXTRA_SETS, setup_structures, bias_cost,
+  task_projection), compute_HR (Q1 relative-regret Gauss-Newton on the frozen suite; recipe gains from the hyper json).
+- genprior.py: independent chains. Truth = GEN-V1 truth chain (named BlueROV2/RoboBoat cat/REMUS) + per-seed unit
+  perturbation + dissipativity guard (truth chain gives BlueROV2 N_r|r| = +0.07 -> runaway spins; clamped to 0;
+  REPORT TO HYDROGEN WORKER). Prior = prior chain + truth's weighed M_RB, sd calibrated on DEV300
+  (shipped as q2r2_dev_calibration.json).
+- primitives.py (bounded library, robust footprints incl. 7 disturbance cases, 10 % model-form inflation), info.py,
+  c2.py (C2Planner: prior cov, lag-aware, H_R, bias_w = structure-ensemble model-form term, lookahead, recommend/credit),
+  baselines.py (protocol, protocol_ls, multisine, random, ljung_D/HR, rhD/HR, oracle, RolloutCeiling; HYPER_GRIDS with
+  N_EVAL = 6 each), run.py (Cell(source="gen" | "nominal" | "factory:<module>:<fn>"), run_arm, do_step, regret_q1).
+- q1regret.py: frozen MVE-Q1 regret (relative, per primary recipe lqr+mpc, clipped + signed + clipfrac; eps 0.10).
+  Uses docs frozen_tasks.json, else the verbatim package copy q2r2_frozen_tasks.json (boxes ship hydroid/ only).
+- Shipped design artifacts: q2r2_recipe_hyper.json (wave hyper-1: Q1-rule lqr/mpc hyperparameters for the gen
+  vehicles), q2r2_cards.json (wave card-1: H_lqr, H_mpc, P_task per family; Cell uses H_R = mean(H_lqr, H_mpc)).
+- cluster_runner.py: modes hyper | card | tune | report (report = one family/arena/seed/arm; regret at EVERY
+  primitive completion; truth key for F1b). r2_collect.py: build cells, aggregate, analyze. r2.py: older local driver
+  (superseded by cluster_runner + r2_collect; keep for reference). analyze.py / run.py main: Q2-BUILD round 1.
+
+CAMPAIGNS (artifacts under ~/.cache/marine-runs/2026-12/hydroid/cluster/<campaign>/results)
+- hydroid-q2r2-hyper-1: done. Recipe hyperparameters (14 cells). Several on grid edges (rov lqr R_scale=100,
+  rov mpc dist_gain=3, torpedo speed lqr vel_weight) -> Q1 grid range issue, note.
+- hydroid-q2r2-card-1: done. H_R lqr vs mpc nearly uncorrelated (diag corr -0.2..0) and traces differ 100x
+  (rov lqr 914 vs mpc 6.8): evidence for H12 (architecture-specific design). H_R mean is LQR-dominated for rov.
+- hydroid-q2r2-tune-1 / ceil-1: TRIPPED (my bug: frozen_tasks.json not shipped). Jobs cancelled. Fixed.
+- hydroid-q2r2-ceil-2 (361 jobs, running): ceiling + oracle, 3 fam x 3 arenas x 20 seeds, first arm writes prior.
+- hydroid-q2r2-tune-2 (181 jobs, running): 10 arms x 6 configs x 6 DEV runs (truth seeds 1000-1002; reported
+  seeds 0-19) per family; objective mean log1p(regret primary at 600/900).
+
+WHEN WAVES LAND (in order)
+  cd ~/hydroid; P=~/.cache/hydroid-venv/bin/python
+  $P -m hydroid.cluster.collect --campaign hydroid-q2r2-tune-2 --wait 1800
+  $P -m hydroid.design.r2_collect tuning --campaign hydroid-q2r2-tune-2      # -> docs/experiments/Q2-R2/tuning.json
+  $P -m hydroid.design.r2_collect cells-report --arms protocol protocol_ls multisine random ljung_D ljung_HR rhD \
+      rhD_HR c2 c2_bias --out /tmp/q2r2/rep_cells.json   # 1800 jobs; NOTE: with_prior only on first arm -> prior
+      # files duplicate ceil-2's; harmless (set with_prior False if wanted)
+  submit per family or all with --rented-only --max-jobs 2000 --est 1500, campaign hydroid-q2r2-report-1
+  $P -m hydroid.design.r2_collect report --campaign hydroid-q2r2-ceil-2,hydroid-q2r2-report-1
+  $P -m hydroid.design.r2_collect analyze    # summary.csv paired.csv ttr.csv readiness_curves.csv headroom.csv
+  Then write provenance.json (git sha/dirty, seeds, DEV seeds, tuning budgets from tuning.json, cost from
+  `research eta -p crane`, truth_tier, vehicle_set_hash = run.vehicle_hash([genprior.truth_base(f)...])) and
+  diagnostics.json via analyze.invariants(..., source="gen", checks=[...]) (steps/grid csv from r2_collect report;
+  analyze.invariants expects results_grid.csv with arm/t/n_prims - adapt: grid rows are 60 s info proxies).
+
+EARLY CEILING READ (76/361 done, partial, do not quote as final): rov ceiling/oracle regret ~0.02-0.03 at 900 s
+(prior 2.8; ready). torpedo: estimated models often WORSE than the prior (oracle median 1.9-5, MPC blow-ups up to
+1e3 cap; ceiling median 0.2-0.75 vs prior 0.41): torpedo arenas give 1-8 primitives; possible envelope verdict.
+
+OPEN ISSUES
+- est-core (D0029 item 4) NOT adopted: est.mine uses C = M^-1[...] coordinates with identical thrusters, bench
+  deadband and voltage model (T200 log pathway), no prior, no EIV/lag profile; the design study's truth has
+  per-thruster gains, no deadband. Merge path: port prior + EIV + lag profile into est core, or add a planar-card
+  spec to est.mine; owner C3 worker. Documented here and in the report.
+- Karras-2019 online RLS arm (D0029 item 5) NOT implemented (paper not read; no faithful reproduction).
+- H_R for MPC is the FD Gauss-Newton at the prior card; MPC H_R per family only (not per seed).
+- Ceiling objective uses LQR regret with 1 variant (cost); it is a rollout-improvement ceiling, not a global optimum.
+- Truth-chain ROV yaw: spins to ~10 rad/s (generator damping); dissipativity guard applied; flag to hydrogen.
+- F1b: pass truth="factory:<module>:<fn>" in cells (cells-report --truth) to rerun the same waves.
+- Q2-R2 docs dir currently holds only tune_local_ctpid_abandoned.log (obsolete local ctpid tuning; ignore).
+D0029 status: (1) H_R from lqr+mpc DONE; (2) signed regret/clipfrac/eps set/per-primitive TTR DONE in code, needs
+report wave; (3) ceiling prioritised (ceil-2 first); (4) documented, not adopted; (5) plain-LS arm DONE, Karras not;
+(6) truth factory DONE.

@@ -5,3 +5,4 @@
 [18:00:36] k9traj F1b_default cat: FIM 0.448 sandwich 0.425 misfit/noise 5.58
 [18:01:46] k9traj F1b_default torpedo: FIM 0.774 sandwich 0.608 misfit/noise 3.96
 [18:03:23] k9traj F1b_only_crossflow rov: FIM 0.454 sandwich 0.407 misfit/noise 7.49
+[18:05:08] k9traj F1b_only_advance rov: FIM 0.457 sandwich 0.458 misfit/noise 3.01

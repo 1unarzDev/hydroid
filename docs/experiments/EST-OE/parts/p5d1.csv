@@ -1,0 +1,4 @@
+train,test,method,os_surge,os_yaw,ms_surge,ms_yaw,phi_M_u/k,phi_D_u/k,phi_D_uu/k,phi_b_X/k,phi_M_r/k,phi_D_r/k,phi_D_rr/k,phi_b_N/k,n_seg,wall_s,ms5_coupled_u,ms5_coupled_v,ms5_coupled_r,delay,tau,oe_u:u,oe_u:u|u|,oe_u:f_X,oe_u:1,oe_v:v,oe_v:v|v|,oe_v:f_Y,oe_v:1,oe_r:r,oe_r:r|r|,oe_r:f_N,oe_r:1
+circle,serpentine,ee_pos,0.3452,0.39388,0.24248,0.26985,20.312,43.203,29.659,1.0391,0.9762,2.3403,1.2698,0.057017,,,,,,,,,,,,,,,,,,,
+circle,serpentine,ee_gtvel_oracle_ref,0.33897,0.4756,0.24181,0.39523,23.641,37.358,37.022,2.1047,0.37512,3.5801,-0.57076,0.017888,,,,,,,,,,,,,,,,,,,
+circle,serpentine,oe_planar,0.33516,0.48932,0.25838,0.30198,20.988,30.704,59.404,-0.27249,0.95582,2.3158,1.9039,0.047748,96,42.015,0.30591,0.98825,0.39444,-0.091348,0.047098,-1.4629,-2.8304,0.047647,0.012983,-3.3893e-05,-5.7445,0.01713,-0.028828,-2.4229,-1.9919,1.0462,-0.049955
