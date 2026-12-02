@@ -24,3 +24,4 @@
 | 27 | q1f1b-audit | — | audit never-run cells | done: no impact, $0 |
 | 30 | c4b | hydroid/stop/validate.py, experiments/C4B/ | validation-based stopping (DEV → seeds 300–319) | running |
 | 30 | p3-t3 | t3_rov, p3t3.py | P3-T3, STRUCT-T3 | done (D0052, D0053) |
+| 32 | paper-v1 | papers/framework_v1/ | reframe draft: model-form error narrative | running |
