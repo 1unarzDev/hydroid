@@ -1,0 +1,85 @@
+{
+ "reference": "F1b C2B fresh seeds 200-219 (docs/experiments/Q2-F1B/c2b/analysis_c2b.json)",
+ "arms": [
+  "ceiling_ttr",
+  "c2b",
+  "protocol_ls",
+  "c2",
+  "prior"
+ ],
+ "n_seeds_t3": 20,
+ "rule": "P3 pass iff Kendall tau-b >= 0.6 (D0038), for each ranking",
+ "rmst": {
+  "f1b": {
+   "ceiling_ttr": 635.8765602707134,
+   "c2b": 900.0,
+   "protocol_ls": 844.7638191452855,
+   "c2": 900.0,
+   "prior": 900.0
+  },
+  "t3": {
+   "ceiling_ttr": 788.7192831143843,
+   "c2b": 900.0,
+   "protocol_ls": 900.0,
+   "c2": 900.0,
+   "prior": 900.0
+  },
+  "f1b_order": [
+   "ceiling_ttr",
+   "protocol_ls",
+   "c2b",
+   "c2",
+   "prior"
+  ],
+  "t3_order": [
+   "ceiling_ttr",
+   "c2b",
+   "protocol_ls",
+   "c2",
+   "prior"
+  ],
+  "tau": 0.7559289460184544,
+  "tau_ci": [
+   0.0,
+   0.7559289460184544
+  ]
+ },
+ "final_regret": {
+  "f1b": {
+   "ceiling_ttr": 0.37818471156060696,
+   "c2b": 0.9187071800231934,
+   "protocol_ls": 0.2052671518176794,
+   "c2": 1.1786763399839402,
+   "prior": 3.1317089915275576
+  },
+  "t3": {
+   "ceiling_ttr": 0.30052165426313876,
+   "c2b": 0.7755500391125679,
+   "protocol_ls": 0.46057651937007904,
+   "c2": 0.8511127956211567,
+   "prior": 2.9054731488227845
+  },
+  "f1b_order": [
+   "protocol_ls",
+   "ceiling_ttr",
+   "c2b",
+   "c2",
+   "prior"
+  ],
+  "t3_order": [
+   "ceiling_ttr",
+   "protocol_ls",
+   "c2b",
+   "c2",
+   "prior"
+  ],
+  "tau": 0.7999999999999999,
+  "tau_ci": [
+   0.6,
+   0.7999999999999999
+  ]
+ },
+ "pass_rmst": true,
+ "pass_final_regret": true,
+ "pass": true
+}

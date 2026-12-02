@@ -43,3 +43,12 @@ Paired base_san − aug_san: eight LQR +0.114 [0.087, 0.143] (20/20 aug better);
 eight MPC +0.37 [0.20, 0.58] (18/20); step LQR −0.092 [−0.18, −0.004] (base better).
 READING: the step-LQR "7.5 floor" headline was an unsanitized-card artefact; a real structure deficit remains on eight
 LQR and both MPC tasks.
+
+# EXPLORATORY T3 design wave (D0059; step only; cannot change P3). hydroid-p3t3rep-1 81/81, 7.8 job-h (~$0.07).
+RMST ε0.1 (s) / ready 0.1 / ready 0.2 / regret 300 s / 900 s: ceiling 789 [675, 900] / 3/20 / 7/20 / 0.52 / 0.30;
+protocol_ls 900 / 0 / 0 / 1.70 / 0.46; c2b 900 / 0 / 1 / 0.99 / 0.78; c2 900 / 0 / 1 / 0.90 / 0.85; prior 2.91.
+P1 headroom 1.14 [1.00, 1.33] at ε 0.1 (censoring-dominated); 1.41 [1.14, 1.88] at ε 0.2. C2/C2b capture none.
+Drift reproduces for the ceiling (3/3 lost ε 0.1, median 28 s; 5/7 lost ε 0.2). Kendall τ vs F1b (5 arms, tau-b):
+final regret 0.80 [0.60, 0.80] (step+eight ref), 1.00 [0.80, 1.00] (step-only ref); RMST 0.76/0.67 (fragile, ties).
+0 boundary incidents. Qualitative picture (ceiling fastest; protocol_ls best non-oracle; C2/C2b no headroom captured;
+readiness temporary) carries to CFD-anchored truth; P3 still formally not met.

@@ -297,5 +297,60 @@
   "design_wave": "NOT RUN: step-LQR does not qualify under the verdict variant (pre-registered stop). Staged cells kept: cells/report_step_cells.json.",
   "P3": "not evaluable (no T3 TTR cell under projection_min); qualifier stays",
   "cost_usd": "<= 0.12 (proj-1 tripped: canary + 3 broken, cancelled; proj-2 3.9 job-h)"
+ },
+ "exploratory_D0059": {
+  "label": "EXPLORATORY T3, CANNOT CHANGE P3 (D0059)",
+  "campaign": "hydroid-p3t3rep-1 81/81, 7.8 job-h",
+  "setup": "step only, seeds 400-419, pool18x12, frozen configs, design sanitize as all design arms receive it",
+  "results": "exploratory/analysis_c2b.json, exploratory/p3_tau_vs_c2b.json (F1b step+eight ref), exploratory/p3_tau_vs_f1b_step_ref.json (F1b C2B rescored on step only)",
+  "P1_eps01": {
+   "ratio": 1.141,
+   "ci": [
+    1.0,
+    1.33
+   ],
+   "note": "ceiling 3/20 ready, protocol_ls 0/20 (censoring-dominated)"
+  },
+  "P1_eps02": {
+   "ratio": 1.413,
+   "ci": [
+    1.14,
+    1.88
+   ]
+  },
+  "C2b_vs_protocol_ls_eps01": {
+   "ratio": 1.0,
+   "note": "both 0/20 ready"
+  },
+  "C2b_vs_protocol_ls_eps02": {
+   "ratio": 1.04,
+   "ci": [
+    1.0,
+    1.13
+   ]
+  },
+  "regret900": {
+   "ceiling_ttr": 0.301,
+   "protocol_ls": 0.461,
+   "c2b": 0.776,
+   "c2": 0.851,
+   "prior": 2.905
+  },
+  "drift": {
+   "ceiling_eps01": "3/3 crossers re-exceed (median 28 s)",
+   "ceiling_eps02": "5/7 (median 40 s)",
+   "c2_c2b_eps02": "1/1 each",
+   "protocol_ls": "never crosses 0.2"
+  },
+  "tau": {
+   "vs_f1b_step_eight": {
+    "rmst": 0.756,
+    "final_regret": 0.8
+   },
+   "vs_f1b_step_only": {
+    "rmst": 0.667,
+    "final_regret": 1.0
+   }
+  }
  }
 }

@@ -23,7 +23,7 @@
 | 26 | q2-f1b | design runners | Q2-F1B, C2B | done (D0047, D0049); retired |
 | 27 | q1f1b-audit | — | audit never-run cells | done: no impact, $0 |
 | 30 | c4b | hydroid/stop/validate.py | C4B | done (D0054) |
-| 30 | p3-t3 | t3_rov, p3t3.py | P3-T3, STRUCT-T3 | done (D0052, D0053) |
+| 30 | p3-t3 | t3_rov, p3t3.py | P3-T3, STRUCT-T3, reopen, exploratory | done (D0052–D0062); retired |
 | 32 | paper-v1 | papers/framework_v1/ | reframe draft | done (D0055) |
 | 33 | struct-sel | structsel.py | STRUCT-SEL + audit | done (D0057) |
 | 35 | audit-cards | — | integrity audit | done (D0058) |

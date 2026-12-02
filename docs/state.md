@@ -1,7 +1,7 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
 **Last updated:** 2026-12-02 04:10 CST, loop iteration 30 (orchestrator).
-**Phase:** confirmatory reads landing. Paper centre: C3 + C1 + C4 + readiness-drift finding; C2 negative with headroom (D0049).
+**Phase:** experimental phase complete for this budget round (D0062); manuscript v2 → independent review → revision.
 **Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $29.84 spent; wave plan + rules in plan.md §6.
 **Cluster:** RECOVERED ~05:09Z (completions resumed). Running: hydroid-q1f1b-eval-1 (44 leased), hydroid-cfdveh-1 (51 queued).
 Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 latest). Claims: claims.yaml.
@@ -22,7 +22,7 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 | P1 | F1b ROV (D0047): headroom 1.43× [1.19, 1.81] vs best fixed protocol — pass at point, not CI-confirmed |
 | P2 | NOT met on independent measured vehicles (D0022) |
 | P2b | FAILED (D0033): damping realism changes verdicts/rankings |
-| P3 | NOT met: Stonefish fail (D0038); T3 'no TTR task' stands under minimal projection (D0059); exploratory T3 wave approved |
+| P3 | formally NOT met (D0059); exploratory T3: final-regret ranking τ 0.80–1.00 vs F1b, drift + headroom (ε 0.2) reproduce (D0062) |
 | H1a | SUPPORTED 1-DOF: formally certified, lag-aware (D0040) |
 | H1b | NOT supported: 3-DOF bound arena-insensitive at order 3 (D0040) |
 | H3 | KILLED (C2 D0047, C2b D0049 on fresh seeds); C2 reported as negative result with headroom finding |
