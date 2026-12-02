@@ -36,13 +36,12 @@ ROWS = ("X", "Y", "N")
 # matrix can separate: torpedo cases are at one forward speed, so u-scaled lift terms (uv, ur) are used; the cat and
 # the ROV have pure sway / pure yaw at u = 0, so linear v, r and their u-scaled Munk/lift parts separate.
 BASES = {
-    "torpedo": {"X": ["u|u|"], "Y": ["uv", "v|v|", "ur", "r|r|", "|v|r", "|r|v"],
-                "N": ["uv", "v|v|", "ur", "r|r|", "|v|r", "|r|v"]},
-    "cat": {"X": ["u", "u|u|"], "Y": ["v", "v|v|", "uv", "r", "ur", "r|r|", "|v|r"],
-            "N": ["r", "r|r|", "ur", "v", "uv", "v|v|", "|r|v"]},
-    "rov": {"X": ["u", "u|u|", "uu"], "Y": ["v", "v|v|", "uv", "r", "ur"],
-            "N": ["r", "r|r|", "v", "uv", "ur"]},
+    "torpedo": {"X": ["u|u|"], "Y": ["uv", "v|v|", "ur", "r|r|"], "N": ["uv", "v|v|", "ur", "r|r|"]},
+    "cat": {"X": ["u", "u|u|"], "Y": ["v", "v|v|", "uv", "ur", "r|r|"], "N": ["r", "r|r|", "ur", "uv", "v|v|"]},
+    "rov": {"X": ["u", "u|u|", "uu"], "Y": ["v", "v|v|", "uv", "ur"], "N": ["r", "r|r|", "uv", "ur"]},
 }
+# X rows are fitted on the straight-ahead states only (the basis has no even v^2 / r^2 surge terms except rr, and
+# the anchors do not claim X_vv / X_vr); Y and N use every state (drift, sway, arm, spin, combined).
 
 
 def theta_rb(m):
@@ -89,11 +88,13 @@ def fit(nu, F, sd, fam, ridge=1e-9):
     Returns {row: {basis: (value, se)}} with se from the weighted normal equations scaled by max(1, chi2/dof)."""
     ph = P.phi_np(nu)
     out = {}
+    straight = (np.abs(nu[:, 1]) < 1e-6) & (np.abs(nu[:, 2]) < 1e-9)
     for j, row in enumerate(ROWS):
         bs = BASES[fam][row]
-        A = ph[:, [P.IDX[b] for b in bs]]
-        w = 1.0 / np.maximum(sd[:, j], 1e-9)
-        Aw, yw = A * w[:, None], F[:, j] * w
+        sel = straight if row == "X" else np.ones(len(nu), bool)
+        A = ph[sel][:, [P.IDX[b] for b in bs]]
+        w = 1.0 / np.maximum(sd[sel, j], 1e-9)
+        Aw, yw = A * w[:, None], F[sel, j] * w
         G = Aw.T @ Aw + ridge * np.eye(len(bs))
         c = np.linalg.solve(G, Aw.T @ yw)
         res = yw - Aw @ c
@@ -101,7 +102,7 @@ def fit(nu, F, sd, fam, ridge=1e-9):
         s2 = max(1.0, float(res @ res) / dof)
         cov = np.linalg.inv(G) * s2
         out[row] = {b: (float(c[i]), float(np.sqrt(max(cov[i, i], 0.0)))) for i, b in enumerate(bs)}
-        out[row]["_rms_rel"] = float(np.sqrt(np.mean((F[:, j] - A @ c) ** 2)) / (np.sqrt(np.mean(F[:, j] ** 2)) + 1e-12))
+        out[row]["_rms_rel"] = float(np.sqrt(np.mean((F[sel, j] - A @ c) ** 2)) / (np.sqrt(np.mean(F[sel, j] ** 2)) + 1e-12))
     return out
 
 

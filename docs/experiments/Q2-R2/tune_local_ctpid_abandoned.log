@@ -22,3 +22,5 @@ tuned torpedo rhD_HR: best {'use_prior': False, 'ridge': 1.0} obj 3.409 (6 confi
 tuned torpedo c2: best {'lag_rel': 0.0, 'lookahead': 0} obj 2.865 (6 configs x 6 DEV runs, 21s)
 tuned torpedo c2_bias: best {'bias_w': 0.5, 'lookahead': 0} obj 1.858 (6 configs x 6 DEV runs, 23s)
 tuned cat c2_bias: best {'bias_w': 0.5, 'lookahead': 0} obj 3.029 (6 configs x 6 DEV runs, 190s)
+/home/lunarz/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
