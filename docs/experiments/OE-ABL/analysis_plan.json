@@ -1,7 +1,7 @@
 {
  "experiment": "OE-ABL",
  "source": "owner priority 5 (docs/reviews/OWNER_PRIORITIES_2026-12-02.md): ablate output error's failure across 10+ vehicles -- multi-step loss, prior weight, delay/lag estimation, each toggled separately; also run OE once on T3",
- "written": "2026-12-02, before any non-DEV run. DEV only: F1b seed 0 (first primitives, code check / timing) and T3 seed 1000 (code check / timing). Seeds 620-631 and T3 seeds 440-459 never run with OE before this plan; nothing below is tuned on them",
+ "written": "2026-12-02, before any non-DEV run. DEV only: F1b seed 0 (base arm, first 4 completions: ls reproduced Q2-F1B 2.33 / 4.93 / 1.144; each arm's fit run once on 3 motion segments as a code check) and T3 seed 1000 (one end-of-budget OE fit, code check / timing). Seeds 620-631 and T3 seeds 440-459 never run with OE before this plan; nothing below is tuned on them or on the DEV runs",
  "question": "Which OE factor, if any, toggled alone from the OE-SS configuration, moves OE's final regret to within the LS 95 % CI, or reduces OE's perr900 below LS, on fresh F1b ROVs?",
  "decision_changed": "paper wording on why OE fails on F1b (V-C / V-D / VI): 'a fixable estimator setting' (name the factor) vs 'not explained by loss horizon, prior weight or delay/lag estimation'",
  "code": "hydroid/est/oe_abl.py (new; runner, cells). OE problem = hydroid.est.oe_ss.problem_cls (OE-SS, unchanged); stream = est.core_ttr.run_design loop without the OE arm (same cell, arm, arm seed, rng draw order, accounting, ls posterior)",
@@ -14,7 +14,7 @@
    "h_long": "factor (i) horizon: seg_s 3.0 s multi-step simulation horizon, nk 12 (knot spacing 0.25 s as base)",
    "p_x0.1": "factor (ii) prior precision x 0.1 (prior cov x 10)",
    "p_x10": "factor (ii) prior precision x 10 (prior cov / 10)",
-   "p_off": "factor (ii) prior removed (ML); the prior mean kept as a multi-start start (starts = nominal + prior mean as user start + ee)",
+   "p_off": "factor (ii) prior removed (ML); the prior mean kept as a multi-start start (starts = ee + nominal + prior mean passed as a user start, label 'user1')",
    "io_fixed": "factor (iii) delay and actuator lag fixed at the true values (truth vehicle delay_s and lag: the F1b truth uses the drawn vehicle's delay and first-order lag) instead of estimated"
   },
   "oe_checkpoints": "OE refitted from scratch on all motion segments so far at the last completion <= each of 300, 450, 600, 750, 900 s (grid G); a completion with no motion yet = prior + bollard. ls evaluated at every completion (CORE-TTR) and on G. The grid (instead of every completion as in CORE-TTR / OE-SS) keeps all 7 arms and the T3 block under the $1.80 cap; it does not affect final regret or perr900 (the 900-s grid point is the last completion <= 900 s)",
@@ -47,6 +47,6 @@
  ],
  "exclusions": "none planned; failed jobs rerun once under a new campaign name",
  "no_retuning": "no arm setting, grid or estimator hyperparameter changes after any non-DEV result",
- "compute": "cluster project crane, campaign hydroid-oeabl-1, rented boxes, needs.mem_gb declared, canary first, HARD cap $1.80, cancel if 30 min without completions. Cut order if the projected cost exceeds the cap: T3 block, then p_x0.1 (each cut recorded as a deviation)",
+ "compute": "cluster project crane, campaign hydroid-oeabl-1, rented boxes, needs.mem_gb declared, canary first, HARD cap $1.80, cancel if 30 min without completions. Cut order if the projected cost exceeds the cap: T3 block, then p_x0.1 (each cut recorded as a deviation). Job sizing: one job per (arm, seed) F1b cell (est 900 s; h_short / h_long 1800 s, about 2-2.5x slower per fit in DEV) and per T3 seed (est 900 s); cost attributed as job-hours x the measured crane rate (OE-SS / T3-LS: about $0.033-0.045 per job-hour) because other campaigns share the crane spend counter",
  "labels": "exploratory ablation (one-at-a-time, no full factorial; 7 arms, no multiplicity correction; CIs descriptive)"
 }
