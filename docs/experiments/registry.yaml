@@ -302,7 +302,7 @@ experiments:
     p_changes_plan: 0.6
     importance: 5
     depends_on: [T2-TIER]
-    status: proposed
+    status: running
   - id: C4-STOP
     hypotheses: [H6]
     decision_it_changes: "when to stop (sufficient/infeasible); false-sufficient rate of FIM vs sandwich vs sandwich+bias allowance on F1b"
