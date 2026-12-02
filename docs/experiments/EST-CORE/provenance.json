@@ -1,0 +1,59 @@
+{
+ "experiment": "EST-CORE",
+ "date": "2026-12-02T01:57:19Z",
+ "worker": "est-core",
+ "hydroid_git_sha": "6da82e9d3ac5234dec9d3edb15f01cd5bb7ca553",
+ "dirty": true,
+ "dirty_note": "uncommitted (worker does not commit); code hash below",
+ "code_sha256_16": "3250e22c7f8f7678",
+ "code_files": [
+  "hydroid/est/core.py",
+  "hydroid/est/design_adapter.py",
+  "hydroid/est/core_runner.py",
+  "hydroid/est/oe.py",
+  "hydroid/est/logsim.py",
+  "tests/test_est_core.py"
+ ],
+ "seeds": {
+  "cov": "20000 + 100*vehicle_index + sd, sd 0-19 (EST-OE item-2 protocol; sd 0-9 = EST-OE seeds)",
+  "pseudo_true": "29000 + 100*vehicle_index (2400-s log)",
+  "k9": "rng 16 (hydroid.truth.f1b_run protocol), bootstrap rng 99",
+  "bootstrap": "default_rng([seed, 77])"
+ },
+ "campaigns": [
+  "hydroid-estcore-cov-1",
+  "hydroid-estcore-cov-2",
+  "hydroid-estcore-cov-3"
+ ],
+ "cluster_core_hours": 16.14,
+ "cluster_core_hours_by_campaign": {
+  "hydroid-estcore-cov-1": 9.53,
+  "hydroid-estcore-cov-2": 6.62,
+  "hydroid-estcore-cov-3": 0.0
+ },
+ "cluster_jobs_with_metrics": 75,
+ "cost_usd_bounds": [
+  0.039,
+  1.61
+ ],
+ "cost_note": "lower = 2.4 $/1000 core-h on finished jobs only; upper = orchestrator's burn rate ($12/h over ~180 leased jobs = $0.067 per job-h) x finished job-hours x 1.5 for leased time of jobs cancelled at the 2026-12-01 19:35 budget trim -- check `research eta -p crane`",
+ "truth_tier": {
+  "cov_in": "F1-logsim 'in' tier (identifier class, T0-like)",
+  "cov_F1b": "F1b (hydroid.truth.factory('F1b'), walls/tether off) through logsim driver",
+  "k9": "T0 in-class control and F1b defaults (walls/tether on, F1B protocol)"
+ },
+ "vehicle_set_hash": "a5c2e41051115e65",
+ "vehicle_set": [
+  "rov",
+  "cat",
+  "torpedo"
+ ],
+ "measurement_model": "pose (2 mm) + heading (3 mrad) + gyro; no DVL; OE seg 1 s, knots 0.25 s",
+ "local_runs": "nice -n 15, <= 2 procs, JAX_PLATFORMS=cpu; K9/K9b local (k9_k9b.json)",
+ "command": [
+  "python -m hydroid.cluster.submit --runner hydroid.est.core_runner --cells docs/experiments/EST-CORE/cells_*.json --campaign hydroid-estcore-cov-{1,2,3} --rented-only",
+  "CAMP=... TAG=... python3 -I docs/experiments/EST-CORE/analyze.py"
+ ],
+ "cost_usd": 1.0,
+ "git_sha": "working tree (dirty)"
+}

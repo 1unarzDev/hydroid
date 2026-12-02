@@ -4,3 +4,5 @@
 19:27:23 rov step F1b nomodel: h=[3.5777, 3.5777] edge=[False, False] tune 5s eval 0s
 19:37:50 rov step T2 ctpid: h=[1.7889, 0.1] edge=[False, False] tune 308s eval 319s
 19:47:56 rov step T2 lqr: h=[100.0, 177.8279] edge=[True, False] tune 296s eval 310s
+19:53:20 rov step T2 nomodel: h=[3.5777, 3.5777] edge=[False, False] tune 295s eval 29s
+19:53:20 {"model_tau": {"rov/step/ctpid": -0.4222222222222222, "rov/step/lqr": -0.4666666666666666}, "recipe_tau": {"rov/step/oracle_own": -0.33333333333333337, "rov/step/prior": -0.33333333333333337, "rov/step/Mstar_F1b": 0.33333333333333337}, "verdict_agreement": 0.7}

@@ -1,0 +1,195 @@
+{
+ "model_tau": {
+  "rov/step/ctpid": -0.4222222222222222,
+  "rov/step/lqr": -0.4666666666666666
+ },
+ "recipe_tau": {
+  "rov/step/oracle_own": -0.33333333333333337,
+  "rov/step/prior": -0.33333333333333337,
+  "rov/step/Mstar_F1b": 0.33333333333333337
+ },
+ "recipe_detail": {
+  "rov/step/oracle_own": {
+   "tau": -0.33333333333333337,
+   "F1b": [
+    0.3925356388092041,
+    0.4538412868976593,
+    0.2386014461517334
+   ],
+   "T2": [
+    0.09532536295176786,
+    0.09675545333385782,
+    0.19543902586987236
+   ]
+  },
+  "rov/step/prior": {
+   "tau": -0.33333333333333337,
+   "F1b": [
+    0.6235423743724823,
+    7.206712436676026,
+    0.2386014461517334
+   ],
+   "T2": [
+    2.5669361518887515,
+    0.14895230763972153,
+    0.19543902586987236
+   ]
+  },
+  "rov/step/Mstar_F1b": {
+   "tau": 0.33333333333333337,
+   "F1b": [
+    0.3925356388092041,
+    0.4538412868976593,
+    0.2386014461517334
+   ],
+   "T2": [
+    3556.926812932111,
+    2.443103823851568,
+    0.19543902586987236
+   ]
+  }
+ },
+ "verdict_agreement": 0.7,
+ "n_verdict": 20,
+ "regrets": {
+  "rov/step/ctpid/F1card": [
+   0.09949380587067469,
+   448.6747742928347
+  ],
+  "rov/step/ctpid/Mstar_F1b": [
+   0.0,
+   37312.54072820916
+  ],
+  "rov/step/ctpid/Mstar_T2": [
+   2.9424662864220403,
+   0.0
+  ],
+  "rov/step/ctpid/pert25_0": [
+   0.3682327006734274,
+   44685.740723461815
+  ],
+  "rov/step/ctpid/pert25_1": [
+   0.0,
+   59181.68067588307
+  ],
+  "rov/step/ctpid/pert25_2": [
+   0.56709194249951,
+   10922.02755834484
+  ],
+  "rov/step/ctpid/pert50_0": [
+   0.8984793798497073,
+   45290.103051847895
+  ],
+  "rov/step/ctpid/pert50_1": [
+   0.9116420185496499,
+   2826.4500448073923
+  ],
+  "rov/step/ctpid/pert50_2": [
+   0.848643305832349,
+   2834.954063214349
+  ],
+  "rov/step/ctpid/prior": [
+   0.5884987571168316,
+   25.928155030341234
+  ],
+  "rov/step/lqr/F1card": [
+   1.287286257888935,
+   13.027984253220577
+  ],
+  "rov/step/lqr/Mstar_F1b": [
+   0.0,
+   24.2502958714023
+  ],
+  "rov/step/lqr/Mstar_T2": [
+   10.686654711011869,
+   0.0
+  ],
+  "rov/step/lqr/pert25_0": [
+   1.1277647626833955,
+   37.05511015618249
+  ],
+  "rov/step/lqr/pert25_1": [
+   0.9967926214849314,
+   45.41565375370488
+  ],
+  "rov/step/lqr/pert25_2": [
+   0.84039228423581,
+   23.198777934932338
+  ],
+  "rov/step/lqr/pert50_0": [
+   5.170575785093346,
+   84.8456923552973
+  ],
+  "rov/step/lqr/pert50_1": [
+   8.913451185958202,
+   6.118413401435808
+  ],
+  "rov/step/lqr/pert50_2": [
+   2.3951377882670775,
+   14.426121379891905
+  ],
+  "rov/step/lqr/prior": [
+   14.879367181287611,
+   0.5394719626371527
+  ]
+ },
+ "meanJ": {
+  "rov/step/F1b/ctpid/F1card": 0.43159050345420835,
+  "rov/step/F1b/ctpid/prior": 0.6235423743724823,
+  "rov/step/F1b/ctpid/Mstar_F1b": 0.3925356388092041,
+  "rov/step/F1b/ctpid/Mstar_T2": 1.5475585222244264,
+  "rov/step/F1b/ctpid/pert25_0": 0.5370800971984864,
+  "rov/step/F1b/ctpid/pert25_1": 0.3897741913795471,
+  "rov/step/F1b/ctpid/pert25_2": 0.6151394367218017,
+  "rov/step/F1b/ctpid/pert50_0": 0.7452208161354065,
+  "rov/step/F1b/ctpid/pert50_1": 0.7503876209259033,
+  "rov/step/F1b/ctpid/pert50_2": 0.72565838098526,
+  "rov/step/F1b/ctpid/oracle_own": 0.3925356388092041,
+  "rov/step/F1b/lqr/F1card": 1.0380649387836456,
+  "rov/step/F1b/lqr/prior": 7.206712436676026,
+  "rov/step/F1b/lqr/Mstar_F1b": 0.4538412868976593,
+  "rov/step/F1b/lqr/Mstar_T2": 5.303886413574219,
+  "rov/step/F1b/lqr/pert25_0": 0.9656674981117248,
+  "rov/step/F1b/lqr/pert25_1": 0.9062269330024719,
+  "rov/step/F1b/lqr/pert25_2": 0.8352460026741028,
+  "rov/step/F1b/lqr/pert50_0": 2.8004620552062987,
+  "rov/step/F1b/lqr/pert50_1": 4.499133443832397,
+  "rov/step/F1b/lqr/pert50_2": 1.540853703022003,
+  "rov/step/F1b/lqr/oracle_own": 0.4538412868976593,
+  "rov/step/F1b/nomodel/nomodel": 0.2386014461517334,
+  "rov/step/T2/ctpid/F1card": 42.86541106971875,
+  "rov/step/T2/ctpid/prior": 2.5669361518887515,
+  "rov/step/T2/ctpid/Mstar_F1b": 3556.926812932111,
+  "rov/step/T2/ctpid/Mstar_T2": 0.09532536295176786,
+  "rov/step/T2/ctpid/pert25_0": 4259.779778595543,
+  "rov/step/T2/ctpid/pert25_1": 5641.610515887131,
+  "rov/step/T2/ctpid/pert25_2": 1041.2415665313845,
+  "rov/step/T2/ctpid/pert50_0": 4317.3908369033215,
+  "rov/step/T2/ctpid/pert50_1": 269.52770174925695,
+  "rov/step/T2/ctpid/pert50_2": 270.3383503904486,
+  "rov/step/T2/ctpid/oracle_own": 0.09532536295176786,
+  "rov/step/T2/lqr/F1card": 1.357283975780576,
+  "rov/step/T2/lqr/prior": 0.14895230763972153,
+  "rov/step/T2/lqr/Mstar_F1b": 2.443103823851568,
+  "rov/step/T2/lqr/Mstar_T2": 0.09675545333385782,
+  "rov/step/T2/lqr/pert25_0": 3.6820394348313337,
+  "rov/step/T2/lqr/pert25_1": 4.490967620727095,
+  "rov/step/T2/lqr/pert25_2": 2.3413637292197342,
+  "rov/step/T2/lqr/pert50_0": 8.306038880595683,
+  "rov/step/T2/lqr/pert50_1": 0.6887453156737304,
+  "rov/step/T2/lqr/pert50_2": 1.4925613672945577,
+  "rov/step/T2/lqr/oracle_own": 0.09675545333385782,
+  "rov/step/T2/nomodel/nomodel": 0.19543902586987236
+ },
+ "wall_s": 1606.9,
+ "args": {
+  "out": "docs/experiments/T2-TIER",
+  "viscous": "ittc",
+  "grid": 5,
+  "seeds": 5,
+  "n_oracle": 20000,
+  "cells": "rov:step",
+  "rate": 250.0,
+  "tag": "_rov"
+ }
+}

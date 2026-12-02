@@ -66,7 +66,8 @@ Workers (roster docs/agents.md; reports saved by orchestrator to experiments/<ID
   built in jazzy container; recommend node waits for a design planner API.
 - EST-OE DONE (D0032): OE no-DVL default (4–7× better than same-sensor EE in sim; modest real); K9 behaves on logsim
   out-of-class tiers (0.58–0.65); OE covariance over-confident (~0.8); CL detector adopted.
-- est-core → EST-CORE (merge design estimator features into hydroid/est; OE default; sandwich covariance).
+- EST-CORE DONE (D0037): one core (est.core + design adapter, identical results); block-sandwich default; rov OE
+  local-optimum → multi-start; cov-3 coverage pending.
 - MVE-Q0 PASS; DIAG-0 K9 FAIL (gates UQ claims) (D0019). MVE-Q3: bound valid, 1-DOF kill branch (D0023).
 - Q2-BUILD: C2 pilot not better than baselines (ROV model-form bias) (D0024).
 - GEN-V0/V0b/L2: P2 not met; re-scoped + P2b (D0022). GEN-V1: DEV300, 3 UNSEEN families, stress layer; TEST/UNSEEN
@@ -78,8 +79,7 @@ Next: freeze Q1 → MVE-Q2 formal + P2b stress cells; MVE-Q5 (guided manual vs a
 per-vehicle controller bandwidth (class-keyed gains confound); WS-ros skeleton; G1 review.
 
 ## Open issues
-- One-core gap: hydroid/design uses its own estimator; est core assumes identical thrusters/bench deadband/no prior →
-  port prior + EIV + lag profiling + per-thruster gains into hydroid/est (C3 owner) before Q2 formal.
+- One-core gap CLOSED (D0037): design arms run on est.core via est/design_adapter.patched_design().
 - Generator: BlueROV2 truth chain quadratic yaw damping +0.07 (non-physical; clamped in design) → gen fix.
 - Q1 recipe hyperparameter grid too narrow (edge optima ROV lqr R_scale, mpc dist_gain) → widen in Q1b.
 

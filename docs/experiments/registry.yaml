@@ -275,7 +275,7 @@ experiments:
     p_changes_plan: 0.3
     importance: 5
     depends_on: [EST-OE, Q2-R2]
-    status: running
+    status: done
   - id: Q1-F1B
     hypotheses: [P4]
     decision_it_changes: suite membership and oracle-floor flags on the out-of-class truth (tuned MPC incl. mpc_true reference), which define the Q2 confirmatory cells

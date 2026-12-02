@@ -1,0 +1,8 @@
+{
+ "id": "EST-CORE",
+ "valid": true,
+ "verdict": "One estimation core: est.core.estimate serves logs (OE default) and design segments (EE port); design adapter reproduces design's estimator exactly for all tested arms. Block-sandwich covariance default (in-class 0.92; K9b F1b 0.83-0.90; block bootstrap 0.88-0.92 on linear EE). Rov OE wrong local optimum found -> multi-start added; EST-OE rov single-start numbers to re-check. cov-3 multi-start coverage pending.",
+ "by": "orchestrator",
+ "ts": "2026-12-02T02:10:00Z",
+ "exploratory": true
+}

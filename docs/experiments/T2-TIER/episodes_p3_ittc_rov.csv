@@ -224,3 +224,8 @@ rov,step,T2,lqr,oracle_own,101,0.1119458259900579,False
 rov,step,T2,lqr,oracle_own,102,0.13796191639766833,False
 rov,step,T2,lqr,oracle_own,103,0.08350106843510313,False
 rov,step,T2,lqr,oracle_own,104,0.11513250983707504,False
+rov,step,T2,nomodel,nomodel,100,0.16680131576296905,False
+rov,step,T2,nomodel,nomodel,101,0.23848219105267784,False
+rov,step,T2,nomodel,nomodel,102,0.24691761851454655,False
+rov,step,T2,nomodel,nomodel,103,0.1571250310516737,False
+rov,step,T2,nomodel,nomodel,104,0.16786897296749462,False

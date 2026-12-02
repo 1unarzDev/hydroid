@@ -54,9 +54,10 @@ def main():
                            bootstrap="default_rng([seed, 77])"),
                 campaigns=CAMPS, cluster_core_hours=round(core_h, 2), cluster_core_hours_by_campaign=per,
                 cluster_jobs_with_metrics=njobs,
-                cost_usd_estimate=round(core_h * 2.4 / 1000 + 0.05 * 3 * 25, 2),
-                cost_note="2.4 $/1000 core-h + ~0.05 $ fixed per box (box count not tracked here; upper-bounded by "
-                          "75 boxes) -- check `research eta -p crane`",
+                cost_usd_bounds=[round(core_h * 2.4 / 1000, 3), round(core_h * 12.0 / 180 * 1.5, 2)],
+                cost_note="lower = 2.4 $/1000 core-h on finished jobs only; upper = orchestrator's burn rate "
+                          "($12/h over ~180 leased jobs = $0.067 per job-h) x finished job-hours x 1.5 for leased time "
+                          "of jobs cancelled at the 2026-12-01 19:35 budget trim -- check `research eta -p crane`",
                 truth_tier=dict(cov_in="F1-logsim 'in' tier (identifier class, T0-like)",
                                 cov_F1b="F1b (hydroid.truth.factory('F1b'), walls/tether off) through logsim driver",
                                 k9="T0 in-class control and F1b defaults (walls/tether on, F1B protocol)"),
@@ -79,6 +80,19 @@ def main():
                     "rov gen cell, 250 s): identical primitive sequence, posterior means equal to < 1e-8 prior-sd "
                     "(observed exactly 0.0 in the pilot, 200-300 s budgets)",
         batch="est.core.estimate(list of executed segments) == incremental adapter posterior (rtol 1e-10)")
+    diag["notes"] = dict(
+        single_start="cov-1 (in, 36 runs) / cov-2 (F1b, 31 runs): EST-OE protocol, EE start only; budget trim cancelled "
+                     "the remaining seeds",
+        rov_wrong_basin="rov OE has a wrong basin (u|u| -> 0 at the sign boundary, linear surge damping ~ -10, measurement "
+                        "noise x6): the core's 2400-s in-tier pseudo-true rerun landed there (102 sd from EST-OE's), F1b rov "
+                        "seeds 17/18 too -> pt_core (in) and rov-F1b coverage are optimisation failures, not covariance "
+                        "failures. Fix in est.core: multi-start (EE, prior mean, nominal card) chosen by the noise-aware "
+                        "-2 log L (oe_nll) + fit_quality flags; verified on F1b rov sd 17 (nominal start chosen, meas noise "
+                        "0.0104 -> 0.0019). Coverage with multi-start = cov-3 (8 seeds/tier/vehicle), pending at write "
+                        "time: CAMP=hydroid-estcore-cov-3 TAG=multistart analyze.py, then write_meta.py",
+        bootstrap="block-weighted bootstrap refits keep the fitted noise model frozen -> narrower than FIM (median sd "
+                  "ratio 0.86 in, 0.76 F1b) and under-covers; not the default",
+        default_cov="est.core.DEFAULT_COV = 'sandwich' (block 10 s, HC1, input model conditioned, centred scores)")
     json.dump(diag, open(HERE / "diagnostics.json", "w"), indent=1, default=str)
     print(json.dumps(prov, indent=1))
 

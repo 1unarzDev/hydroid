@@ -96,16 +96,41 @@ occupation measure μ. Require, for all polynomial g up to degree 2d:
   F_bb = ∫τ² ≤ T τ_max² (relSD_b ≥ 1/√T at unit noise, attained by bang-bang chattering and reproduced by the SDP to
   4·10⁻⁸). This is a modelling artefact. Actuator lag (τ as a state, τ̇ = (c − τ)/t_a, c ∈ U) is added to both the
   admissible set and the relaxation before any gain-direction capacity is quoted; it costs one moment variable.
+  **(C1-SPARSE):** implemented for 1-DOF (`surge1d.build_exact(lag=t_a)`, |τ| ≤ 1 invariant, τ(0) = 0). The
+  certified gain floor rises from 1/√T = 0.200 to 0.224 (t_a = 0.1 t₀) and 0.261–0.264 (t_a = 0.3 t₀) at
+  Π₄ = 25. The achieved values are 0.227–0.231 and 0.270–0.301, so the gain-direction tightness is 0.97. There were
+  0 violations against 3.5·10⁴ random and 96 optimised lag trajectories. The 3-DOF builder has a lag option, but
+  no lag solve has been run.
 - **Certification status (MVE-Q3, D0023).** A floating-point SDP optimum is a *numerical* outer bound, not a
   certified one (MVE-Q3: 1-DOF order 3 was mostly "optimal_inaccurate", gap ~3·10⁻⁵). "Certified" is used only for
   values verified in exact arithmetic: rational dual multipliers Z_k = Q_k Q_kᵀ (PSD by construction), an exact
   residual r, and the bound bᵀλ + Σ_α |r_α| B_α, with B_α a bound on the moments over the compact support. Until such
   a certificate is attached, values carry an explicit relative margin and are labelled numerical.
+  **(C1-SPARSE):** implemented in `hydroid/theory/certify.py`. λ is re-optimised for the fixed rounded Z by an LP
+  (min bᵀλ + Σ B_α|r_α|). Moment boxes |y_α| ≤ B_α are imposed in the float problem and accounted for in the
+  certificate. The 1-DOF order-3 bound is **[checked, certified]** on all 99 MVE-Q3 cells. Certified/numeric
+  ratios are 0.99986–1.00000, the residual slack is ≤ 4·10⁻⁴, and 0 of 1784 stored trajectories exceed the
+  certified value. Order 4 (cluster) is certified at 3 cells.
+  **Validity lesson (C1-SPARSE):** a too-small variable bound B_α (|τ| ≤ 1, where the allocation allows 2.83)
+  silently produced an *invalid* 3-DOF bound, 1.23 against 1.14 achieved. Every relaxation therefore ships with an
+  empirical-moment unit test: the moment vector of a simulated admissible trajectory must satisfy every equality
+  (up to quadrature), every PSD block and every box (`experiments/C1-SPARSE/scripts/moment_check.py`).
 - **Hierarchy order (MVE-Q3, D0023).** Order d ≥ 2 is needed to represent the information moments (degree 4), but
   order 2 is **arena-blind**: the 1-DOF relSD_γ bound is 0.85 / 0.81 / 0.81 at Π₁ = 0.45 / 1 / 2.2, compared with
   2.14 / 1.54 / 1.45 at order 3 and 4.24 / 2.45 / 1.80 achieved. In 3-DOF (15 moment variables) only dense order 2
   fits in memory, and it is loose (tightness 0.07–0.51 in SD) and nearly arena-independent. Multi-DOF capacity
   therefore needs a sparse hierarchy at order ≥ 3 (C1-SPARSE) and is [approx, loose] until then.
+  **(C1-SPARSE) result:**
+  - The 1-DOF hierarchy converges with order. The certified γ bound is 3.24 / 1.97 / 1.59 at order 4 versus
+    2.33 / 1.54 / 1.45 at order 3, against 4.24 / 2.45 / 1.80 achieved; tightness rises from ~0.6 to 0.76–0.88.
+  - In 3-DOF, neither a correlative/term-sparse order-3 hierarchy (per-DOF velocity cliques, pose clique, pose ×
+    velocity cross blocks; local) nor the dense order-3 relaxation (620×620 moment matrix; cluster, SCS) is
+    arena-informative for the fully actuated catamaran. The certified Xuu bound is 0.40–0.44 at both 1 m and
+    6 m, while 3.1 and 1.1 are achieved. A physical reason is that a holonomic vehicle can circle or translate
+    in a small box, so the binding speed limit comes from centripetal and yaw authority, not from track length.
+    Encoding that needs higher-degree position × heading × velocity moments.
+  - For the underactuated (no-sway) catamaran the bound varies with arena and vehicle but stays loose
+    (tightness ~0.2). The 3-DOF capacity remains [approx, loose]; only its validity is certified.
 - **Unit test (ships with the code):** on 1-DOF and 3-DOF, the SDP value ≥ the information of ≥ 10⁴ random feasible
   finite-T trajectories and of the best directly optimised trajectory. A single violation is a bug. **MVE-Q3
   (D0023):** passed. 2.5·10⁵ random and 730 optimised 1-DOF trajectories, and 2.6·10⁴ random and 12 optimised 3-DOF
