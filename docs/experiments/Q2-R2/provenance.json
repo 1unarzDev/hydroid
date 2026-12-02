@@ -1,0 +1,367 @@
+{
+ "experiment": "Q2-R2",
+ "label": "exploratory; F1 truth = T0-like per D0029 (not headline-eligible)",
+ "git_sha": "b2f45c80ccfc35417125da4d48f60b5a982792e2",
+ "dirty_hydroid": false,
+ "campaigns": [
+  "hydroid-q2r2-ceil-2",
+  "hydroid-q2r2reporta-1",
+  "hydroid-q2r2reportb-1",
+  "hydroid-q2r2reportc-1",
+  "hydroid-q2r2-tune-2"
+ ],
+ "truth_tier": "F1 generator truth chain (GEN-V1 named vehicles + per-seed perturbation, dissipativity guard); identifier prior from the independent PRIOR chain (weighed M_RB, DEV300-calibrated sd)",
+ "vehicle_set_hash": "b8d2f124c9c31274",
+ "families": [
+  "rov",
+  "cat",
+  "torpedo"
+ ],
+ "arenas": [
+  "pool18x12",
+  "pool25x12",
+  "basin40x25"
+ ],
+ "reported_seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "dev_seeds_tuning": [
+  1000,
+  1001,
+  1002
+ ],
+ "tuning_arenas": [
+  "pool18x12",
+  "basin40x25"
+ ],
+ "tuning_budget": {
+  "cat": {
+   "c2": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "lag_rel": 0.6,
+     "lookahead": 0
+    },
+    "best_objective": 0.16102830358760992
+   },
+   "c2_bias": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "bias_w": 2.0,
+     "lookahead": 1
+    },
+    "best_objective": 0.10053820715459981
+   },
+   "ljung_D": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "use_prior": false,
+     "ridge": 0.0001
+    },
+    "best_objective": 0.1898401038210841
+   },
+   "ljung_HR": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "use_prior": true,
+     "ridge": 0.01
+    },
+    "best_objective": 0.23864090449579956
+   },
+   "multisine": {
+    "n_configs": 3,
+    "n_dev_runs": 6,
+    "best": {
+     "band": "high",
+     "amp_min": 0.7
+    },
+    "best_objective": 0.08750041440548421
+   },
+   "protocol": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "amp_scale": 0.6,
+     "t_on": 3.0,
+     "rotations": true
+    },
+    "best_objective": 0.12224288124741801
+   },
+   "protocol_ls": {
+    "n_configs": 5,
+    "n_dev_runs": 6,
+    "best": {
+     "amp_scale": 1.0,
+     "t_on": 3.0,
+     "rotations": false
+    },
+    "best_objective": 0.23953145596367406
+   },
+   "random": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "exclude_bollard": false,
+     "amp_min": 0.0
+    },
+    "best_objective": 0.19058098515339275
+   },
+   "rhD": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "use_prior": true,
+     "ridge": 1.0
+    },
+    "best_objective": 0.19474748329896277
+   },
+   "rhD_HR": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "use_prior": false,
+     "ridge": 1.0
+    },
+    "best_objective": 0.1655225690354929
+   }
+  },
+  "rov": {
+   "c2": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "lag_rel": 0.0,
+     "lookahead": 1
+    },
+    "best_objective": 0.02370096211626421
+   },
+   "c2_bias": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "bias_w": 2.0,
+     "lookahead": 1
+    },
+    "best_objective": 0.06517752030014781
+   },
+   "ljung_D": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "use_prior": false,
+     "ridge": 0.0001
+    },
+    "best_objective": 0.24482626985064126
+   },
+   "ljung_HR": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "use_prior": false,
+     "ridge": 0.0001
+    },
+    "best_objective": 0.029184802609943022
+   },
+   "multisine": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "band": "low",
+     "amp_min": 0.0
+    },
+    "best_objective": 0.01738303032645019
+   },
+   "protocol": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "amp_scale": 0.6,
+     "t_on": 3.0,
+     "rotations": true
+    },
+    "best_objective": 0.17592780694863164
+   },
+   "protocol_ls": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "amp_scale": 0.6,
+     "t_on": 3.0,
+     "rotations": true
+    },
+    "best_objective": 1.0447620208593822
+   },
+   "random": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "exclude_bollard": false,
+     "amp_min": 0.0
+    },
+    "best_objective": 0.43521146075290235
+   },
+   "rhD": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "use_prior": false,
+     "ridge": 1.0
+    },
+    "best_objective": 0.44751068643264946
+   },
+   "rhD_HR": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "use_prior": false,
+     "ridge": 0.0001
+    },
+    "best_objective": 0.01694959361735553
+   }
+  },
+  "torpedo": {
+   "c2": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "lag_rel": 0.3,
+     "lookahead": 1
+    },
+    "best_objective": 1.1960448177842997
+   },
+   "c2_bias": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "bias_w": 0.5,
+     "lookahead": 1
+    },
+    "best_objective": 1.4192848584839082
+   },
+   "ljung_D": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "use_prior": false,
+     "ridge": 1.0
+    },
+    "best_objective": 1.1842356369690135
+   },
+   "ljung_HR": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "use_prior": false,
+     "ridge": 0.0001
+    },
+    "best_objective": 0.6232359778343406
+   },
+   "multisine": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "rudder": 0.2,
+     "amp_min": 0.5
+    },
+    "best_objective": 0.4894541138141135
+   },
+   "protocol": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "amp_scale": 0.6,
+     "t_on": null,
+     "rotations": true
+    },
+    "best_objective": 0.8393166925919444
+   },
+   "protocol_ls": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "amp_scale": 1.0,
+     "t_on": null,
+     "rotations": true
+    },
+    "best_objective": 4.7335877698876985
+   },
+   "random": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "exclude_bollard": false,
+     "amp_min": 0.9
+    },
+    "best_objective": 0.44910249078956865
+   },
+   "rhD": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "use_prior": false,
+     "ridge": 0.01
+    },
+    "best_objective": 1.718805830751555
+   },
+   "rhD_HR": {
+    "n_configs": 6,
+    "n_dev_runs": 6,
+    "best": {
+     "use_prior": false,
+     "ridge": 0.0001
+    },
+    "best_objective": 3.865377337490821
+   }
+  }
+ },
+ "budget_s": 900.0,
+ "L_dec_s": 1.0,
+ "eps_frozen": 0.1,
+ "eps_set": [
+  0.05,
+  0.1,
+  0.2,
+  0.3
+ ],
+ "recipes": [
+  "lqr",
+  "mpc"
+ ],
+ "H_R": "mean(H_lqr, H_mpc) from wave hydroid-q2r2-card-1 (H12 arms: single-recipe H_R)",
+ "regret": "frozen MVE-Q1 relative regret, primary = mean(lqr, mpc), 3 paired variants, cap 1e3, at every primitive completion; TTR = first completion with regret <= eps (restricted at 900 s)",
+ "cost_usd": 6.0,
+ "jax": "0.12.1",
+ "numpy": "2.5.5",
+ "notes": [
+  "Design actually run (budget cuts by the orchestrator, D0035/D0036): ROV pool18x12+pool25x12 all 12 arms x 20 seeds (wave reporta; 116 of 480 jobs cancelled mid-run -> 7-19 seeds per arm); ROV basin40x25 and torpedo x 3 arenas: minimal arms (c2, c2_bias, best DEV D-opt [rov rhD_HR, torpedo ljung_HR], protocol_ls, multisine) x seeds 0-9 (waves reportb/c); cat: NO report arms (tune incomplete; F1 cat set cancelled) - ceiling/oracle/prior only.",
+  "Ceiling/oracle from hydroid-q2r2-ceil-2 (343/361 done; 18 cat ceilings cancelled after the 01:27-02:10Z cluster stall).",
+  "Tuning: hydroid-q2r2-tune-2, 6 configs x 6 DEV runs per (family, arm); cat 177/181 configs done (4 cat configs missing: rhD_HR, random, multisine x2? see tuning.json n_configs).",
+  "Paired comparisons use the seeds both arms ran (cancelled jobs vary per arm); best arm picked on its own seeds (>=5).",
+  "Ceiling decision latency is not charged beyond L_dec = 1 s (oracle compute is not a method cost).",
+  "Cost: ~400 job-h completed + ~150 job-h lost to cancellations / the cluster stall; at ~$0.011 per job-h (project burn / running jobs) ~= $6 (+-50%); project crane spent $27.56 of $30 at finalize.",
+  "F1b: runners take truth='F1b' (verified: factory('F1') reproduces the legacy regret exactly); hyper re-tune on F1b done (hydroid-q2r2hyperf1b-1 -> hydroid/design/q2r2_recipe_hyper_F1b.json, all 4 tasks); tunef1b-1 lost to lost_worker (#188, cancelled); tunef1b-2 (cat+torpedo, mem_gb=3, estimator=core) built, NOT submitted; F1b report wave not run."
+ ]
+}

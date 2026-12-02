@@ -1,44 +1,60 @@
-# claims.yaml: manuscript claim -> evidence map
+# claims.yaml: manuscript claim -> evidence map (updated 2026-12-02, D0040)
 # status: planned | partial | supported | refuted | dropped
-# A claim may be "supported" only if every item in `requires` has a valid confirming verdict.
+# A claim may be "supported" only if every item in `requires` has a valid CONFIRMING verdict (G5). Until then the
+# strongest status is "partial" (exploratory evidence). All F1 evidence is T0-like (D0029); F1b is the gate truth (D0034);
+# P2b and P3 failures (D0033, D0038) qualify every simulation claim as "sensitive to hydrodynamic realism/simulator
+# structure" until T3/T4 anchors exist.
 claims:
   C1:
-    title: Arena information capacity and feasibility verdicts
-    requires: [P4, H1, H2]
-    status: planned
-    evidence: []
+    title: Arena information certificate (certified, lag-aware, finite-horizon) + Pi-group predictor
+    requires: [H1a, H1b, H2]
+    status: partial
+    narrowed: "certificate in 1-DOF/decoupled modes (formally certified); Pi rule is the predictor; multi-DOF prediction not supported (H1b)"
+    evidence: [MVE-Q3, C1-SPARSE]
   C2:
     title: Vehicle-informed, control-aimed adaptive characterization (autonomous + recommended)
     requires: [P4, P1, H3, H12]
-    status: planned
-    evidence: []
+    status: partial
+    narrowed: "suite = cat {station, step, eight}, torpedo {speed}; ROV excluded (MPC on prior already ready)"
+    evidence: [Q2-BUILD, MVE-Q1, MVE-Q1b]
+    pending: [Q2-R2 (F1 exploratory + 1-arena F1b), regret-ceiling P1 read]
   C3:
-    title: Unified estimation core for autonomous, manual and log data
+    title: One estimation core for autonomous, manual and log data (no DVL; qualification; scale-free; CL detection)
     requires: [H4, H5, H13, H15]
-    status: planned
-    evidence: []
+    status: partial
+    evidence: [T4-DATA, EST-QUAL, EST-MINE, EST-OE, EST-CORE]
+    notes: "OE 4-7x better than same-sensor EE in sim; modest on real D1/D2; one core via design adapter; block-sandwich covariance; rov OE local optimum (multi-start); manual pathway (H15) and completion recommendation not yet run end-to-end"
   C4:
-    title: Control-calibrated stopping and infeasibility
-    requires: [P4, H6, H1]
+    title: Control-calibrated stopping and infeasibility verdicts
+    requires: [P4, H6, H1a]
     status: planned
     evidence: []
+    pending: [C4-STOP (local calibration on F1b)]
   C5:
     title: HydroGen geometry-first multi-fidelity generator and benchmark
-    requires: [P2, P3, H11]
-    status: planned
-    evidence: []
+    requires: [P2, P2b, P3, H11]
+    status: partial
+    notes: "infrastructure valid (DEV300, UNSEEN families, BEM L2, F1b truth); P2 not met on independent measured vehicles; P2b FAILED; P3 FAILED on Stonefish pilot; CFD lean plan costed"
+    evidence: [GEN-V0, GEN-V0b, GEN-L2, GEN-V1, F1B, T2-TIER, MVE-Q1b]
   C6:
-    title: Morphology-conditioned learning vs per-vehicle optimisation
+    title: Morphology-conditioned learning vs per-vehicle optimisation (controlled answer)
     requires: [H7, H8, H16]
-    status: planned
-    evidence: []
+    status: partial
+    notes: "learned helps in-family, hurts out-of-family downstream; H7 killed; downstream-disagreement fallback detector; generator-circular"
+    evidence: [MVE-2-PRIOR]
   C7:
     title: Recharacterization after physical change
     requires: [H10]
     status: planned
     evidence: []
+  C8:
+    title: Simulator-agnostic tool with model cards and ROS 2 adapter
+    requires: []
+    status: partial
+    evidence: [CORE-CARD]
   C9:
     title: Structure discovery for control (model-form detection and discovered terms)
     requires: [H9, H14]
     status: planned
-    evidence: []
+    evidence: [EST-OE]
+    notes: "adequacy test meets H9 bar only on cat"
