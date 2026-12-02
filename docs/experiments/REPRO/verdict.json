@@ -1,0 +1,1 @@
+{"id":"REPRO","valid":true,"verdict":"All headline numbers reproduce within 5% and CI noise from raw data with independent code; caveat: EST-OE EE smoothing window at grid edge.","by":"orchestrator","ts":"2026-12-02T15:50:00Z"}

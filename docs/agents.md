@@ -27,4 +27,4 @@
 | 32 | paper-v1 | papers/framework_v1/ | reframe draft | done (D0055) |
 | 33 | struct-sel | structsel.py | STRUCT-SEL + audit | done (D0057) |
 | 35 | audit-cards | — | integrity audit | done (D0058) |
-| 36 | repro | /tmp + experiments/REPRO/ | independent reproduction of headline numbers from raw data | running |
+| 36 | repro | — | independent reproduction | done (D0060) |
