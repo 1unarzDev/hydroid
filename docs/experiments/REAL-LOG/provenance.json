@@ -1,0 +1,34 @@
+{
+ "experiment": "REAL-LOG (plan_next package E)",
+ "date": "2026-12-02",
+ "worker": "e-reallog",
+ "git_sha": "c1e75a622353b8ba3a1468eda925ebb8bd81fb93",
+ "plan_commit": "6a7003f",
+ "hydroid_dirty": true,
+ "dirty_note": "REAL-LOG run.py/analyze.py untracked (worker does not commit code); worktree has other workers' changes",
+ "run_py_sha256": "ceb28d36267abb632306ded96f88d8540849521b045f1a29ae75f72447dfe310",
+ "commands": [
+  "cd ~/hydroid && OMP_NUM_THREADS=4 JAX_PLATFORMS=cpu XLA_PYTHON_CLIENT_PREALLOCATE=false nice -n 15 ~/.cache/hydroid-venv/bin/python -I docs/experiments/REAL-LOG/run.py main 50",
+  "~/.cache/hydroid-venv/bin/python -I docs/experiments/REAL-LOG/analyze.py main"
+ ],
+ "env": "~/.cache/hydroid-venv python (jax 0.12.1, numpy 2.5.5), local CPU, one process, MemAvailable > 9 GB throughout",
+ "wall_s": 800,
+ "cost_usd": 0.0,
+ "rented_compute": false,
+ "seeds": "n/a (bootstrap rng 7, B=50; task variants 0-2 as MVE-Q1)",
+ "truth_tier": "T4",
+ "vehicle_set_hash": "BlueROV2-D1D2",
+ "data": {
+  "D2": [
+   "rosbag2_2025_10_30-16_31_20 (manual)",
+   "rosbag2_2025_11_06-manual"
+  ],
+  "D1": [
+   "unlimited_cable__circle",
+   "unlimited_cable__serpentine",
+   "unlimited_cable__random"
+  ],
+  "checksums": "see docs/experiments/T4-DATA/provenance.json",
+  "converted": "~/.cache/marine-runs/2026-12/hydroid/t4/*/converted"
+ }
+}

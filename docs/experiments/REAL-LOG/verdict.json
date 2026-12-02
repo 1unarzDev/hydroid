@@ -1,0 +1,10 @@
+{
+ "experiment": "REAL-LOG",
+ "decision": "D0076",
+ "verdict": {
+  "pre_registered": "PARTIAL",
+  "plateau": "prediction plateaus on both D2 bags; control proxy inconclusive (wide CIs)",
+  "selection": "prediction vs control selectors disagree on 3/3 units (resolved on D1: opposite ranking); prediction prefers richer classes",
+  "untestable": "readiness, true regret, control-selection benefit"
+ }
+}

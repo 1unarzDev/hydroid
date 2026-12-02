@@ -1,0 +1,19 @@
+{
+ "id": "REAL-LOG",
+ "proposed_valid": true,
+ "exploratory": false,
+ "truth_tier": "T4",
+ "verdict": "PARTIAL transfer. (i) Plateau: prediction metric PLATEAU on both D2 bags (base 5-s NRMSE 50->100 % gain 0.008 [-0.027, 0.042] and 0.027 [-0.015, 0.057]); control pseudo-regret INCONCLUSIVE by the pre-registered rule (no improvement with more data: 25->100 % gain 0.02 [-2.3, 0.53] and -0.10 [-2.9, 0.61]; CIs too wide); D1 inconclusive (too little data). (ii) Selection: prediction and control selectors DISAGREE on all 3 units (point; bootstrap disagreement 0.68 / 0.86 / 1.00): prediction picks a richer class (aug, base_linquad, aug), control picks base on all 3; the disagreement is resolved (CIs exclude 0 in opposite directions) only on D1, and on D2_A for base_linquad by control. Readiness, true regret and whether control-selected models control better cannot be checked.",
+ "transfers": [
+  "prediction-error plateau of the identifier class with more data of the same kind (D2, both bags)",
+  "prediction and control-relevant selectors can rank structure classes differently on real data; prediction favours richer classes as in STRUCT-SEL (a)"
+ ],
+ "not_shown": [
+  "plateau of a control metric (proxy too noisy: pseudo-regrets 0.02-0.11, no trend)",
+  "that the control-selected class is better (no truth; STRUCT-SEL's PASS criterion is untestable on logs)"
+ ],
+ "cannot_check": ["readiness (regret <= 0.10)", "true regret", "model-form error shared by all fitted classes"],
+ "hypotheses": {"RQ6 / STRUCT-SEL": "real-data consistency check (disagreement shown; benefit not testable)", "plateau (REV-WAVES)": "prediction-level support on D2"},
+ "plan": "analysis_plan.json @ 6a7003f; no deviations from the analysis rules",
+ "cost_usd": 0.0
+}

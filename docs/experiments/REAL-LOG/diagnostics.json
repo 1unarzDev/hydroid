@@ -1,0 +1,122 @@
+{
+ "ok": true,
+ "invalid_fits": {},
+ "n_rows": 1836,
+ "B": 50,
+ "refs_present": {
+  "D2_A1030": [
+   "ho_base",
+   "ho_aug",
+   "ho_base_linquad",
+   "all_linquad"
+  ],
+  "D2_B1106m": [
+   "ho_base",
+   "ho_aug",
+   "ho_base_linquad",
+   "all_linquad"
+  ],
+  "D1_unlimited": [
+   "ho_base",
+   "ho_aug",
+   "ho_base_linquad",
+   "all_linquad"
+  ]
+ },
+ "heldout_windows_5s": {
+  "D2_A1030": 100,
+  "D2_B1106m": 71,
+  "D1_unlimited": 27
+ },
+ "clamps_point": {
+  "D2_A1030/base": 0,
+  "D2_A1030/aug": 0,
+  "D2_A1030/base_linquad": 0,
+  "D2_B1106m/base": 0,
+  "D2_B1106m/aug": 0,
+  "D2_B1106m/base_linquad": 1,
+  "D1_unlimited/base": 0,
+  "D1_unlimited/aug": 1,
+  "D1_unlimited/base_linquad": 0
+ },
+ "prior_rows": [
+  [
+   "D1_unlimited",
+   []
+  ],
+  [
+   "D2_A1030",
+   [
+    1
+   ]
+  ],
+  [
+   "D2_B1106m",
+   []
+  ]
+ ],
+ "logs": {
+  "D2_A1030": [
+   {
+    "name": "rosbag2_2025_10_30-16_31_20",
+    "vehicle": "BlueROV2 Heavy (8 thr), PX4 UUV; KTH Marinarium",
+    "lags": [
+     -0.03999999999999915,
+     -0.059999999999999165
+    ],
+    "fit_s": 826.12,
+    "eval_s": 312.58
+   }
+  ],
+  "D2_B1106m": [
+   {
+    "name": "rosbag2_2025_11_06-manual",
+    "vehicle": "BlueROV2 Heavy (8 thr), PX4 UUV; KTH Marinarium",
+    "lags": [
+     -0.059999999999999165,
+     -0.03999999999999915
+    ],
+    "fit_s": 561.9,
+    "eval_s": 211.34
+   }
+  ],
+  "D1_unlimited": [
+   {
+    "name": "unlimited_cable__circle",
+    "vehicle": "BlueROV2 standard (6 thr, vectored) + Newton gripper + ballast; ArduSub/Navigator",
+    "lags": [
+     8.881784197001252e-16,
+     0.040000000000000924
+    ],
+    "fit_s": 35.32,
+    "eval_s": 46.14
+   },
+   {
+    "name": "unlimited_cable__serpentine",
+    "vehicle": "BlueROV2 standard (6 thr, vectored) + Newton gripper + ballast; ArduSub/Navigator",
+    "lags": [
+     -0.01999999999999913,
+     -0.01999999999999913
+    ],
+    "fit_s": 83.88,
+    "eval_s": 51.58
+   },
+   {
+    "name": "unlimited_cable__random",
+    "vehicle": "BlueROV2 standard (6 thr, vectored) + Newton gripper + ballast; ArduSub/Navigator",
+    "lags": [
+     -0.07999999999999918,
+     -0.0999999999999992
+    ],
+    "fit_s": 64.3,
+    "eval_s": 24.7
+   }
+  ]
+ },
+ "checks": {
+  "plan_committed_before_heldout": "6a7003f (analysis_plan.json alone)",
+  "run_sha256_matches_plan": true,
+  "heldout_untouched_before_plan_commit": true,
+  "note": "dev phase (raw_dev.json) used only the training portion; analysis_plan.json committed alone as 6a7003f before `run.py main 50`"
+ }
+}

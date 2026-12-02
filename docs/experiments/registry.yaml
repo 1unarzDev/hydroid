@@ -455,7 +455,7 @@ experiments:
     p_changes_plan: 0.4
     importance: 4
     depends_on: []
-    status: running
+    status: done  # D0076 PARTIAL
   - id: T3-LS
     hypotheses: [H9, P3]
     decision_it_changes: "plan_next B: non-OE (LS/EE) fits on T3 separate model form from estimator (G4 #2)"
