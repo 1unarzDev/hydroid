@@ -1,0 +1,86 @@
+{
+ "experiment": "C4B validation-based stopping (D0050)",
+ "written": "2026-12-02, after DEV tuning (hydroid-c4b-dev-2, seeds 1000-1002 only) and before any confirmation-seed (300-319) run",
+ "cells": "ROV, pool18x12, truth F1b (GEN-V1 aligned vehicles, per-seed genprior.draw_truth), suite {step, eight}, LQR recipe, est.core (protocol_ls: plain LS deployed); budget 900 s",
+ "seeds": [
+  300,
+  301,
+  302,
+  303,
+  304,
+  305,
+  306,
+  307,
+  308,
+  309,
+  310,
+  311,
+  312,
+  313,
+  314,
+  315,
+  316,
+  317,
+  318,
+  319
+ ],
+ "dev_seeds": [
+  1000,
+  1001,
+  1002
+ ],
+ "arms": [
+  "protocol_ls",
+  "c2"
+ ],
+ "arm_h": {
+  "protocol_ls": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "c2": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  }
+ },
+ "frozen_rule": {
+  "every": 3,
+  "m": 3,
+  "delta": 0.05,
+  "frac": 0.33,
+  "tasks": [
+   "step"
+  ],
+  "bound": 1.6837722063064575,
+  "margin": 0.5,
+  "overhead_s": 10.0,
+  "deploy": "best",
+  "validation_recipe": "lqr",
+  "validation_truth": "cell.T_exec (pool18x12 walls)",
+  "realisation": "rep 0 of default_rng([910000, seed, k, rep]) (task.variant: current + sensor noise)",
+  "dev_loss": 2.070665516901262
+ },
+ "policies": {
+  "validation_best": "(i) frozen validation rule, best-validated card deployed (PRIMARY)",
+  "fim_expected_deployed": "(ii) C4-STOP fim_expected (1/2 tr(H Sigma) <= eps; suite H_R from C4-STOP hr_suite.json) on the arm's own posterior; card at stop",
+  "fim_expected_shadow_core": "(ii') protocol_ls only: same rule on the shadow est.core posterior (card deployed = plain LS at that stop; C4-STOP view)",
+  "fixed900_latest": "(iii) fixed 900-s budget, latest card",
+  "validation_latest": "secondary ablation: frozen validation rule but the latest card deployed",
+  "validation_plateau_only": "secondary ablation: frozen rule without the absolute bound (model-free trend reference only), best card"
+ },
+ "metrics": {
+  "false_sufficient": "sufficient stop whose deployed card has TRUE regret > eps = 0.10 (frozen MVE-Q1 relative regret, LQR, mean over step+eight, 3 paired variants, F1b task arena); rate over sufficient stops and over all runs, Wilson 95 %",
+  "regret_deployed": "true regret of the deployed card at stop; median and mean with seed-bootstrap 95 % CI (4000)",
+  "water_time": "water seconds used incl. validation flights (segment + 10 s overhead each); budget stops = time of the last completed action <= 900 s; median/mean with bootstrap CI",
+  "fraction_ready": "fraction of runs whose deployed card has true regret <= eps, Wilson 95 %",
+  "secondary": "all n_rep validation realisations per run (not independent); Spearman(validated cost, true regret); M* validated cost range"
+ },
+ "success_criteria": {
+  "primary": "validation_best: false-sufficient per stop upper Wilson bound <= 0.5 with >= 5 stops AND point <= 0.2; AND fraction ready >= fixed900_latest fraction ready (point) at mean water time <= 900 s",
+  "supported": "both arms meet primary; partial = one arm; not supported = neither (or < 5 stops in both arms: 'rule does not stop' = not supported as a stopping rule; best-card guard reported separately)",
+  "drift_guard": "best-card guard SUPPORTED iff in both arms the paired seed-bootstrap 95 % CI of mean (regret validation_best - regret fixed900_latest) lies below 0; partial = one arm; also reported vs validation_latest and vs fim_expected_deployed"
+ },
+ "no_retuning": "no change to the rule or any arm after confirmation results",
+ "tuning_source": "tuning_c4b.json"
+}
