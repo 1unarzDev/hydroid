@@ -37,7 +37,7 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 | others (H2, H10, H11, H13, H14, H16) | draft |
 
 ## Active work (workers: docs/agents.md)
-- c4-stop → C4-STOP: stopping rule + verdicts; local calibration on F1b (FIM vs block sandwich vs + bias allowance).
+- c4-stop → C4-STOP: cluster wave hydroid-c4stop-1 GO (59 jobs, ≤ $1.0; ROV step/eight LQR + cat cells).
 - Q1-F1B DONE (D0045): frozen rule → TTR cells on F1b = ROV step + eight (LQR; eight marginal); cat/torpedo priors
   near-ready (no dynamic range); ROV model-form floor 80–140 % (H9/C9). Q2 F1b wave retargeted to ROV.
 - cfd → CFD-LEAN: SUBOFF validation PASSES on medium mesh (drag −4.0 %; drift Y′ −1…−12 %, N′ +1…+10 %; mesh trend
