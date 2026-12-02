@@ -40,7 +40,8 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 l
 ## Active work (workers: docs/agents.md)
 - MECH-DRIFT (running): does held-out prediction loss stay flat/improve while regret worsens after readiness?
   Pre-registered rule: support if >=0.6 of drift runs dPred <= 0 and median rho < 0.3. Seeds 0-19 x ceiling/protocol_ls.
-- paper-v3 (running): thesis = model-form limit (D0065) + temporary readiness (drift, pooled counts D0066) +
+- paper-v3 DONE (papers/framework_v3, 10 pp; response docs/reviews/G2_response_v3.md); G3 re-review RUNNING (fresh reviewer).
+  Was: thesis = model-form limit (D0065) + temporary readiness (drift, pooled counts D0066) +
   fidelity/control misalignment (D0064, STRUCT) + prior-informed constraints necessary (R2); P1 demoted/qualified.
 - Next: on both -> save REPORTs, fill \pending slot, fresh independent re-review (no prior-review context), final fix.
 - Open: drift mechanism untested until MECH-DRIFT; sanitized vs raw M* reference -> report both (D0066).
