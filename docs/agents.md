@@ -26,4 +26,4 @@
 | 30 | p3-t3 | t3_rov, p3t3.py | P3-T3, STRUCT-T3 | done (D0052, D0053) |
 | 32 | paper-v1 | papers/framework_v1/ | reframe draft | done (D0055) |
 | 33 | struct-sel | structsel.py | STRUCT-SEL + audit | done (D0057) |
-| 35 | audit-cards | experiments/AUDIT-CARDS/ | integrity audit of unsanitized oracle cards in earlier results | running |
+| 35 | audit-cards | — | integrity audit | done (D0058) |

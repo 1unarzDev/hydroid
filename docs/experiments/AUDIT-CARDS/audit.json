@@ -1,0 +1,535 @@
+{
+ "audit": "AUDIT-CARDS: did unsanitized identifier-class oracle cards (negative per-thruster kr / non-PD or low M, cf. P3-T3/audit_sanitize.json, D0057) contaminate earlier reported numbers? Worker audit-cards, 2026-12-02. Local only (nice 15, 1 process), no cluster, $0.",
+ "method": [
+  "Code path read for each pipeline: is the card passed to controller synthesis (control.prep_model / recipe_setup) sanitized?",
+  "Recomputed every oracle card the pipelines use (fit_oracle n=20000 seed 0, bollard; M*_rich and identifier-class oracle_mask) with the exact truth draws: F1 planar cards (MVE-Q1b, stress 0/1), F1 GEN draw_truth rov/cat/torpedo s0-19 (Q2-R2), F1b planar + GEN base (Q1-F1B tuning), F1b per-seed draw_truth rov/cat/torpedo 100-119 (Q1-F1B eval), rov 0-19 (Q2-F1B, C4-STOP), cat 0-9 (C4-STOP), rov 200-219 (C2B), 300-319 (C4B), 1000-1002 (DEV). 139 F1b + 66 F1 truths.",
+  "For each card: count kr<0, min eig(M), and what design.model.sanitize(card) would change (prior-card reference: genprior.make_card(fam); planar card for MVE-Q1b).",
+  "Perturbation models (bench.q1 LEVELS, rng 7; 5 dirs F1b, 10 dirs F1) checked for kr<0 / non-PD M.",
+  "Sensitivity re-evaluation: rov F1b seeds 100-102, LQR, step+eight, 3 variants, q2r2_recipe_hyper_F1b.json (not the exact Q1-F1B eval protocol): regret vs raw M* of oracle_mask raw / sanitized and of M* sanitized."
+ ],
+ "code_path": {
+  "bench/q1_cell.py (MVE-Q1b, Q1-F1B)": "NOT sanitized: vehicle_and_models q1_cell.py:103-106, _f1b_models :149-151, seed_models :286-294, _cached_fits :264-265 return raw fit_ls params; control.prep_model (control.py:484-488) only converts to jax + pinv(B). Perturbations fit.perturb_direction multiply by (1+L)^s > 0 (sign preserving).",
+  "design/run.py (Q2-F1B, C2B, Q2-R2)": "Arms and phi_star_mask SANITIZED: run.model_params run.py:237-239 = M.sanitize(card, M.assemble(...)); legacy regret() run.py:289. Reference M*_rich RAW: run.py:132/135 -> q1regret.RegretEval(p_star) q1regret.py:81 (J_star from raw p_rich). c2b planner proxy sanitized c2b.py:105-106.",
+  "stop/ (C4-STOP, C4B)": "True regret via design.run.regret_q1 (calib.py:107,155) -> sanitized; validation flights fly R.model_params cards (validate.py:154) -> sanitized; M* flown raw (validate.py:156, diagnostic only); H_R / extreme-point paths sanitize (hr.py:32, extreme.py:38).",
+  "design/model.py sanitize": "model.py:210-229: M_dd >= 0.5 M_RB, diagonal damping dissipative (<= 0.1 nominal), kr >= 0.2 kr_card. No shared-gain projection (that exists only in structsel.card_params).",
+  "est/ (EST-CORE, EST-OE)": "No controller synthesis in hydroid/est or hydroid/core (no prep_model / make_episode / regret calls). When est.core drives design arms (est/design_adapter.patched_design) its phi goes through run.model_params -> sanitized."
+ },
+ "card_checks": {
+  "F1 | MVE-Q1b planar card (stress 0) | cat | oracle": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1 | MVE-Q1b planar card (stress 0) | cat | oracle_mask": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1 | MVE-Q1b planar card (stress 1) | cat | oracle": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1 | MVE-Q1b planar card (stress 1) | cat | oracle_mask": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1 | Q2-R2 GEN-V1 draw_truth s0-19 | cat | oracle": {
+   "n": 20,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1 | Q2-R2 GEN-V1 draw_truth s0-19 | cat | oracle_mask": {
+   "n": 20,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0011
+  },
+  "F1 | MVE-Q1b planar card (stress 0) | rov | oracle": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1 | MVE-Q1b planar card (stress 0) | rov | oracle_mask": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1 | MVE-Q1b planar card (stress 1) | rov | oracle": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1 | MVE-Q1b planar card (stress 1) | rov | oracle_mask": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1 | Q2-R2 GEN-V1 draw_truth s0-19 | rov | oracle": {
+   "n": 20,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0008
+  },
+  "F1 | Q2-R2 GEN-V1 draw_truth s0-19 | rov | oracle_mask": {
+   "n": 20,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0008
+  },
+  "F1 | MVE-Q1b planar card (stress 0) | torpedo | oracle": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1 | MVE-Q1b planar card (stress 0) | torpedo | oracle_mask": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1 | MVE-Q1b planar card (stress 1) | torpedo | oracle": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1 | MVE-Q1b planar card (stress 1) | torpedo | oracle_mask": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1 | Q2-R2 GEN-V1 draw_truth s0-19 | torpedo | oracle": {
+   "n": 20,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1 | Q2-R2 GEN-V1 draw_truth s0-19 | torpedo | oracle_mask": {
+   "n": 20,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.015,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1b | Q1-F1B base planar card | cat | oracle": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1b | Q1-F1B base planar card | cat | oracle_mask": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1b | Q1-F1B base GEN (F1b-gen tuning) | cat | oracle": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0053
+  },
+  "F1b | Q1-F1B base GEN (F1b-gen tuning) | cat | oracle_mask": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0082
+  },
+  "F1b | Q2-F1B / C4-STOP seeds 0-19 (cat 0-9 C4-STOP) | cat | oracle": {
+   "n": 10,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0056
+  },
+  "F1b | Q2-F1B / C4-STOP seeds 0-19 (cat 0-9 C4-STOP) | cat | oracle_mask": {
+   "n": 10,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0088
+  },
+  "F1b | Q1-F1B eval seeds 100-119 | cat | oracle": {
+   "n": 20,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.006
+  },
+  "F1b | Q1-F1B eval seeds 100-119 | cat | oracle_mask": {
+   "n": 20,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0093
+  },
+  "F1b | Q1-F1B base planar card | rov | oracle": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1b | Q1-F1B base planar card | rov | oracle_mask": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1b | Q1-F1B base GEN (F1b-gen tuning) | rov | oracle": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 2,
+   "max_rel_change_kr_by_sanitize": 0.2047,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0037
+  },
+  "F1b | Q1-F1B base GEN (F1b-gen tuning) | rov | oracle_mask": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 4,
+   "max_rel_change_kr_by_sanitize": 0.1835,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0044
+  },
+  "F1b | Q2-F1B / C4-STOP seeds 0-19 (cat 0-9 C4-STOP) | rov | oracle": {
+   "n": 20,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 48,
+   "max_rel_change_kr_by_sanitize": 0.3756,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0044
+  },
+  "F1b | Q2-F1B / C4-STOP seeds 0-19 (cat 0-9 C4-STOP) | rov | oracle_mask": {
+   "n": 20,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 66,
+   "max_rel_change_kr_by_sanitize": 0.4463,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0054
+  },
+  "F1b | Q1-F1B eval seeds 100-119 | rov | oracle": {
+   "n": 20,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 41,
+   "max_rel_change_kr_by_sanitize": 0.3529,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0049
+  },
+  "F1b | Q1-F1B eval seeds 100-119 | rov | oracle_mask": {
+   "n": 20,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 69,
+   "max_rel_change_kr_by_sanitize": 0.3372,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0059
+  },
+  "F1b | DEV seeds 1000-1002 (Q2-F1B/C2B/C4B tuning) | rov | oracle": {
+   "n": 3,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 6,
+   "max_rel_change_kr_by_sanitize": 0.3466,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0036
+  },
+  "F1b | DEV seeds 1000-1002 (Q2-F1B/C2B/C4B tuning) | rov | oracle_mask": {
+   "n": 3,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 11,
+   "max_rel_change_kr_by_sanitize": 0.2463,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0043
+  },
+  "F1b | C2B seeds 200-219 | rov | oracle": {
+   "n": 20,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 43,
+   "max_rel_change_kr_by_sanitize": 0.3967,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0041
+  },
+  "F1b | C2B seeds 200-219 | rov | oracle_mask": {
+   "n": 20,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 67,
+   "max_rel_change_kr_by_sanitize": 0.4522,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0049
+  },
+  "F1b | C4B conf seeds 300-319 | rov | oracle": {
+   "n": 20,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 45,
+   "max_rel_change_kr_by_sanitize": 0.4181,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0047
+  },
+  "F1b | C4B conf seeds 300-319 | rov | oracle_mask": {
+   "n": 20,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 71,
+   "max_rel_change_kr_by_sanitize": 0.5754,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0055
+  },
+  "F1b | Q1-F1B base planar card | torpedo | oracle": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1b | Q1-F1B base planar card | torpedo | oracle_mask": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0202,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1b | Q1-F1B base GEN (F1b-gen tuning) | torpedo | oracle": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0134
+  },
+  "F1b | Q1-F1B base GEN (F1b-gen tuning) | torpedo | oracle_mask": {
+   "n": 1,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  },
+  "F1b | Q1-F1B eval seeds 100-119 | torpedo | oracle": {
+   "n": 20,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0,
+   "max_rel_change_Theta_by_sanitize": 0.0152
+  },
+  "F1b | Q1-F1B eval seeds 100-119 | torpedo | oracle_mask": {
+   "n": 20,
+   "n_kr_negative": 0,
+   "n_M_not_PD": 0,
+   "n_thrusters_kr_below_sanitize_floor": 0,
+   "max_rel_change_kr_by_sanitize": 0.0,
+   "max_rel_change_M_by_sanitize": 0.0008,
+   "max_rel_change_Theta_by_sanitize": 0.0
+  }
+ },
+ "perturbation_check": "F1b (22 truths x 3 levels x 5 dirs) and F1 planar: 0 kr<0, 0 non-PD M. ROV F1b +-100% models: 107/110 have some M_dd < 0.5 M_RB (min 0.34 M_RB, still PD) - a property of the perturbation magnitude on a fit with negative added mass, not the artefact.",
+ "sensitivity_reeval_rov_F1b": {
+  "note": "regret vs raw M*_rich; columns [oracle_mask raw, oracle_mask sanitized, M* sanitized]",
+  "100": {
+   "lqr": [
+    0.005100000184029341,
+    0.0,
+    0.06520000100135803
+   ],
+   "lqr_signed": [
+    -0.02810000069439411,
+    -0.10029999911785126,
+    -0.07419999688863754
+   ],
+   "lqr@step": [
+    -0.06650000065565109,
+    -0.005499999970197678,
+    0.13040000200271606
+   ],
+   "lqr@eight": [
+    0.010300000198185444,
+    -0.19499999284744263,
+    -0.27869999408721924
+   ],
+   "hyper_source": "q2r2_recipe_hyper_F1b.json"
+  },
+  "101": {
+   "lqr": [
+    0.006099999882280827,
+    0.020600000396370888,
+    0.05860000103712082
+   ],
+   "lqr_signed": [
+    -0.0215000007301569,
+    -0.0471000000834465,
+    -0.04430000111460686
+   ],
+   "lqr@step": [
+    -0.0551999993622303,
+    0.041099999099969864,
+    0.11720000207424164
+   ],
+   "lqr@eight": [
+    0.012199999764561653,
+    -0.13529999554157257,
+    -0.20579999685287476
+   ],
+   "hyper_source": "q2r2_recipe_hyper_F1b.json"
+  },
+  "102": {
+   "lqr": [
+    0.0,
+    0.0,
+    0.041600000113248825
+   ],
+   "lqr_signed": [
+    -0.04619999974966049,
+    -0.052000001072883606,
+    -0.026000000536441803
+   ],
+   "lqr@step": [
+    -0.08030000329017639,
+    -0.027699999511241913,
+    0.08320000022649765
+   ],
+   "lqr@eight": [
+    -0.01209999993443489,
+    -0.07620000094175339,
+    -0.13519999384880066
+   ],
+   "hyper_source": "q2r2_recipe_hyper_F1b.json"
+  }
+ },
+ "findings": [
+  "The D0057 artefact (negative per-thruster kr) does NOT occur in any F1 or F1b card used by MVE-Q1b, Q1-F1B, Q2-R2, Q2-F1B, C2B, C4-STOP or C4B: 0/205 truths have kr<0 or non-PD M in M*_rich or oracle_mask. It is specific to the T3 truth (P3-T3 / STRUCT-T3).",
+  "Side finding: on ROV F1b the pseudo-true reverse gain is genuinely small (min over thrusters of fitted kr / truth-vehicle kr: 0.14-0.22 for M*, 0.16-0.25 for oracle_mask, all > 0) and M_dd ~0.57 M_RB (negative fitted added mass absorbing lag), so sanitize's kr floor (0.2 kr_card) binds on 2-4 of 4 thrusters per seed. Sanitizing a CORRECT card costs regret: M* sanitized has LQR regret 0.042-0.065 vs raw M* (3 seeds). The design/stop pipelines sanitize every arm and phi_star but not the M* reference, so their regrets carry a small, arm-common upward offset (<= ~0.02-0.06 abs); phi_star 0.013 (Q2-F1B) already includes it. Not a contamination; worth one sentence in methods.",
+  "Q1-F1B rov floor with sanitized oracle_mask on 3 seeds: 0.000/0.021/0.000 vs raw 0.005/0.006/0.000 -> floor verdict unchanged; rov eight marginal floor 0.0329 vs eps/3 0.0333 remains fragile for reasons unrelated to this artefact.",
+  "P3-T3 frozen-Q1 verdict (D0052, q1_t3.json, 'ROV has NO TTR task on T3') uses the SAME raw T3 oracle_mask cards as STRUCT-T3 and is affected: sanitized step-LQR floor -0.225 [-0.316,-0.135] (audit_sanitize.json) <= eps/3 while step LQR prior regret 3.00 and no-model gap 1.89 already qualify -> rov step likely becomes a TTR task on T3 (eight still fails on prior regret; MPC floors stay > eps/3: step 3.43, eight 0.29). D0057 corrects D0053 but does not restate D0052. Caveat: audit '_san' also applies shared-gain projection."
+ ],
+ "classification": {
+  "MVE-Q1b oracle floor <= 0.014; prior / no-model / perturbation readiness; P2b stress": "unaffected",
+  "Q1-F1B identifier floor (rov step/eight, cat 0.38-2.44, torpedo), prior regrets, model-form floor, readiness of perturbations, suite {rov step, rov eight}": "unaffected",
+  "Q2-F1B P1 1.43 [1.19,1.81], C2 vs protocol_ls 0.97, readiness, phi_star 0.013": "unaffected (artefact absent; sanitize-floor offset is arm-common and within the noted caveat)",
+  "C2B 0.94 [0.88,0.99], P1 replication 1.33, drift-after-readiness": "unaffected",
+  "C4-STOP false-sufficient rates, value-of-stopping, verdict reference": "unaffected",
+  "C4B validation rule 0 stops, best-validated vs fixed-900, M* validated cost 1.7-4.2": "unaffected",
+  "EST-CORE / EST-OE cards": "unaffected (do not feed control directly)",
+  "Q2-R2 oracle floors (ROV 0.011, cat 0.68-0.73, torpedo ~0.1) [not in candidate list, checked]": "unaffected",
+  "P3-T3 frozen-Q1 'no TTR task on T3' (D0052) [not in candidate list]": "affected-major",
+  "STRUCT-T3 floor 7.5 (D0053)": "affected-major, already corrected by D0057"
+ },
+ "artifacts_local": "/tmp/auditcards/{f1bfits.json,sandelta_f1b.json,sandelta_f1.json,reeval.json, scripts *.py, pk*/ pickled cards} (scratch, not committed)",
+ "rov_F1b_kr_fit_over_truth_vehicle_kr_min": {
+  "oracle": [
+   0.138,
+   0.219
+  ],
+  "oracle_mask": [
+   0.156,
+   0.248
+  ]
+ }
+}

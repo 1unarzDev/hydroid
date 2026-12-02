@@ -338,7 +338,7 @@ experiments:
     p_changes_plan: 0.7
     importance: 5
     depends_on: [CFD-LEAN, Q2-F1B, C2B]
-    status: done
+    status: running
   - id: C4B
     hypotheses: [H6]
     decision_it_changes: "whether validation-based stopping (short in-pool closed-loop validation, keep best-validated card) gives low false-sufficient rate and avoids readiness drift (fresh seeds 300-319)"
@@ -374,4 +374,4 @@ experiments:
     p_changes_plan: 0.4
     importance: 5
     depends_on: [STRUCT-SEL]
-    status: running
+    status: done

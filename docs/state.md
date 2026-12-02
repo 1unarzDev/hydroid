@@ -22,7 +22,7 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 | P1 | F1b ROV (D0047): headroom 1.43× [1.19, 1.81] vs best fixed protocol — pass at point, not CI-confirmed |
 | P2 | NOT met on independent measured vehicles (D0022) |
 | P2b | FAILED (D0033): damping realism changes verdicts/rankings |
-| P3 | NOT met: Stonefish fail (D0038); T3 ROV has no TTR task (identifier floor 5–7.5 relative regret ≈ 50–75× ε; missing u·v lift) (D0052) |
+| P3 | Stonefish fail (D0038); T3 'no TTR task' (D0052) reopened by audit (D0058) → re-check + design wave on T3 ROV step |
 | H1a | SUPPORTED 1-DOF: formally certified, lag-aware (D0040) |
 | H1b | NOT supported: 3-DOF bound arena-insensitive at order 3 (D0040) |
 | H3 | KILLED (C2 D0047, C2b D0049 on fresh seeds); C2 reported as negative result with headroom finding |
@@ -43,7 +43,8 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 - P3-T3 DONE (D0052): ROV no TTR task on CFD truth (identifier floor fails; missing u·v lift). P3 not met.
 - STRUCT-T3 CORRECTED (D0057): step-LQR 7.5 floor was unsanitized-card artefact; real smaller deficit on eight-LQR
   and MPC. STRUCT-SEL (D0057): control-validated selection beats prediction (−0.157 regret; 15/20 oracle agreement);
-  readiness data-limited (0/20). AUDIT-CARDS running (earlier results).
+  readiness data-limited (0/20). AUDIT-CARDS DONE (D0058): earlier F1/F1b results unaffected;
+  D0052 affected (T3 ROV step-LQR floor −0.225 once admissible) → P3-T3 re-check + staged design wave.
 - Q1-F1B DONE (D0045): frozen rule → TTR cells on F1b = ROV step + eight (LQR; eight marginal); cat/torpedo priors
   near-ready (no dynamic range); ROV model-form floor 80–140 % (H9/C9). Q2 F1b wave retargeted to ROV.
 - CFD-LEAN DONE (D0048): SUBOFF validated; T3 anchors REMUS/cat/ROV (anchors.json); REMUS card N_r|r| ≈ 12× CFD;
