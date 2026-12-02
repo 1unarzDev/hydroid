@@ -1,0 +1,35 @@
+{
+ "experiment": "OE-SS",
+ "decision": "D0068 (G3 review v3 section 2c): run a same-sensor OE or retract 'the most physically faithful estimator is never control-ready' / 'fidelity misaligned with control'",
+ "written": "2026-12-02, before any report-seed run. Only DEV runs so far: local pilot on Q2 seed 0 (protocol_ls, first 4 primitives); seeds 600-619 never run with this OE arm",
+ "question": "With the SAME sensors as ls / ee, is OE (est.core OE) the most parameter-faithful estimator (lowest perr vs phi*) AND worse for control (higher final LQR regret) than ls?",
+ "pairing": "identical to CORE-TTR primary (analysis_plan_coreTTR.json): cells ROV, pool18x12, truth F1b on genprior.draw_truth('rov', default_rng([seed,1,13])) (set hash b8d2f124c9c31274), suite {step, eight}, recipe LQR, report seeds 600-619, design protocol_ls with Q2-F1B frozen h {amp_scale 0.6, t_on 3.0, rotations true}, budget B = 900 s water time, checkpoints = t = 0 and every primitive completion, same execution loop / rng draw order (est.core_ttr.run_design unchanged), same OE structure (scale-free thr_per, prior = card prior by delta method + 2 % class slack), multi-start, refit from scratch at every completion that added motion data, projection to anchored coordinates with bollard observations, same chunks (0-11, 12+). Paired with the stored CORE-TTR ls / ee runs (hydroid-corettr-4); ls / ee are recomputed in every OE-SS job and must equal the stored values",
+ "change_vs_coreTTR": "ONLY the OE arm's outputs: Case P velocity u, v, r = the exact noisy draws ex['nu'] that ls / ee were credited with (no pose, heading or separate gyro), measurement sd sig_v = (0.01, 0.01, 0.005) (est.core.SegmentOptions.sig_v = design.model.SIG_V), initial noise model; EM noise re-estimation as in CORE-TTR. x, y, psi of first-in-chain segments and the gyro bias are pinned at 0 (unobservable from velocity, no effect on phi). The IMU acceleration channel is NOT an OE output (OE gets a subset of ls / ee data). EE initialisation of the multi-start from the same velocity stream. Code: hydroid/est/oe_ss.py (+ Problem.ST attribute in est/oe.py, segs carry nu in est/core_ttr.py)",
+ "estimator_label": "oess",
+ "metrics_primary": {
+  "p_ready": "P(ready at eps = 0.1 by 900 s) = fraction of seeds with regret <= 0.1 at some completion <= 900 s; seed-bootstrap 95 % CI",
+  "rmst": "RMST of TTR(eps = 0.1) at B = 900 s (TTR censored at B, 1 s floor; CORE-TTR definition); ratio RMST(ls) / RMST(oess) with paired bootstrap CI",
+  "final_regret": "LQR relative regret at the last completion <= 900 s: mean, median, bootstrap CI; paired difference mean(oess - ls) and ratio ls/oess with paired bootstrap 95 % CI",
+  "perr900": "prior-sd-scaled RMS parameter error vs phi* at the last completion <= 900 s (CORE-TTR definition); median per estimator; paired bootstrap CI of median(oess) - min-arm median, descriptive"
+ },
+ "bootstrap": "paired seed bootstrap, 4000 resamples, numpy default_rng(7), percentile 95 % CI",
+ "decision_rule": {
+  "SUPPORTED": "median perr900(oess) <= min(median perr900(ls), median perr900(ee)) AND mean final regret(oess) > mean final regret(ls) with the paired bootstrap 95 % CI of mean(oess - ls) lying entirely above 0",
+  "RETRACTED": "mean final regret(oess) <= mean final regret(ls) (point), OR median perr900(oess) > min(median perr900(ls), median perr900(ee))",
+  "INCONCLUSIVE": "otherwise (oess perr lowest, regret point worse than ls but the paired CI includes 0)"
+ },
+ "secondary_exploratory": [
+  "same metrics at eps 0.05 and 0.2; KM fraction ready by time",
+  "oess vs CORE-TTR pose-OE (oe): perr900 and final regret, paired",
+  "OE wall-clock per refit; OE failures (carried estimates) per seed; re-estimated measurement noise vs sig_v"
+ ],
+ "invariants_diagnostics": [
+  "recomputed ls / ee regret at every checkpoint equals stored CORE-TTR values (|diff| < 1e-6) for every seed; else invalid",
+  "every seed has oess regret at every checkpoint (k = 0..n); missing seeds dropped from paired statistics and reported",
+  "OE failure at a checkpoint -> previous estimate carried (counted, as CORE-TTR)"
+ ],
+ "exclusions": "none planned; failed jobs rerun under a new campaign name",
+ "no_retuning": "no estimator, noise or design hyperparameter changed after report results",
+ "compute": "cluster project crane, campaign hydroid-oess-1 (rented boxes), needs.mem_gb declared, canary first, HARD cap $1.00, cancel if 30 min without completions",
+ "labels": "primary decision rule = confirmatory for the paper's OE / fidelity claim on F1b (one family, arena, recipe); rest exploratory"
+}
