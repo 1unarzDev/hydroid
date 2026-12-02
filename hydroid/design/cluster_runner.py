@@ -123,7 +123,7 @@ def run_tune(c, out):
     rows = []
     for an in c["arenas"]:
         for s in c["dev_seeds"]:
-            cell = R.Cell(c["fam"], an, s, source="gen", truth=c.get("truth"))
+            cell = R.Cell(c["fam"], an, s, source=c.get("source", "gen"), truth=c.get("truth"))
             arm = BL.make_arm(c["arm"], cell.truth, cell.card, c["h"])
             with _estimator_ctx(c):
                 log, phis, dec = R.run_arm(cell, arm)
@@ -142,7 +142,7 @@ def run_report(c, out):
     """One (family, arena, seed, arm) per cell; regret (frozen Q1, lqr + mpc, clipped/signed/clip fraction) at EVERY
     primitive completion (TTR resolution = per primitive) plus t = 0; info proxies on the 60 s grid."""
     from . import run as R, baselines as BL
-    cell = R.Cell(c["fam"], c["arena"], c["seed"], source="gen", truth=c.get("truth"))
+    cell = R.Cell(c["fam"], c["arena"], c["seed"], source=c.get("source", "gen"), truth=c.get("truth"))
     cell.suite = c.get("suite")          # tier suite (Q1-F1B): the ceiling's objective and the default regret use it
     tag = f'{c["fam"]}_{c["arena"]}_s{c["seed"]}'
     if c.get("with_prior"):

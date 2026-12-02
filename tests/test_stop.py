@@ -131,3 +131,46 @@ def test_quantile_regret_matches_chi2_for_rank_one():
     assert q == pytest.approx(0.5 * 0.04 * stats.chi2.ppf(0.95, 1), rel=0.03)
     # worst case over the p-dim ellipsoid is much larger than the regret quantile
     assert RU.worst_case(Sig, H, stats.chi2.ppf(0.95, 3))[0] > 2 * q
+
+
+# ------------------------------------------------------------------------------------------- C4B validation stopping
+def test_c4b_validation_stops_on_plateau_and_deploys_best_card():
+    from hydroid.stop import validate as VA
+    t = np.arange(0, 21) * 30.0                      # 20 primitives, 30 s each
+    V = np.array([9.0, 8, 6, 5, 4.0, 4.05, 3.9, 4.2, 4.3, 4.4, 4.5] + [5.0] * 10)
+    regret = np.where(V <= 4.0, 0.05, 0.5)
+    regret[7:] = 0.5                                  # drift: later cards are worse
+    cfg = VA.ValConfig(every=1, m=2, delta=0.05, bound=4.5, margin=0.0)
+    o = VA.apply_validation(t, regret, V, 20.0, cfg)
+    assert o["decision"] == "sufficient"
+    assert o["k_deployed"] == 6 and o["ready"] and not o["false_sufficient"]
+    # water time charges every validation flight
+    assert o["t_used"] == pytest.approx(t[o["k_stop"]] + o["n_val"] * 20.0)
+    # the latest-card ablation deploys the stop card
+    o2 = VA.apply_validation(t, regret, V, 20.0, VA.ValConfig(every=1, m=2, delta=0.05, bound=4.5, deploy="latest"))
+    assert o2["k_deployed"] == o2["k_stop"]
+
+
+def test_c4b_bound_blocks_stop_and_budget_respected():
+    from hydroid.stop import validate as VA
+    t = np.arange(0, 41) * 30.0
+    V = np.full(41, 6.0)
+    regret = np.full(41, 0.3)
+    o = VA.apply_validation(t, regret, V, 25.0, VA.ValConfig(every=2, m=1, delta=0.05, bound=5.0))
+    assert o["decision"] == "budget" and o["t_used"] <= 900.0 + 1e-9
+    assert o["n_val"] >= 1 and o["k_deployed"] % 2 == 0     # deployed card was validated
+    # plateau + under the bound but the margin forbids the stop
+    o = VA.apply_validation(t, regret, V, 25.0, VA.ValConfig(every=2, m=1, delta=0.05, bound=6.2, margin=0.1))
+    assert o["decision"] == "budget"
+
+
+def test_c4b_measured_stage_matches_frozen_cost_without_noise():
+    from hydroid.stop import validate as VA
+    g = dict(sp=0.1, spsi=0.1)
+    x = np.zeros((5, 6))
+    ref = np.zeros((5, 9))
+    ref[:, 0] = 0.1
+    ref[:, 2] = 2 * np.pi + 0.1                       # heading error wraps
+    c = np.ones((5, 4))
+    st = VA.measured_stage(g, x, ref, c, 4, 0.01)
+    assert st == pytest.approx(np.full(5, 1.0 + 1.0 + 0.01))

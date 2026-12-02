@@ -1,0 +1,11 @@
+{
+ "id": "P3-T3",
+ "valid": true,
+ "verdict": "ROV does not qualify for TTR claims on CFD-anchored truth: characterization matters (prior regret 3.0, no-model gap 1.9) but the identifier-class model cannot reach readiness (floor 5-8x eps; missing u*v sway-lift term). P3 not met (no ranking to compare); simulation claims keep the realism qualifier. Model-form floor finding strengthened.",
+ "hypotheses": {
+  "P3": "not met (not computable on T3)",
+  "H9": "motivated: missing structure term is the binding constraint"
+ },
+ "by": "orchestrator",
+ "ts": "2026-12-02T11:20:00Z"
+}

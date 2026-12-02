@@ -1,0 +1,378 @@
+{
+ "truth": "T3 ROV (hydroid.truth.t3_rov; F1b:crossflow=0)",
+ "eps": 0.1,
+ "recipe": "primary lqr + mpc; TTR claim recipe lqr",
+ "n_seeds": 20,
+ "seeds": [
+  400,
+  401,
+  402,
+  403,
+  404,
+  405,
+  406,
+  407,
+  408,
+  409,
+  410,
+  411,
+  412,
+  413,
+  414,
+  415,
+  416,
+  417,
+  418,
+  419
+ ],
+ "hyperparameters": {
+  "step": {
+   "lqr": [
+    12.915496650148826,
+    1.291549665014884
+   ],
+   "nomodel": [
+    5.323873907182787,
+    1.085767046637963
+   ],
+   "mpc": [
+    278.2559402207126,
+    16.87023975571047
+   ]
+  },
+  "eight": {
+   "lqr": [
+    1.6681005372000557,
+    0.03593813663804628
+   ],
+   "nomodel": [
+    5.323873907182787,
+    1.085767046637963
+   ],
+   "mpc": [
+    5.994842503189409,
+    1.3924766500838337
+   ]
+  }
+ },
+ "note": "Q1-F1B frozen hyperparameters (stress 0) for lqr, mpc and nomodel; no re-tuning on T3; perturbation models not run (not part of the rule).",
+ "suite": {
+  "rov": {
+   "in_envelope": [
+    "eight",
+    "step"
+   ],
+   "extrapolation": [],
+   "ttr_tasks": [
+    "step"
+   ],
+   "family_kept": true,
+   "in_envelope_uncorrected": [
+    "eight",
+    "step"
+   ],
+   "detail": {
+    "eight": {
+     "env": "in",
+     "nomodel_gap": {
+      "best": "mpc",
+      "mean": 1.9319238304820954,
+      "lo": 0.5507973833847939,
+      "hi": 3.313050277579397,
+      "n": 20,
+      "p": 0.012031294872783527
+     },
+     "recipes": {
+      "lqr": {
+       "prior_regret": 0.0,
+       "prior_mean_two_sided": -0.1996585428065459,
+       "prior_ci": [
+        -0.5395287571416678,
+        0.14021167152857597
+       ],
+       "prior_lo_ge_3eps": false,
+       "nomodel_lo_gt_eps": true,
+       "qualifies_uncorrected": false,
+       "p_prior": 1.0,
+       "p_prior_holm": 1.0,
+       "p_nomodel": 0.012031294872783527,
+       "p_nomodel_holm": 0.024062589745567055,
+       "prior_holm_reject": false,
+       "nomodel_holm_reject": true,
+       "qualifies": false,
+       "oracle_mask_regret": NaN,
+       "floor_limited": false
+      },
+      "mpc": {
+       "prior_regret": 1.1790448249922973,
+       "prior_mean_two_sided": 1.1790448249922973,
+       "prior_ci": [
+        0.48407443461590416,
+        1.8740152153686904
+       ],
+       "prior_lo_ge_3eps": true,
+       "nomodel_lo_gt_eps": true,
+       "qualifies_uncorrected": true,
+       "p_prior": 0.015889399672859093,
+       "p_prior_holm": 0.04766819901857728,
+       "p_nomodel": 0.012031294872783527,
+       "p_nomodel_holm": 0.024062589745567055,
+       "prior_holm_reject": true,
+       "nomodel_holm_reject": true,
+       "qualifies": true,
+       "oracle_mask_regret": 3.9226829192093726,
+       "floor_limited": true
+      }
+     },
+     "qualifies": true,
+     "qualifies_uncorrected": true,
+     "floor_limited": true
+    },
+    "step": {
+     "env": "in",
+     "nomodel_gap": {
+      "best": "mpc",
+      "mean": 1.8921801399216656,
+      "lo": 1.5128472736124388,
+      "hi": 2.2715130062308924,
+      "n": 20,
+      "p": 6.30179640906764e-09
+     },
+     "recipes": {
+      "lqr": {
+       "prior_regret": 3.0005307811076922,
+       "prior_mean_two_sided": 3.0005307811076922,
+       "prior_ci": [
+        2.4015089291590113,
+        3.599552633056373
+       ],
+       "prior_lo_ge_3eps": true,
+       "nomodel_lo_gt_eps": true,
+       "qualifies_uncorrected": true,
+       "p_prior": 1.3299290163537972e-08,
+       "p_prior_holm": 5.3197160654151886e-08,
+       "p_nomodel": 6.30179640906764e-09,
+       "p_nomodel_holm": 2.520718563627056e-08,
+       "prior_holm_reject": true,
+       "nomodel_holm_reject": true,
+       "qualifies": true,
+       "oracle_mask_regret": NaN,
+       "floor_limited": false
+      },
+      "mpc": {
+       "prior_regret": 15.119193256315208,
+       "prior_mean_two_sided": 15.119193256315208,
+       "prior_ci": [
+        1.275223919090438,
+        28.963162593539977
+       ],
+       "prior_lo_ge_3eps": true,
+       "nomodel_lo_gt_eps": true,
+       "qualifies_uncorrected": true,
+       "p_prior": 0.03720710302550375,
+       "p_prior_holm": 0.0744142060510075,
+       "p_nomodel": 6.30179640906764e-09,
+       "p_nomodel_holm": 2.520718563627056e-08,
+       "prior_holm_reject": false,
+       "nomodel_holm_reject": true,
+       "qualifies": false,
+       "oracle_mask_regret": 5.4197294811226735,
+       "floor_limited": true
+      }
+     },
+     "qualifies": true,
+     "qualifies_uncorrected": true,
+     "floor_limited": false
+    }
+   }
+  }
+ },
+ "regret": {
+  "eight/lqr/oracle": {
+   "mean": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "n": 20,
+   "regret": 0.0,
+   "p3": 1.0,
+   "frac_seed_neg": 0.0,
+   "J": 7.6400146067142485
+  },
+  "eight/lqr/oracle_mask": {
+   "mean": NaN,
+   "lo": NaN,
+   "hi": NaN,
+   "n": 20,
+   "regret": NaN,
+   "p3": 1.0,
+   "frac_seed_neg": 0.0,
+   "J": NaN
+  },
+  "eight/lqr/prior": {
+   "mean": -0.1996585428065459,
+   "lo": -0.5395287571416678,
+   "hi": 0.14021167152857597,
+   "n": 20,
+   "regret": 0.0,
+   "p3": 1.0,
+   "frac_seed_neg": 0.45,
+   "J": 6.114620423316955
+  },
+  "eight/mpc/oracle": {
+   "mean": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "n": 20,
+   "regret": 0.0,
+   "p3": 1.0,
+   "frac_seed_neg": 0.0,
+   "J": 0.3849232967942953
+  },
+  "eight/mpc/oracle_mask": {
+   "mean": 3.9226829192093726,
+   "lo": 1.2164526765639416,
+   "hi": 6.628913161854804,
+   "n": 20,
+   "regret": 3.9226829192093726,
+   "p3": 0.01137853236309853,
+   "frac_seed_neg": 0.05,
+   "J": 1.8948553383350373
+  },
+  "eight/mpc/prior": {
+   "mean": 1.1790448249922973,
+   "lo": 0.48407443461590416,
+   "hi": 1.8740152153686904,
+   "n": 20,
+   "regret": 1.1790448249922973,
+   "p3": 0.015889399672859093,
+   "frac_seed_neg": 0.2,
+   "J": 0.8387651178985834
+  },
+  "step/lqr/oracle": {
+   "mean": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "n": 20,
+   "regret": 0.0,
+   "p3": 1.0,
+   "frac_seed_neg": 0.0,
+   "J": 4.093372273445129
+  },
+  "step/lqr/oracle_mask": {
+   "mean": NaN,
+   "lo": NaN,
+   "hi": NaN,
+   "n": 20,
+   "regret": NaN,
+   "p3": 1.0,
+   "frac_seed_neg": 0.0,
+   "J": NaN
+  },
+  "step/lqr/prior": {
+   "mean": 3.0005307811076922,
+   "lo": 2.4015089291590113,
+   "hi": 3.599552633056373,
+   "n": 20,
+   "regret": 3.0005307811076922,
+   "p3": 1.3299290163537972e-08,
+   "frac_seed_neg": 0.0,
+   "J": 16.375661778450013
+  },
+  "step/mpc/oracle": {
+   "mean": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "n": 20,
+   "regret": 0.0,
+   "p3": 1.0,
+   "frac_seed_neg": 0.0,
+   "J": 0.11569812037050724
+  },
+  "step/mpc/oracle_mask": {
+   "mean": 5.4197294811226735,
+   "lo": 2.16073957098502,
+   "hi": 8.678719391260326,
+   "n": 20,
+   "regret": 5.4197294811226735,
+   "p3": 0.003868073949645922,
+   "frac_seed_neg": 0.0,
+   "J": 0.742750634253025
+  },
+  "step/mpc/prior": {
+   "mean": 15.119193256315208,
+   "lo": 1.275223919090438,
+   "hi": 28.963162593539977,
+   "n": 20,
+   "regret": 15.119193256315208,
+   "p3": 0.03720710302550375,
+   "frac_seed_neg": 0.45,
+   "J": 1.8649603616446258
+  }
+ },
+ "nomodel": {
+  "rov/eight": {
+   "best": "mpc",
+   "mean": 1.9319238304820954,
+   "lo": 0.5507973833847939,
+   "hi": 3.313050277579397,
+   "n": 20,
+   "p": 0.012031294872783527
+  },
+  "rov/step": {
+   "best": "mpc",
+   "mean": 1.8921801399216656,
+   "lo": 1.5128472736124388,
+   "hi": 2.2715130062308924,
+   "n": 20,
+   "p": 6.30179640906764e-09
+  }
+ },
+ "oracle_floor_nan_aware": {
+  "step/lqr": {
+   "n": 20,
+   "n_nonfinite": 10,
+   "finite_mean": 7.497388453157517,
+   "finite_ci": [
+    2.1290858147014573,
+    12.865691091613577
+   ],
+   "finite_median": 6.350521735946204,
+   "floor_limited": true
+  },
+  "step/mpc": {
+   "n": 20,
+   "n_nonfinite": 0,
+   "finite_mean": 5.4197294811226735,
+   "finite_ci": [
+    2.16073957098502,
+    8.678719391260326
+   ],
+   "finite_median": 2.412490503052023,
+   "floor_limited": true
+  },
+  "eight/lqr": {
+   "n": 20,
+   "n_nonfinite": 10,
+   "finite_mean": 4.14412776088255,
+   "finite_ci": [
+    1.2694055407077407,
+    7.018849981057359
+   ],
+   "finite_median": 4.166763700216288,
+   "floor_limited": true
+  },
+  "eight/mpc": {
+   "n": 20,
+   "n_nonfinite": 0,
+   "finite_mean": 3.9226829192093726,
+   "finite_ci": [
+    1.2164526765639416,
+    6.628913161854804
+   ],
+   "finite_median": 1.6612679083011987,
+   "floor_limited": true
+  }
+ },
+ "ttr_tasks": [],
+ "rov_qualifies": false
+}

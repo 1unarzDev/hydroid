@@ -338,7 +338,7 @@ experiments:
     p_changes_plan: 0.7
     importance: 5
     depends_on: [CFD-LEAN, Q2-F1B, C2B]
-    status: running
+    status: done
   - id: C4B
     hypotheses: [H6]
     decision_it_changes: "whether validation-based stopping (short in-pool closed-loop validation, keep best-validated card) gives low false-sufficient rate and avoids readiness drift (fresh seeds 300-319)"
@@ -347,4 +347,13 @@ experiments:
     p_changes_plan: 0.6
     importance: 5
     depends_on: [C4-STOP, C2B]
+    status: running
+  - id: STRUCT-T3
+    hypotheses: [H9, H14]
+    decision_it_changes: "whether adding the u*v sway-lift terms to the identifier class restores readiness on CFD-anchored ROV (structure as binding constraint) and whether the adequacy test detects the omission"
+    level: T3
+    est_cost: {usd: 0.3}
+    p_changes_plan: 0.7
+    importance: 5
+    depends_on: [P3-T3]
     status: running

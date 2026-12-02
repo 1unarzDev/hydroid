@@ -1,0 +1,97 @@
+{
+ "source": "docs/experiments/CFD-LEAN/anchors.json vehicles.bluerov2_heavy (verbatim copy of theta_hydro, replace_bases, model_form_rel, mesh_U_rel, fit_rms_rel); shipped in the package because cluster boxes ship hydroid/ only",
+ "tier": "T3",
+ "heldout": true,
+ "family": "rov",
+ "theta_hydro": {
+  "X": {
+   "u": {
+    "value": 0.039385526594273086,
+    "sd": 0.3309203750544611
+   },
+   "u|u|": {
+    "value": -42.07176122466311,
+    "sd": 0.8802077338937918
+   },
+   "uu": {
+    "value": 1.5861311131357902,
+    "sd": 0.4333570108031662
+   }
+  },
+  "Y": {
+   "v": {
+    "value": -32.348302857004185,
+    "sd": 7.785490312119591
+   },
+   "v|v|": {
+    "value": 5.043649782184092,
+    "sd": 16.92255896066526
+   },
+   "uv": {
+    "value": -31.772677628658354,
+    "sd": 11.231074355856506
+   },
+   "ur": {
+    "value": -4.723843895518677,
+    "sd": 1.0771421670165564
+   }
+  },
+  "N": {
+   "r": {
+    "value": -0.010023578069510033,
+    "sd": 0.2498756669655055
+   },
+   "r|r|": {
+    "value": -1.4427070858751363,
+    "sd": 0.758152717314953
+   },
+   "uv": {
+    "value": -4.474804147286174,
+    "sd": 0.8793813286601134
+   },
+   "ur": {
+    "value": -1.9419750117416672,
+    "sd": 0.9321701284026022
+   }
+  }
+ },
+ "replace_bases": {
+  "X": [
+   "u",
+   "uu",
+   "u|u|"
+  ],
+  "Y": [
+   "r",
+   "ur",
+   "uv",
+   "v",
+   "v|v|",
+   "|v|r"
+  ],
+  "N": [
+   "r",
+   "r|r|",
+   "ur",
+   "uv",
+   "v",
+   "|r|v"
+  ]
+ },
+ "model_form_rel": {
+  "X": 0.3,
+  "Y": 0.3,
+  "N": 0.3,
+  "basis": "cfd_plan.txt open-frame band 15-30 %; no validation case"
+ },
+ "mesh_U_rel": {
+  "X": 0.006705795512932258,
+  "Y": 0.1,
+  "N": 0.1494048987287693
+ },
+ "fit_rms_rel": {
+  "X": 0.000604950550584362,
+  "Y": 0.13877343445120416,
+  "N": 0.39405477411659406
+ }
+}

@@ -1,0 +1,200 @@
+{
+ "q1_rule_inputs": {
+  "eight/lqr/oracle": {
+   "mean": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "n": 20,
+   "regret": 0.0,
+   "p3": 1.0,
+   "frac_seed_neg": 0.0,
+   "J": 7.6400146067142485
+  },
+  "eight/lqr/oracle_mask": {
+   "mean": NaN,
+   "lo": NaN,
+   "hi": NaN,
+   "n": 20,
+   "regret": NaN,
+   "p3": 1.0,
+   "frac_seed_neg": 0.0,
+   "J": NaN
+  },
+  "eight/lqr/prior": {
+   "mean": -0.1996585428065459,
+   "lo": -0.5395287571416678,
+   "hi": 0.14021167152857597,
+   "n": 20,
+   "regret": 0.0,
+   "p3": 1.0,
+   "frac_seed_neg": 0.45,
+   "J": 6.114620423316955
+  },
+  "eight/mpc/oracle": {
+   "mean": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "n": 20,
+   "regret": 0.0,
+   "p3": 1.0,
+   "frac_seed_neg": 0.0,
+   "J": 0.3849232967942953
+  },
+  "eight/mpc/oracle_mask": {
+   "mean": 3.9226829192093726,
+   "lo": 1.2164526765639416,
+   "hi": 6.628913161854804,
+   "n": 20,
+   "regret": 3.9226829192093726,
+   "p3": 0.01137853236309853,
+   "frac_seed_neg": 0.05,
+   "J": 1.8948553383350373
+  },
+  "eight/mpc/prior": {
+   "mean": 1.1790448249922973,
+   "lo": 0.48407443461590416,
+   "hi": 1.8740152153686904,
+   "n": 20,
+   "regret": 1.1790448249922973,
+   "p3": 0.015889399672859093,
+   "frac_seed_neg": 0.2,
+   "J": 0.8387651178985834
+  },
+  "step/lqr/oracle": {
+   "mean": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "n": 20,
+   "regret": 0.0,
+   "p3": 1.0,
+   "frac_seed_neg": 0.0,
+   "J": 4.093372273445129
+  },
+  "step/lqr/oracle_mask": {
+   "mean": NaN,
+   "lo": NaN,
+   "hi": NaN,
+   "n": 20,
+   "regret": NaN,
+   "p3": 1.0,
+   "frac_seed_neg": 0.0,
+   "J": NaN
+  },
+  "step/lqr/prior": {
+   "mean": 3.0005307811076922,
+   "lo": 2.4015089291590113,
+   "hi": 3.599552633056373,
+   "n": 20,
+   "regret": 3.0005307811076922,
+   "p3": 1.3299290163537972e-08,
+   "frac_seed_neg": 0.0,
+   "J": 16.375661778450013
+  },
+  "step/mpc/oracle": {
+   "mean": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "n": 20,
+   "regret": 0.0,
+   "p3": 1.0,
+   "frac_seed_neg": 0.0,
+   "J": 0.11569812037050724
+  },
+  "step/mpc/oracle_mask": {
+   "mean": 5.4197294811226735,
+   "lo": 2.16073957098502,
+   "hi": 8.678719391260326,
+   "n": 20,
+   "regret": 5.4197294811226735,
+   "p3": 0.003868073949645922,
+   "frac_seed_neg": 0.0,
+   "J": 0.742750634253025
+  },
+  "step/mpc/prior": {
+   "mean": 15.119193256315208,
+   "lo": 1.275223919090438,
+   "hi": 28.963162593539977,
+   "n": 20,
+   "regret": 15.119193256315208,
+   "p3": 0.03720710302550375,
+   "frac_seed_neg": 0.45,
+   "J": 1.8649603616446258
+  }
+ },
+ "nomodel": {
+  "rov/eight": {
+   "best": "mpc",
+   "mean": 1.9319238304820954,
+   "lo": 0.5507973833847939,
+   "hi": 3.313050277579397,
+   "n": 20,
+   "p": 0.012031294872783527
+  },
+  "rov/step": {
+   "best": "mpc",
+   "mean": 1.8921801399216656,
+   "lo": 1.5128472736124388,
+   "hi": 2.2715130062308924,
+   "n": 20,
+   "p": 6.30179640906764e-09
+  }
+ },
+ "oracle_floor_nan_aware": {
+  "step/lqr": {
+   "n": 20,
+   "n_nonfinite": 10,
+   "finite_mean": 7.497388453157517,
+   "finite_ci": [
+    2.1290858147014573,
+    12.865691091613577
+   ],
+   "finite_median": 6.350521735946204,
+   "floor_limited": true
+  },
+  "step/mpc": {
+   "n": 20,
+   "n_nonfinite": 0,
+   "finite_mean": 5.4197294811226735,
+   "finite_ci": [
+    2.16073957098502,
+    8.678719391260326
+   ],
+   "finite_median": 2.412490503052023,
+   "floor_limited": true
+  },
+  "eight/lqr": {
+   "n": 20,
+   "n_nonfinite": 10,
+   "finite_mean": 4.14412776088255,
+   "finite_ci": [
+    1.2694055407077407,
+    7.018849981057359
+   ],
+   "finite_median": 4.166763700216288,
+   "floor_limited": true
+  },
+  "eight/mpc": {
+   "n": 20,
+   "n_nonfinite": 0,
+   "finite_mean": 3.9226829192093726,
+   "finite_ci": [
+    1.2164526765639416,
+    6.628913161854804
+   ],
+   "finite_median": 1.6612679083011987,
+   "floor_limited": true
+  }
+ },
+ "nonfinite_episodes": {
+  "lqr/oracle_mask": "10/20 seeds on both tasks (closed-loop divergence on the T3 truth; the LQR gain itself is finite, checked seed 400)",
+  "all other model x recipe cells": 0
+ },
+ "analysis_bug_fixed": "bench.q1b_analyze.evaluate returns NaN mean for oracle_mask when any episode is NaN, and 'NaN > eps/3' is False -> the stock floor flag said 'not floor-limited'. p3t3.q1_rule treats NaN as a failed controller (floor-limited) and reports the finite-seed floor; the verdict uses the NaN-aware flag.",
+ "seed400_mask_fit_vs_truth": "oracle_mask (identifier class) fit: Y v -20, Y ur -4.6, N r -2.5, N uv -1.75 vs rich M*: Y uv -22.9 (sway lift, out of class), Y ur -11.6, N ur -2.1; the class absorbs the u*v lift into Y ur/Y v, which LQR relies on in turns",
+ "sensitivity_design_regret_seed400": "design-wave regret (q2r2_recipe_hyper_F1b.json LQR gains, Cell.fit_oracle anchor=bollard): phi* (identifier-class pseudo-true) regret 0.127 (step 0.046, eight 0.209); prior 1.94 (step 3.88, eight -0.03). Single seed; under the design recipe gains the floor is near eps rather than >> eps. Not part of the frozen rule.",
+ "checks": {
+  "n_seeds": 20,
+  "all_jobs_done": true,
+  "guard_seeds_with_clamps": 17
+ }
+}

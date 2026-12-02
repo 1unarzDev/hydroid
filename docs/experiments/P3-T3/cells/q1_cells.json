@@ -1,0 +1,122 @@
+[
+ {
+  "kind": "q1_t3",
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "seeds": [
+   400,
+   401
+  ],
+  "tag": "q1t3_s400"
+ },
+ {
+  "kind": "q1_t3",
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "seeds": [
+   402,
+   403
+  ],
+  "tag": "q1t3_s402"
+ },
+ {
+  "kind": "q1_t3",
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "seeds": [
+   404,
+   405
+  ],
+  "tag": "q1t3_s404"
+ },
+ {
+  "kind": "q1_t3",
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "seeds": [
+   406,
+   407
+  ],
+  "tag": "q1t3_s406"
+ },
+ {
+  "kind": "q1_t3",
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "seeds": [
+   408,
+   409
+  ],
+  "tag": "q1t3_s408"
+ },
+ {
+  "kind": "q1_t3",
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "seeds": [
+   410,
+   411
+  ],
+  "tag": "q1t3_s410"
+ },
+ {
+  "kind": "q1_t3",
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "seeds": [
+   412,
+   413
+  ],
+  "tag": "q1t3_s412"
+ },
+ {
+  "kind": "q1_t3",
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "seeds": [
+   414,
+   415
+  ],
+  "tag": "q1t3_s414"
+ },
+ {
+  "kind": "q1_t3",
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "seeds": [
+   416,
+   417
+  ],
+  "tag": "q1t3_s416"
+ },
+ {
+  "kind": "q1_t3",
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "seeds": [
+   418,
+   419
+  ],
+  "tag": "q1t3_s418"
+ }
+]

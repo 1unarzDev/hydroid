@@ -145,8 +145,10 @@ def run_job(fam, seed, arm_name, out, budget=900.0, n_var=3, ls_regret=True, tas
                t=[r["t"] for r in log], prim=[r["prim"] for r in log], type=[r["type"] for r in log],
                hr_err=[r["hr_err"] for r in log], incidents=log[-1]["incidents"],
                regret={k: np.asarray(v).tolist() for k, v in reg.items()},
-               hyper_source=next(iter(cell._reval.values())).hyper_source, wall_run_s=t_run)
+               hyper_source=next(iter(cell._reval.values())).hyper_source, wall_run_s=t_run,
+               phis=np.asarray(phis, float).tolist())       # deployed model at every primitive (C4B validation)
     if shadow_phis:
+        res["shadow_phis"] = np.asarray(shadow_phis, float).tolist()
         reg_s = regret_ckpt(shadow_phis, "shadow")
         res["regret_shadow"] = {k: np.asarray(v).tolist() for k, v in reg_s.items()}
     # model-class regret at the prior mean and at the pseudo-true phi* (the identifier class's own floor)

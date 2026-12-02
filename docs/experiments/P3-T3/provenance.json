@@ -1,0 +1,149 @@
+{
+ "experiment": "P3-T3",
+ "worker": "p3-t3",
+ "decisions": [
+  "D0038",
+  "D0046",
+  "D0048",
+  "D0049"
+ ],
+ "git_sha": "313efa50bb7522124f5ab2decfeb9966e83001d8",
+ "dirty": true,
+ "analysis_plan": "docs/experiments/P3-T3/analysis_plan.json (committed 9b78263 before results)",
+ "truth_tier": "T3: CFD-LEAN BlueROV2 anchors (held out) in the F1b structure, knob crossflow=0",
+ "truth_code": "hydroid/truth/t3_rov.py (draw/nominal) + hydroid/truth/t3_rov_anchors.json (verbatim copy of anchors.json bluerov2_heavy)",
+ "truth_construction": [
+  "rng = default_rng([seed, 1, 13]) (same stream as F1b cells)",
+  "non-hydrodynamic unit-to-unit draw (added-mass diag, kf, kr, lag) = genprior.draw_truth exactly as F1b; its Theta draw discarded",
+  "Theta = GEN-V1 truth-chain nominal, Coriolis shifted to the drawn M; anchored rows (replace_bases) := Theta_RB + c",
+  "c = (mu + sd*z)*(1 + 0.30*w), z ~ U(-1,1) per coefficient (+-1 sigma fit/mesh band), w ~ U(-1,1) one per row (30 % model-form band)",
+  "dissipativity guard: X u, X u|u|, Y v, Y v|v|, N r, N r|r| clamped <= 0 (X u, Y v|v|, N r anchors straddle 0)",
+  "F1b crossflow=0: strip was inactive on every F1b ROV seed (guard clamps GEN N_r|r| +0.07 to 0; 0/60 seeds 0-19,100-119,200-219), so the active effect set {advance, xflow, jet, coanda, wall, memory, tether} is identical to F1b"
+ ],
+ "seeds": [
+  400,
+  401,
+  402,
+  403,
+  404,
+  405,
+  406,
+  407,
+  408,
+  409,
+  410,
+  411,
+  412,
+  413,
+  414,
+  415,
+  416,
+  417,
+  418,
+  419
+ ],
+ "vehicle_set_hash_gen": "b8d2f124c9c31274",
+ "t3_nominal_hash": "5ec6ccf3d2fa7f5f",
+ "guard_clamps_per_seed": {
+  "400": [
+   "X:u"
+  ],
+  "401": [
+   "X:u",
+   "Y:v|v|",
+   "N:r"
+  ],
+  "402": [
+   "Y:v|v|"
+  ],
+  "403": [
+   "X:u",
+   "Y:v|v|"
+  ],
+  "404": [
+   "X:u",
+   "Y:v|v|",
+   "N:r"
+  ],
+  "405": [
+   "X:u",
+   "Y:v|v|",
+   "N:r"
+  ],
+  "406": [
+   "Y:v|v|",
+   "N:r"
+  ],
+  "407": [
+   "X:u"
+  ],
+  "408": [
+   "Y:v|v|"
+  ],
+  "409": [
+   "N:r"
+  ],
+  "410": [
+   "Y:v|v|"
+  ],
+  "411": [],
+  "412": [],
+  "413": [
+   "X:u",
+   "N:r"
+  ],
+  "414": [
+   "X:u",
+   "N:r"
+  ],
+  "415": [
+   "Y:v|v|"
+  ],
+  "416": [
+   "Y:v|v|"
+  ],
+  "417": [],
+  "418": [
+   "X:u",
+   "Y:v|v|",
+   "N:r"
+  ],
+  "419": [
+   "X:u",
+   "N:r"
+  ]
+ },
+ "hyperparameters": {
+  "q1": "Q1-F1B suite_result.json hyperparameters (stress 0, rov: lqr, mpc, nomodel); no re-tuning",
+  "design": "not used (design wave not run)"
+ },
+ "campaigns": {
+  "hydroid-p3t3q1-1": {
+   "jobs": 10,
+   "canary": 1,
+   "done": 11,
+   "failed": 0,
+   "job_hours": 4.02,
+   "note": "6 jobs shared one box with c4b-dev-2 (36 min vs 6 min)"
+  }
+ },
+ "cost_usd": {
+  "estimate": 0.07,
+  "cap": 0.15,
+  "crane_spend_before": 37.82,
+  "crane_spend_after": 37.92,
+  "note": "crane delta $0.10 includes concurrent hydroid c4b jobs; this wave <= $0.10"
+ },
+ "local_pilots": [
+  "seed 400 design-regret Cell (prior / phi*), timing only",
+  "Q1 runner smoke seed 999 (n=1500 fits)",
+  "report-cell smoke seed 400 protocol_ls with 60 s budget",
+  "oracle_mask gain check seed 400"
+ ],
+ "not_run": "report wave (ceiling_ttr, c2b, protocol_ls, c2, prior on seeds 400-419): stopped by the pre-registered rule (no TTR task on T3)",
+ "code_changes": [
+  "hydroid/design/cluster_runner.py: Cell source from cell key 'source' (default 'gen'; 2 lines)",
+  "hydroid/design/p3t3.py (new): Q1-on-T3 runner, NaN-aware floor, report cells, analysis, submit"
+ ],
+ "vehicle_set_hash": "t3_rov_anchors + b8d2f124c9c31274 base"
+}

@@ -1,0 +1,55 @@
+{
+ "experiment": "P3-T3",
+ "label": "confirmatory (pre-registered rule, fresh seeds 400-419)",
+ "step2_q1_on_T3": {
+  "rov_qualifies": false,
+  "ttr_tasks": [],
+  "step": {
+   "prior_lqr_regret": 3.0005307811076922,
+   "prior_ci": [
+    2.4015089291590113,
+    3.599552633056373
+   ],
+   "nomodel_gap_vs_mpc_oracle": [
+    1.8921801399216656,
+    1.5128472736124388,
+    2.2715130062308924
+   ],
+   "conditions_prior_and_nomodel": "PASS (Holm)",
+   "floor_lqr": {
+    "n": 20,
+    "n_nonfinite": 10,
+    "finite_mean": 7.497388453157517,
+    "finite_ci": [
+     2.1290858147014573,
+     12.865691091613577
+    ],
+    "finite_median": 6.350521735946204,
+    "floor_limited": true
+   },
+   "verdict": "floor-limited (identifier class vs M*: 10/20 seeds diverge, finite seeds 7.5 [2.1, 12.9] >> 0.033)"
+  },
+  "eight": {
+   "prior_lqr_regret_two_sided": [
+    -0.5395287571416678,
+    0.14021167152857597
+   ],
+   "verdict": "fails prior condition under LQR (prior is NOT worse than M*: mean -0.20 [-0.54, 0.14]); MPC qualifies but floor 3.9 [1.2, 6.6]"
+  }
+ },
+ "step3_design_wave": "NOT RUN (pre-registered stop: no ROV TTR task on T3)",
+ "P3": {
+  "tau_rmst": null,
+  "tau_final_regret": null,
+  "verdict": "NOT EVALUABLE on T3: the confirmatory TTR cell does not exist on CFD-anchored truth; P3 tau >= 0.6 is not met, so the 'sensitive to simulator structure' qualifier stays (D0038)"
+ },
+ "reproduces": {
+  "P1_headroom": "not testable on T3 (no TTR cell)",
+  "readiness_drift": "not testable directly; consistent in spirit: identifier-class models are far from control-optimal on T3 (floor >> eps)"
+ },
+ "what_survives": [
+  "ROV prior is far from control-ready on T3 step (LQR prior regret 3.0 [2.4, 3.6]) and feedback alone is not enough (no-model gap 1.9 [1.5, 2.3]): characterization matters on T3",
+  "Q1-F1B model-form floor finding (H9/C9) strengthens: on T3 even the in-class pseudo-true is not ready for LQR or MPC (step MPC floor 5.4 [2.2, 8.7]); the identifier class lacks the u*v sway lift CFD shows"
+ ],
+ "cost_usd": "<= 0.10 (4.0 job-h; cap 0.15; total P3-T3 cap 3.0)"
+}

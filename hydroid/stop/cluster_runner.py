@@ -9,6 +9,7 @@ Cells (docs/ is not shipped, so every cell carries its suite, recipes and arm hy
       same trajectory (H_lqr computed in-job, designer-side).
   {"mode": "oracle", "fam", "seed", "tasks", "recipes"}   oracle-theta design with 10 x T_max (verdict reference).
   {"mode": "hr", "fam", "tasks", "recipes"}               suite H_R (hr.compute) for a family.
+  {"mode": "c4b", "fam", "seed", "arm", "h", "tasks", "recipes", "n_rep"}  C4B: run + validation flights (validate.py).
 Checkpoints: chunked regret (calib) in DIR; reruns skip finished outputs.
 """
 from __future__ import annotations
@@ -75,7 +76,11 @@ def main(argv=None):
     c = cells[a.job]
     os.makedirs(a.out, exist_ok=True)
     t0 = time.time()
-    m = {"run": run, "oracle": oracle, "hr": hr}[c["mode"]](c, a.out)
+    if c["mode"] == "c4b":
+        from .validate import val_job
+        m = val_job(c, a.out)
+    else:
+        m = {"run": run, "oracle": oracle, "hr": hr}[c["mode"]](c, a.out)
     m["wall_s"] = time.time() - t0
     json.dump({k: float(v) for k, v in m.items() if np.isfinite(v)}, open(os.path.join(a.out, "metrics.json"), "w"))
     print(json.dumps(m))
