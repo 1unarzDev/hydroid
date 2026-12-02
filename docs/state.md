@@ -42,14 +42,14 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
   ($1.2) approved but gated on cluster health; local fallback.
 - cfd → CFD-LEAN: SUBOFF coarse/medium local (coarse drag −2.1 %); fine mesh needs cluster (cfdval-1 staged, $0.05);
   vehicle waves need per-wave go (cap $9.7).
-- paper-a → papers/framework_v0 skeleton (evidence-tagged; \todo slots for pending waves).
+- paper-a DONE: papers/framework_v0 (7 pp, compiles; 69 claims traced; \todo: C4, Q2 F1b, CFD, P3-T3, Q5, core-TTR).
 - cluster-infra: idle (launcher done; --mem-gb flag still missing).
 - Staged for the cluster: Q2 F1b (tunef1b-2 ~$1.0 + 1-arena report incl. ceiling_ttr ~$0.9; design/HANDOFF.txt UPDATE
   2); EST-CORE multi-start coverage (cells_cov3_multistart.json, ~$0.7).
 
 ## Next (in order, when the cluster is healthy; plan.md §6)
 1. Health canary → 2. Q1-F1B (wave 1) → 3. Q2 F1b (wave 2) → 4. CFD validation + vehicles (wave 3) →
-5. C4 calibration if needed → 6. multi-start coverage → 7. MVE-Q5 → 8. P3 on CFD truth → 9. MuJoCo T2b.
+5. CORE-TTR (wave 10, D0044: C3 objective-level test) → C4 calibration if needed → 6. multi-start coverage → 7. MVE-Q5 → 8. P3 on CFD truth → 9. MuJoCo T2b.
 Locally meanwhile: C4-STOP; Q1-F1B fallback; CFD coarse/medium; then a paper-(a) outline from claims.yaml.
 
 ## Open issues

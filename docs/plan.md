@@ -110,3 +110,8 @@ Total planned ≤ $19.5 of ~$21.
 | 9 | MuJoCo ellipsoid-fluid T2b adapter + P3 pilot (local first) | second independent structure | $1.5 |
 | — | Extra reserve | — | $2.0 |
 Planned total ≤ $28 of ≈ $31.
+**Addendum 2 (D0044, after paper-a skeleton).** The skeleton's top weakness: the centre contribution (C3) has no
+time-to-control-ready result. Added wave 10 (cap $1.5, from reserve): **CORE-TTR** — same designs (multisine,
+protocol_ls, C2) with estimators naive LS vs qualified EE vs OE (design segments simulated with pose/heading so OE
+applies), true regret on the F1b suite, TTR at ε ∈ {0.05, 0.1, 0.2}; plus the log pathway (mined log + completion
+manoeuvre) TTR. This is the direct objective-level test of C3.

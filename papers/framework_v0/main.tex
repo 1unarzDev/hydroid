@@ -1,0 +1,475 @@
+% framework_v0/main.tex -- hydroid framework paper (paper (a), plan.md section 5), skeleton v0, 2026-12-02.
+% Every quantitative statement carries its evidence ID in square brackets; see claims_trace.csv.
+% \todo{} slots name the pending experiment. Authorship deferred (no author block).
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{url}
+
+\newcommand{\todo}[1]{{\color{red}\textbf{[TODO: #1]}}}
+\newcommand{\ev}[1]{{\color{blue!60!black}\textsf{[#1]}}}
+\newcommand{\expF}{\emph{(exploratory, simulation tier F1)}}
+\newcommand{\expFb}{\emph{(exploratory, simulation tier F1b)}}
+\newcommand{\expL}{\emph{(exploratory, simulated mission logs)}}
+
+\begin{document}
+
+\title{From Any Log to a Control-Ready Model:\\ One Estimation Core and an Arena Information Certificate\\ for Marine Robot Characterization}
+
+\maketitle
+
+\begin{abstract}
+Characterizing a marine robot (added mass, damping, thrust maps, actuator lag) still takes weeks of hand-designed
+tests in pools too small for the vehicle to reach steady state, followed by ad hoc least squares on whatever was logged.
+We present a characterization framework built around two components. The first is a single estimation core that turns
+autonomous experiments, manually driven runs and existing operational logs into a model a controller can load, without
+a Doppler velocity log (DVL). It qualifies logs automatically (time offsets, gyro bias, voltage sag, deadband, missing
+commands, tether loads, closed-loop segments), fits only the scale-free parameter combinations that are identifiable
+when thrust is known only from the command, and estimates them by multiple-shooting output error with latent velocity,
+delay and actuator lag. In simulation, output error reduces parameter and 5-s prediction error 4--7$\times$ relative to
+equation error with the same sensors \ev{EST-OE}, and qualification cuts the median parameter error 2--4$\times$
+\ev{EST-QUAL}. On two public BlueROV2 datasets from different labs the core detects the closed-loop bag, shows
+that naive fits, which give masses 1.6--2.9$\times$ the published values, are biased by installed thrust of about
+half the bench curve, and improves cross-bag 5-s surge prediction
+\ev{T4-DATA, EST-QUAL, EST-OE}. The second component is an arena information certificate: a finite-horizon,
+arena-constrained moment relaxation that upper-bounds the information any admissible experiment can collect, certified
+in exact rational arithmetic and aware of actuator lag, paired with a nondimensional ($\Pi$-group) feasibility
+predictor \ev{C1-SPARSE, MVE-Q3}. We also report a qualified negative result: on the vehicles tested, a well-chosen
+fixed multisine reaches control readiness faster than our adaptive, vehicle-informed design \ev{Q2-R2}.
+\todo{C4-STOP: one sentence on the control-calibrated stopping rule and its false-sufficient rate.}
+\end{abstract}
+
+\begin{IEEEkeywords}
+System identification, marine robotics, experiment design, output-error estimation, closed-loop identification,
+moment relaxations.
+\end{IEEEkeywords}
+
+%=====================================================================================================================
+\section{Introduction}
+Every team that builds or modifies a marine robot must characterize it. In practice this means hand-designed steps,
+zig-zags and free decays in a small pool, then least squares on the logged signals. Standard manoeuvres leave
+coefficients collinear~\cite{yoon2003}; published parameter sets for the same commercial ROV disagree, and the most
+reused BlueROV2 table was estimated rather than identified~\cite{wu2018,vonbenzon2022}. Logs from routine operation
+are closed-loop~\cite{forssell1999}, thrust is inferred from the command~\cite{soderstrom2007}, and without a DVL
+velocity must be estimated jointly with the parameters.
+
+We treat characterization as one decision problem whose objective is the water time to a \emph{control-ready} model,
+judged by the closed-loop performance its controller achieves on the true vehicle, not by parameter error. This paper
+contributes the parts of that problem for which the evidence is strongest.
+
+\textbf{Contributions.}
+\begin{enumerate}
+\item \textbf{One estimation core for autonomous, manual and log data without DVL} (Sec.~\ref{sec:core}). It combines
+  (i) automatic log qualification for the eight defect types we measured in public BlueROV2 logs \ev{T4-DATA};
+  (ii) a scale-free reparameterisation that fits only identifiable combinations under thrust-scale ambiguity, with
+  explicit anchors for absolute values \ev{EST-QUAL}; (iii) multiple-shooting output-error (OE) estimation with
+  latent velocity, delay, actuator lag and a coloured-disturbance model \ev{EST-OE}; (iv) a closed-loop segment
+  detector, a model-adequacy test and a log-completion recommendation \ev{EST-OE, EST-MINE}; and (v) one code path
+  shared by the design and log pathways, with block-sandwich covariance \ev{EST-CORE}. The output is a model card with
+  linearizations, uncertainty sets, allocation and a ROS~2 parameter export \ev{CORE-CARD}.
+\item \textbf{A certified, lag-aware arena information certificate with a $\Pi$-group predictor}
+  (Sec.~\ref{sec:cert}). A finite-horizon occupation-measure relaxation bounds the Fisher information obtainable in a
+  given arena; the 1-DOF bound is certified with exact rational sum-of-squares duals and includes actuator lag
+  \ev{C1-SPARSE}. Nondimensional groups serve as the practical feasibility predictor \ev{MVE-Q3}.
+\item \textbf{A control-calibrated stopping rule} (Sec.~\ref{sec:stop}). \todo{C4-STOP: anytime-valid parameter
+  part mapped through the regret Hessian, bias allowance, information verdict; false-sufficient rate on F1b.}
+\item \textbf{A qualified negative result on adaptive design} (Sec.~\ref{sec:res-c2}): against a strong fixed
+  multisine, vehicle-informed adaptive design did not shorten time-to-readiness on the vehicles tested \ev{Q2-R2}.
+\item \textbf{An evaluation protocol that keeps the truth outside the identifier class}: an out-of-class planar
+  truth (F1b) with a nonzero oracle floor \ev{F1B}, real logs from two labs \ev{T4-DATA}, a geometry-based simulator
+  tier \ev{T2-TIER}, and readiness defined by closed-loop regret \ev{MVE-Q1b}.
+\end{enumerate}
+
+%=====================================================================================================================
+\section{Related Work}
+\textbf{Marine identification.} The Fossen model with positive-definite added mass and dissipative damping is the
+standard structure~\cite{fossen2021handbook}. Onboard-sensor identification of open-frame vehicles goes back to
+Caccia et al.~\cite{caccia2000}; pool protocols~\cite{avila2013}, integral (velocity-error) least
+squares~\cite{ridao2004} and coupled 6-DOF models~\cite{martin2014} followed. Karras et al.\ automated tank
+identification with collision avoidance~\cite{karras2019}, and Panetsos and Kyriakopoulos optimise condition-number
+excitation trajectories inside a tank~\cite{panetsos2026}. Ljungberg et al.\ design ship experiments from a
+dictionary of sub-experiments~\cite{ljungberg2022}. Morgan et al.\ estimate physically consistent dynamics with
+uncertainty online on a BlueROV2 Heavy with a manipulator~\cite{morgan2026}. None of these handles manual and log
+data with qualification in one core, and none bounds what a given arena can identify.
+
+\textbf{Experiment design.} Fisher-information input design~\cite{mehra1974} and application-oriented design for
+control~\cite{bombois2006,annergren2017} are classical. Safe exploration~\cite{koller2018}, active GP
+learning~\cite{buissonfenet2020}, receding-horizon constrained design for nonlinear
+systems~\cite{hu2025adaptive,arbelaiz2026} and amortized Bayesian design~\cite{foster2021dad,guo2026copex,zhao2026imbue}
+are active. We do not claim adaptive or constrained design as new.
+
+\textbf{Design over measures.} Approximate design over measures~\cite{kiefer1960}, moment-SOS optimal
+design~\cite{decastro2019}, stationary-measure input design for nonlinear dynamics~\cite{valenzuela2015},
+occupation-measure relaxations of optimal control~\cite{lasserre2008} and occupation measures for parameter-set
+estimation~\cite{streif2013} are the lineage of Sec.~\ref{sec:cert}. Our addition is the combination: an
+arena-constrained, finite-horizon bound, certified in exact arithmetic, used as a directional infeasibility
+certificate for a physical test space, together with $\Pi$-group scaling.
+
+\textbf{Estimation, closed loop and logs.} Physically consistent identification by LMIs~\cite{wensing2018},
+multiple shooting for output-error losses~\cite{ribeiro2020} and smoother-based maximum likelihood~\cite{schon2011}
+are established. Closed-loop identifiability~\cite{forssell1999,gustavsson1977} and errors-in-variables
+methods~\cite{soderstrom2007} explain why logs need qualification; segment mining exists for linear process
+data~\cite{peretzki2011,bittencourt2015}. Ignoring model discrepancy biases physical
+parameters~\cite{brynjarsdottir2014}, and FIM intervals are unreliable for short nonlinear runs~\cite{raue2009}; we
+therefore report empirical multi-step coverage, and use conformal calibration~\cite{cleaveland2024,cherenson2026}.
+
+\textbf{Stopping.} Decision-oriented stopping exists for LTI systems~\cite{bombois2006,annergren2017}, finite
+controller sets~\cite{palanques2026} and learned design-and-stop policies~\cite{cheng2025stopping}. Our rule targets
+nonlinear, constrained identification calibrated on closed-loop regret against an independent truth. In-context
+learned identifiers~\cite{forgione2023} are a baseline for future work on learned priors.
+
+%=====================================================================================================================
+\section{Problem Formulation}\label{sec:problem}
+\textbf{Vehicle.} A vehicle $v$ (geometry and mass properties, actuators, sensors) has true dynamics
+$\dot x = f_v(x,u,d;\theta_v)$ plus unmodelled effects. Actuation is a possibly steerable allocation $B(\alpha)$ with
+thrust maps, lag, deadband and voltage dependence; sensors have noise, bias, drift, latency and dropouts; the
+disturbance $d$ includes current and confined-water effects. The truth is always richer than the identifier's class.
+
+\textbf{Arena.} $A=(X_A, \text{positioning}, \text{disturbance}, \text{limits})$ with admissible region
+$X_A\subset\mathbb{R}^3$. Safety requires $P(x(t)\in X_A\ \forall t)\geq 1-\delta_s$ under the true dynamics.
+
+\textbf{Data pathways.} (a) autonomous: the method chooses commands; (b) manual: a human drives, the method may
+recommend manoeuvres; (c) logs: fixed, possibly closed-loop data. Hybrids are allowed and share one estimation core.
+
+\textbf{Output.} A model card $\hat M$: structure, posterior over identifiable combinations, model-form discrepancy
+bound, validity envelope, and controller-facing exports (nominal model, linearizations, uncertainty sets, allocation).
+
+\textbf{Control readiness.} Controllers $K(\cdot)$ are synthesized from a model by fixed recipes (LQR, MPC, PID with
+feedforward). For tasks $\tau\in\mathcal{T}$ with weights $w_\tau$,
+\begin{equation}
+R(\hat M)=\sum_{\tau} w_\tau\,\big[J_\tau(K(\hat M);f_v)-J_\tau(K(M^\star_v);f_v)\big]^+ ,
+\end{equation}
+where $M^\star_v$ is the oracle-data model (best model in a rich class fitted to unlimited noise-free truth data).
+$\hat M$ is control-ready at level $\varepsilon$ if its in-envelope regret is at most $\varepsilon$; we use
+$\varepsilon=0.10$, fixed before method comparisons \ev{MVE-Q1b}. Extrapolation tasks are reported separately.
+
+\textbf{Objective.} Minimise the expected water time (including decision latency and repositioning) until the card is
+control-ready, subject to the safety constraint. The time-to-readiness (TTR) curve is always reported.
+
+\textbf{Verdicts.} A method may instead return an \emph{envelope} verdict (the arena cannot reach the operating region)
+or an \emph{information} verdict (no admissible experiment gathers enough information). Verdicts are scored separately
+and never shorten TTR.
+
+%=====================================================================================================================
+\section{One Estimation Core}\label{sec:core}
+\subsection{Model and identifiable reparameterisation}
+The planar card writes body accelerations as $\dot\nu = C(\phi)\,\psi(\nu,a,V)$ with regressor $\psi$ (velocity,
+quadratic and Coriolis terms, actuator inputs $a$, bus voltage $V$) and $\phi = M^{-1}[\Theta\,|\,\text{gains}]$
+\ev{CORE-CARD}. Without a force reference, scaling mass, damping and thrust gain by a common factor leaves every
+output unchanged for every sensor suite, so only ratios such as $k/M$ and $D/M$ are identifiable; the sensitivity
+Jacobian has an exact scale null direction \ev{EST-QUAL}. Absolute values enter only through explicit anchor records
+(bollard or bench gain, weighed mass with an added-mass prior), propagated by Monte Carlo \ev{EST-QUAL}. Controllers
+need exactly the ratios ($B\,T/M$, $M^{-1}D$), so the scale-free target matches the control objective. Input forms
+cover shared and per-thruster gains, fins and wrench inputs, with optional deadband and voltage exponent
+\ev{EST-CORE}.
+
+\subsection{Automatic qualification}
+Each log is split into 10-s segments, each labelled usable, weighted or rejected with reasons \ev{EST-QUAL}.
+Log-level checks estimate a model-free sensor-to-ground-truth offset (possibly negative), residual command lag, gyro
+bias and drift, and voltage sag (thrust evaluated at the logged voltage); missing commands mean a stopped motor and
+are never interpolated. Segment-level checks flag deadband/idle, excessive tether load, inconsistent gain, and
+closed-loop operation. When the controller structure is known, the closed-loop detector tests whether the command is
+explained by state feedback \ev{EST-OE}. A greedy mining step selects segments by weighted posterior trace and
+residual screening \ev{EST-MINE}.
+
+\subsection{Output-error estimation without DVL}
+The default estimator is multiple shooting on scale-free coordinates over 1-s segments, with latent body velocity,
+AR(1) disturbance knots every 0.25~s, and estimated input delay and first-order actuator lag \ev{EST-OE}. Positive
+definite mass and passive damping hold by parameterisation. Equation error (EE) on qualified segments provides the
+start; the OE fit is multi-start (EE fit, prior mean, nominal card) and the best start is chosen by noise-aware
+negative log-likelihood, because single-start OE can reach a wrong local optimum on the ROV \ev{EST-CORE}. An optional
+Gaussian prior gives a MAP variant \ev{EST-CORE}.
+
+\subsection{Uncertainty, adequacy and completion}
+The core reports FIM, sandwich and block-bootstrap covariances; the default is the block sandwich \ev{EST-CORE}.
+Predictive bands combine parameter and disturbance uncertainty, with an ensemble plus conformal variant
+\ev{EST-OE}. A held-out predictive adequacy test flags model-form inadequacy \ev{EST-OE}. For an incomplete log, the
+completion hook ranks candidate manoeuvres by the reduction in $\mathrm{tr}(W\Sigma)$ along the most uncertain weighted
+directions \ev{EST-MINE}.
+
+\subsection{One core for design and logs}
+A design adapter routes every experiment-design arm through the same estimator; the C2, protocol and random arms give
+identical results through the adapter (difference $<10^{-8}$) \ev{EST-CORE}. The model card exports JSON/YAML with a
+content hash, JAX and NumPy dynamics, linearizations at trims, uncertainty sets, allocation (tested with a 50\% failed
+thruster) and a ROS~2 parameter file; a ROS~2 node serves the card and predictions \ev{CORE-CARD}.
+
+%=====================================================================================================================
+\section{Arena Information Certificate}\label{sec:cert}
+\subsection{Information object and relaxation}
+In the identifiable ratio form $\dot\nu = \Theta_r\varphi(\nu)+G_r\tau+w$, the equation-error information over horizon
+$T$ is $F_T=\int_0^T\psi^\top\Sigma_a^{-1}\psi\,dt$ with $\psi=(\tau,\varphi(\nu))$, a polynomial in
+$(\nu,|\nu|,\tau)$ independent of $\theta$. Introducing initial, terminal and occupation measures
+$(\mu_0,\mu_T,\mu)$ supported on outer sets of the arena, velocity and inputs, the Liouville constraint
+$\int g\,d\mu_T-\int g\,d\mu_0 = T\int\nabla g\cdot f(x,u;\theta)\,d\mu$ for all test polynomials $g$ yields a moment-SOS
+hierarchy whose value upper-bounds the information of every admissible finite-horizon trajectory. Non-polynomial terms
+are lifted ($s=|\nu|$, heading as $(c,s)$) and imposed by quotient reduction. Actuator lag is a state,
+$\dot\tau=(c-\tau)/t_a$, which removes the chattering artefact of relaxed controls \ev{C1-SPARSE}.
+
+\subsection{Exact certification}
+A floating-point SDP optimum is only a numerical bound. We round dual multipliers to exact rationals with PSD blocks
+written as $QQ^\top$, re-optimise equality multipliers by an LP, and evaluate the bound exactly with moment boxes
+accounted for \ev{C1-SPARSE}. Every relaxation ships with a unit test that the moment vector of a simulated admissible
+trajectory satisfies every constraint; this test caught one invalid bound caused by a too-small force box, now fixed
+\ev{C1-SPARSE}.
+
+\subsection{Certificates and the $\Pi$-group predictor}
+For in-envelope directions, if $\tfrac12\mathrm{tr}\big(H_R(F_0+T_{\mathrm{rem}}\bar C)^{-1}\big)>\varepsilon$ for every
+remaining budget, readiness is unreachable from data in this arena (information verdict). For surge
+$m_e\dot u=\tau-d_1u-d_2u|u|$, the groups $\Pi_1=L/\ell_D$ (arena length over drag length $m_e/d_2$),
+$\kappa=u_c/U_{\mathrm{term}}$ (crossover over terminal speed), $\Pi_3$ (thrust over force noise) and $\Pi_4$ (time
+budget in natural units) determine the achievable relative standard deviation exactly in 1-DOF, which turns the
+feasibility boundary into a level set; a log-linear regression on the groups is the predictor \ev{MVE-Q3}.
+
+%=====================================================================================================================
+\section{Adaptive Characterization and Stopping}\label{sec:stop}
+\textbf{Design (C2).} Sequences are composed from spatially bounded primitives (spins, centred multisines,
+out-and-back runs, null-space thruster patterns, free decays, arena-sized figure-eights), each checked against prior
+samples, disturbances, braking and a margin; setup, reset and decision latency are charged as water time
+\ev{Q2-BUILD}. The adaptive arm re-plans after every primitive, greedily maximising predicted reduction in
+$\tfrac12\mathrm{tr}(H_R\Sigma)$ (optionally plus a bias term) per unit water time, where $H_R$ is the regret Hessian of
+the deployed control recipe \ev{Q2-BUILD}. The same library produces human-executable recommendations.
+
+\textbf{Stopping (C4).} The rule stops ``sufficient'' when the worst-case in-envelope regret over an anytime-valid
+parameter ellipsoid, mapped through $H_R$, plus a model-form bias allowance from structure-ensemble disagreement and
+conformal residuals, falls below $\varepsilon$; it returns an information verdict when the certificate of
+Sec.~\ref{sec:cert} rules out readiness. \todo{C4-STOP: final rule, calibration on F1b (FIM vs block sandwich vs bias
+allowance), false-sufficient rate, time saved vs best per-family fixed budget.}
+
+%=====================================================================================================================
+\section{Experimental Setup}\label{sec:setup}
+\textbf{Truth tiers.} \emph{F1}: planar Fossen-class truth; the rich identifier class reproduces it to $10^{-12}$, so
+F1 results are treated as in-class \ev{MVE-Q1}. \emph{F1b}: F1 plus out-of-class effects (cross-flow strip drag,
+thruster inflow loss and thrust deduction, jet and Coand\u{a} interaction, slipstream on the torpedo rudder, wall images,
+first-order fluid memory, tether drag); the rich-class relative residual is 7.7\% (ROV), 9.1\% (catamaran) and 2.6\%
+(torpedo) \ev{F1B}. \emph{Simulated mission logs}: planar truth with deadband, voltage-dependent thrust, coloured
+disturbance and off-mask coupling, with autopilot, manual (three driver skills, assisted heading-hold) and scripted
+profiles, defects injected at rates measured on real logs \ev{EST-MINE}; OE uncertainty is tested on in-class,
+misspecified and out-of-class variants \ev{EST-OE}. \emph{T2}: Stonefish~\cite{cieslak2019stonefish} via a process-boundary
+adapter, BlueROV2 Heavy and REMUS~100 from public geometry \ev{T2-TIER}. \emph{T4}: public BlueROV2 logs D1 (standard
+6-thruster, DFKI tank, tether tension)~\cite{khanmeh2026} and D2 (BlueROV2 Heavy, KTH Marinarium; two manual bags and
+one stabilized bag)~\cite{torroba2026} \ev{T4-DATA}. \emph{T3} (CFD force fields) is in preparation
+\todo{CFD-LEAN: SUBOFF validation + REMUS-like, BlueROV2 frame and catamaran force fields}.
+
+\textbf{Vehicles and tasks.} Three planar reference vehicles: an open-frame ROV, a thruster catamaran and a rudder
+torpedo AUV. The control-readiness suite selected by a frozen rule with Holm correction is catamaran \{station, step,
+figure-eight\} and torpedo \{speed\}; the ROV has no qualifying task because MPC on the prior is already within
+$\varepsilon$ (regret 0.035 and 0.069) \ev{MVE-Q1b}. Seed sets for test and unseen-family vehicles are reserved and were
+never generated during development \ev{GEN-V1}.
+
+\textbf{Metrics.} Relative error of the scale-free parameters $\phi$; one-step (os) and multi-step (ms, 5~s) NRMSE;
+empirical coverage of nominal 95\% parameter intervals and of predictive bands at 1, 2.5 and 5~s; detection and false
+alarm rates; certificate tightness (bound over best achieved) and dominance violations; AUC and Spearman correlation
+for feasibility prediction; TTR at $\varepsilon=0.10$ with seed-bootstrap 95\% CIs.
+
+\textbf{Baselines.} Estimation: equation error with the same sensors (EE-pos), EE with ground-truth velocity (a DVL-like
+reference), naive least squares without qualification, and qualified-plus-mined EE. Design (equal water-time
+accounting and tuning budget): a written protocol with least squares, a fixed multisine, receding-horizon D-optimal
+with $H_R$ weighting, Ljungberg-style dictionary design~\cite{ljungberg2022}, random primitives, prior-only, an oracle
+design and a regret ceiling \ev{Q2-R2}. \todo{cite Morelli multisine once verified (LIT\_B tag ``partial'').}
+
+%=====================================================================================================================
+\section{Results}\label{sec:results}
+Simulation numbers below are exploratory; tables state the tier.
+
+\subsection{Output error beats equation error without DVL}
+Table~\ref{tab:oe} compares OE and EE with identical sensors (pose, heading, gyro) over three vehicles, four profiles
+and five seeds \ev{EST-OE}. On the ROV and catamaran OE is 4--7$\times$ more accurate in parameters and
+5-s prediction \ev{EST-OE}; it wins on parameters in 80--90\% of logs and on 5-s prediction in
+85--100\% \ev{EST-OE}. EE given ground-truth velocity is no better (ROV 0.33/0.46), so the gain comes from the
+estimator, not from velocity sensing; estimating delay and lag accounts for about half of it \ev{EST-OE}. Input delay is
+recovered within about 6~ms \ev{EST-OE}. OE costs 20--50~s per log against about 1~s \ev{EST-OE}.
+
+\begin{table}[t]
+\centering
+\caption{OE vs EE with the same sensors: median $\phi$ relative error / one-step NRMSE / 5-s NRMSE \ev{EST-OE}
+\expL.}
+\label{tab:oe}
+\begin{tabular}{lcc}
+\toprule
+Vehicle & EE-pos & OE (ours)\\
+\midrule
+ROV       & 0.35 / 0.41 / 0.54 & \textbf{0.064 / 0.13 / 0.11}\\
+Catamaran & 0.22 / 0.25 / 0.35 & \textbf{0.033 / 0.050 / 0.068}\\
+Torpedo   & 0.53 / 0.29 / 0.11 & \textbf{0.45 / 0.20 / 0.046}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Qualification and mining}
+On 80 synthetic logs (60 with defects), qualification detects time offsets in 28/28 logs with 0/52 false positives
+(error 0.008/0.017~s), gyro bias 28/28, voltage sag 31/31, deadband and missing commands 100\%, and unmeasured tether
+loads 79\% (0.1\% false positives); 99.9\% of clean data stays usable \ev{EST-QUAL}. Table~\ref{tab:qual} shows the
+effect on the scale-free parameters. With a 5\% mass anchor the absolute thrust gain is recovered within 3.6\% median
+\ev{EST-QUAL}.
+
+\begin{table}[t]
+\centering
+\caption{Median relative error (\%) of $\phi=\theta/k$, naive vs qualified \ev{EST-QUAL} (synthetic logs).}
+\label{tab:qual}
+\begin{tabular}{lcccccc}
+\toprule
+ & $M_u$ & $D_u$ & $D_{uu}$ & $M_r$ & $D_{rr}$ & $D_r$\\
+\midrule
+Naive     & 14.7 & 19.6 & 6.9 & 29 & 10  & 51\\
+Qualified & \textbf{3.7} & \textbf{6.0} & \textbf{1.9} & \textbf{13} & \textbf{7.5} & 42\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On simulated mission logs, qualification lowers median $\phi$ error from 0.82 to 0.56 (ROV) and 0.79 to 0.47
+(catamaran); mining keeps that accuracy using 60\% of the data \ev{EST-MINE}. Manually driven logs reach 5-s NRMSE of
+about 0.30 against 0.46--0.82 naive, whereas autopilot-only logs stay at 0.97--1.43 under every method, so for those the
+core always recommends completion manoeuvres; the completion hook ranks a spin first for all three vehicles
+\ev{EST-MINE}.
+
+\subsection{Closed-loop detection}
+With known controller structure, the detector flags 88\% (ROV), 95\% (catamaran) and 87\% (torpedo) of closed-loop
+segments at false-alarm rates of 0, 0 and 0.01, and reduces the bias from missed segments from 0.25 to 0.045 (ROV) and
+0.13 to 0.029 (catamaran) \ev{EST-OE}. On D2 it flags 96\% of the stabilized bag and 5\% of the manual bags
+\ev{EST-OE}.
+
+\subsection{Uncertainty}
+Predictive velocity bands from parameter plus disturbance uncertainty cover 0.93/0.94/0.93 at 1/2.5/5~s (nominal 0.95);
+the ensemble-plus-conformal variant covers 0.98 with 1.3--1.8 versus 0.9--1.3 relative width \ev{EST-OE}. Parametric
+coverage drops from 0.83 in-class to 0.58--0.65 under misspecification, so the parametric check works as a
+misspecification signal \ev{EST-OE}. Table~\ref{tab:cov} gives parameter coverage of the OE core: the block sandwich is
+the best default and reaches 0.845 on F1b with 20-s blocks \ev{EST-CORE}. \todo{EST-CORE cov-3: multi-start coverage on
+F1b, all vehicles.}
+
+\begin{table}[t]
+\centering
+\caption{Coverage of nominal 95\% intervals for $\phi$ by the OE core: FIM / sandwich / block bootstrap \ev{EST-CORE}
+(in-class: tier F1; F1b: \expFb).}
+\label{tab:cov}
+\begin{tabular}{lccc}
+\toprule
+Truth & FIM & Sandwich & Bootstrap\\
+\midrule
+In-class (36 runs) & 0.848 & \textbf{0.918} & 0.815\\
+F1b (31 runs)      & 0.743 & \textbf{0.796} (0.845$^\dagger$) & 0.632\\
+\bottomrule
+\multicolumn{4}{l}{\footnotesize $^\dagger$ 20-s blocks.}
+\end{tabular}
+\end{table}
+
+\subsection{Real BlueROV2 logs}
+Both public datasets exhibit eight qualification requirements: per-log time offsets of $-0.32$ to $+0.58$~s (D1), a
+fully closed-loop bag, thrust only from the command with 35--43\% of samples in the deadband in some runs, voltage sag
+from 16.3 to 13.3~V, 5--28\% missing commands, tether loads of 52--82~N, gyro bias, and no DVL \ev{T4-DATA}. A naive fit
+gives masses 1.6--2.9$\times$ the published values in both labs \ev{T4-DATA}; the scale-free fit with a mass anchor
+attributes this to installed thrust of about half the bench T200 curve ($k=0.48\pm0.08$ for D2, $0.59\pm0.10$ for D1)
+\ev{EST-QUAL}. After qualification, D1 tether-limited runs agree with unlimited runs ($M_u/k=31.6\pm1.3$ vs
+$29.5\pm1.7$) \ev{EST-QUAL}. With a shared thrust gain the scale-free problem has rank 8 of 9; anchoring $M_u$ gives full
+rank with condition number 12--25 \ev{EST-QUAL}.
+
+\begin{table}[t]
+\centering
+\caption{D2 cross-bag 5-s surge NRMSE (train$\to$test) \ev{EST-OE}.}
+\label{tab:real}
+\begin{tabular}{lccc}
+\toprule
+Bags & EE-pos & Mined EE & OE (ours)\\
+\midrule
+10\_30$\to$11\_06 & 0.70 & 0.72 & \textbf{0.61}\\
+11\_06$\to$10\_30 & 1.70 & 2.08 & \textbf{1.56}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:real} shows cross-bag prediction on D2; OE improves 5-s surge prediction in both directions and on D1 in
+3 of 4 run pairs, while yaw is mixed \ev{EST-OE}. Ensemble-plus-conformal bands cover 0.97 on D2 forward and 0.89--0.99
+on D1; the reverse D2 direction extrapolates beyond the training speed and voltage envelope and covers 0.57
+\ev{EST-OE}.
+
+\subsection{Arena certificate}
+The 1-DOF order-3 bound is certified in exact arithmetic on all 99 cells (certified/numeric ratio 0.99986--1; 0 of 1,784
+stored trajectories exceed it) \ev{C1-SPARSE}. No trajectory exceeded the bound among 254,778 random and 730 optimised
+1-DOF trajectories \ev{MVE-Q3}. Table~\ref{tab:cert} shows convergence with order and the lag-aware thrust-gain bound
+\ev{C1-SPARSE}. As a feasibility classifier in $0.3\le\Pi_1\le3$, the raw certificate makes no false-infeasible calls
+(AUC 0.963 for damping, 0.996 for crossover) and the fitted $\Pi$ rule reaches AUC 0.977/0.998 and balanced accuracy 0.93
+\ev{MVE-Q3}. In an underactuated catamaran test (12 cells), the $\Pi$ regression ranks achievable sway-damping
+uncertainty with Spearman 0.85 and AUC 0.89, against 0.60--0.67 for the certified bound, again with no false-infeasible
+calls \ev{C1-SPARSE}.
+
+\begin{table}[t]
+\centering
+\caption{1-DOF certified bounds vs best achieved \ev{C1-SPARSE}. Top: damping relSD bound at $\Pi_1=0.45/1/2.2$.
+Bottom: thrust-gain floor at $\Pi_4=25$ with lag $t_a$.}
+\label{tab:cert}
+\begin{tabular}{lccc}
+\toprule
+ & Order 3 & Order 4 & Achieved\\
+\midrule
+relSD$_\gamma$ & 2.33/1.54/1.45 & 3.24/1.97/1.59 & 4.24/2.45/1.80\\
+\midrule
+ & No lag & Lag-aware & Achieved\\
+\midrule
+$t_a=0.1\,t_0$ & 0.200 & 0.224 & 0.227--0.231\\
+$t_a=0.3\,t_0$ & 0.200 & $\approx$0.26 & 0.270--0.301\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Adaptive design versus a fixed multisine}\label{sec:res-c2}
+On the ROV, a fixed multisine reaches readiness in a median 32~s, whereas the adaptive design, the regret ceiling and the
+oracle design need about 100~s \ev{Q2-R2}. Table~\ref{tab:c2} gives TTR ratios. Adding the model-form bias term to the
+design objective hurts the ROV (final regret 0.75 vs 0.026 without), and matching $H_R$ to the control architecture
+gave no consistent benefit \ev{Q2-R2}. Catamaran and torpedo are floor-limited on this truth: the best identifier-class
+regret is 0.68--0.73 and 0.096--0.104 respectively, against the $\varepsilon/3$ eligibility threshold of 0.033
+\ev{Q2-R2}; the torpedo result is therefore a candidate model-class verdict rather than a design comparison.
+\todo{Q2 F1b: 1-arena F1b re-run with the estimation core, re-tuned recipes and a TTR-optimal ceiling; replace or
+confirm Table~\ref{tab:c2}.}
+
+\begin{table}[t]
+\centering
+\caption{TTR of adaptive design relative to the best non-oracle baseline ($<1$: adaptive is slower), 95\% CI
+\ev{Q2-R2} \expF.}
+\label{tab:c2}
+\begin{tabular}{llc}
+\toprule
+Vehicle / arena & Best baseline & TTR ratio\\
+\midrule
+ROV pool 18$\times$12 m & multisine & 0.28 [0.18, 0.48]\\
+ROV pool 25$\times$12 m & multisine & 0.20 [0.16, 0.25]\\
+ROV basin 40$\times$25 m & multisine & 0.39 [0.25, 0.68]\\
+Torpedo (pooled) & Ljungberg-$H_R$ & 0.70 [0.55, 0.90]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Pending results}
+\todo{C4-STOP: stopping and verdict table (false-sufficient rate, verdict accuracy vs pre-specified reference, time
+saved).}
+\todo{MVE-Q5: manual pathway end to end with the simulated driver model (H15), including recommendation re-planning.}
+\todo{P3 on T3: model and recipe ranking agreement between F1b and CFD-anchored truth.}
+\todo{End-to-end TTR of the estimation core on F1b (from the Q2 F1b wave).}
+
+%=====================================================================================================================
+\section{Limitations}
+All simulation evidence is exploratory: F1 lies inside the identifier class, F1b is out of class but planar, and the
+estimation results on simulated logs use our own truth chain. Rankings are sensitive to hydrodynamic realism: after tripling
+damping in the truth only 75.3\% of readiness verdicts were unchanged \ev{MVE-Q1b}, and model and recipe rankings did not transfer
+to Stonefish ($\tau<0.6$ in every piloted cell), largely because of its isotropic added mass and missing body lift
+\ev{T2-TIER}; CFD-anchored truth is the pre-registered remedy. Real-data evidence covers one vehicle type, the BlueROV2,
+from two labs, and the real-data gains are modest. Parameter intervals under-cover on F1b and the predictive adequacy
+test meets its power target only on the catamaran \ev{EST-CORE, EST-OE}. The certificate is informative only for
+decoupled 1-DOF modes; the 3-DOF bound is valid but arena-insensitive at order 3, and certificate labels come from our
+own optimiser \ev{C1-SPARSE}. The manual pathway and the completion recommendation have not yet been run end to end.
+
+%=====================================================================================================================
+\section{Conclusion}
+A single estimation core can take autonomous, manual and log data without DVL to a scale-free model card: it qualifies
+the data, fits only what is identifiable, estimates by output error with delay and lag, detects closed-loop segments, and
+reports empirical coverage. It is several times more accurate than equation error in simulation and improves prediction
+on real BlueROV2 logs. A certified, lag-aware moment bound states what an arena can identify in decoupled modes, and
+$\Pi$-group scaling predicts feasibility. Adaptive design did not beat a good fixed multisine on the vehicles tested,
+which argues for spending effort on the estimator and on knowing when to stop. \todo{C4-STOP: closing sentence on
+stopping.}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

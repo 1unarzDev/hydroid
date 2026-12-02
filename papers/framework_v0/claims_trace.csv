@@ -1,0 +1,70 @@
+section,claim,evidence_id,report_file,status
+Abstract/Res-OE,OE reduces parameter and 5-s prediction error 4-7x vs same-sensor EE (sim),EST-OE,docs/experiments/EST-OE/REPORT.md,populated
+Abstract/Res-Qual,Qualification cuts median parameter error 2-4x,EST-QUAL,docs/experiments/EST-QUAL/REPORT.md,populated
+Abstract/Res-Real,"Core flags closed-loop D2 bag (96% stabilized, 5% manual flagged)",EST-OE,docs/experiments/EST-OE/REPORT.md,populated
+Abstract/Res-Real,Naive fits give masses 1.6-2.9x published; installed thrust ~half bench curve,T4-DATA;EST-QUAL,docs/experiments/T4-DATA/REPORT.md;docs/experiments/EST-QUAL/REPORT.md,populated
+Abstract/Res-Real,OE improves cross-bag 5-s surge prediction on D2,EST-OE,docs/experiments/EST-OE/REPORT.md,populated
+Abstract/Res-Cert,"1-DOF certificate certified in exact arithmetic, lag-aware; Pi predictor",C1-SPARSE;MVE-Q3,docs/experiments/C1-SPARSE/REPORT.md;docs/experiments/MVE-Q3/REPORT.md,populated
+Abstract/Res-C2,Fixed multisine reaches readiness faster than adaptive design,Q2-R2,docs/experiments/Q2-R2/REPORT.md,populated (exploratory F1)
+Abstract,Stopping rule and false-sufficient rate,C4-STOP,pending (docs/experiments/C4-STOP/),todo
+Intro C1,Eight qualification defect types measured in public BlueROV2 logs,T4-DATA,docs/experiments/T4-DATA/REPORT.md,populated
+Intro C1,Model card exports + ROS 2,CORE-CARD,docs/experiments/CORE-CARD/REPORT.md,populated
+Intro C5,F1b out-of-class truth with nonzero oracle floor,F1B,docs/experiments/F1B/REPORT.md,populated
+Intro C5,"Readiness defined by closed-loop regret, eps=0.10 frozen",MVE-Q1b,docs/experiments/MVE-Q1b/REPORT.md,populated
+Sec4.1,Exact scale null direction; only ratios identifiable; anchors via MC,EST-QUAL,docs/experiments/EST-QUAL/REPORT.md,populated
+Sec4.1,phi = M^-1[Theta|gains] card structure,CORE-CARD,docs/experiments/CORE-CARD/REPORT.md,populated
+Sec4.2,10-s segment qualification checks,EST-QUAL,docs/experiments/EST-QUAL/REPORT.md,populated
+Sec4.3,"OE multiple shooting 1-s segments, AR(1) knots 0.25 s, delay+lag",EST-OE,docs/experiments/EST-OE/REPORT.md,populated
+Sec4.3,Single-start OE wrong local optimum on ROV; multi-start fix,EST-CORE,docs/experiments/EST-CORE/REPORT.md,populated
+Sec4.5,Design adapter: c2/protocol/random arms identical (<1e-8),EST-CORE,docs/experiments/EST-CORE/REPORT.md,populated
+Sec4.5,Allocation tested with 50% failed thruster; ROS 2 node,CORE-CARD,docs/experiments/CORE-CARD/REPORT.md,populated
+Sec5.1,Actuator lag removes chattering artefact,C1-SPARSE,docs/experiments/C1-SPARSE/REPORT.md,populated
+Sec5.2,Exact rational certification; validity unit test caught invalid bound,C1-SPARSE,docs/experiments/C1-SPARSE/REPORT.md,populated
+Sec5.3,1-DOF relSD exact in Pi groups; log-linear Pi predictor,MVE-Q3,docs/experiments/MVE-Q3/REPORT.md,populated
+Sec6,"Primitive library, charged latency, H_R greedy replanning",Q2-BUILD,docs/experiments/Q2-BUILD/REPORT.md,populated
+Sec6,C4 stopping rule calibration,C4-STOP,pending (docs/experiments/C4-STOP/),todo
+Sec7,F1 reproduced by rich class to 1e-12 (in-class),MVE-Q1,docs/experiments/MVE-Q1/REPORT.md,populated
+Sec7,F1b rich-class residual 7.7/9.1/2.6%,F1B,docs/experiments/F1B/REPORT.md,populated
+Sec7,Simulated mission logs generator,EST-MINE,docs/experiments/EST-MINE/REPORT.md,populated
+Sec7,Stonefish T2 adapter,T2-TIER,docs/experiments/T2-TIER/REPORT.md,populated
+Sec7,D1/D2 datasets,T4-DATA,docs/experiments/T4-DATA/REPORT.md,populated
+Sec7,T3 CFD force fields,CFD-LEAN,pending (docs/experiments/CFD-LEAN/),todo
+Sec7,"Suite cat{station,step,eight}, torpedo{speed}; ROV MPC prior regret 0.035/0.069",MVE-Q1b,docs/experiments/MVE-Q1b/REPORT.md,populated
+Sec7,Reserved TEST/UNSEEN seeds never generated,GEN-V1,docs/experiments/GEN-V1/REPORT.md,populated
+Sec7,Design baselines with equal accounting,Q2-R2,docs/experiments/Q2-R2/REPORT.md,populated
+Tab1,OE vs EE medians phi/os/ms per vehicle,EST-OE,docs/experiments/EST-OE/REPORT.md,populated (exploratory logsim)
+Res-OE,"OE wins phi in 80-90% logs, ms 85-100%",EST-OE,docs/experiments/EST-OE/REPORT.md,populated
+Res-OE,EE with GT velocity no better (rov 0.33/0.46); delay/lag ~half the gain,EST-OE,docs/experiments/EST-OE/REPORT.md,populated
+Res-OE,Delay error ~6 ms; cost 20-50 s/log vs ~1 s,EST-OE,docs/experiments/EST-OE/REPORT.md,populated
+Res-Qual,"Synthetic detection: offsets 28/28 FP 0/52, bias 28/28, sag 31/31, deadband/NaN 100%, tether 79%",EST-QUAL,docs/experiments/EST-QUAL/REPORT.md,populated
+Tab2,Naive vs qualified median rel. error of theta/k,EST-QUAL,docs/experiments/EST-QUAL/REPORT.md,populated
+Res-Qual,Mass anchor 5% -> k within 3.6% median,EST-QUAL,docs/experiments/EST-QUAL/REPORT.md,populated
+Res-Mine,"Qualified phi 0.82->0.56 rov, 0.79->0.47 cat; mined 60% data",EST-MINE,docs/experiments/EST-MINE/REPORT.md,populated
+Res-Mine,Manual ms ~0.30 vs naive 0.46-0.82; autopilot 0.97-1.43; spin ranked first,EST-MINE,docs/experiments/EST-MINE/REPORT.md,populated
+Res-CL,"CL detection 0.88/0.95/0.87, FA 0/0/0.01; bias 0.25->0.045, 0.13->0.029",EST-OE,docs/experiments/EST-OE/REPORT.md,populated
+Res-UQ,Bands 0.93/0.94/0.93; ens+conf 0.98 wider 1.3-1.8 vs 0.9-1.3,EST-OE,docs/experiments/EST-OE/REPORT.md,populated
+Res-UQ,Parametric coverage 0.83 in-class vs 0.58-0.65 misspecified,EST-OE,docs/experiments/EST-OE/REPORT.md,populated
+Tab3,OE coverage FIM/sandwich/bootstrap in-class and F1b,EST-CORE,docs/experiments/EST-CORE/REPORT.md,populated (F1b exploratory)
+Res-UQ,Multi-start coverage on F1b,EST-CORE cov-3,docs/experiments/EST-CORE/REPORT.md,todo
+Res-Real,"Eight requirements with offsets, deadband, sag, NaN, tether values",T4-DATA,docs/experiments/T4-DATA/REPORT.md,populated
+Res-Real,"k=0.48+-0.08 (D2), 0.59+-0.10 (D1)",EST-QUAL,docs/experiments/EST-QUAL/REPORT.md,populated
+Res-Real,D1 limited vs unlimited M_u/k 31.6+-1.3 vs 29.5+-1.7,EST-QUAL,docs/experiments/EST-QUAL/REPORT.md,populated
+Res-Real,Rank 8/9 shared k; anchored full rank cond 12-25,EST-QUAL,docs/experiments/EST-QUAL/REPORT.md,populated
+Tab4,D2 cross-bag 5-s surge NRMSE EE/mined/OE,EST-OE,docs/experiments/EST-OE/REPORT.md,populated
+Res-Real,"D1 OE better 3/4 pairs; band coverage D2 0.97, D1 0.89-0.99, reverse 0.57",EST-OE,docs/experiments/EST-OE/REPORT.md,populated
+Res-Cert,99/99 cells certified; ratio 0.99986-1; 0/1784 exceed,C1-SPARSE,docs/experiments/C1-SPARSE/REPORT.md,populated
+Res-Cert,"0 violations in 254,778 random + 730 optimised",MVE-Q3,docs/experiments/MVE-Q3/REPORT.md,populated
+Tab5,Order 3/4 bounds and lag-aware gain floor,C1-SPARSE,docs/experiments/C1-SPARSE/REPORT.md,populated
+Res-Cert,"Classifier AUC 0.963/0.996 raw, Pi rule 0.977/0.998, bal acc 0.93, 0 false-infeasible",MVE-Q3,docs/experiments/MVE-Q3/REPORT.md,populated
+Res-Cert,H1b Pi regression Spearman 0.85 AUC 0.89 vs certified 0.60-0.67,C1-SPARSE,docs/experiments/C1-SPARSE/REPORT.md,populated
+Res-C2,Multisine 32 s median vs ~100 s for C2/ceiling/oracle,Q2-R2,docs/experiments/Q2-R2/REPORT.md,populated (exploratory F1)
+Tab6,TTR ratios C2 vs best baseline,Q2-R2,docs/experiments/Q2-R2/REPORT.md,populated (exploratory F1)
+Res-C2,Bias term hurts ROV (0.75 vs 0.026); H_R matching no consistent benefit,Q2-R2,docs/experiments/Q2-R2/REPORT.md,populated (exploratory F1)
+Res-C2,Cat/torpedo floor-limited 0.68-0.73 / 0.096-0.104 vs 0.033,Q2-R2,docs/experiments/Q2-R2/REPORT.md,populated (exploratory F1)
+Res-C2,F1b re-run of design comparison,Q2 F1b,pending (docs/experiments/Q2-R2/REPORT.md F1b readiness section),todo
+Res-Pending,Manual pathway end to end (H15),MVE-Q5,pending,todo
+Res-Pending,Ranking agreement on CFD-anchored truth,P3 on T3 (CFD-LEAN),pending (docs/experiments/CFD-LEAN/),todo
+Limitations,P2b: 75.3% verdicts unchanged under damping x3,MVE-Q1b,docs/experiments/MVE-Q1b/REPORT.md,populated
+Limitations,P3 fails on Stonefish (tau<0.6 all piloted cells),T2-TIER,docs/experiments/T2-TIER/REPORT.md,populated
+Limitations,Coverage under F1b; adequacy power only on cat,EST-CORE;EST-OE,docs/experiments/EST-CORE/REPORT.md;docs/experiments/EST-OE/REPORT.md,populated
+Limitations,3-DOF bound arena-insensitive; labels from own optimiser,C1-SPARSE,docs/experiments/C1-SPARSE/REPORT.md,populated
