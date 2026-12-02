@@ -39,7 +39,8 @@ prior-informed constraints (post hoc on this truth) or the right terms restore c
 in-pool closed-loop validation beats choosing it by prediction. Readiness at $\eps=0.1$ is often temporary, with an
 unresolved mechanism. Adaptive design and both uncertainty- and validation-based stopping fail, because readiness is
 relative to a reference cost the pool cannot observe. We also contribute a DVL-free estimation core validated on
-public BlueROV2 logs and a certified 1-DOF arena information bound.
+public BlueROV2 logs and a certified 1-DOF arena information bound; headline numbers reproduce with independent
+code.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -84,8 +85,8 @@ suffice (T3) a richer class or prior-informed constraints are needed.}
   autonomous, manual and log data without DVL, validated on real BlueROV2 logs from two labs, and an arena information
   certificate in exact arithmetic for 1-DOF modes \ev{EST-OE, EST-QUAL, T4-DATA, C1-SPARSE}.
 \end{enumerate}
-The v2 headline numbers were reproduced from raw per-run data by independent analysis code; the revision analyses
-were not independently reproduced. Post-hoc choices are listed in Sec.~\ref{sec:repro}.
+Headline numbers of the original and revision analyses were reproduced from raw per-run data by independent
+analysis code. Post-hoc choices are listed in Sec.~\ref{sec:repro}.
 
 %=====================================================================================================================
 \section{Related Work}
@@ -170,7 +171,7 @@ Design comparisons use tuning seeds disjoint from report seeds, analysis plans c
 censored at 900~s as the verdict statistic, and paired seed-bootstrap 95\% CIs \ev{Q2-F1B}. A run \emph{loses}
 readiness at $\eps$ if, after first reaching it, its regret exceeds $1.5\eps$ on $\ge2$ consecutive checkpoints
 (hysteresis); a noise-floor variant uses $\eps+2\sigma$ with $\sigma=0.023$, the largest SD of the regret evaluation
-over draws of its three disturbance variants \ev{REV-LOCAL}; $\sigma$ measures evaluation noise, not along-run
+over draws of its three disturbance variants (6 seeds) \ev{REV-LOCAL, REPRO2}; $\sigma$ measures evaluation noise, not along-run
 estimation noise.
 
 %=====================================================================================================================
@@ -331,12 +332,13 @@ A pre-registered test ran three estimators of the core on the executed protocol\
 600--619 \ev{CORE-TTR}. Least squares (LS) and equation error (EE) used the Case P velocity and acceleration
 measurements; output error (OE) used pose, heading and gyro only, the DVL-free setting of Sec.~\ref{sec:res-core}.
 LS reaches $\eps=0.1$ on 0.45 of seeds (RMST 750~s [670, 830]) and EE on 0.30 (793~s [703, 866]); the TTR ratio LS/EE
-is 0.95 [0.85, 1.05], a tie, although EE's final regret is 21\% lower (0.15 vs 0.19) \ev{CORE-TTR}. OE with pose and
-gyro sensing stays near its prior and is never ready at any $\eps\le0.2$; its final regret is 1.97 [1.85, 2.12], and
-its median parameter error relative to the best identifier-class parameters is 2.28, against 1.21 (LS) and 1.07 (EE)
-\ev{CORE-TTR}. On one diagnosed seed, OE leaves the surge thrust gain at the prior (1.48) while the best in-class fit
-wants 4.25 \ev{CORE-TTR}. Because OE had less informative sensors, this comparison does not separate estimator from
-sensing; a same-sensor OE rerun is \pending{OE-SS}. Starting from a 600-s mission log with OE mining and a 120-s
+is 0.95 [0.85, 1.05], a tie, although EE's final regret is 21\% lower (0.15 vs 0.19) \ev{CORE-TTR}. Output error, whether it fits
+pose, heading and gyro or (in a pre-registered same-sensor rerun, OE-SS) the same Case P velocities, is never ready at
+$\eps\le0.2$: final regret 1.97 [1.85, 2.12] with pose and 1.82 [1.72, 1.94] with velocity, against 0.19 for LS, and
+the highest median parameter error relative to the best identifier-class parameters (2.28 and 2.67 [2.59, 2.76],
+against 1.21 for LS and 1.07 for EE; lowest on 0/20 seeds) \ev{CORE-TTR, OE-SS}. OE is thus worse on both fidelity
+and control here, and says nothing about fidelity versus control. (OE-SS's LS/EE recompute missed its $10^{-6}$
+tolerance by at most 0.09\% relative, cross-CPU float32; the verdict is unchanged \ev{OE-SS}.) Starting from a 600-s mission log with OE mining and a 120-s
 completion was worse still (0/20 ready) \ev{CORE-TTR}. The core's value is therefore calibration, qualification and
 the handling of multiple data sources (Sec.~\ref{sec:res-core}), not a shorter time to readiness.
 
@@ -451,7 +453,7 @@ hysteresis \ev{REV-LOCAL}.
 clairvoyant ceiling reaches $\eps=0.1$ 1.43$\times$ [1.19, 1.81] faster than protocol\_ls (RMST ratio) \ev{Q2-F1B},
 1.33$\times$ [1.10, 1.71] on fresh seeds 200--219 \ev{C2B} and 1.87$\times$ [1.45, 2.68] on fresh seeds 500--519
 \ev{REV-WAVES}. The result is fragile in two ways. It depends on the reference: scoring against the sanitized $M^\star$
-(the same projection every arm gets) gives 1.05 [0.94, 1.18] and 1.05 [1.00, 1.14] on the first two seed sets
+(the same projection every arm gets) gives 1.04 [0.94, 1.18] and 1.05 [1.00, 1.14] on the first two seed sets
 \ev{REV-LOCAL}. It depends on the constraints: without them P1 is 1.10 [1.00, 1.23], with protocol\_ls never ready
 \ev{REV-WAVES}. It also depends on $\eps$ (Table~\ref{tab:headroom}): a CI above 1 appears only at $\eps=0.1$ on F1b
 and at $\eps=0.2$--0.3 on T3, and everything is censoring-dominated at $\eps=0.05$ \ev{REV-LOCAL}. The table spans several tiers, levels and
@@ -475,7 +477,7 @@ F1b 200--219  & 1.08 & \textbf{1.33} [1.10, 1.71] & 1.26 [0.94, 1.80] & 1.28\\
 T3 400--419   & 1.04 & 1.14 [1.00, 1.33] & \textbf{1.41} [1.14, 1.88] & \textbf{1.38}\\
 \midrule
 F1b 500--519   & -- & 1.87 [1.45, 2.68] & 1.71 [1.09, 2.74] & --\\
-Sanit.\ $M^\star$, 0--19 & -- & 1.05 [0.94, 1.18] & 1.61 [1.29, 2.15] & --\\
+Sanit.\ $M^\star$, 0--19 & -- & 1.04 [0.94, 1.18] & 1.61 [1.29, 2.15] & --\\
 Sanit.\ $M^\star$, 200--219 & -- & 1.05 [1.00, 1.14] & 1.13 [0.89, 1.51] & --\\
 No constraints, 0--19 & -- & 1.10 [1.00, 1.23] & -- & --\\
 \bottomrule
@@ -505,7 +507,7 @@ reference \ev{REV-LOCAL}.}
 \toprule
 Arm & Seeds & Raw $M^\star$ & Sanit.\\
 \midrule
-TTR ceiling (clairv.) & 0--19 & 1.43 [1.19, 1.81] \ev{Q2-F1B} & 1.05\\
+TTR ceiling (clairv.) & 0--19 & 1.43 [1.19, 1.81] \ev{Q2-F1B} & 1.04\\
 TTR ceiling (clairv.) & 200--219 & 1.33 [1.10, 1.71] \ev{C2B} & 1.05\\
 C2 + bias term & 0--19 & 0.97 [0.87, 1.07] \ev{Q2-F1B} & 0.97\\
 C2 & 0--19 & 0.93 [0.84, 0.99] \ev{Q2-F1B} & --\\
@@ -566,8 +568,7 @@ identical sensors (pose, heading, gyro), OE is 4--7$\times$ more accurate than E
 wins on parameters in 80--90\% of logs and on 5-s prediction in 85--100\% \ev{EST-OE}. EE given ground-truth velocity is
 no better (ROV 0.33/0.46), so the gain comes from the estimator, not from velocity sensing; estimating delay and lag
 accounts for about half of it, and delay is recovered within about 6~ms \ev{EST-OE}. Multi-start OE leaves the ROV median unchanged (0.0639$\to$0.0640 over 20 logs) \ev{REV-LOCAL}. On the torpedo the
-gain is 1.2--2.4$\times$. Whether this accuracy helps control on out-of-class truth is not yet tested with
-equal sensors (Sec.~\ref{sec:res-misalign}).
+gain is 1.2--2.4$\times$. It does not make OE control-ready on F1b, even with equal sensors (Sec.~\ref{sec:res-misalign}).
 
 \begin{table}[t]
 \centering
@@ -668,8 +669,8 @@ torpedo 5-s error (0.11$\to$0.16); even the window best on the reported logs kee
 catamaran at 0.222--0.231, so the OE advantage in Table~\ref{tab:oe} stands \ev{EE-WINDOW}. After the structure audit
 found inadmissible oracle cards on T3, we refitted all 205 F1/F1b oracle cards used by earlier experiments: none has a
 negative reverse gain or a non-positive-definite mass matrix, so no F1/F1b result is affected \ev{AUDIT-CARDS}.
-REPRO covers the v2 numbers; the revision analyses (REV-WAVES, REV-LOCAL, CORE-TTR, MECH-DRIFT) were not
-independently reproduced. The prior-informed-constraint arm of the F1b ablation re-ran Q2-F1B on other machines: it
+A second independent reproduction (REPRO2) recovered all 23 revision headline items (REV-WAVES, REV-LOCAL,
+MECH-DRIFT, CORE-TTR) from raw files; OE-SS is not covered \ev{REPRO2}. The prior-informed-constraint arm of the F1b ablation re-ran Q2-F1B on other machines: it
 reproduced the primitive schedules on 20/20 seeds, but the pre-registered tolerance (max abs regret difference
 $<10^{-6}$) failed, with 8/20 runs bit-exact and the rest within 0.8\% (float32 on different CPUs) \ev{REV-WAVES}.
 MECH-DRIFT's rerun matched the stored regrets within 1\% on all 40 runs \ev{MECH-DRIFT}.
@@ -723,8 +724,7 @@ $H_R$ weighting or prefiltering, or fitting by validated cost), the remedy the i
 prescribes~\cite{gevers2005,hjalmarsson2005}. Space, energy and collision risk were bounded by the primitives but not reported as
 outcomes. \textbf{Truth.} CFD anchors carry error (about 30\% model form for the open-frame ROV, the lowest-confidence
 case) and are not ground truth \ev{CFD-LEAN}; T3 results are exploratory, and the two added terms were chosen with CFD
-knowledge \ev{P3-T3 reopen, STRUCT-SEL}. \textbf{Method.} Readiness results assume Case P velocity and IMU sensing; the OE comparison used different sensors
-(\pending{OE-SS}). Readiness of estimated cards depends on prior-informed bounds \ev{REV-WAVES}; the CFD $Y_{uv}$
+knowledge \ev{P3-T3 reopen, STRUCT-SEL}. \textbf{Method.} Readiness results assume Case P velocity and IMU sensing. Readiness of estimated cards depends on prior-informed bounds \ev{REV-WAVES}; the CFD $Y_{uv}$
 magnitude is basis-dependent \ev{CFD-CHECK}; the ceiling is clairvoyant and its extended budget was 1800~s; OE costs 114~s per update
 \ev{CORE-TTR}. \textbf{Tools.} The certificate is informative only for decoupled 1-DOF modes: at order 3 the 3-DOF
 bound is arena-insensitive (H1b, Sec.~\ref{sec:res-cert}); its feasibility labels come from our own optimiser \ev{C1-SPARSE, MVE-Q3}. Real-data evidence covers the

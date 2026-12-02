@@ -258,12 +258,12 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 34.
  (umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-LaTeX Font Info:    Trying to load font information for T1+phv on input line 72
+LaTeX Font Info:    Trying to load font information for T1+phv on input line 73
 .
  (t1phv.fd
 File: t1phv.fd 2020/03/25 scalable font definitions for T1/phv.
 )
-Underfull \hbox (badness 4779) in paragraph at lines 73--77
+Underfull \hbox (badness 4779) in paragraph at lines 74--78
 []\T1/ptm/b/n/10 Structure and con-straints, judged by con-trol
  []
 
@@ -309,4 +309,4 @@ Before submitting the final camera ready copy, remember to:
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
  )
-Output written on main.xdv (10 pages, 97516 bytes).
+Output written on main.xdv (10 pages, 97724 bytes).
