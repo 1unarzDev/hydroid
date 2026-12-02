@@ -1,0 +1,7 @@
+fig_fragile_app.pdf  (make_fig_fragile_app.py), appendix figure* 7.16 in
+inputs: /home/lunarz/hydroid/docs/experiments/Q2-F1B/results_regret.csv, /home/lunarz/hydroid/docs/experiments/Q2-F1B/c2b/results_regret.csv, /home/lunarz/hydroid/docs/experiments/P3-T3/exploratory/results_regret.csv (column lqr, t <= 900 s)
+        /home/lunarz/hydroid/docs/experiments/REV-LOCAL/stored_results.json drift_pooled (counts asserted equal)
+hysteresis loss = regret > 1.5 eps on >= 2 consecutive checkpoints after first crossing (primary); single = any later checkpoint > eps (secondary).
+traces: regret/eps from the crossing checkpoint to 900 s, step-hold; dark = hysteresis loss, light = not; values clipped to the axis range for display.
+(a) clairvoyant eps 0.1: {'cr': 21, 'hy': 14, 'si': 20, 'fin': 5, 'runs': 60, 'per_set': {'F1b 0–19': (10, 5), 'F1b 200–219': (8, 7), 'T3 400–419': (3, 2)}}
+(b) protocol eps 0.2: {'cr': 37, 'hy': 0, 'si': 23, 'fin': 22, 'runs': 60, 'per_set': {'F1b 0–19': (19, 0), 'F1b 200–219': (18, 0), 'T3 400–419': (0, 0)}}

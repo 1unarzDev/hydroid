@@ -1,0 +1,47 @@
+fig_headroom.pdf  (make_fig_headroom.py)
+inputs: /home/lunarz/hydroid/docs/experiments/REV-LOCAL/stored_results.json headroom (protocol_ls/ceiling_ttr: F1b 0-19, F1b 200-219, T3 400-419; eps 0.05-0.3)
+        /home/lunarz/hydroid/docs/experiments/Q2-F1B/analysis.json ratios.<eps>.C2 (protocol_ls / c2_bias, the pre-registered C2 variant; seeds 0-19)
+        /home/lunarz/hydroid/docs/experiments/Q2-F1B/c2b/analysis_c2b.json comparisons (protocol_ls_vs_c2, C2b_vs_protocol_ls; seeds 200-219)
+        /home/lunarz/hydroid/docs/experiments/P3-T3/exploratory/analysis_c2b.json comparisons (T3 400-419, exploratory)
+        /home/lunarz/hydroid/docs/experiments/REV-WAVES/analysis_rev.json R1a.contrasts.900 (seeds 500-519; censoring-dominated = both cens fractions > 0.5) and R2.per_variant.{raw,min}.contrasts (F1b 0-19 card projection ablation)
+all ratios = RMST(TTR, protocol_ls) / RMST(TTR, arm), censored at 900 s, paired seed bootstrap 95 % CI, as stored. Degenerate ratios (both arms 100 % censored: 1.0 [1.0, 1.0]) drawn as hollow markers without CI.
+ceiling_ttr | F1b 0–19 | eps 0.05: 1.172 [1.035, 1.363] censoring_dominated=True
+ceiling_ttr | F1b 200–219 | eps 0.05: 1.078 [1.000, 1.227] censoring_dominated=True
+ceiling_ttr | T3 400–419 (expl.) | eps 0.05: 1.036 [1.000, 1.115] censoring_dominated=True
+ceiling_ttr | F1b 0–19 | eps 0.1: 1.427 [1.188, 1.813] censoring_dominated=False
+ceiling_ttr | F1b 200–219 | eps 0.1: 1.329 [1.100, 1.710] censoring_dominated=True
+ceiling_ttr | T3 400–419 (expl.) | eps 0.1: 1.141 [1.000, 1.334] censoring_dominated=True
+ceiling_ttr | F1b 0–19 | eps 0.2: 1.094 [0.746, 1.773] censoring_dominated=False
+ceiling_ttr | F1b 200–219 | eps 0.2: 1.264 [0.937, 1.797] censoring_dominated=False
+ceiling_ttr | T3 400–419 (expl.) | eps 0.2: 1.413 [1.142, 1.883] censoring_dominated=True
+ceiling_ttr | F1b 0–19 | eps 0.3: 1.094 [0.767, 1.763] censoring_dominated=False
+ceiling_ttr | F1b 200–219 | eps 0.3: 1.282 [0.851, 2.121] censoring_dominated=False
+ceiling_ttr | T3 400–419 (expl.) | eps 0.3: 1.375 [1.053, 1.945] censoring_dominated=False
+ceiling_ttr | F1b 500–519 (R1a) | eps 0.05: 1.072 [1.000, 1.170] censoring_dominated=True
+ceiling_ttr | F1b 500–519 (R1a) | eps 0.1: 1.872 [1.450, 2.681] censoring_dominated=False
+ceiling_ttr | F1b 500–519 (R1a) | eps 0.2: 1.705 [1.093, 2.737] censoring_dominated=False
+ceiling_ttr | F1b 0–19, card projection | raw: 1.095 [1.004, 1.234] -> NOT plotted: protocol_ls never ready under this card (censoring artefact)
+ceiling_ttr | F1b 0–19, card projection | min: 1.095 [1.004, 1.234] -> NOT plotted: protocol_ls never ready under this card (censoring artefact)
+c2 | F1b 0–19 | eps 0.05: 1.000 [1.000, 1.000] censoring_dominated=True
+c2 | F1b 200–219 | eps 0.05: 1.000 [1.000, 1.000] censoring_dominated=True
+c2 | T3 400–419 (expl.) | eps 0.05: 1.000 [1.000, 1.000] censoring_dominated=True
+c2 | F1b 0–19 | eps 0.1: 0.968 [0.874, 1.067] censoring_dominated=True
+c2 | F1b 200–219 | eps 0.1: 0.939 [0.877, 0.985] censoring_dominated=True
+c2 | T3 400–419 (expl.) | eps 0.1: 1.000 [1.000, 1.000] censoring_dominated=True
+c2 | F1b 0–19 | eps 0.2: 0.590 [0.459, 0.809] censoring_dominated=False
+c2 | F1b 200–219 | eps 0.2: 0.656 [0.520, 0.852] censoring_dominated=False
+c2 | T3 400–419 (expl.) | eps 0.2: 1.045 [1.000, 1.149] censoring_dominated=True
+c2 | F1b 0–19 | eps 0.3: 0.945 [0.640, 1.795] censoring_dominated=False
+c2 | F1b 200–219 | eps 0.3: 0.614 [0.468, 0.872] censoring_dominated=False
+c2 | T3 400–419 (expl.) | eps 0.3: 0.955 [0.823, 1.116] censoring_dominated=True
+c2b | F1b 200–219 | eps 0.05: 1.000 [1.000, 1.000] censoring_dominated=True
+c2b | T3 400–419 (expl.) | eps 0.05: 1.000 [1.000, 1.000] censoring_dominated=True
+c2b | F1b 200–219 | eps 0.1: 0.939 [0.877, 0.985] censoring_dominated=True
+c2b | T3 400–419 (expl.) | eps 0.1: 1.000 [1.000, 1.000] censoring_dominated=True
+c2b | F1b 200–219 | eps 0.2: 0.558 [0.465, 0.676] censoring_dominated=False
+c2b | T3 400–419 (expl.) | eps 0.2: 1.040 [1.000, 1.130] censoring_dominated=True
+c2b | F1b 200–219 | eps 0.3: 0.495 [0.414, 0.629] censoring_dominated=False
+c2b | T3 400–419 (expl.) | eps 0.3: 0.987 [0.860, 1.144] censoring_dominated=True
+c2b | F1b 500–519 (R1a) | eps 0.05: 1.000 [1.000, 1.000] censoring_dominated=True
+c2b | F1b 500–519 (R1a) | eps 0.1: 0.971 [0.929, 1.000] censoring_dominated=True
+c2b | F1b 500–519 (R1a) | eps 0.2: 0.497 [0.409, 0.624] censoring_dominated=False

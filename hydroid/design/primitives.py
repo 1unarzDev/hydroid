@@ -114,11 +114,16 @@ def _pad(c, n, t_coast):
     return np.concatenate([c, np.zeros((steps(t_coast), n))], 0)
 
 
+UV_DIRS = False             # REV-WAVES R1c switch (library unchanged when False)
+
+
 def thr_templates(v):
     n = v.n_act
     out = []
     dirs = {"+X": [1, 0, 0], "-X": [-1, 0, 0], "+Y": [0, 1, 0], "-Y": [0, -1, 0], "+N": [0, 0, 1], "-N": [0, 0, -1],
             "X+N": [1, 0, 0.7], "X-N": [1, 0, -0.7], "Y+N": [0, 1, 0.7], "Y-N": [0, 1, -0.7]}
+    if UV_DIRS:                 # REV-WAVES R1c: combined surge + sway segments (u*v excitation); off by default
+        dirs.update({"X+Y": [1, 1, 0], "X-Y": [1, -1, 0]})
     for dn, d in dirs.items():
         for amp in (0.35, 0.7, 1.0):
             for ton in (3.0, 8.0):

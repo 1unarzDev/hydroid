@@ -1,0 +1,9 @@
+fig_reallogs.pdf  (make_fig_reallogs.py)
+(a) /home/lunarz/hydroid/docs/experiments/T4-DATA/fit_results.csv: params M_u (filled circle) and M_r = I_r (open triangle), closed_loop False; column ratio_VB2022 only (one reference set, von Benzon 2022). Values (m_u, I_r): {'D1 circle': (1.013, 2.164), 'D1 random': (1.999, 1.823), 'D1 serpentine': (1.663, 1.76), 'D1 pooled': (1.645, 1.92), 'D2 bag 10-30': (2.397, 2.924), 'D2 bag 11-06': (1.675, 2.052), 'D2 pooled': (2.419, 2.868)}
+    pooled rows D1_unlimited (m_u 1.645, I_r 1.920) and D2_manual (m_u 2.419, I_r 2.868) give the '1.6-2.9x' range (T4-DATA REPORT table, VB column); per-run/per-bag rows grey.
+    D1 limited-cable runs excluded (tether, M_u negative in T4 raw fit), as in T4-DATA/EST-QUAL.
+(b) /home/lunarz/hydroid/docs/experiments/EST-QUAL/real_reparam.csv: quantity k, kind 'anchor weighed mass' (scale-free phi + weighed-mass/added-mass anchor, MC sd): {'D1': (0.59444, 0.10444), 'D2': (0.48279, 0.081052)}
+    D1 anchor mass is 'assumed' per EST-QUAL REPORT; error bars = +-1 sd as reported.
+(c) /home/lunarz/hydroid/docs/experiments/EST-OE/d2_crossbag_oe.csv: ms_surge (5-s multi-step surge NRMSE) for method ee_pos vs oe_planar; OE relative gain = [0.1294, 0.0852]
+    NOTE: gains are 12.9 % and 8.5 % -> '8-13 %' (coordinator) is right; '9-13 %' (BRIEF) rounds 8.5 up.
+    EST-OE REPORT also says OE slightly worse on yaw one-step; D1 cross-run OE improves 5-s surge in 3/4 pairs (not plotted).

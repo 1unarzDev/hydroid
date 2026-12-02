@@ -32,4 +32,4 @@
 | 38 | reviewer-final | none | final review | done → reviews/G2_final_review_v2.md (D0063) |
 | 39 | rev-waves | experiments/REV-WAVES/ | R1 budget extension + R2 sanitization ablation (cap $2) | running |
 | 39 | rev-local | experiments/REV-LOCAL/ | R3 drift robustness, mechanism, reference sensitivity, discrepancies (local) | running |
-| 39 | core-ttr | experiments/CORE-TTR/ | R4 C3 effect on TTR (cap $1.5) | running |
+| 39 | core-ttr | experiments/CORE-TTR/ | R4 | done (D0064, negative) |

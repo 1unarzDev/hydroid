@@ -1,0 +1,237 @@
+{
+ "jobs": {
+  "reported_campaign": "hydroid-corettr-4",
+  "done": 159,
+  "failed": 0,
+  "cancelled": 2,
+  "cancelled_note": "jobs 0046/0047 (multisine seed 606, OE chunks m 17-23) leased on one host > 80 min with no completion for 30 min -> cancelled per stall rule; multisine seed 606 dropped (exploratory design; primary protocol_ls complete 20/20)"
+ },
+ "incomplete": [
+  [
+   "multisine",
+   606,
+   "oe steps 20/27"
+  ]
+ ],
+ "verification": {
+  "ls_reproduces_q2f1b": "local pilot seed 0: ls regret 2.33 / 4.93 / 1.144 at completions 1-3 == Q2-F1B results_regret.csv protocol_ls seed 0",
+  "t0_regret": "2.733 vs Q2-F1B 2.7275 at t = 0 (float32 GPU vs CPU jit)",
+  "oe_nondeterminism": "multi-start NLLs tie within ~1e-4 relative; GPU vs CPU pilot picked different starts (regret 1.808 vs 1.815)"
+ },
+ "oe": {
+  "n_refits": 821,
+  "failures": 0,
+  "start_chosen": {
+   "ee": 308,
+   "nominal": 251,
+   "prior": 262
+  },
+  "quality_flag_frac": 0.9719853836784409,
+  "delay_s_median": 0.10078875218758425,
+  "truth_delay_note": "truth delay ~0.096 s (seed 0)",
+  "meas_noise_inflation": "position residual sd ~4x the nominal 0.01 m, heading ~1.5x (seed 601 final fit): F1b model-form error in the mask class",
+  "mechanism": "seed 601 final OE (17 protocol primitives): forward-gain coordinates thr+/M stay at the prior (u:thr+0 1.48 vs prior 1.48, pseudo-true in-class 4.25, EE 3.68; OE sd 0.15) while damping moves (u:u|u| -2.53 vs pseudo-true -2.23). The in-class pseudo-true (equation-error oracle on F1b) implies an effective surge mass ~8 kg < M_RB 13.9 kg (F1b thruster losses + frequency-dependent added mass); OE's simulation fit keeps the physical low-frequency mass ~ prior (card M 21.7), which the LQR regret penalises. Projection to anchored coordinates is faithful (residual |z| <= 1.3).",
+  "wall_per_refit_s": {
+   "protocol_ls": {
+    "ls": {
+     "n": 348,
+     "median": 0.0012136849109083414,
+     "p90": 0.0018304788507521152,
+     "mean": 0.05275833394429272,
+     "per_run_total_mean": 0.9179950106306933
+    },
+    "ee": {
+     "n": 348,
+     "median": 0.009845346910879016,
+     "p90": 0.014006855699699372,
+     "mean": 0.009661704504222813,
+     "per_run_total_mean": 0.16811365837347694
+    },
+    "oe": {
+     "n": 308,
+     "median": 113.64726499537937,
+     "p90": 242.82892030673105,
+     "mean": 130.679319118201,
+     "per_run_total_mean": 2012.461514420295
+    }
+   },
+   "multisine": {
+    "ls": {
+     "n": 494,
+     "median": 0.0013623713166452944,
+     "p90": 0.0021111174952238797,
+     "mean": 0.035302817539655064,
+     "per_run_total_mean": 0.9178732560310316
+    },
+    "ee": {
+     "n": 494,
+     "median": 0.013807456067297608,
+     "p90": 0.020669275941327215,
+     "mean": 0.01419685684641265,
+     "per_run_total_mean": 0.3691182780067289
+    },
+    "oe": {
+     "n": 494,
+     "median": 259.84695724165067,
+     "p90": 537.9899080912583,
+     "mean": 284.38683068254977,
+     "per_run_total_mean": 7394.057597746294
+    }
+   }
+  }
+ },
+ "log_pathway": {
+  "n": 20,
+  "regret_log_only_median": 2.5555394887924194,
+  "regret_log_only_gt10": 6,
+  "regret_after_completion_median": 16.098058223724365,
+  "regret_after_completion_gt10": 10,
+  "completion_primitives": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "usable_frac_samples": [
+   0.44188780651662746,
+   0.37523521505376345,
+   0.30824517212426533,
+   0.41981528127623846,
+   0.5455003527159126,
+   0.3453568429890848,
+   0.3315869017632242,
+   0.3811922753988245,
+   0.4653568429890848,
+   0.3864651553316541,
+   0.32604534005037783,
+   0.32098350744012627,
+   0.331832538135878,
+   0.38623005877413935,
+   0.38757346767422335,
+   0.42806746405053087,
+   0.458319339020622,
+   0.5525104953820319,
+   0.417296389588581,
+   0.37941225860621325
+  ],
+  "note": "completion manoeuvre = 3 primitives (free decay +Y, +N, step +X) within 120 s; OE with the log posterior as prior; several seeds blow up (regret > 10) after completion"
+ },
+ "guardrails": {
+  "drift": {
+   "protocol_ls": {
+    "ls": {
+     "0.05": {
+      "n_ready": 0,
+      "n_drift": 0
+     },
+     "0.1": {
+      "n_ready": 9,
+      "n_drift": 6
+     },
+     "0.2": {
+      "n_ready": 19,
+      "n_drift": 0
+     }
+    },
+    "ee": {
+     "0.05": {
+      "n_ready": 0,
+      "n_drift": 0
+     },
+     "0.1": {
+      "n_ready": 6,
+      "n_drift": 1
+     },
+     "0.2": {
+      "n_ready": 18,
+      "n_drift": 4
+     }
+    },
+    "oe": {
+     "0.05": {
+      "n_ready": 0,
+      "n_drift": 0
+     },
+     "0.1": {
+      "n_ready": 0,
+      "n_drift": 0
+     },
+     "0.2": {
+      "n_ready": 0,
+      "n_drift": 0
+     }
+    }
+   },
+   "multisine": {
+    "ls": {
+     "0.05": {
+      "n_ready": 0,
+      "n_drift": 0
+     },
+     "0.1": {
+      "n_ready": 0,
+      "n_drift": 0
+     },
+     "0.2": {
+      "n_ready": 0,
+      "n_drift": 0
+     }
+    },
+    "ee": {
+     "0.05": {
+      "n_ready": 0,
+      "n_drift": 0
+     },
+     "0.1": {
+      "n_ready": 0,
+      "n_drift": 0
+     },
+     "0.2": {
+      "n_ready": 0,
+      "n_drift": 0
+     }
+    },
+    "oe": {
+     "0.05": {
+      "n_ready": 0,
+      "n_drift": 0
+     },
+     "0.1": {
+      "n_ready": 0,
+      "n_drift": 0
+     },
+     "0.2": {
+      "n_ready": 0,
+      "n_drift": 0
+     }
+    }
+   }
+  }
+ },
+ "cost": {
+  "job_core_h": 64.21,
+  "est_usd_reported_wave": 0.47,
+  "note": "shared boxes; attribution = job core-h x box burn per core ($5.41/h / ~740 cores); aborted attempts add ~$0.25 (corettr-3 ran 160 jobs ~10 min); crane envelope moved $39.40 -> see final eta (includes other campaigns)"
+ },
+ "deviations": [
+  "OE refits split into motion-count chunks across jobs (identical estimates; checkpoint per refit) - not in the plan text, no effect on numbers",
+  "multisine chunk 27+ removed (multisine runs have 26 primitives on every seed)",
+  "multisine seed 606 missing (2 jobs cancelled, stall rule)"
+ ]
+}

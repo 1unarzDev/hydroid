@@ -104,9 +104,9 @@ class Protocol(FixedSequence):
     """Written practitioner protocol; picks named primitives (largest feasible amplitude when the named one does
     not fit) and cycles through the list until the budget is spent."""
 
-    def __init__(self, name="protocol", amp_scale=1.0, t_on=None, rotations=True):
+    def __init__(self, name="protocol", amp_scale=1.0, t_on=None, rotations=True, uv=False):
         super().__init__(name)
-        self.amp_scale, self.t_on, self.rotations = amp_scale, t_on, rotations
+        self.amp_scale, self.t_on, self.rotations, self.uv = amp_scale, t_on, rotations, uv
 
     @staticmethod
     def _find(lib, ok, typ, **match):
@@ -136,6 +136,9 @@ class Protocol(FixedSequence):
                 items.append(("step", dict(dir="+X", t_on=ton, amp_pref=a * sc)))
             items.append(("step", dict(dir="-X", t_on=ton, amp_pref=0.7 * sc)))
             items.append(("step", dict(dir="+Y", t_on=ton, amp_pref=0.7 * sc)))
+            if self.uv:             # REV-WAVES R1c: combined surge + sway (needs primitives.UV_DIRS)
+                items.append(("step", dict(dir="X+Y", t_on=ton, amp_pref=0.7 * sc)))
+                items.append(("step", dict(dir="X-Y", t_on=ton, amp_pref=0.7 * sc)))
             if self.rotations:
                 items.append(("spin", dict(sign=1, amp_pref=sc)))
                 items.append(("spin", dict(sign=-1, amp_pref=sc)))

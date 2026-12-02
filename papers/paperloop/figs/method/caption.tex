@@ -1,0 +1,14 @@
+% Suggested caption for Fig. 2 (figure*, \includegraphics[width=\textwidth]{figs/method/fig_method.pdf})
+\caption{Characterization loop and the question it is judged by. \emph{Top (blue): everything the method can
+compute inside the identifier's model class.} An experiment design (fixed protocol or adaptive arm, seeded by the
+prior card) commands the vehicle in the arena; the resulting data (autonomous, human-driven or fixed logs; pose and IMU,
+no DVL) are qualified segment by segment and passed to one estimation core (scale-free reparameterisation
+$\phi=M^{-1}[\Theta\,|\,\text{gains}]$, multiple-shooting output error). The resulting model card $\hat M$ is projected
+onto prior-informed physical bounds ($\Pi$) and handed to a fixed controller recipe (LQR/MPC). \emph{Bottom (orange,
+hatched): the true, out-of-class vehicle $f_v$.} A model is judged only by the closed-loop regret of $K(\hat M)$ on
+$f_v$ relative to the controller built from the oracle-data model $M^\star$, which no method can observe. Numbered
+badges mark the four decisions (1 what to excite, 2 which data to trust, 3 which structure, 4 when to stop) and the
+in-class criteria each one can use (fit residual, parameter covariance/FIM, in-class predicted regret, information
+bound). The paper's central finding sits on the dashed arrow: these criteria answer a question about $\hat M$ inside its
+class and are wrong as proxies for $R$ under model-form error. \emph{Right:} truth tiers used for $f_v$, from the
+development-only in-class F1 to the out-of-class gate F1b, CFD-anchored T3 and real BlueROV2 logs T4.}

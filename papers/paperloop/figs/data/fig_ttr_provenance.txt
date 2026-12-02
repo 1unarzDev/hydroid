@@ -1,0 +1,11 @@
+fig_ttr.pdf  (make_fig_ttr.py)
+inputs: /home/lunarz/hydroid/docs/experiments/Q2-F1B/results_regret.csv (a), /home/lunarz/hydroid/docs/experiments/Q2-F1B/c2b/results_regret.csv (b) [column lqr, t <= 900 s];
+        /home/lunarz/hydroid/docs/experiments/REV-WAVES/runs_a.json rev R1a card_sanitize prior (c) [3600-s protocol/c2b runs and 1800-s ceiling runs, read up to 900 s];
+        ratios + CIs: /home/lunarz/hydroid/docs/experiments/REV-LOCAL/stored_results.json headroom.F1b_0-19/F1b_200-219 eps 0.1; /home/lunarz/hydroid/docs/experiments/REV-WAVES/analysis_rev.json R1a.contrasts.900.protocol_ls/ceiling_ttr@eps0.1
+        cross-check of 900-s endpoints: /home/lunarz/hydroid/docs/experiments/Q2-F1B/readiness_curves.csv, /home/lunarz/hydroid/docs/experiments/Q2-F1B/c2b/readiness_curves.csv
+TTR = first primitive completion with regret <= 0.1 (no hysteresis); RMST censored at 900 s with 1-s floor (stored.py rule).
+C2 in (a) = c2_bias (pre-registered DEV pick of the C2 variant); C2 in (b) = c2 (unbiased).
+(c) adaptive arms evaluated at 900 s are the 3600/1800-s policy's anytime state (REV-WAVES plan note).
+(a) F1b vehicles 0–19 (pre-reg.): arms ['ceiling_ttr', 'protocol_ls', 'c2_bias', 'rhD_HR', 'multisine']; ready-by-900 {arm: k/n} = {'ceiling_ttr': '10/20', 'protocol_ls': '4/20', 'c2_bias': '1/20', 'rhD_HR': '0/20', 'multisine': '0/20'}; RMST ratio recomputed 1.4267 == source 1.4267 [1.188, 1.813]
+(b) F1b vehicles 200–219 (repl.): arms ['ceiling_ttr', 'protocol_ls', 'c2', 'c2b']; ready-by-900 {arm: k/n} = {'ceiling_ttr': '8/20', 'protocol_ls': '4/20', 'c2': '0/20', 'c2b': '0/20'}; RMST ratio recomputed 1.3285 == source 1.3285 [1.100, 1.710]
+(c) F1b fresh vehicles 500–519: arms ['ceiling_ttr', 'protocol_ls', 'c2b']; ready-by-900 {arm: k/n} = {'ceiling_ttr': '13/20', 'protocol_ls': '2/20', 'c2b': '1/20'}; RMST ratio recomputed 1.8718 == source 1.8718 [1.450, 2.681]

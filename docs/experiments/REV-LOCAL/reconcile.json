@@ -1,0 +1,1112 @@
+{
+ "t3": {
+  "step/mpc": {
+   "summary": {
+    "struct": {
+     "n": 20,
+     "finite_mean": 5.5468228969803866
+    },
+    "audit": {
+     "n": 20,
+     "finite_mean": 5.336588774189872
+    },
+    "q1": {
+     "n": 20,
+     "finite_mean": 5.4197294811226735
+    }
+   },
+   "same_hyper_all_seeds": true,
+   "n_seeds_identical_1e3": 14,
+   "n_paired": 20,
+   "top_contrib_to_mean_diff": [
+    [
+     412,
+     -0.1512089627010439
+    ],
+    [
+     405,
+     -0.06555452666814876
+    ],
+    [
+     418,
+     -0.029760190582539925
+    ],
+    [
+     413,
+     0.01755722347611397
+    ]
+   ],
+   "mean_diff_audit_minus_struct": -0.21023412279051423,
+   "per_seed": {
+    "400": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 3.21281645875379,
+     "regret_audit": 3.2217703830088413,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "401": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 7.226433599153662,
+     "regret_audit": 7.246573230505674,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "402": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 3.3481591871365324,
+     "regret_audit": 3.3574903033519607,
+     "workers": [
+      "vast-cpu-63680959",
+      "vast-cpu-63691116"
+     ]
+    },
+    "403": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 28.80447803033758,
+     "regret_audit": 28.884754360405296,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "404": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 5.941142001956615,
+     "regret_audit": 5.957699603723463,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691117"
+     ]
+    },
+    "405": {
+     "rel_diff_J_mask": 0.07780869191119308,
+     "rel_diff_J_oracle": 0.0007508890628428384,
+     "regret_struct": 16.45968127583452,
+     "regret_audit": 15.148590742471544,
+     "workers": [
+      "vast-cpu-63680975",
+      "vast-cpu-63691116"
+     ]
+    },
+    "406": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 0.9692361343535351,
+     "regret_audit": 0.9719373365677525,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691117"
+     ]
+    },
+    "407": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 4.7884526098032225,
+     "regret_audit": 4.801797736273257,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "408": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 1.9180348671143126,
+     "regret_audit": 1.923380313746315,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "409": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 12.94612294467191,
+     "regret_audit": 12.982203002693065,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691117"
+     ]
+    },
+    "410": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 1.0451510656646037,
+     "regret_audit": 1.048063838179681,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "411": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 5.541602414515331,
+     "regret_audit": 5.557046523728598,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "412": {
+     "rel_diff_J_mask": 0.5473060914133502,
+     "rel_diff_J_oracle": 0.002653654699583929,
+     "regret_struct": 4.81623337205854,
+     "regret_audit": 1.7920541180376621,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-jax-63683409"
+     ]
+    },
+    "413": {
+     "rel_diff_J_mask": 0.050203977898587715,
+     "rel_diff_J_oracle": 7.96442038643735e-05,
+     "regret_struct": 4.478321485172214,
+     "regret_audit": 4.829465954694493,
+     "workers": [
+      "vast-jax-63683961",
+      "vast-cpu-63691117"
+     ]
+    },
+    "414": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 1.9322118869120912,
+     "regret_audit": 1.9375968440368534,
+     "workers": [
+      "vast-cpu-63680953",
+      "vast-cpu-63691116"
+     ]
+    },
+    "415": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 1.6196355733919956,
+     "regret_audit": 1.624149399323578,
+     "workers": [
+      "vast-cpu-63680009",
+      "vast-jax-63683409"
+     ]
+    },
+    "416": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 1.2206301000748996,
+     "regret_audit": 1.2240319219965121,
+     "workers": [
+      "vast-cpu-63680009",
+      "vast-jax-63683409"
+     ]
+    },
+    "417": {
+     "rel_diff_J_mask": 0.0014236038353911647,
+     "rel_diff_J_oracle": 0.018758043282510236,
+     "regret_struct": 2.0502312046837146,
+     "regret_audit": 2.1156739440990164,
+     "workers": [
+      "vast-cpu-63680953",
+      "vast-cpu-63691116"
+     ]
+    },
+    "418": {
+     "rel_diff_J_mask": 0.19498857184008053,
+     "rel_diff_J_oracle": 0.0014112440883374737,
+     "regret_struct": 2.0207132832611006,
+     "regret_audit": 1.425509471610302,
+     "workers": [
+      "vast-cpu-63680953",
+      "vast-jax-63683409"
+     ]
+    },
+    "419": {
+     "rel_diff_J_mask": 0.06375387482710557,
+     "rel_diff_J_oracle": 5.406940550505361e-05,
+     "regret_struct": 0.5971704447575784,
+     "regret_audit": 0.6819864553435963,
+     "workers": [
+      "vast-cpu-63680953",
+      "vast-cpu-63691119"
+     ]
+    }
+   }
+  },
+  "step/lqr": {
+   "summary": {
+    "struct": {
+     "n": 20,
+     "finite_mean": 7.497390398085434
+    },
+    "audit": {
+     "n": 20,
+     "finite_mean": 7.49738952602565
+    },
+    "q1": {
+     "n": 20,
+     "finite_mean": 7.497388453157517
+    }
+   },
+   "same_hyper_all_seeds": true,
+   "n_seeds_identical_1e3": 20,
+   "n_paired": 20,
+   "top_contrib_to_mean_diff": [
+    [
+     405,
+     -1.867961110235683e-07
+    ],
+    [
+     412,
+     -1.2163170901580144e-07
+    ],
+    [
+     408,
+     -3.552011822449685e-08
+    ],
+    [
+     411,
+     -2.482897043520893e-08
+    ]
+   ],
+   "mean_diff_audit_minus_struct": -4.360298922090334e-07,
+   "per_seed": {
+    "400": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "401": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "402": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-cpu-63680959",
+      "vast-cpu-63691116"
+     ]
+    },
+    "403": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "404": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691117"
+     ]
+    },
+    "405": {
+     "rel_diff_J_mask": 6.677297369231642e-08,
+     "rel_diff_J_oracle": 2.095700586418938e-07,
+     "regret_struct": 26.801402193357834,
+     "regret_audit": 26.801398457435614,
+     "workers": [
+      "vast-cpu-63680975",
+      "vast-cpu-63691116"
+     ]
+    },
+    "406": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 6.257692458479749,
+     "regret_audit": 6.257692075776265,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691117"
+     ]
+    },
+    "407": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 3.2172532843750403,
+     "regret_audit": 3.217253087616563,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "408": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 11.615989164372836,
+     "regret_audit": 11.615988453970472,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "409": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691117"
+     ]
+    },
+    "410": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "411": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 8.11970976707594,
+     "regret_audit": 8.119709270496532,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "412": {
+     "rel_diff_J_mask": 2.5833042980694e-07,
+     "rel_diff_J_oracle": 2.2645907012735378e-07,
+     "regret_struct": 6.443353349220987,
+     "regret_audit": 6.443350916586807,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-jax-63683409"
+     ]
+    },
+    "413": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 4.6991745116774485e-07,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-jax-63683961",
+      "vast-cpu-63691117"
+     ]
+    },
+    "414": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 6.608528528422183,
+     "regret_audit": 6.608528124262517,
+     "workers": [
+      "vast-cpu-63680953",
+      "vast-cpu-63691116"
+     ]
+    },
+    "415": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 1.5194861655426355,
+     "regret_audit": 1.5194860726149864,
+     "workers": [
+      "vast-cpu-63680009",
+      "vast-jax-63683409"
+     ]
+    },
+    "416": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 0.9448448211544485,
+     "regret_audit": 0.944844763370304,
+     "workers": [
+      "vast-cpu-63680009",
+      "vast-jax-63683409"
+     ]
+    },
+    "417": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 3.445644248852691,
+     "regret_audit": 3.4456440381264417,
+     "workers": [
+      "vast-cpu-63680953",
+      "vast-cpu-63691116"
+     ]
+    },
+    "418": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 6.057923134950991e-07,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-cpu-63680953",
+      "vast-jax-63683409"
+     ]
+    },
+    "419": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-cpu-63680953",
+      "vast-cpu-63691119"
+     ]
+    }
+   }
+  },
+  "eight/mpc": {
+   "summary": {
+    "struct": {
+     "n": 20,
+     "finite_mean": 4.225778766749592
+    },
+    "audit": {
+     "n": 20,
+     "finite_mean": 7.017848318098174
+    },
+    "q1": {
+     "n": 20,
+     "finite_mean": 3.9226829192093726
+    }
+   },
+   "same_hyper_all_seeds": true,
+   "n_seeds_identical_1e3": 13,
+   "n_paired": 20,
+   "top_contrib_to_mean_diff": [
+    [
+     419,
+     2.8319672671617155
+    ],
+    [
+     405,
+     -0.052522076676720396
+    ],
+    [
+     418,
+     0.007997664475090363
+    ],
+    [
+     412,
+     0.003157541952904386
+    ]
+   ],
+   "mean_diff_audit_minus_struct": 2.7920695513485825,
+   "per_seed": {
+    "400": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 4.0445611414927205,
+     "regret_audit": 4.052688146264779,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "401": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 0.8102706798328579,
+     "regret_audit": 0.8118988104139747,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "402": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 0.7235388014126221,
+     "regret_audit": 0.7249926558819058,
+     "workers": [
+      "vast-cpu-63680959",
+      "vast-cpu-63691116"
+     ]
+    },
+    "403": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 16.185780181639377,
+     "regret_audit": 16.21830334253963,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "404": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 2.172984741714687,
+     "regret_audit": 2.177351063980002,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691117"
+     ]
+    },
+    "405": {
+     "rel_diff_J_mask": 0.18881050485978687,
+     "rel_diff_J_oracle": 0.05932728840419169,
+     "regret_struct": 5.199223665276609,
+     "regret_audit": 4.148782131742201,
+     "workers": [
+      "vast-cpu-63680975",
+      "vast-cpu-63691116"
+     ]
+    },
+    "406": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 0.05709731279653787,
+     "regret_audit": 0.05721204221150672,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691117"
+     ]
+    },
+    "407": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 0.031039188901942027,
+     "regret_audit": 0.031101558001456694,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "408": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": -0.06716989625896916,
+     "regret_audit": -0.0673048651834923,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "409": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 2.112312875282171,
+     "regret_audit": 2.1165572855449772,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691117"
+     ]
+    },
+    "410": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 10.345079355693532,
+     "regret_audit": 10.365866409306973,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "411": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 2.3290363464269133,
+     "regret_audit": 2.3337162335245587,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "412": {
+     "rel_diff_J_mask": 0.05052262148598424,
+     "rel_diff_J_oracle": 0.06593853436162765,
+     "regret_struct": 1.3952584936914014,
+     "regret_audit": 1.4584093327494891,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-jax-63683409"
+     ]
+    },
+    "413": {
+     "rel_diff_J_mask": 0.004845202718288718,
+     "rel_diff_J_oracle": 0.009097495664160259,
+     "regret_struct": 13.124916344321885,
+     "regret_audit": 13.073560694991388,
+     "workers": [
+      "vast-jax-63683961",
+      "vast-cpu-63691117"
+     ]
+    },
+    "414": {
+     "rel_diff_J_mask": 0.012158694672458479,
+     "rel_diff_J_oracle": 0.0020201749589644938,
+     "regret_struct": 0.47752604967418616,
+     "regret_audit": 0.4682229151718173,
+     "workers": [
+      "vast-cpu-63680953",
+      "vast-cpu-63691116"
+     ]
+    },
+    "415": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 5.303194777963174,
+     "regret_audit": 5.31385083872228,
+     "workers": [
+      "vast-cpu-63680009",
+      "vast-jax-63683409"
+     ]
+    },
+    "416": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 0.15724362083768212,
+     "regret_audit": 0.15755958086701968,
+     "workers": [
+      "vast-cpu-63680009",
+      "vast-jax-63683409"
+     ]
+    },
+    "417": {
+     "rel_diff_J_mask": 0.006944774858606572,
+     "rel_diff_J_oracle": 0.016849178880059996,
+     "regret_struct": 0.9121876652066118,
+     "regret_audit": 0.9134055634109922,
+     "workers": [
+      "vast-cpu-63680953",
+      "vast-cpu-63691116"
+     ]
+    },
+    "418": {
+     "rel_diff_J_mask": 0.31864513953702933,
+     "rel_diff_J_oracle": 0.06752311827335374,
+     "regret_struct": 0.25404680432396337,
+     "regret_audit": 0.41400009382577063,
+     "workers": [
+      "vast-cpu-63680953",
+      "vast-jax-63683409"
+     ]
+    },
+    "419": {
+     "rel_diff_J_mask": 2.6173032433504737,
+     "rel_diff_J_oracle": 0.03451868302437866,
+     "regret_struct": 18.947447184761945,
+     "regret_audit": 75.58679252799625,
+     "workers": [
+      "vast-cpu-63680953",
+      "vast-cpu-63691119"
+     ]
+    }
+   }
+  },
+  "eight/lqr": {
+   "summary": {
+    "struct": {
+     "n": 20,
+     "finite_mean": 4.138086914939939
+    },
+    "audit": {
+     "n": 20,
+     "finite_mean": 4.135912845150106
+    },
+    "q1": {
+     "n": 20,
+     "finite_mean": 4.14412776088255
+    }
+   },
+   "same_hyper_all_seeds": true,
+   "n_seeds_identical_1e3": 19,
+   "n_paired": 20,
+   "top_contrib_to_mean_diff": [
+    [
+     405,
+     -0.0010408272180133515
+    ],
+    [
+     412,
+     -4.609161361766034e-05
+    ],
+    [
+     415,
+     -2.442268041136231e-08
+    ],
+    [
+     414,
+     -2.415454840587472e-08
+    ]
+   ],
+   "mean_diff_audit_minus_struct": -0.0010870348949166386,
+   "per_seed": {
+    "400": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "401": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "402": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-cpu-63680959",
+      "vast-cpu-63691116"
+     ]
+    },
+    "403": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "404": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691117"
+     ]
+    },
+    "405": {
+     "rel_diff_J_mask": 0.0012891698291829874,
+     "rel_diff_J_oracle": 5.410438941471968e-07,
+     "regret_struct": 14.29958775767092,
+     "regret_audit": 14.278771213310653,
+     "workers": [
+      "vast-cpu-63680975",
+      "vast-cpu-63691116"
+     ]
+    },
+    "406": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 1.2328751607639419,
+     "regret_audit": 1.2328750299530344,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691117"
+     ]
+    },
+    "407": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 0.43341810633466127,
+     "regret_audit": 0.4334180603479973,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "408": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 2.4617785994265566,
+     "regret_audit": 2.4617783382261504,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "409": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691117"
+     ]
+    },
+    "410": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "411": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 4.3086040992249535,
+     "regret_audit": 4.308603642072089,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-cpu-63691116"
+     ]
+    },
+    "412": {
+     "rel_diff_J_mask": 0.00019802992442645423,
+     "rel_diff_J_oracle": 1.1034208252424165e-06,
+     "regret_struct": 4.027194519035983,
+     "regret_audit": 4.02627268676363,
+     "workers": [
+      "vast-cpu-63680980",
+      "vast-jax-63683409"
+     ]
+    },
+    "413": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-jax-63683961",
+      "vast-cpu-63691117"
+     ]
+    },
+    "414": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 4.553067227005945,
+     "regret_audit": 4.553066743914977,
+     "workers": [
+      "vast-cpu-63680953",
+      "vast-cpu-63691116"
+     ]
+    },
+    "415": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 4.603609381724259,
+     "regret_audit": 4.603608893270651,
+     "workers": [
+      "vast-cpu-63680009",
+      "vast-jax-63683409"
+     ]
+    },
+    "416": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": 0.3386123395840309,
+     "regret_audit": 0.33861230365647815,
+     "workers": [
+      "vast-cpu-63680009",
+      "vast-jax-63683409"
+     ]
+    },
+    "417": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 1.0282260386316862e-07,
+     "regret_struct": 5.122121958628141,
+     "regret_audit": 5.1221215399854,
+     "workers": [
+      "vast-cpu-63680953",
+      "vast-cpu-63691116"
+     ]
+    },
+    "418": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 1.4753625519050988e-06,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-cpu-63680953",
+      "vast-jax-63683409"
+     ]
+    },
+    "419": {
+     "rel_diff_J_mask": 0.0,
+     "rel_diff_J_oracle": 0.0,
+     "regret_struct": null,
+     "regret_audit": null,
+     "workers": [
+      "vast-cpu-63680953",
+      "vast-cpu-63691119"
+     ]
+    }
+   }
+  }
+ },
+ "notes": [],
+ "t3_mismatch_by_worker_pair": {
+  "vast-cpu-63680980 | vast-cpu-63691116": {
+   "n": 14,
+   "n_mismatch": 0
+  },
+  "vast-cpu-63680959 | vast-cpu-63691116": {
+   "n": 2,
+   "n_mismatch": 0
+  },
+  "vast-cpu-63680980 | vast-cpu-63691117": {
+   "n": 6,
+   "n_mismatch": 0
+  },
+  "vast-cpu-63680975 | vast-cpu-63691116": {
+   "n": 2,
+   "n_mismatch": 2
+  },
+  "vast-cpu-63680980 | vast-jax-63683409": {
+   "n": 2,
+   "n_mismatch": 2
+  },
+  "vast-jax-63683961 | vast-cpu-63691117": {
+   "n": 2,
+   "n_mismatch": 2
+  },
+  "vast-cpu-63680953 | vast-cpu-63691116": {
+   "n": 4,
+   "n_mismatch": 3
+  },
+  "vast-cpu-63680009 | vast-jax-63683409": {
+   "n": 4,
+   "n_mismatch": 0
+  },
+  "vast-cpu-63680953 | vast-jax-63683409": {
+   "n": 2,
+   "n_mismatch": 2
+  },
+  "vast-cpu-63680953 | vast-cpu-63691119": {
+   "n": 2,
+   "n_mismatch": 2
+  }
+ },
+ "f1b_vs_q1f1b": {
+  "F1B": {
+   "per_task": {
+    "eight": {
+     "J_mpc_Mstar": 0.8783635139465332,
+     "J_mpc_true": 0.8392030835151673,
+     "rel": 0.04768858499636298,
+     "abs_gap": 0.03916043043136597
+    },
+    "step": {
+     "J_mpc_Mstar": 0.9120131850242614,
+     "J_mpc_true": 0.8732888340950012,
+     "rel": 0.04492054951359505,
+     "abs_gap": 0.03872435092926019
+    },
+    "SUITE_MEAN": {
+     "J_mpc_Mstar": NaN,
+     "J_mpc_true": NaN,
+     "rel": 0.046304567254979015,
+     "abs_gap": NaN
+    }
+   },
+   "hyper_rov": {
+    "eight/lqr_Mstar": "[2.5118864315095824, 0.025118864315095794]",
+    "eight/mpc_Mstar": "[1.0, 1.0]",
+    "eight/mpc_true": "[1.0, 1.0]",
+    "step/lqr_Mstar": "[2.5118864315095824, 0.025118864315095794]",
+    "step/mpc_Mstar": "[1.0, 1.0]",
+    "step/mpc_true": "[1.0, 1.0]"
+   },
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "vehicle_set_hash": "efb11b65c1565ab6",
+   "git": "1bbf0dd705e5149364362f3822a33c4d886715d5"
+  },
+  "Q1F1B": {
+   "per_task": {
+    "eight": {
+     "J_mpc_true": 0.07110396139323712,
+     "rel": 1.4195585852382997,
+     "abs_gap": 0.10093623884022236,
+     "ci": [
+      0.955689316928402,
+      1.8834278535481974
+     ]
+    },
+    "step": {
+     "J_mpc_true": 0.040177314355969426,
+     "rel": 0.7990369684858225,
+     "abs_gap": 0.032103159464895725,
+     "ci": [
+      0.6582462366178452,
+      0.9398277003537998
+     ]
+    }
+   },
+   "hyper_rov": {
+    "step/mpc": [
+     278.2559402207126,
+     16.87023975571047
+    ],
+    "eight/mpc": [
+     5.994842503189409,
+     1.3924766500838337
+    ],
+    "step/mpc_true": [
+     35.938136638046274,
+     1.6235085796393913
+    ],
+    "eight/mpc_true": [
+     7.742636826811271,
+     2.9999999999999996
+    ]
+   },
+   "seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119
+   ],
+   "vehicle_set_hash": "b8d2f124c9c31274",
+   "git": "f9c4b644c53adf95e7dc3da97e31a8e624520240"
+  }
+ }
+}

@@ -280,7 +280,7 @@ def cells_struct(out, seeds=SEEDS):
     return len(cells)
 
 
-def protocol_oedata(cell, rng_seed):
+def protocol_oedata(cell, rng_seed, h=None, budget=None):
     """Run the frozen protocol_ls arm on the cell's T3 truth (run.run_arm, unchanged) and log every executed
     primitive; build an est.oe OEData on a 0.025 s grid: noisy pose (0.002 m / 0.003 rad) and gyro (0.005 rad/s) from
     the true states (control rate, linear interpolation), the commands (zero in the GAP_S gaps between primitives,
@@ -300,8 +300,8 @@ def protocol_oedata(cell, rng_seed):
         return ex
     T.execute = rec
     try:
-        arm = BL.make_arm("protocol_ls", cell.truth, cell.card, PROTOCOL_H)
-        log, _, _ = R.run_arm(cell, arm)
+        arm = BL.make_arm("protocol_ls", cell.truth, cell.card, PROTOCOL_H if h is None else h)
+        log, _, _ = R.run_arm(cell, arm, R.BUDGET if budget is None else budget)
     finally:
         T.execute = orig
     rng = np.random.default_rng([rng_seed, 31])
@@ -587,7 +587,7 @@ def submit(cells_path, campaign, runner, est, mem_gb, purpose, go=False):
     """q2f1b.submit with a selectable runner (hydroid.design.p3t3 for Q1 cells, hydroid.design.cluster_runner for
     report cells): --dry-run, add needs.mem_gb and per-cell est, then (with go) bundle push + submit."""
     from hydroid.cluster import submit as S
-    S.main(["--runner", runner, "--cells", cells_path, "--campaign", campaign, "--est", str(est), "--rented-only",
+    S.main(["--runner", runner, "--cells", cells_path, "--campaign", campaign, "--est", str(est), "--rented-only", "--max-jobs", "400",
             "--purpose", purpose, "--dry-run"])
     base = os.path.join(S.ROOT, campaign)
     jp = os.path.join(base, "jobs.json")

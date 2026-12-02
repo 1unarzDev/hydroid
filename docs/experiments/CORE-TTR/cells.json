@@ -95,23 +95,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 600,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "design",
@@ -209,23 +195,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 601,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "design",
@@ -323,23 +295,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 602,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "design",
@@ -437,23 +395,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 603,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "design",
@@ -551,23 +495,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 604,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "design",
@@ -665,23 +595,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 605,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "design",
@@ -779,23 +695,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 606,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "design",
@@ -893,23 +795,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 607,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "design",
@@ -1007,23 +895,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 608,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "design",
@@ -1121,23 +995,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 609,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "design",
@@ -1235,23 +1095,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 610,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "design",
@@ -1349,23 +1195,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 611,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "design",
@@ -1463,23 +1295,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 612,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "design",
@@ -1577,23 +1395,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 613,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "design",
@@ -1691,23 +1495,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 614,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "design",
@@ -1805,23 +1595,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 615,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "design",
@@ -1919,23 +1695,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 616,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "design",
@@ -2033,23 +1795,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 617,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "design",
@@ -2147,23 +1895,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 618,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "design",
@@ -2261,23 +1995,9 @@
   },
   "chunk": [
    24,
-   26
-  ],
-  "est": 5275
- },
- {
-  "mode": "design",
-  "design": "multisine",
-  "seed": 619,
-  "h": {
-   "band": "low",
-   "amp_min": 0.0
-  },
-  "chunk": [
-   27,
    1000000
   ],
-  "est": 3975
+  "est": 8850
  },
  {
   "mode": "log",

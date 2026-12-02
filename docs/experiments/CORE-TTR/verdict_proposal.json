@@ -1,0 +1,143 @@
+{
+ "experiment": "CORE-TTR",
+ "status": "proposal (orchestrator to adopt)",
+ "primary": {
+  "statistic": "RMST(protocol_ls + ls) / RMST(protocol_ls + oe) at eps 0.10, 20 paired seeds",
+  "ratio": 0.833,
+  "ci": [
+   0.744,
+   0.922
+  ],
+  "censoring_dominated": true,
+  "final_regret_ratio": 0.095,
+  "final_regret_ci": [
+   0.084,
+   0.107
+  ],
+  "rule": "PASS iff point >= 1.2; confirmed iff CI lower >= 1.2; negative if point < 1.1",
+  "verdict": "NEGATIVE (OE slower: ls 0.83 x OE's RMST; OE never ready at eps <= 0.2 on any seed)"
+ },
+ "secondary": {
+  "protocol_ls:ls/ee@0.1": {
+   "ratio": 0.946,
+   "ci": [
+    0.853,
+    1.051
+   ],
+   "censoring_dominated": true,
+   "final_regret_ratio": 1.273,
+   "final_regret_ci": [
+    1.152,
+    1.397
+   ]
+  },
+  "protocol_ls:ls/ee@0.2": {
+   "ratio": 1.012,
+   "ci": [
+    0.864,
+    1.179
+   ],
+   "censoring_dominated": false,
+   "final_regret_ratio": 1.273,
+   "final_regret_ci": [
+    1.152,
+    1.397
+   ]
+  },
+  "protocol_ls:ee/oe@0.1": {
+   "ratio": 0.881,
+   "ci": [
+    0.781,
+    0.963
+   ],
+   "censoring_dominated": true,
+   "final_regret_ratio": 0.075,
+   "final_regret_ci": [
+    0.066,
+    0.085
+   ]
+  },
+  "protocol_ls:ee/oe@0.2": {
+   "ratio": 0.439,
+   "ci": [
+    0.375,
+    0.533
+   ],
+   "censoring_dominated": false,
+   "final_regret_ratio": 0.075,
+   "final_regret_ci": [
+    0.066,
+    0.085
+   ]
+  },
+  "protocol_ls:ls/oe@0.2": {
+   "ratio": 0.445,
+   "ci": [
+    0.385,
+    0.523
+   ],
+   "censoring_dominated": false,
+   "final_regret_ratio": 0.095,
+   "final_regret_ci": [
+    0.084,
+    0.107
+   ]
+  }
+ },
+ "readiness_by_900s": {
+  "protocol_ls": {
+   "ls": {
+    "0.05": 0.0,
+    "0.1": 0.45,
+    "0.2": 0.95
+   },
+   "ee": {
+    "0.05": 0.0,
+    "0.1": 0.3,
+    "0.2": 0.9
+   },
+   "oe": {
+    "0.05": 0.0,
+    "0.1": 0.0,
+    "0.2": 0.0
+   }
+  },
+  "multisine": {
+   "ls": {
+    "0.05": 0.0,
+    "0.1": 0.0,
+    "0.2": 0.0
+   },
+   "ee": {
+    "0.05": 0.0,
+    "0.1": 0.0,
+    "0.2": 0.0
+   },
+   "oe": {
+    "0.05": 0.0,
+    "0.1": 0.0,
+    "0.2": 0.0
+   }
+  }
+ },
+ "final_regret_mean": {
+  "protocol_ls": {
+   "ls": 0.187,
+   "ee": 0.147,
+   "oe": 1.974
+  },
+  "multisine": {
+   "ls": 2.067,
+   "ee": 1.937,
+   "oe": 1.937
+  }
+ },
+ "log_pathway": "exploratory: 0/20 ready at any eps after mined log + 120-s completion; log-only regret median 2.56, after completion 16.10",
+ "claims": [
+  "C3 has no time-to-control-ready advantage on F1b ROV in this configuration: est.core EE vs naive LS TTR ratio 0.95 [0.85, 1.05] (eps 0.1), 1.01 [0.86, 1.18] (eps 0.2); EE gives 21 % lower final regret (LS/EE 1.27 [1.15, 1.40]) and fewer re-exceedances at eps 0.1 (1/6 vs 6/9 ready runs) but more at eps 0.2 (4/18 vs 0/19)",
+  "est.core OE (pose + gyro, mask class, prior MAP) is control-worse on F1b: final regret 1.97 vs 0.15 (EE) / 0.19 (LS); it keeps the physical forward-gain / mass near the prior while the control-relevant in-class model is far from it",
+  "estimator compute: OE refit median 114 s (protocol) / 260 s (multisine) vs EE 0.01 s, LS 0.001 s per update; no water-time cost charged"
+ ],
+ "kill_or_rescope": "C3's objective-level claim should not be stated as a TTR gain. Re-scope C3 to calibration / pathway (logs, manual) and to EE as the design estimator; OE needs a control-oriented class (effective-mass / thrust-loss terms) or regret-weighted fitting before it can be claimed on F1b. Log pathway as implemented is negative.",
+ "labels": "primary confirmatory (one family, one arena, one recipe, F1b); rest exploratory"
+}

@@ -1,0 +1,10 @@
+{
+ "id": "CORE-TTR",
+ "valid": true,
+ "verdict": "NEGATIVE for C3 as a TTR gain: OE never ready (RMST ratio ls/oe 0.83), EE ties LS on TTR (0.95) with 21% lower final regret; log pathway worse than protocol from scratch. Physically faithful OE estimates are worse for LQR than LS effective models under out-of-class dynamics.",
+ "hypotheses": {
+  "H4": "log pathway not supported on F1b TTR"
+ },
+ "by": "orchestrator",
+ "ts": "2026-12-02T18:00:00Z"
+}

@@ -1,0 +1,80 @@
+{
+ "experiment": "CORE-TTR",
+ "label": "primary confirmatory for C3 on F1b (ROV, pool18x12, LQR, step+eight); rest exploratory",
+ "analysis_plan": "analysis_plan_coreTTR.json (written before any report-seed run)",
+ "git_sha": "71b64151a046021cb2a180b8d9129d97620cfd6d",
+ "dirty_hydroid": true,
+ "push": "8cd8c4c64a2ee531bbc146e9f43136d334e8f5d7",
+ "hydroid_head": "71b64151a046021cb2a180b8d9129d97620cfd6d",
+ "campaigns": {
+  "reported": "hydroid-corettr-4 (160 jobs + canary, 0 failed)",
+  "aborted": [
+   "hydroid-corettr-1 (runner entry point ran the CLI; incident 197)",
+   "hydroid-corettr-2 (empty multisine chunk 27+; incident 198)",
+   "hydroid-corettr-3 (expect.artifacts not matchable by bare name; incident 199; 3 log jobs done, discarded)"
+  ]
+ },
+ "code": "hydroid/est/core_ttr.py (new: runner, OE logging of design segments, projection, analysis); est.core / design files unchanged",
+ "truth_tier": "F1b (hydroid.truth.factory) on genprior.draw_truth('rov', default_rng([seed,1,13])), set hash b8d2f124c9c31274",
+ "seeds": [
+  600,
+  601,
+  602,
+  603,
+  604,
+  605,
+  606,
+  607,
+  608,
+  609,
+  610,
+  611,
+  612,
+  613,
+  614,
+  615,
+  616,
+  617,
+  618,
+  619
+ ],
+ "designs": {
+  "protocol_ls": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "multisine": {
+   "band": "low",
+   "amp_min": 0.0
+  }
+ },
+ "estimators": [
+  "ls (CorePosterior 'ls')",
+  "ee (CorePosterior 'core')",
+  "oe (est.core.estimate method='oe')"
+ ],
+ "oe_sensors": {
+  "pos_sd_m": 0.01,
+  "yaw_sd_rad": 0.005,
+  "gyro_sd_rad_s": 0.005,
+  "rate_hz": 10
+ },
+ "log_pathway": {
+  "profile": "lawnmower",
+  "T_s": 600,
+  "completion_s": 120,
+  "defects": true
+ },
+ "cost": {
+  "job_core_h": 64.21,
+  "est_usd_reported_wave": 0.47,
+  "note": "shared boxes; attribution = job core-h x box burn per core ($5.41/h / ~740 cores); aborted attempts add ~$0.25 (corettr-3 ran 160 jobs ~10 min); crane envelope moved $39.40 -> see final eta (includes other campaigns)"
+ },
+ "local": {
+  "pilots": "seed 0 (Q2 seed; ls reproduced Q2-F1B protocol_ls regret 2.33/4.93/1.144 exactly), 3-6 primitives; log pathway 150-s pilot",
+  "where": "local CPU nice 15"
+ },
+ "cost_usd": 0.75,
+ "vehicle_set_hash": "b8d2f124c9c31274"
+}

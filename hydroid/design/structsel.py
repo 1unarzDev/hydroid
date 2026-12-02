@@ -159,7 +159,9 @@ def analyze_audit(res_dir, out_path):
 
 
 # ------------------------------------------------------------------------------------------------ one seed
-def run_seed(s, out):
+def run_seed(s, out, uv=False, budget=None):
+    """``uv`` (REV-WAVES R1c): protocol_ls with combined surge + sway segments added (primitives.UV_DIRS);
+    ``budget``: protocol water-time budget (default run.BUDGET = 900 s). Defaults reproduce STRUCT-SEL."""
     from .. import planar as P
     from ..est import adequacy as AD, mine as MN, oe as OE
     from ..stop import validate as VA
@@ -167,8 +169,13 @@ def run_seed(s, out):
     from . import genprior as G, p3t3 as P3, q1regret as Q, run as R
     t0 = time.time()
     wall = {}
+    from . import primitives as PRM
+    PRM.UV_DIRS = bool(uv)
+    R.Cell._libs.clear()
     cell = R.Cell("rov", ARENA, s, source=T3.SOURCE, truth=T3.TRUTH)
-    d, spec, info = P3.protocol_oedata(cell, s)
+    h = dict(P3.PROTOCOL_H, uv=True) if uv else None
+    d, spec, info = P3.protocol_oedata(cell, s, h=h, budget=budget)
+    info = dict(info, uv=bool(uv), budget=budget or R.BUDGET)
     wall["data"] = time.time() - t0
     span = d.t[-1] - d.t[0]
     train = d.t < d.t[0] + 0.7 * span
@@ -246,7 +253,7 @@ def run_seed(s, out):
                theta_aug={f"{'XYN'[d_]}:{b}": float(params["aug"]["Theta"][d_, P.IDX[b]])
                           for d_, b in P3.AUG_TERMS} if "aug" in params else None,
                wall=wall, wall_s=time.time() - t0)
-    json.dump(res, open(os.path.join(out, f"structsel_s{s}.json"), "w"), indent=1, default=float)
+    json.dump(res, open(os.path.join(out, f"structsel_s{s}" + (f"_uv{int(info['budget'])}" if uv else "") + ".json"), "w"), indent=1, default=float)
     return dict(wall_s=res["wall_s"], **{f"wall_{k}": v for k, v in wall.items()})
 
 
@@ -482,7 +489,8 @@ def run_job(argv):
     cs = raw.get("jobs") if isinstance(raw, dict) else raw
     c = cs[a.job]
     os.makedirs(a.out, exist_ok=True)
-    m = run_audit(int(c["seed"]), a.out) if c.get("kind") == "audit" else run_seed(int(c["seed"]), a.out)
+    m = run_audit(int(c["seed"]), a.out) if c.get("kind") == "audit" else \
+        run_seed(int(c["seed"]), a.out, uv=c.get("uv", False), budget=c.get("budget"))
     json.dump(m, open(os.path.join(a.out, "metrics.json"), "w"))
     print(json.dumps(m))
 

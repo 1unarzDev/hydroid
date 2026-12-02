@@ -1,0 +1,9 @@
+fig_rank.pdf  (make_fig_rank.py)
+inputs: /home/lunarz/hydroid/docs/experiments/STRUCT-SEL/analysis_structsel.json (rows: val_<class> = primary control validation cost, regret_<class>, a_primary, b_primary, oracle; paired; spearman; water)
+        /home/lunarz/hydroid/docs/experiments/C4B/results_runs.csv (policy validation_best: best_V, regret_deployed per run; F1b seeds 300-319)
+        /home/lunarz/hydroid/docs/experiments/C4B/analysis_c4b.json (diagnostics.protocol_ls.bound_used, V_star_range; frozen_rule)
+(a) per-seed Spearman recomputed == source; exact (=1) on 12/20; values [1.0, 1.0, 0.5, 1.0, 1.0, 1.0, 1.0, -0.5, 1.0, 1.0, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.5, 1.0, 1.0, 1.0]
+    axes: val_c / min_c val_c and regret_c / min_c regret_c within each seed; dark = rank-exact, grey = partial (0.5), dashed = reversed (-0.5).
+(b) b_primary - a_primary paired: mean [-0.15705476105213165, -0.2788048019260168, -0.05939493395388125] (source CI), better/worse/tie 8/0/12; oracle-best 15/20 (validation) vs 10/20 (prediction); water 52.199999999999996 s/seed
+    all chosen classes have regret > 0.1 (0/20 ready for every selector, source summary.frac_ready).
+(c) bound = 1.684*(1-0.5) = 0.8419; M* validated cost range 1.716-4.208 (range only; per-vehicle values not stored); per arm {'protocol_ls': {'n': 20, 'below_bound': 0, 'ready': 1, 'V_of_ready': [2.602], 'V_min': 2.21778}, 'c2': {'n': 20, 'below_bound': 0, 'ready': 0, 'V_of_ready': [], 'V_min': 3.36475}}

@@ -1,0 +1,20 @@
+fig_clamp.pdf  (make_fig_clamp.py)
+inputs: /home/lunarz/hydroid/docs/experiments/REV-WAVES/runs_a.json rev R2 (F1b seeds 0-19, 900 s): protocol_ls and c2 = card_sanitize 'prior' runs with regret re-evaluated under each projection (reg_raw / reg_min / reg_prior); ceiling_ttr = separate run per projection (its own reg_<v>).
+        /home/lunarz/hydroid/docs/experiments/REV-WAVES/analysis_rev.json R2.per_variant.*.per_arm.*.final_regret (mean/median asserted equal) and R2.clamp (panel b, plotted as-is).
+final regret = regret of the run's last card (last completion of the 900-s budget run, may end up to ~5 s past 900 s; same as analysis_rev). Regret values of exactly 1000 are the evaluator's divergence cap: = controller fails (non-finite closed-loop cost: negative k_r makes thrust allocation sqrt(|f|/k_r) undefined; control.allocate, q1regret CAP); drawn as x in the 'controller fails' band with the count (vertical jitter for display only); median bar omitted when >= half the seeds are capped.
+'ready' row = number of seeds with final regret <= 0.1.
+protocol_ls/raw: n=20 mean 1000 median 1000 capped 20 ready<=0.1 0
+protocol_ls/min: n=20 mean 236 median 238.3 capped 0 ready<=0.1 0
+protocol_ls/prior: n=20 mean 0.1977 median 0.1929 capped 0 ready<=0.1 0
+c2/raw: n=20 mean 700.3 median 1000 capped 14 ready<=0.1 0
+c2/min: n=20 mean 345.6 median 446.9 capped 0 ready<=0.1 0
+c2/prior: n=20 mean 0.8019 median 0.6892 capped 0 ready<=0.1 0
+ceiling_ttr/raw: n=20 mean 350.3 median 0.3203 capped 7 ready<=0.1 1
+ceiling_ttr/min: n=20 mean 76.37 median 0.4423 capped 0 ready<=0.1 1
+ceiling_ttr/prior: n=20 mean 0.2392 median 0.199 capped 0 ready<=0.1 4
+clamp protocol_ls frac_checkpoints_kr_clamp_binds: 0.8342 [0.8333, 0.8355]
+clamp c2 frac_checkpoints_kr_clamp_binds: 0.7624 [0.6287, 0.8811]
+clamp protocol_ls frac_checkpoints_kr_negative: 0.7991 [0.7635, 0.8222]
+clamp c2 frac_checkpoints_kr_negative: 0.7065 [0.5386, 0.8602]
+clamp protocol_ls frac_checkpoints_Mdd_clamp_binds: 0.5925 [0.4886, 0.6817]
+clamp c2 frac_checkpoints_Mdd_clamp_binds: 0.6804 [0.5019, 0.8519]

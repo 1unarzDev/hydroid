@@ -234,9 +234,21 @@ def on_grid(log, grid):
     return out
 
 
+SANITIZE = "prior"          # card handed to the controller: "prior" (M.sanitize clamps, default), "min" (minimal
+                            # admissibility projection, p3t3.project_min), "raw" (none); REV-WAVES R2 ablation
+
+
 def model_params(cell, phi):
     BL, I, M, PR, S, C, F, P, T = _imports()
-    return M.sanitize(cell.card, M.assemble(cell.truth, cell.card, phi))
+    p = M.assemble(cell.truth, cell.card, phi)
+    if SANITIZE == "prior":
+        return M.sanitize(cell.card, p)
+    if SANITIZE == "min":
+        from .p3t3 import project_min
+        return project_min(p, cell.card.v.params["kr"], cell.truth.mrb)
+    if SANITIZE == "raw":
+        return p
+    raise ValueError(SANITIZE)
 
 
 def regret_q1(cell, phis, recipes=None, n_var=3, tasks=None):
