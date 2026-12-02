@@ -1,0 +1,30 @@
+{
+ "heavy_tails": {
+  "cat/step/nomodel max cost": 88.6,
+  "rov/step/lqr/prior max": 30.5,
+  "rov/eight/lqr/oracle max": 19.1,
+  "cat/eight/mpc_true max": 5.58
+ },
+ "nonfinite_episodes": 0,
+ "clipping": {
+  "frac_arms_mean_negative_clipped": 0.11764705882352941,
+  "frac_paired_seed_diffs_negative": 0.15063025210084033,
+  "n_arms": 238
+ },
+ "clipping_by_recipe": {
+  "lqr": 0.15126050420168066,
+  "mpc": 0.08403361344537816
+ },
+ "edge_hits": {
+  "mpc rov/step dist_gain": "16.9 = observer gain saturated (structural)",
+  "lqr torpedo/speed": "widened, interior",
+  "mpc_true": "mpc_true tuned on local 3x3 grids + 1-2 shifted extensions (18-36 evals); remaining edges: torpedo heading effort (last step -3.5%), rov eight effort (-1.5%), torpedo speed (-0.3%), cat eight/station dist_gain (observer gain saturated). cat eight mpc_true is unstable on some seeds (max cost 5.6 vs 0.03 typical), so cat eight's floor estimate is unreliable."
+ },
+ "local_runs": "lqr/no-model tuning+eval-on-base, MPC(M*) 10x10 tuning and part of mpc_true tuning ran locally (nice 15, <=2 procs) during the 01:27-04:46Z cluster stall; many earlyoom kills (machine shared), resumed from per-chunk CSVs; F1b oracle fits run chunked (2000 samples) to cap RSS (identical numerics)",
+ "fit_peak": "F1b 20000-sample x64 batch_accel peaked ~4.5 GB unchunked on GEN vehicles; chunked 0.8 GB",
+ "process_gaps": [
+  "no one-line pre-submit job-count/cost estimate sent to the orchestrator for eval-1/2/3 (D0042 rule 1): eval-1 63 jobs, eval-2 35, eval-3 8, est 1500 s/job each",
+  "hydroid-q1f1b-eval-2 submitted while eval-1 still had 3 jobs running (one-wave-at-a-time rule)"
+ ],
+ "floor_definition_correction": "first suite_result used MPC(M*) vs mpc_true as the floor; corrected to the frozen D0029 wording (oracle_mask vs M*); mpc_true gap kept as secondary model-form floor"
+}

@@ -1,0 +1,1610 @@
+[
+ {
+  "truth": "F1b-gen",
+  "kind": "tune",
+  "family": "rov",
+  "task": "step",
+  "recipe": "mpc_true",
+  "grid": 10,
+  "points": [
+   [
+    2.782559402207125,
+    0.7535659294528742
+   ],
+   [
+    10.0,
+    0.34977432035394956
+   ],
+   [
+    10.0,
+    1.6235085796393913
+   ],
+   [
+    35.938136638046274,
+    0.7535659294528742
+   ]
+  ],
+  "seeds": [
+   1000,
+   1001
+  ],
+  "chunk": 1,
+  "tag": "tune_rov_step_mpctrue_c0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "tune",
+  "family": "rov",
+  "task": "step",
+  "recipe": "mpc_true",
+  "grid": 10,
+  "points": [
+   [
+    2.782559402207125,
+    1.6235085796393913
+   ],
+   [
+    10.0,
+    0.7535659294528742
+   ],
+   [
+    35.938136638046274,
+    0.34977432035394956
+   ],
+   [
+    35.938136638046274,
+    1.6235085796393913
+   ]
+  ],
+  "seeds": [
+   1000,
+   1001
+  ],
+  "chunk": 1,
+  "tag": "tune_rov_step_mpctrue_c1"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "tune",
+  "family": "cat",
+  "task": "station",
+  "recipe": "mpc_true",
+  "grid": 10,
+  "points": [
+   [
+    2.782559402207125,
+    0.34977432035394956
+   ],
+   [
+    2.782559402207125,
+    1.6235085796393913
+   ],
+   [
+    10.0,
+    0.7535659294528742
+   ],
+   [
+    35.938136638046274,
+    0.34977432035394956
+   ],
+   [
+    35.938136638046274,
+    1.6235085796393913
+   ]
+  ],
+  "seeds": [
+   1000,
+   1001
+  ],
+  "chunk": 1,
+  "tag": "tune_cat_station_mpctrue_c0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "tune",
+  "family": "cat",
+  "task": "station",
+  "recipe": "mpc_true",
+  "grid": 10,
+  "points": [
+   [
+    2.782559402207125,
+    0.7535659294528742
+   ],
+   [
+    10.0,
+    0.34977432035394956
+   ],
+   [
+    10.0,
+    1.6235085796393913
+   ],
+   [
+    35.938136638046274,
+    0.7535659294528742
+   ]
+  ],
+  "seeds": [
+   1000,
+   1001
+  ],
+  "chunk": 1,
+  "tag": "tune_cat_station_mpctrue_c1"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "tune",
+  "family": "cat",
+  "task": "step",
+  "recipe": "mpc_true",
+  "grid": 10,
+  "points": [
+   [
+    10.0,
+    0.7535659294528742
+   ],
+   [
+    35.938136638046274,
+    0.34977432035394956
+   ],
+   [
+    35.938136638046274,
+    1.6235085796393913
+   ]
+  ],
+  "seeds": [
+   1000,
+   1001
+  ],
+  "chunk": 1,
+  "tag": "tune_cat_step_mpctrue_c0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "tune",
+  "family": "cat",
+  "task": "step",
+  "recipe": "mpc_true",
+  "grid": 10,
+  "points": [
+   [
+    10.0,
+    1.6235085796393913
+   ],
+   [
+    35.938136638046274,
+    0.7535659294528742
+   ]
+  ],
+  "seeds": [
+   1000,
+   1001
+  ],
+  "chunk": 1,
+  "tag": "tune_cat_step_mpctrue_c1"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "tune",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "mpc_true",
+  "grid": 10,
+  "points": [
+   [
+    2.782559402207125,
+    0.34977432035394956
+   ],
+   [
+    10.0,
+    0.7535659294528742
+   ],
+   [
+    35.938136638046274,
+    1.6235085796393913
+   ]
+  ],
+  "seeds": [
+   1000,
+   1001
+  ],
+  "chunk": 1,
+  "tag": "tune_cat_eight_mpctrue_c0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "tune",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "mpc_true",
+  "grid": 10,
+  "points": [
+   [
+    2.782559402207125,
+    0.7535659294528742
+   ],
+   [
+    10.0,
+    1.6235085796393913
+   ]
+  ],
+  "seeds": [
+   1000,
+   1001
+  ],
+  "chunk": 1,
+  "tag": "tune_cat_eight_mpctrue_c1"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "tune",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "mpc_true",
+  "grid": 10,
+  "points": [
+   [
+    2.782559402207125,
+    1.6235085796393913
+   ],
+   [
+    35.938136638046274,
+    0.34977432035394956
+   ]
+  ],
+  "seeds": [
+   1000,
+   1001
+  ],
+  "chunk": 1,
+  "tag": "tune_cat_eight_mpctrue_c2"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "tune",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "mpc_true",
+  "grid": 10,
+  "points": [
+   [
+    10.0,
+    0.34977432035394956
+   ],
+   [
+    35.938136638046274,
+    0.7535659294528742
+   ]
+  ],
+  "seeds": [
+   1000,
+   1001
+  ],
+  "chunk": 1,
+  "tag": "tune_cat_eight_mpctrue_c3"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "tune",
+  "family": "torpedo",
+  "task": "heading",
+  "recipe": "mpc_true",
+  "grid": 10,
+  "points": [
+   [
+    27.825594022071247,
+    0.34977432035394956
+   ],
+   [
+    27.825594022071247,
+    0.7535659294528742
+   ],
+   [
+    27.825594022071247,
+    1.6235085796393913
+   ],
+   [
+    100.0,
+    0.34977432035394956
+   ],
+   [
+    100.0,
+    0.7535659294528742
+   ],
+   [
+    100.0,
+    1.6235085796393913
+   ],
+   [
+    359.38136638046274,
+    0.34977432035394956
+   ],
+   [
+    359.38136638046274,
+    0.7535659294528742
+   ],
+   [
+    359.38136638046274,
+    1.6235085796393913
+   ]
+  ],
+  "seeds": [
+   1000,
+   1001
+  ],
+  "chunk": 1,
+  "tag": "tune_torpedo_heading_mpctrue_c0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "tune",
+  "family": "torpedo",
+  "task": "speed",
+  "recipe": "mpc_true",
+  "grid": 10,
+  "points": [
+   [
+    0.2782559402207125,
+    0.34977432035394956
+   ],
+   [
+    0.2782559402207125,
+    0.7535659294528742
+   ],
+   [
+    0.2782559402207125,
+    1.6235085796393913
+   ],
+   [
+    1.0,
+    0.34977432035394956
+   ],
+   [
+    1.0,
+    0.7535659294528742
+   ],
+   [
+    1.0,
+    1.6235085796393913
+   ],
+   [
+    3.593813663804627,
+    0.34977432035394956
+   ],
+   [
+    3.593813663804627,
+    0.7535659294528742
+   ],
+   [
+    3.593813663804627,
+    1.6235085796393913
+   ]
+  ],
+  "seeds": [
+   1000,
+   1001
+  ],
+  "chunk": 1,
+  "tag": "tune_torpedo_speed_mpctrue_c0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "rov",
+  "task": "step",
+  "recipe": "lqr",
+  "hyper": [
+   12.915496650148826,
+   1.291549665014884
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 18,
+  "tag": "eval_rov_step_lqr_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "rov",
+  "task": "step",
+  "recipe": "nomodel",
+  "hyper": [
+   5.323873907182787,
+   1.085767046637963
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 18,
+  "tag": "eval_rov_step_nomodel_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "rov",
+  "task": "step",
+  "recipe": "mpc",
+  "hyper": [
+   278.2559402207126,
+   16.87023975571047
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_rov_step_mpc_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "rov",
+  "task": "step",
+  "recipe": "mpc",
+  "hyper": [
+   278.2559402207126,
+   16.87023975571047
+  ],
+  "seeds": [
+   105,
+   106,
+   107,
+   108,
+   109
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_rov_step_mpc_st1"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "rov",
+  "task": "step",
+  "recipe": "mpc",
+  "hyper": [
+   278.2559402207126,
+   16.87023975571047
+  ],
+  "seeds": [
+   110,
+   111,
+   112,
+   113,
+   114
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_rov_step_mpc_st2"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "rov",
+  "task": "step",
+  "recipe": "mpc",
+  "hyper": [
+   278.2559402207126,
+   16.87023975571047
+  ],
+  "seeds": [
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_rov_step_mpc_st3"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "rov",
+  "task": "eight",
+  "recipe": "lqr",
+  "hyper": [
+   1.6681005372000557,
+   0.03593813663804628
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 18,
+  "tag": "eval_rov_eight_lqr_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "rov",
+  "task": "eight",
+  "recipe": "nomodel",
+  "hyper": [
+   5.323873907182787,
+   1.085767046637963
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 18,
+  "tag": "eval_rov_eight_nomodel_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "rov",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   1.3924766500838337
+  ],
+  "seeds": [
+   100,
+   101
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_rov_eight_mpc_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "rov",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   1.3924766500838337
+  ],
+  "seeds": [
+   102,
+   103
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_rov_eight_mpc_st1"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "rov",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   1.3924766500838337
+  ],
+  "seeds": [
+   104,
+   105
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_rov_eight_mpc_st2"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "rov",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   1.3924766500838337
+  ],
+  "seeds": [
+   106,
+   107
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_rov_eight_mpc_st3"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "rov",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   1.3924766500838337
+  ],
+  "seeds": [
+   108,
+   109
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_rov_eight_mpc_st4"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "rov",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   1.3924766500838337
+  ],
+  "seeds": [
+   110,
+   111
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_rov_eight_mpc_st5"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "rov",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   1.3924766500838337
+  ],
+  "seeds": [
+   112,
+   113
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_rov_eight_mpc_st6"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "rov",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   1.3924766500838337
+  ],
+  "seeds": [
+   114,
+   115
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_rov_eight_mpc_st7"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "rov",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   1.3924766500838337
+  ],
+  "seeds": [
+   116,
+   117
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_rov_eight_mpc_st8"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "rov",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   1.3924766500838337
+  ],
+  "seeds": [
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_rov_eight_mpc_st9"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "station",
+  "recipe": "lqr",
+  "hyper": [
+   1.6681005372000557,
+   0.005994842503189409
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 18,
+  "tag": "eval_cat_station_lqr_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "station",
+  "recipe": "nomodel",
+  "hyper": [
+   5.323873907182787,
+   1.085767046637963
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 18,
+  "tag": "eval_cat_station_nomodel_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "station",
+  "recipe": "mpc",
+  "hyper": [
+   21.544346900318846,
+   1.3924766500838337
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_cat_station_mpc_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "station",
+  "recipe": "mpc",
+  "hyper": [
+   21.544346900318846,
+   1.3924766500838337
+  ],
+  "seeds": [
+   105,
+   106,
+   107,
+   108,
+   109
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_cat_station_mpc_st1"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "station",
+  "recipe": "mpc",
+  "hyper": [
+   21.544346900318846,
+   1.3924766500838337
+  ],
+  "seeds": [
+   110,
+   111,
+   112,
+   113,
+   114
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_cat_station_mpc_st2"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "station",
+  "recipe": "mpc",
+  "hyper": [
+   21.544346900318846,
+   1.3924766500838337
+  ],
+  "seeds": [
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_cat_station_mpc_st3"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "step",
+  "recipe": "lqr",
+  "hyper": [
+   1.6681005372000557,
+   0.03593813663804628
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 18,
+  "tag": "eval_cat_step_lqr_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "step",
+  "recipe": "nomodel",
+  "hyper": [
+   11.788900795649244,
+   0.49033297922127644
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 18,
+  "tag": "eval_cat_step_nomodel_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "step",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   0.6463304070095649
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_cat_step_mpc_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "step",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   0.6463304070095649
+  ],
+  "seeds": [
+   105,
+   106,
+   107,
+   108,
+   109
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_cat_step_mpc_st1"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "step",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   0.6463304070095649
+  ],
+  "seeds": [
+   110,
+   111,
+   112,
+   113,
+   114
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_cat_step_mpc_st2"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "step",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   0.6463304070095649
+  ],
+  "seeds": [
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_cat_step_mpc_st3"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "lqr",
+  "hyper": [
+   1.6681005372000557,
+   0.03593813663804628
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 18,
+  "tag": "eval_cat_eight_lqr_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "nomodel",
+  "hyper": [
+   5.323873907182787,
+   2.404264305120127
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 18,
+  "tag": "eval_cat_eight_nomodel_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   0.6463304070095649
+  ],
+  "seeds": [
+   100,
+   101
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_cat_eight_mpc_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   0.6463304070095649
+  ],
+  "seeds": [
+   102,
+   103
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_cat_eight_mpc_st1"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   0.6463304070095649
+  ],
+  "seeds": [
+   104,
+   105
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_cat_eight_mpc_st2"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   0.6463304070095649
+  ],
+  "seeds": [
+   106,
+   107
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_cat_eight_mpc_st3"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   0.6463304070095649
+  ],
+  "seeds": [
+   108,
+   109
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_cat_eight_mpc_st4"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   0.6463304070095649
+  ],
+  "seeds": [
+   110,
+   111
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_cat_eight_mpc_st5"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   0.6463304070095649
+  ],
+  "seeds": [
+   112,
+   113
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_cat_eight_mpc_st6"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   0.6463304070095649
+  ],
+  "seeds": [
+   114,
+   115
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_cat_eight_mpc_st7"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   0.6463304070095649
+  ],
+  "seeds": [
+   116,
+   117
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_cat_eight_mpc_st8"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "mpc",
+  "hyper": [
+   5.994842503189409,
+   0.6463304070095649
+  ],
+  "seeds": [
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_cat_eight_mpc_st9"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "torpedo",
+  "task": "heading",
+  "recipe": "lqr",
+  "hyper": [
+   1.6681005372000557,
+   278.2559402207126
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 18,
+  "tag": "eval_torpedo_heading_lqr_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "torpedo",
+  "task": "heading",
+  "recipe": "nomodel",
+  "hyper": [
+   2.404264305120127,
+   11.788900795649244
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 18,
+  "tag": "eval_torpedo_heading_nomodel_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "torpedo",
+  "task": "heading",
+  "recipe": "mpc",
+  "hyper": [
+   77.42636826811278,
+   0.6463304070095649
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_torpedo_heading_mpc_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "torpedo",
+  "task": "heading",
+  "recipe": "mpc",
+  "hyper": [
+   77.42636826811278,
+   0.6463304070095649
+  ],
+  "seeds": [
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_torpedo_heading_mpc_st1"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "torpedo",
+  "task": "speed",
+  "recipe": "lqr",
+  "hyper": [
+   10.0,
+   0.00630957344480193
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 18,
+  "tag": "eval_torpedo_speed_lqr_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "torpedo",
+  "task": "speed",
+  "recipe": "nomodel",
+  "hyper": [
+   1.085767046637963,
+   26.104709539073546
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 18,
+  "tag": "eval_torpedo_speed_nomodel_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "torpedo",
+  "task": "speed",
+  "recipe": "mpc",
+  "hyper": [
+   0.464158883361278,
+   0.3000000000000001
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_torpedo_speed_mpc_st0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "torpedo",
+  "task": "speed",
+  "recipe": "mpc",
+  "hyper": [
+   0.464158883361278,
+   0.3000000000000001
+  ],
+  "seeds": [
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "dirs": 5,
+  "chunk": 9,
+  "tag": "eval_torpedo_speed_mpc_st1"
+ }
+]

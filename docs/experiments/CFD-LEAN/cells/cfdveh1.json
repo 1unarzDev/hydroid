@@ -1,0 +1,359 @@
+[
+{
+"body": "roboboat_cat",
+"level": "medium",
+"idx": 0,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "medium",
+"idx": 1,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "medium",
+"idx": 2,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "medium",
+"idx": 3,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "medium",
+"idx": 4,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "medium",
+"idx": 5,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "medium",
+"idx": 6,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "medium",
+"idx": 7,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "medium",
+"idx": 8,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "medium",
+"idx": 9,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "medium",
+"idx": 10,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "medium",
+"idx": 11,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "medium",
+"idx": 12,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "medium",
+"idx": 13,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "medium",
+"idx": 14,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "medium",
+"idx": 15,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "medium",
+"idx": 16,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "medium",
+"idx": 17,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "medium",
+"idx": 18,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "bluerov2_heavy",
+"level": "medium",
+"idx": 0,
+"mem_gb": 3,
+"est": 5400
+},
+{
+"body": "bluerov2_heavy",
+"level": "medium",
+"idx": 1,
+"mem_gb": 3,
+"est": 5400
+},
+{
+"body": "bluerov2_heavy",
+"level": "medium",
+"idx": 2,
+"mem_gb": 3,
+"est": 5400
+},
+{
+"body": "bluerov2_heavy",
+"level": "medium",
+"idx": 3,
+"mem_gb": 3,
+"est": 5400
+},
+{
+"body": "bluerov2_heavy",
+"level": "medium",
+"idx": 4,
+"mem_gb": 3,
+"est": 5400
+},
+{
+"body": "bluerov2_heavy",
+"level": "medium",
+"idx": 5,
+"mem_gb": 3,
+"est": 5400
+},
+{
+"body": "bluerov2_heavy",
+"level": "medium",
+"idx": 6,
+"mem_gb": 3,
+"est": 5400
+},
+{
+"body": "bluerov2_heavy",
+"level": "medium",
+"idx": 7,
+"mem_gb": 3,
+"est": 5400
+},
+{
+"body": "bluerov2_heavy",
+"level": "medium",
+"idx": 8,
+"mem_gb": 3,
+"est": 5400
+},
+{
+"body": "bluerov2_heavy",
+"level": "medium",
+"idx": 9,
+"mem_gb": 3,
+"est": 5400
+},
+{
+"body": "bluerov2_heavy",
+"level": "medium",
+"idx": 10,
+"mem_gb": 3,
+"est": 5400
+},
+{
+"body": "bluerov2_heavy",
+"level": "medium",
+"idx": 11,
+"mem_gb": 3,
+"est": 5400
+},
+{
+"body": "bluerov2_heavy",
+"level": "medium",
+"idx": 12,
+"mem_gb": 3,
+"est": 5400
+},
+{
+"body": "bluerov2_heavy",
+"level": "medium",
+"idx": 13,
+"mem_gb": 3,
+"est": 5400
+},
+{
+"body": "bluerov2_heavy",
+"level": "medium",
+"idx": 14,
+"mem_gb": 3,
+"est": 5400
+},
+{
+"body": "bluerov2_heavy",
+"level": "medium",
+"idx": 15,
+"mem_gb": 3,
+"est": 5400
+},
+{
+"body": "bluerov2_heavy",
+"level": "medium",
+"idx": 16,
+"mem_gb": 3,
+"est": 5400
+},
+{
+"body": "remus100",
+"level": "fine",
+"idx": 5,
+"mem_gb": 3,
+"est": 4800
+},
+{
+"body": "remus100",
+"level": "coarse",
+"idx": 5,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "remus100",
+"level": "fine",
+"idx": 11,
+"mem_gb": 3,
+"est": 4800
+},
+{
+"body": "remus100",
+"level": "coarse",
+"idx": 11,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "fine",
+"idx": 4,
+"mem_gb": 2,
+"est": 2400
+},
+{
+"body": "roboboat_cat",
+"level": "coarse",
+"idx": 4,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "roboboat_cat",
+"level": "fine",
+"idx": 12,
+"mem_gb": 2,
+"est": 2400
+},
+{
+"body": "roboboat_cat",
+"level": "coarse",
+"idx": 12,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "bluerov2_heavy",
+"level": "fine",
+"idx": 1,
+"mem_gb": 8,
+"est": 12000
+},
+{
+"body": "bluerov2_heavy",
+"level": "coarse",
+"idx": 1,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "bluerov2_heavy",
+"level": "fine",
+"idx": 13,
+"mem_gb": 8,
+"est": 12000
+},
+{
+"body": "bluerov2_heavy",
+"level": "coarse",
+"idx": 13,
+"mem_gb": 2,
+"est": 1500
+},
+{
+"body": "suboff",
+"level": "fine",
+"idx": 0,
+"mem_gb": 4,
+"est": 6000
+},
+{
+"body": "suboff",
+"level": "fine",
+"idx": 3,
+"mem_gb": 4,
+"est": 6000
+},
+{
+"body": "suboff",
+"level": "fine",
+"idx": 5,
+"mem_gb": 4,
+"est": 6000
+}
+]

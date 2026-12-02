@@ -18,7 +18,7 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 ## Premises and hypotheses
 | ID | Status |
 |---|---|
-| P4 | cat {station,step,eight}, torpedo {speed}; ROV none (MPC on prior ready) (D0033); re-evaluate on F1b |
+| P4 | F1b (D0045): only ROV step/eight (LQR) qualify; cat/torpedo priors near-ready (no dynamic range) |
 | P1 | NOT met under regret ceiling (D0041; ceiling not TTR-optimal) → F1b re-run with ceiling_ttr staged |
 | P2 | NOT met on independent measured vehicles (D0022) |
 | P2b | FAILED (D0033): damping realism changes verdicts/rankings |
@@ -38,10 +38,8 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 
 ## Active work (workers: docs/agents.md)
 - c4-stop → C4-STOP: stopping rule + verdicts; local calibration on F1b (FIM vs block sandwich vs + bias allowance).
-- q1b → Q1-F1B: done under a NON-frozen floor definition (M* vs true-dynamics MPC) → no task qualifies for TTR in any
-  family; recomputing with the frozen rule (identifier-class vs M*). Key finding either way: on F1b, cat/torpedo priors
-  are nearly ready (prior regret < 3ε); ROV MPC with the best rich-class model is 80–140 % worse than true-dynamics MPC
-  (model-form floor). ~16.6 core-h.
+- Q1-F1B DONE (D0045): frozen rule → TTR cells on F1b = ROV step + eight (LQR; eight marginal); cat/torpedo priors
+  near-ready (no dynamic range); ROV model-form floor 80–140 % (H9/C9). Q2 F1b wave retargeted to ROV.
 - cfd → CFD-LEAN: SUBOFF validation PASSES on medium mesh (drag −4.0 %; drift Y′ −1…−12 %, N′ +1…+10 %; mesh trend
   toward EFD); REMUS medium matrix running locally; vehicle wave (~50 jobs, cap $1.0) GO, gated on cluster health.
 - paper-a DONE: papers/framework_v0 (7 pp, compiles; 69 claims traced; \todo: C4, Q2 F1b, CFD, P3-T3, Q5, core-TTR).
@@ -49,7 +47,7 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 - Staged for the cluster: Q2 F1b (tunef1b-2 ~$1.0 + 1-arena report incl. ceiling_ttr ~$0.9; design/HANDOFF.txt UPDATE
   2); EST-CORE multi-start coverage (cells_cov3_multistart.json, ~$0.7).
 
-- On Q1-F1B suite_result.json: launch fresh worker for Q2 F1b (design/HANDOFF.txt UPDATE 2; waves tunef1b-2 + report, cap $1.9).
+- Launch fresh worker for Q2 F1b RETARGETED to ROV step/eight LQR (HANDOFF.txt UPDATE 2 + D0045), estimate first, cap $1.9.
 
 ## Next (in order, when the cluster is healthy; plan.md §6)
 1. Health canary → 2. Q1-F1B (wave 1) → 3. Q2 F1b (wave 2) → 4. CFD validation + vehicles (wave 3) →

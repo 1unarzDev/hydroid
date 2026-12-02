@@ -1,0 +1,1810 @@
+{
+ "experiment": "Q1-F1B",
+ "decision": "D0034 (F1b default truth), D0041 (aligned vehicles), D0042 (compute rules)",
+ "worker": "q1b",
+ "git_sha": "f9c4b644c53adf95e7dc3da97e31a8e624520240",
+ "dirty": true,
+ "truth_tier": "F1b (hydroid.truth.factory('F1b', v), default knobs)",
+ "vehicles": "GEN-V1 named (bluerov2_heavy, roboboat_cat, remus100) via hydroid.design.genprior",
+ "vehicle_set_hash": "b8d2f124c9c31274",
+ "vehicle_set_hash_note": "run.vehicle_hash of genprior.truth_base (unguarded); tuning used truth_base with the genprior dissipativity guard; evaluation truths = genprior.draw_truth(fam, default_rng([seed, FAM_ID, 13])) per eval seed (HANDOFF UPDATE 2)",
+ "eval_seeds": [
+  100,
+  101,
+  102,
+  103,
+  104,
+  105,
+  106,
+  107,
+  108,
+  109,
+  110,
+  111,
+  112,
+  113,
+  114,
+  115,
+  116,
+  117,
+  118,
+  119
+ ],
+ "tune_seeds": [
+  1000,
+  1001
+ ],
+ "suite_tasks_evaluated": {
+  "rov": [
+   "step",
+   "eight"
+  ],
+  "cat": [
+   "station",
+   "step",
+   "eight"
+  ],
+  "torpedo": [
+   "heading",
+   "speed"
+  ]
+ },
+ "not_evaluated": "extrapolation line_fast (cat, torpedo) and torpedo line: budget/time (cluster stall); rov station/torpedo line were dropped by D0028",
+ "tuning": "lqr/no-model: 10x10 grid x 2 tune seeds (200 evals), widened one decade when on an edge (local); MPC(M*): 10x10 (200 evals, local) + rov-step dist_gain extension (cluster canary-2); mpc_true: local 3x3 around the design worker's coarse optimum + one shifted 3x3 extension (cluster)",
+ "perturbation_dirs": 5,
+ "campaigns": {
+  "hydroid-q1f1b-tune-1": {
+   "n_jobs_with_metrics": 0,
+   "job_core_hours": 0.0,
+   "status": {
+    "counts": {
+     "done": 0,
+     "failed": 0,
+     "dead": 0,
+     "cancelled": 71,
+     "leased": 0,
+     "queued": 0
+    },
+    "jobs": {
+     "crane/hydroid-q1f1b-tune-1.0069": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0067": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0068": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0066": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0064": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0065": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0063": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0061": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0062": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0060": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0058": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0059": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0057": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0055": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0056": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_de08753a8f6cdd04)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0053": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0054": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0052": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_532c799a91a46382)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0050": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0051": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_d3ae0c0bdb6fcb88)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0049": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0047": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0048": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0046": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0045": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0044": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0042": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0043": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0040": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0041": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0039": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0038": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0037": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0035": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0036": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0033": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0034": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0031": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0032": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0029": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_de08753a8f6cdd04)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0030": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0028": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0026": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_532c799a91a46382)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0027": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0024": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0025": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0022": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_d3ae0c0bdb6fcb88)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0023": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0020": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0021": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0018": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0019": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0016": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0017": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_de08753a8f6cdd04)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0014": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0015": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0013": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0011": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0012": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0010": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0008": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0009": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_532c799a91a46382)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0007": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0005": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0006": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0003": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0004": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "contained: its batch tripped (the canary failed: 34 broken outcome(s), none valid)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0001": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_1502f68a6b5780d7)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0002": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_532c799a91a46382)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.0000": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_d3ae0c0bdb6fcb88)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-tune-1.canary": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": "lease expired (worker w_de08753a8f6cdd04)",
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     }
+    }
+   }
+  },
+  "hydroid-q1f1b-canary-1": {
+   "n_jobs_with_metrics": 0,
+   "job_core_hours": 0.0,
+   "status": {
+    "counts": {
+     "done": 0,
+     "failed": 0,
+     "dead": 0,
+     "cancelled": 2,
+     "leased": 0,
+     "queued": 0
+    },
+    "jobs": {
+     "crane/hydroid-q1f1b-canary-1.0000": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-canary-1.canary": {
+      "status": "cancelled",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     }
+    }
+   }
+  },
+  "hydroid-q1f1b-canary-2": {
+   "n_jobs_with_metrics": 2,
+   "job_core_hours": 0.06,
+   "status": {
+    "counts": {
+     "done": 2,
+     "failed": 0,
+     "dead": 0,
+     "cancelled": 0,
+     "leased": 0,
+     "queued": 0
+    },
+    "jobs": {
+     "crane/hydroid-q1f1b-canary-2.0000": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-canary-2.canary": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     }
+    }
+   }
+  },
+  "hydroid-q1f1b-eval-1": {
+   "n_jobs_with_metrics": 63,
+   "job_core_hours": 8.4,
+   "status": {
+    "counts": {
+     "done": 63,
+     "failed": 0,
+     "dead": 0,
+     "cancelled": 0,
+     "leased": 0,
+     "queued": 0
+    },
+    "jobs": {
+     "crane/hydroid-q1f1b-eval-1.0061": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0060": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0059": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0058": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0057": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0056": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0055": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0054": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0052": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0053": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0051": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0050": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0049": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0047": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0048": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0046": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0045": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0044": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0043": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0042": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0041": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0040": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0039": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0038": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0037": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0036": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0035": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0033": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0034": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0032": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0031": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0030": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0029": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0028": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0027": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0026": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0025": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0024": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0023": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0022": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0021": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0020": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0019": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0018": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0017": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0016": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0015": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0014": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0012": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0013": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0011": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0010": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0009": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0008": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0007": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0006": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0005": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0004": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0003": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0002": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0001": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.0000": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-1.canary": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     }
+    }
+   }
+  },
+  "hydroid-q1f1b-eval-2": {
+   "n_jobs_with_metrics": 35,
+   "job_core_hours": 7.18,
+   "status": {
+    "counts": {
+     "done": 35,
+     "failed": 0,
+     "dead": 0,
+     "cancelled": 0,
+     "leased": 0,
+     "queued": 0
+    },
+    "jobs": {
+     "crane/hydroid-q1f1b-eval-2.0033": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0032": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0031": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0029": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0030": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0028": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0027": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0026": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0025": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0024": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0023": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0022": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0021": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0019": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0020": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0016": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0017": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0018": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0015": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0014": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0013": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0012": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0011": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0010": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0009": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0007": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0008": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0006": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0005": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0004": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0003": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0002": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0001": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.0000": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-2.canary": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     }
+    }
+   }
+  },
+  "hydroid-q1f1b-eval-3": {
+   "n_jobs_with_metrics": 8,
+   "job_core_hours": 1.0,
+   "status": {
+    "counts": {
+     "done": 8,
+     "failed": 0,
+     "dead": 0,
+     "cancelled": 0,
+     "leased": 0,
+     "queued": 0
+    },
+    "jobs": {
+     "crane/hydroid-q1f1b-eval-3.0006": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-3.0005": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-3.0004": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-3.0002": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-3.0003": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-3.0001": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-3.0000": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     },
+     "crane/hydroid-q1f1b-eval-3.canary": {
+      "status": "done",
+      "attempts": null,
+      "last_error": null,
+      "metrics": null,
+      "leased_by": null,
+      "started_at": null,
+      "finished_at": null
+     }
+    }
+   }
+  }
+ },
+ "cost_usd": {
+  "before": 19.03,
+  "after": 29.84,
+  "delta_project": 10.81,
+  "note": "project-wide `research eta -p crane` spent before/after this task's cluster waves; hydroid-q1f1b-tune-1 (71 jobs) was lost in the 01:27-04:46Z coordinator stall"
+ },
+ "seeds": [
+  100,
+  101,
+  102,
+  103,
+  104,
+  105,
+  106,
+  107,
+  108,
+  109,
+  110,
+  111,
+  112,
+  113,
+  114,
+  115,
+  116,
+  117,
+  118,
+  119
+ ]
+}

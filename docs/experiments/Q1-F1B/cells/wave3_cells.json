@@ -1,0 +1,164 @@
+[
+ {
+  "truth": "F1b-gen",
+  "kind": "tune",
+  "family": "torpedo",
+  "task": "heading",
+  "recipe": "mpc_true",
+  "grid": 10,
+  "points": [
+   [
+    2.1544346900318843,
+    0.34977432035394956
+   ],
+   [
+    2.1544346900318843,
+    0.7535659294528742
+   ],
+   [
+    2.1544346900318843,
+    1.6235085796393913
+   ],
+   [
+    7.742636826811271,
+    1.6235085796393913
+   ]
+  ],
+  "seeds": [
+   1000,
+   1001
+  ],
+  "chunk": 1,
+  "tag": "tune_torpedo_heading_mpctrue_y0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "mpc_true",
+  "hyper": [
+   2.782559402207125,
+   3.497743203539496
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103
+  ],
+  "chunk": 1,
+  "tag": "eval_cat_eight_mpc_true_b0"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "mpc_true",
+  "hyper": [
+   2.782559402207125,
+   3.497743203539496
+  ],
+  "seeds": [
+   104,
+   105,
+   106,
+   107
+  ],
+  "chunk": 1,
+  "tag": "eval_cat_eight_mpc_true_b1"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "mpc_true",
+  "hyper": [
+   2.782559402207125,
+   3.497743203539496
+  ],
+  "seeds": [
+   108,
+   109,
+   110,
+   111
+  ],
+  "chunk": 1,
+  "tag": "eval_cat_eight_mpc_true_b2"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "mpc_true",
+  "hyper": [
+   2.782559402207125,
+   3.497743203539496
+  ],
+  "seeds": [
+   112,
+   113,
+   114,
+   115
+  ],
+  "chunk": 1,
+  "tag": "eval_cat_eight_mpc_true_b3"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "cat",
+  "task": "eight",
+  "recipe": "mpc_true",
+  "hyper": [
+   2.782559402207125,
+   3.497743203539496
+  ],
+  "seeds": [
+   116,
+   117,
+   118,
+   119
+  ],
+  "chunk": 1,
+  "tag": "eval_cat_eight_mpc_true_b4"
+ },
+ {
+  "truth": "F1b-gen",
+  "kind": "eval_seedtruth",
+  "family": "torpedo",
+  "task": "heading",
+  "recipe": "mpc_true",
+  "hyper": [
+   7.742636826811271,
+   0.7535659294528742
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "chunk": 1,
+  "tag": "eval_torpedo_heading_mpc_true_b0"
+ }
+]

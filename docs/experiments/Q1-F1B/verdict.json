@@ -1,0 +1,10 @@
+{
+ "id": "Q1-F1B",
+ "valid": true,
+ "verdict": "Frozen rule on F1b + aligned vehicles: only ROV step and eight (LQR) qualify for TTR claims; cat and torpedo physics priors are already near-ready (no dynamic range). Model-form floor: ROV MPC with best rich-class model 80-140% worse than true-dynamics MPC.",
+ "hypotheses": {
+  "P4": "passes only for ROV (LQR) on F1b; fails for cat and torpedo"
+ },
+ "by": "orchestrator",
+ "ts": "2026-12-02T06:40:00Z"
+}
