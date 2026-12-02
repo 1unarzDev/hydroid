@@ -95,3 +95,24 @@ UPDATE 2 design-c2b (D0041 requests)
   Submit ONLY after a canary completes on crane and docs/experiments/Q1-F1B/suite_result.json exists (neither true at
   2026-12-02 02:21Z: last completion 01:27Z, no suite file). Order: tunef1b-2 -> tuning --suite -> cells-report -> add
   needs.mem_gb=3 to jobs.json -> bundle push + submit.
+
+UPDATE 3 q2-f1b worker (2026-12-02): Q2-F1B (D0047) + C2B
+- Code (runners + one new arm; no change to other arms' algorithms):
+  cluster_runner.py: cell keys "tasks" (list -> tuple) and "recipes" (e.g. ["lqr"]) for tune/report/prior regret.
+  q2f1b.py: ROV-only F1b cells (cells-tune, cells-report, cells-tune-c2b, cells-report-c2b), submit (adds needs.mem_gb,
+    per-cell "est"), analyze (Q2-F1B, D0046 RMST/KM/fixed-budget) and analyze-c2b (+ drift / re-exceedance, C4).
+  c2b.py: C2bPlanner (arm "c2b" in baselines.make_arm): top-k A_HR candidates, greedy A_HR completion to horizon,
+    S posterior samples (cov x kappa), closed-form linear-Gaussian mean propagation, exact frozen LQR regret proxy on
+    each sample (planar class), lowest mean predicted TTR. _fast_lqr_gain = control.lqr_gain with cached dphi/dnu
+    (identical to 0.0; used only inside the proxy). run.run_arm: arms with charge_measured pay max(L_DEC, measured
+    choose time) as water time (only c2b sets it).
+  Tests not re-run after these edits (import checks + local smoke runs only): run tests/test_design.py.
+- Results (docs/experiments/Q2-F1B/, .../c2b/): seeds 0-19: P1 1.43 [1.19, 1.81] pass-not-confirmed; C2 (c2_bias vs
+  protocol_ls) 0.97 [0.87, 1.07] FAIL. Fresh seeds 200-219: C2b vs protocol_ls 0.94 [0.88, 0.99] FAIL (0/20 ready at
+  eps 0.1); P1 replication 1.33 [1.10, 1.71]; every arm that reaches eps 0.1 re-exceeds it (ceiling 8/8,
+  protocol_ls 4/4) -> transient readiness under F1b model form (C4 evidence). protocol_ls best final regret (0.21).
+- Campaigns: hydroid-q2f1b-tune-1, -report-1, hydroid-q2c2b-tune-1, -report-1 (all complete, 0 failed); ~32 job-h,
+  ~$0.8 total (est).
+- Open: C2-family planners use identifier-class predictions, blind to model-form drift; a planner that targets
+  readiness under model-form error (or C4 stopping at first certified readiness) is the open direction. D-opt
+  grids are mostly inert under est.core (2 distinct DEV results / 6 configs).

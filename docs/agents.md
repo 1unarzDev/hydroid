@@ -20,5 +20,5 @@
 | 17 | c4-stop | hydroid/stop/, experiments/C4-STOP/ | stopping rule + local calibration on F1b | running |
 | 19 | cfd | hydroid/cfd/ | CFD-LEAN | done (D0048) |
 | 21 | paper-a | papers/framework_v0/ | paper skeleton | done (D0044) |
-| 26 | q2-f1b | design runners | Q2-F1B | done (D0047) |
+| 26 | q2-f1b | design runners | Q2-F1B, C2B | done (D0047, D0049); retired |
 | 27 | q1f1b-audit | — | audit never-run cells | done: no impact, $0 |

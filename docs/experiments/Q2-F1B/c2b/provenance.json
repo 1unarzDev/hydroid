@@ -1,0 +1,113 @@
+{
+ "experiment": "Q2-F1B/C2B",
+ "label": "confirmatory per analysis_plan_c2b.json (fresh seeds 200-219); C2b developed and tuned on DEV 1000-1002 only",
+ "git_sha": "e3f131bf873e9b1ef64d554d6e701cf5af9a0a60",
+ "dirty_hydroid": false,
+ "campaigns": [
+  "hydroid-q2c2b-tune-1",
+  "hydroid-q2c2b-report-1"
+ ],
+ "push_commits": {
+  "hydroid-q2c2b-tune-1": "972e907bd1188747ad4f6b2a1de0a3beb5850777+dirty-249b0bcf",
+  "hydroid-q2c2b-report-1": "8e96ce2d983e2640de461b21108afb4284ac99ff+dirty-2b1c980e"
+ },
+ "truth_tier": "F1b on GEN-V1 aligned vehicles",
+ "vehicle_set_hash": "b8d2f124c9c31274",
+ "per_seed_truth": "genprior.draw_truth('rov', default_rng([seed, 1, 13]))",
+ "arena": "pool18x12",
+ "suite": [
+  "step",
+  "eight"
+ ],
+ "recipe": "lqr",
+ "estimator": "core",
+ "reported_seeds": [
+  200,
+  201,
+  202,
+  203,
+  204,
+  205,
+  206,
+  207,
+  208,
+  209,
+  210,
+  211,
+  212,
+  213,
+  214,
+  215,
+  216,
+  217,
+  218,
+  219
+ ],
+ "dev_seeds_tuning": [
+  1000,
+  1001,
+  1002
+ ],
+ "c2b": {
+  "code": "hydroid/design/c2b.py (C2bPlanner, arm 'c2b')",
+  "frozen_h": {
+   "horizon": 8,
+   "eps_plan": 0.1,
+   "kappa": 4.0,
+   "topk": 4,
+   "n_samples": 4
+  },
+  "tuning": {
+   "n_configs": 6,
+   "n_dev_runs": 3,
+   "objectives": [
+    0.46,
+    0.573,
+    0.678,
+    0.514,
+    0.468,
+    0.454
+   ]
+  },
+  "latency": "charged max(1 s, measured choose() wall time) (run.run_arm charge_measured)"
+ },
+ "other_arms": "protocol_ls and c2 configs from Q2-F1B tuning.json (unchanged); ceiling_ttr untuned",
+ "budget_s": 900.0,
+ "eps_frozen": 0.1,
+ "eps_set": [
+  0.05,
+  0.1,
+  0.2,
+  0.3
+ ],
+ "analysis_plan": "analysis_plan_c2b.json",
+ "compute": {
+  "tune_job_h": 1.8,
+  "report_job_h": 10.1,
+  "est_cost_usd": 0.3,
+  "note": "about $0.025/job-h, +-50%"
+ },
+ "cost_usd": 0.3,
+ "seeds": [
+  200,
+  201,
+  202,
+  203,
+  204,
+  205,
+  206,
+  207,
+  208,
+  209,
+  210,
+  211,
+  212,
+  213,
+  214,
+  215,
+  216,
+  217,
+  218,
+  219
+ ]
+}

@@ -1,0 +1,179 @@
+{
+ "runs_per_arm": {
+  "c2": 20,
+  "c2b": 20,
+  "ceiling_ttr": 20,
+  "protocol_ls": 20
+ },
+ "runs_expected_per_arm": {
+  "c2": 20,
+  "c2b": 20,
+  "ceiling_ttr": 20,
+  "protocol_ls": 20
+ },
+ "missing_runs": {},
+ "equal_water_time_budget": {
+  "budget_s": 900.0,
+  "identical_grid_all_runs": true,
+  "credited_only_completed_by_grid_time": true
+ },
+ "boundary_incidents_total": 0,
+ "boundary_incidents_by_arm": {
+  "c2": 0,
+  "c2b": 0,
+  "ceiling_ttr": 0,
+  "protocol_ls": 0
+ },
+ "decision_latency": {
+  "charged_s": 1.0,
+  "ceiling_ttr": {
+   "p50": 15.803176067012828,
+   "p99": 184.7322732654799,
+   "n": 594,
+   "exceeds_charge_p99": true
+  },
+  "c2b": {
+   "p50": 2.040225681150332,
+   "p99": 6.678216426401909,
+   "n": 646,
+   "exceeds_charge_p99": true
+  },
+  "c2": {
+   "p50": 0.10031319642439485,
+   "p99": 0.17025465663871728,
+   "n": 622,
+   "exceeds_charge_p99": false
+  }
+ },
+ "regret": {
+  "rows": 2225,
+  "nonfinite": 0,
+  "frac_at_cap_1e3": 0.0,
+  "by_family_frac_rel_regret_gt_1": {
+   "rov": 0.28719101123595503
+  }
+ },
+ "scope": "ROV pool18x12, fresh seeds 200-219 (C2B confirmation)",
+ "drift_reexceedance": {
+  "c2": {
+   "0.05": {
+    "n_crossed": 0,
+    "n_reexceed": 0,
+    "frac_reexceed_of_crossed": null,
+    "frac_reexceed_all": 0.0,
+    "median_s_to_reexceed": null
+   },
+   "0.1": {
+    "n_crossed": 0,
+    "n_reexceed": 0,
+    "frac_reexceed_of_crossed": null,
+    "frac_reexceed_all": 0.0,
+    "median_s_to_reexceed": null
+   },
+   "0.2": {
+    "n_crossed": 5,
+    "n_reexceed": 5,
+    "frac_reexceed_of_crossed": 1.0,
+    "frac_reexceed_all": 0.25,
+    "median_s_to_reexceed": 22.848193558094422
+   },
+   "0.3": {
+    "n_crossed": 9,
+    "n_reexceed": 9,
+    "frac_reexceed_of_crossed": 1.0,
+    "frac_reexceed_all": 0.45,
+    "median_s_to_reexceed": 32.24346538256385
+   }
+  },
+  "c2b": {
+   "0.05": {
+    "n_crossed": 0,
+    "n_reexceed": 0,
+    "frac_reexceed_of_crossed": null,
+    "frac_reexceed_all": 0.0,
+    "median_s_to_reexceed": null
+   },
+   "0.1": {
+    "n_crossed": 0,
+    "n_reexceed": 0,
+    "frac_reexceed_of_crossed": null,
+    "frac_reexceed_all": 0.0,
+    "median_s_to_reexceed": null
+   },
+   "0.2": {
+    "n_crossed": 2,
+    "n_reexceed": 1,
+    "frac_reexceed_of_crossed": 0.5,
+    "frac_reexceed_all": 0.05,
+    "median_s_to_reexceed": 25.98669384449107
+   },
+   "0.3": {
+    "n_crossed": 6,
+    "n_reexceed": 5,
+    "frac_reexceed_of_crossed": 0.8333333333333334,
+    "frac_reexceed_all": 0.25,
+    "median_s_to_reexceed": 32.30684854476587
+   }
+  },
+  "ceiling_ttr": {
+   "0.05": {
+    "n_crossed": 2,
+    "n_reexceed": 2,
+    "frac_reexceed_of_crossed": 1.0,
+    "frac_reexceed_all": 0.1,
+    "median_s_to_reexceed": 33.05943860613739
+   },
+   "0.1": {
+    "n_crossed": 8,
+    "n_reexceed": 8,
+    "frac_reexceed_of_crossed": 1.0,
+    "frac_reexceed_all": 0.4,
+    "median_s_to_reexceed": 70.70704127556368
+   },
+   "0.2": {
+    "n_crossed": 16,
+    "n_reexceed": 14,
+    "frac_reexceed_of_crossed": 0.875,
+    "frac_reexceed_all": 0.7,
+    "median_s_to_reexceed": 99.9438141372628
+   },
+   "0.3": {
+    "n_crossed": 17,
+    "n_reexceed": 12,
+    "frac_reexceed_of_crossed": 0.7058823529411765,
+    "frac_reexceed_all": 0.6,
+    "median_s_to_reexceed": 123.08280129591695
+   }
+  },
+  "protocol_ls": {
+   "0.05": {
+    "n_crossed": 0,
+    "n_reexceed": 0,
+    "frac_reexceed_of_crossed": null,
+    "frac_reexceed_all": 0.0,
+    "median_s_to_reexceed": null
+   },
+   "0.1": {
+    "n_crossed": 4,
+    "n_reexceed": 4,
+    "frac_reexceed_of_crossed": 1.0,
+    "frac_reexceed_all": 0.2,
+    "median_s_to_reexceed": 76.94694609452722
+   },
+   "0.2": {
+    "n_crossed": 18,
+    "n_reexceed": 10,
+    "frac_reexceed_of_crossed": 0.5555555555555556,
+    "frac_reexceed_all": 0.5,
+    "median_s_to_reexceed": 76.10373562761686
+   },
+   "0.3": {
+    "n_crossed": 20,
+    "n_reexceed": 3,
+    "frac_reexceed_of_crossed": 0.15,
+    "frac_reexceed_all": 0.15,
+    "median_s_to_reexceed": 255.5661401630873
+   }
+  }
+ }
+}

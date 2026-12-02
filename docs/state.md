@@ -1,7 +1,7 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
 **Last updated:** 2026-12-02 00:20 CST, loop iteration 26 (orchestrator).
-**Phase:** G1/G2 exploratory phase; F1b is the gate truth (D0034). Paper centre shifting to C3 + C1 + C4 (D0041).
+**Phase:** confirmatory reads landing. Paper centre: C3 + C1 + C4 + readiness-drift finding; C2 negative with headroom (D0049).
 **Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $29.84 spent; wave plan + rules in plan.md §6.
 **Cluster:** RECOVERED ~05:09Z (completions resumed). Running: hydroid-q1f1b-eval-1 (44 leased), hydroid-cfdveh-1 (51 queued).
 Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 latest). Claims: claims.yaml.
@@ -25,7 +25,7 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 | P3 | FAILED on Stonefish (D0038); T3 CFD anchors ready (D0048) → P3-T3 on ROV next |
 | H1a | SUPPORTED 1-DOF: formally certified, lag-aware (D0040) |
 | H1b | NOT supported: 3-DOF bound arena-insensitive at order 3 (D0040) |
-| H3 | KILLED for C2 on F1b ROV (D0047): 0.97× vs protocol_ls; successor C2b (TTR posterior rollouts) in dev |
+| H3 | KILLED (C2 D0047, C2b D0049 on fresh seeds); C2 reported as negative result with headroom finding |
 | H4 | exploratory support: qualification helps; autopilot-only logs insufficient (D0026) |
 | H5 | exploratory support (run-to-run spread ≫ CI; K9 on out-of-class tiers) |
 | H6 | in progress (C4-STOP) |
@@ -48,8 +48,8 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
   2); EST-CORE multi-start coverage (cells_cov3_multistart.json, ~$0.7).
 
 - Q2-F1B DONE (D0047): headroom 1.43× exists; C2 fails (0.97×), kill rule met; c2 bias term causes blow-ups.
-- c2b → C2B: tune done (frozen h8/eps 0.10/kappa 4; DEV 0.454 vs c2 0.407, protocol_ls 0.189); report-1 GO (fresh seeds 200–219, ≤ $0.35).
-  DEV pilot shows regret drift upward with more data (model-form, F1b) → re-exceedance metric added (C4 evidence).
+- C2B DONE (D0049): fails (0.94×); P1 replicates at point (1.33×). NEW: readiness is temporary under model-form
+  error (all arms lose ε within ~75 s) → C4 + control-aware estimation central. No more C2 variants.
 - Local machine at memory limit (cluster-ops): heavy runs go to the cluster only; no pgrep -f waiters.
 - Q1-F1B never-run local cells: audited, NO impact (cluster covered all points); secondary mpc_true floor used
   pre-refreeze settings (≤1.5 % understated) — noted in diagnostics.json.

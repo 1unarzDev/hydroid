@@ -1,0 +1,11 @@
+{
+ "id": "C2B",
+ "valid": true,
+ "verdict": "C2b (readiness-aimed posterior-rollout planner) FAILS on fresh seeds: 0.94 [0.88,0.99] vs protocol_ls, never ready at eps 0.1; H3 kill rule met again. P1 headroom replicates at point (1.33). Readiness drifts away after first crossing in every arm (model-form error) -> stopping matters.",
+ "hypotheses": {
+  "H3": "killed (C2 and C2b)",
+  "P1": "replicates at point, not CI-confirmed"
+ },
+ "by": "orchestrator",
+ "ts": "2026-12-02T10:20:00Z"
+}
