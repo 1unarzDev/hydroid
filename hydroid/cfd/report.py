@@ -71,12 +71,19 @@ def mesh_study(results, body):
         lv.setdefault(_key(r), {})[r["level"]] = r
     rows, rel = [], {"X": [], "Y": [], "N": []}
     for k, d in lv.items():
-        if not all(l in d for l in ("coarse", "medium", "fine")):
+        three = all(l in d for l in ("coarse", "medium", "fine"))
+        two = "coarse" in d and "medium" in d
+        if not (three or two):
             continue
-        row = dict(cond=d["medium"]["cond"], cells={l: d[l]["cells"] for l in d})
+        row = dict(cond=d["medium"]["cond"], cells={l: d[l]["cells"] for l in d}, grids=3 if three else 2)
         for q in ("X", "Y", "N"):
-            f = [d[l]["forces"][q] for l in ("fine", "medium", "coarse")]
-            g = gci(*f)
+            if three:
+                f = [d[l]["forces"][q] for l in ("fine", "medium", "coarse")]
+                g = gci(*f)
+            else:              # two-grid GCI (Roache): assumed p = 2, Fs = 3 -> U_medium = 3 |f_m - f_c| / (r^2 - 1)
+                f = [float("nan"), d["medium"]["forces"][q], d["coarse"]["forces"][q]]
+                g = dict(p=2.0, f_ext=f[1], U_medium=3.0 * abs(f[1] - f[2]) / (R_GRID ** 2 - 1), U_fine=float("nan"),
+                         kind="two-grid")
             row[q] = dict(fine=f[0], medium=f[1], coarse=f[2], **g)
             scale = max(abs(f[1]), 1e-9)
             if abs(f[1]) > 0.05 * max(abs(d["medium"]["forces"][z]) for z in ("X", "Y")) or q == "X":
@@ -86,9 +93,17 @@ def mesh_study(results, body):
     return rows, {q: (max(v) if v else None) for q, v in rel.items()}
 
 
+def mesh_study_best(results, body):
+    rows, rel = mesh_study(results, body)
+    if any(r["grids"] == 3 for r in rows):
+        rows = [r for r in rows if r["grids"] == 3]
+        rel = {q: max([r[q]["U_rel"] for r in rows if "U_rel" in r[q]] or [0.0]) or None for q in ("X", "Y", "N")}
+    return rows, rel
+
+
 def validation(results):
     out = dict(drag={}, drift={}, mesh=None)
-    rows, rel = mesh_study(results, "suboff")
+    rows, rel = mesh_study_best(results, "suboff")
     out["mesh"] = dict(rows=rows, U_rel_max=rel)
     L, V = 4.261, 3.34
     for lvl in ("coarse", "medium", "fine"):
@@ -126,7 +141,7 @@ def vehicle(results, name, level="medium", floor_rel=0.02):
     rs = _by(results, name, level)
     if not rs:
         return None
-    rows, rel = mesh_study(results, name)
+    rows, rel = mesh_study_best(results, name)
     nu = np.array([[r["cond"]["u"], r["cond"]["v"], r["cond"].get("r", 0.0)] for r in rs])
     F = np.array([[r["forces"]["X"], r["forces"]["Y"], r["forces"]["N"]] for r in rs])
     osc = np.array([[r["forces"]["X_osc"], r["forces"]["Y_osc"], r["forces"]["N_osc"]] for r in rs])

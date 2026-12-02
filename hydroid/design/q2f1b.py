@@ -34,6 +34,33 @@ def cells_tune(out):
     return len(cells)
 
 
+C2B_SEEDS = list(range(200, 220))          # fresh confirmation seeds (C2B task; never used before)
+
+
+def cells_tune_c2b(out):
+    """C2b equal tuning: its 6-config grid x the same DEV runs as every other arm (DEV 1000-1002, pool18x12)."""
+    from .c2b import C2B_GRID
+    cells = [dict(mode="tune", arm="c2b", h_index=i, h=h, dev_seeds=DEV_SEEDS, arenas=[ARENA], **COMMON)
+             for i, h in enumerate(C2B_GRID)]
+    json.dump(cells, open(out, "w"), indent=1)
+    return len(cells)
+
+
+def cells_report_c2b(out, tuning_f1b, tuning_c2b):
+    """Fresh seeds 200-219: ceiling_ttr (first: prior file), c2b (frozen DEV-best), protocol_ls and c2 (Q2-F1B DEV-best
+    configs, unchanged)."""
+    tj = json.load(open(tuning_f1b))["rov"]
+    tb = json.load(open(tuning_c2b))["rov"]
+    hs = {"ceiling_ttr": None, "c2b": tb["c2b"]["best"], "protocol_ls": tj["protocol_ls"]["best"], "c2": tj["c2"]["best"]}
+    cells = []
+    for s in C2B_SEEDS:
+        for i, a in enumerate(hs):
+            cells.append(dict(mode="report", arena=ARENA, seed=s, arm=a, h=hs[a], with_prior=(i == 0), suite=SUITE,
+                              est=5400 if a == "ceiling_ttr" else (1800 if a == "c2b" else 600), **COMMON))
+    json.dump(cells, open(out, "w"), indent=1)
+    return len(cells)
+
+
 def cells_report(out, tuning, best_dopt, arms=None):
     """ceiling_ttr first (its job also writes the prior-only file); tuned arms take the DEV-best config."""
     tj = json.load(open(tuning))["rov"]
@@ -206,7 +233,9 @@ def analyze(exp):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["cells-tune", "cells-report", "submit", "analyze"])
+    ap.add_argument("mode", choices=["cells-tune", "cells-report", "submit", "analyze", "cells-tune-c2b",
+                                     "cells-report-c2b"])
+    ap.add_argument("--tuning-c2b")
     ap.add_argument("--exp", default=os.path.expanduser("~/hydroid/docs/experiments/Q2-F1B"))
     ap.add_argument("--out")
     ap.add_argument("--tuning", default=os.path.expanduser("~/hydroid/docs/experiments/Q2-F1B/tuning.json"))
@@ -223,6 +252,10 @@ def main():
         print(cells_tune(a.out))
     elif a.mode == "cells-report":
         print(cells_report(a.out, a.tuning, a.best_dopt, a.arms))
+    elif a.mode == "cells-tune-c2b":
+        print(cells_tune_c2b(a.out))
+    elif a.mode == "cells-report-c2b":
+        print(cells_report_c2b(a.out, a.tuning, a.tuning_c2b))
     elif a.mode == "analyze":
         o = analyze(a.exp)
         print(json.dumps(o["seeds"], indent=1))

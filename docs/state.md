@@ -49,7 +49,8 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
   2); EST-CORE multi-start coverage (cells_cov3_multistart.json, ~$0.7).
 
 - Q2-F1B DONE (D0047): headroom 1.43× exists; C2 fails (0.97×), kill rule met; c2 bias term causes blow-ups.
-- c2b → C2B: readiness-aimed posterior-rollout planner; DEV only, then fresh seeds 200–219; cap $2.0.
+- c2b → C2B: planner built (posterior rollouts, honest latency ~1.6 s/decision); tune-1 GO ($0.1); report preview 80 jobs ~$0.25.
+  DEV pilot shows regret drift upward with more data (model-form, F1b) → re-exceedance metric added (C4 evidence).
 - Local machine at memory limit (cluster-ops): heavy runs go to the cluster only; no pgrep -f waiters.
 - Q1-F1B never-run local cells: audited, NO impact (cluster covered all points); secondary mpc_true floor used
   pre-refreeze settings (≤1.5 % understated) — noted in diagnostics.json.

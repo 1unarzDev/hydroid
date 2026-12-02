@@ -339,6 +339,9 @@ def make_arm(name, truth_v, card, h=None):
         return RolloutCeiling(truth_v, card)
     if name == "ceiling_ttr":
         return RolloutCeilingTTR(truth_v, card, **h)
+    if name == "c2b":                         # readiness-aimed planner on posterior samples (c2b.py)
+        from .c2b import C2bPlanner
+        return C2bPlanner(**h)
     return make_arms(truth_v, card, [name])[name]
 
 

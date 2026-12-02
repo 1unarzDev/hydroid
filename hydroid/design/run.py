@@ -180,12 +180,14 @@ def run_arm(cell, arm, budget=BUDGET):
             dec.append(time.perf_counter() - tic)
         if i is None:
             break
+        # arms with charge_measured (c2b) pay max(L_DEC, measured decision time) as water time; others L_DEC
+        lat_i = max(lat, dec[-1]) if getattr(arm, "charge_measured", False) else lat
         pr = lib.prims[i]
         used, over = do_step(cell, ctx, pr, rng)
         if over is not None and over > 0:
             incidents += 1
             inc_log.append(dict(prim=pr.label, over_m=float(over), t=t))
-        t += lat + used
+        t += lat_i + used
         m, phi = metrics(cell, post)
         log.append(dict(step=len(log), t=t, prim=pr.label, type=pr.type, **m, incidents=incidents))
         phis.append(phi)
