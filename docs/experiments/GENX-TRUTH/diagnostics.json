@@ -1,0 +1,1950 @@
+{
+ "experiment": "GENX-TRUTH",
+ "ts": "2026-12-02",
+ "worker": "genx-truth",
+ "git_sha_base": "92e2bc80f60d7d3e6f2aace92a7030ea005623bd",
+ "cost_usd": 0.0,
+ "criteria": {
+  "finite": "all rollouts finite (pure-surge F1b/F1, coast-down, 120 s random piecewise commands in the pool with walls+tether)",
+  "stable": "coast-down energy (incl. memory storage) never rises by > 1e-6 E0 per 0.5 s and final speed < 0.5 x initial; pure-surge speed settled (drift < 2 %)",
+  "M_PD": "min eig M > 0 and min eig M_hi (memory high-frequency mass) > 0",
+  "added_mass": "diag(M - M_RB) >= 0",
+  "dissipative": "diagonal damping X_u, X_u|u|, Y_v, Y_v|v|, N_r, N_r|r| <= 0 and planar damping power nu . Theta phi(nu) <= 1e-3 (normalised) on 4000 samples in the card envelope (forward speed for fin)",
+  "bollard": "pure-surge bollard X (F1) within 0.5-1.0 x the card's Fx_max (healthy, direction-summed); sizing rule check per family (rov thruster model by displacement; ASV truth/sheet thrust-to-weight in 0.4-1.6 and sheet<=target x1.01; torpedo prop D rule exact)",
+  "max_speed": "F1 top speed within 0.4-1.25 x the card resistance-curve U_max; F1b/F1 top speed in 0.5-1.0 (advance-ratio thrust loss)",
+  "out_of_class": "memory f in (0, 0.95] all DOF; lag > 0 for every actuator; F1b/F1 thrust at half speed in 0.4-1.0; nudot rel-RMS model error (F1b vs F1) in 0.01-1.0 in every DOF"
+ },
+ "n_draws": 15,
+ "all_checks_pass": false,
+ "failures": [
+  {
+   "cell": "rov/simple4",
+   "seed": 3000001,
+   "failed": [
+    "bollard",
+    "max_speed"
+   ],
+   "error": null
+  },
+  {
+   "cell": "rov/simple4",
+   "seed": 3000003,
+   "failed": [
+    "out_of_class"
+   ],
+   "error": null
+  },
+  {
+   "cell": "rov/red10",
+   "seed": 3000001,
+   "failed": [
+    "max_speed"
+   ],
+   "error": null
+  },
+  {
+   "cell": "rov/red10",
+   "seed": 3000003,
+   "failed": [
+    "bollard"
+   ],
+   "error": null
+  },
+  {
+   "cell": "torpedo/stern",
+   "seed": 3000003,
+   "failed": [
+    "bollard"
+   ],
+   "error": null
+  }
+ ],
+ "draws": [
+  {
+   "family": "rov",
+   "layout": "simple4",
+   "seed": 3000000,
+   "cls": "rov",
+   "card": "d8245f8012b8f316",
+   "rho": 1000.0,
+   "n_act": 3,
+   "length": 0.42081925686779154,
+   "mass": 6.691321182156345,
+   "guard": [
+    [
+     2,
+     "r|r|",
+     0.03664299261601141
+    ]
+   ],
+   "fault": "none",
+   "thruster_model": "T200",
+   "M_min_eig": 0.3523055881339312,
+   "M_hi_min_eig": 0.29044062657494546,
+   "MA_diag": [
+    6.35346554873006,
+    12.812836651496886,
+    0.20621093319717598
+   ],
+   "MA_over_mrb": [
+    0.9495083819429802,
+    1.914844064826047,
+    1.4114225306372379
+   ],
+   "diag_damp": {
+    "0:u": -28.97108669057252,
+    "0:u|u|": -31.623611520825012,
+    "1:v": -7.279047402339844,
+    "1:v|v|": -112.65805385499658,
+    "2:r": -3.3762267777475135,
+    "2:r|r|": 0.0
+   },
+   "power_worst_norm": -0.0003559902407959166,
+   "power_frac_positive": 0.0,
+   "bollard_X_F1": 56.49859834475776,
+   "bollard_X_F1b": 54.18263244628906,
+   "bollard_F1b_over_F1": 0.9590084362033808,
+   "bollard_over_weight": 0.8607098832789288,
+   "Fx_max_card": 60.33573639350155,
+   "sizing": {
+    "rule": "ROV thruster model by displaced volume (bilge<2.5<T200<45<T500<400 kg)",
+    "V_est_kg": 5.076639724962511,
+    "expected": "T200",
+    "used": "T200",
+    "consistent": true,
+    "T_over_W_surge": 0.8607098832789288
+   },
+   "U_F1b": 0.7659441828727722,
+   "U_F1": 0.956649899482727,
+   "U_card": 1.1230950947454756,
+   "U_F1b_over_F1": 0.8006525514578825,
+   "U_F1_over_card": 0.8517977720306315,
+   "U_settle_drift": 0.0,
+   "speed_finite": true,
+   "coast_E_max_rise_rel": -2.012110133997803e-38,
+   "coast_final_speed_rel": 1.4223844694019507e-19,
+   "random_finite": true,
+   "random_max_speed_over_U": 0.44397738575935364,
+   "out_of_class": {
+    "flags": {
+     "crossflow": false,
+     "advance": true,
+     "xflow": true,
+     "jet": true,
+     "coanda": true,
+     "prop_rudder": false,
+     "wall": true,
+     "memory": true,
+     "tether": true
+    },
+    "memory_f": [
+     0.3,
+     0.3,
+     0.3
+    ],
+    "memory_dA_over_M": [
+     0.14611504993838262,
+     0.19707854234119948,
+     0.17559210541143835
+    ],
+    "memory_beta": 1.0,
+    "lag_s": [
+     0.05505629982546344,
+     0.04799668218981509,
+     0.0699609945992586
+    ],
+    "lag_over_tau_u": 0.2781716065580567,
+    "tau_u": 0.25150300372103995,
+    "V0": [
+     3.086169413598494,
+     3.086169413598494,
+     3.086169413598494
+    ],
+    "thrust_F1b_over_F1_at_half_U": 0.8100222448121541,
+    "bollard_loss_jet_coanda": 0.04099156379661917,
+    "thrust_F1b_over_F1_crossflow": 0.8557466781561305,
+    "tether_force_5m_0p3ms_over_bollard": 0.01694909304044445,
+    "wall_dM_over_M_1L": [
+     0.001070843350475545,
+     0.0014318763385481762,
+     0.0
+    ],
+    "nudot_rel_rms_err": [
+     0.45710022694735036,
+     0.419968838502495,
+     0.3615852578886523
+    ]
+   },
+   "secs": 45.80771446228027,
+   "checks": {
+    "finite": true,
+    "stable": true,
+    "M_PD": true,
+    "added_mass": true,
+    "dissipative": true,
+    "bollard": true,
+    "max_speed": true,
+    "out_of_class": true
+   }
+  },
+  {
+   "family": "rov",
+   "layout": "simple4",
+   "seed": 3000001,
+   "cls": "rov",
+   "card": "6e051e00a4d2f182",
+   "rho": 1000.0,
+   "n_act": 3,
+   "length": 0.9037921061912066,
+   "mass": 27.843998507807697,
+   "guard": [],
+   "fault": "none",
+   "thruster_model": "T200",
+   "M_min_eig": 8.33679939188113,
+   "M_hi_min_eig": 6.463149726793217,
+   "MA_diag": [
+    8.812619330018713,
+    97.25249750903585,
+    5.822197872345084
+   ],
+   "MA_over_mrb": [
+    0.3164997774133474,
+    3.492763350126075,
+    1.9866264793761432
+   ],
+   "diag_damp": {
+    "0:u": -7.676661000811158,
+    "0:u|u|": -114.9592558733072,
+    "1:v": -54.9293246952583,
+    "1:v|v|": -213.21386709654521,
+    "2:r": -2.494953153323675,
+    "2:r|r|": -1.3174572458292924
+   },
+   "power_worst_norm": -9.65099446899232e-05,
+   "power_frac_positive": 0.0,
+   "bollard_X_F1": 101.06190477962704,
+   "bollard_X_F1b": 96.42137908935547,
+   "bollard_F1b_over_F1": 0.9540823448717834,
+   "bollard_over_weight": 0.36998734538201183,
+   "Fx_max_card": 100.61183846767655,
+   "sizing": {
+    "rule": "ROV thruster model by displaced volume (bilge<2.5<T200<45<T500<400 kg)",
+    "V_est_kg": 25.83602683500706,
+    "expected": "T200",
+    "used": "T200",
+    "consistent": true,
+    "T_over_W_surge": 0.36998734538201183
+   },
+   "U_F1b": 0.5067669153213501,
+   "U_F1": 0.43863171339035034,
+   "U_card": 0.9119667779984103,
+   "U_F1b_over_F1": 1.1553357859247273,
+   "U_F1_over_card": 0.4809733468066256,
+   "U_settle_drift": 0.0,
+   "speed_finite": true,
+   "coast_E_max_rise_rel": -5.835863487143283e-23,
+   "coast_final_speed_rel": 1.8804563070227398e-11,
+   "random_finite": true,
+   "random_max_speed_over_U": 0.980767011642456,
+   "out_of_class": {
+    "flags": {
+     "crossflow": true,
+     "advance": true,
+     "xflow": true,
+     "jet": true,
+     "coanda": true,
+     "prop_rudder": false,
+     "wall": true,
+     "memory": true,
+     "tether": true
+    },
+    "memory_f": [
+     0.3,
+     0.3,
+     0.3
+    ],
+    "memory_dA_over_M": [
+     0.07212301502288242,
+     0.23322595101930274,
+     0.19955221984683366
+    ],
+    "memory_beta": 1.0,
+    "lag_s": [
+     0.03958560326556081,
+     0.05988778704554659,
+     0.0497375361243508
+    ],
+    "lag_over_tau_u": 0.18430520212694232,
+    "tau_u": 0.32493812629498214,
+    "V0": [
+     3.66760878825345,
+     3.66760878825345,
+     3.66760878825345
+    ],
+    "strip_L_over_length": 0.6259371722985185,
+    "thrust_F1b_over_F1_at_half_U": 0.8956533514106833,
+    "bollard_loss_jet_coanda": 0.04591765512821655,
+    "thrust_F1b_over_F1_crossflow": 0.913936375950794,
+    "tether_force_5m_0p3ms_over_bollard": 0.00947538048177617,
+    "wall_dM_over_M_1L": [
+     0.0006647024990855987,
+     0.00038948411380007933,
+     0.0
+    ],
+    "nudot_rel_rms_err": [
+     0.35057032511023967,
+     0.41628925348602897,
+     0.3816820305470798
+    ]
+   },
+   "secs": 47.22305917739868,
+   "checks": {
+    "finite": true,
+    "stable": true,
+    "M_PD": true,
+    "added_mass": true,
+    "dissipative": true,
+    "bollard": false,
+    "max_speed": false,
+    "out_of_class": true
+   }
+  },
+  {
+   "family": "rov",
+   "layout": "simple4",
+   "seed": 3000002,
+   "cls": "rov",
+   "card": "9d1dcc1698c73f52",
+   "rho": 1000.0,
+   "n_act": 3,
+   "length": 0.5321395382745971,
+   "mass": 8.79202777202849,
+   "guard": [
+    [
+     2,
+     "r|r|",
+     0.09697961185657587
+    ]
+   ],
+   "fault": "none",
+   "thruster_model": "T200",
+   "M_min_eig": 0.32703341363072225,
+   "M_hi_min_eig": 0.2880929342807854,
+   "MA_diag": [
+    4.768261785061593,
+    5.056569850089929,
+    0.12979946144934965
+   ],
+   "MA_over_mrb": [
+    0.5423392542311617,
+    0.5751312417571312,
+    0.6580815485434122
+   ],
+   "diag_damp": {
+    "0:u": -4.488685983890044,
+    "0:u|u|": -29.473405313279372,
+    "1:v": -5.575846352654447,
+    "1:v|v|": -28.788279599129673,
+    "2:r": -1.3739555392498646,
+    "2:r|r|": 0.0
+   },
+   "power_worst_norm": -0.00019485475457799116,
+   "power_frac_positive": 0.0,
+   "bollard_X_F1": 77.89216656639394,
+   "bollard_X_F1b": 74.56211853027344,
+   "bollard_F1b_over_F1": 0.9572479726407145,
+   "bollard_over_weight": 0.9030997566438114,
+   "Fx_max_card": 80.07881020896706,
+   "sizing": {
+    "rule": "ROV thruster model by displaced volume (bilge<2.5<T200<45<T500<400 kg)",
+    "V_est_kg": 7.961527103697106,
+    "expected": "T200",
+    "used": "T200",
+    "consistent": true,
+    "T_over_W_surge": 0.9030997566438114
+   },
+   "U_F1b": 1.224911093711853,
+   "U_F1": 1.5687687397003174,
+   "U_card": 1.660945109408295,
+   "U_F1b_over_F1": 0.7808104934229174,
+   "U_F1_over_card": 0.9445036628929808,
+   "U_settle_drift": 0.0,
+   "speed_finite": true,
+   "coast_E_max_rise_rel": -8.519688853921947e-36,
+   "coast_final_speed_rel": 4.242849638694601e-18,
+   "random_finite": true,
+   "random_max_speed_over_U": 0.4649270176887512,
+   "out_of_class": {
+    "flags": {
+     "crossflow": false,
+     "advance": true,
+     "xflow": true,
+     "jet": true,
+     "coanda": true,
+     "prop_rudder": false,
+     "wall": true,
+     "memory": true,
+     "tether": true
+    },
+    "memory_f": [
+     0.3,
+     0.3,
+     0.3
+    ],
+    "memory_dA_over_M": [
+     0.10549026475401059,
+     0.10953968022033754,
+     0.11906800647800263
+    ],
+    "memory_beta": 1.0,
+    "lag_s": [
+     0.04108126460373257,
+     0.05674269155693973,
+     0.04171174527476859
+    ],
+    "lag_over_tau_u": 0.19435778643386026,
+    "tau_u": 0.29194966972032893,
+    "V0": [
+     3.66760878825345,
+     3.66760878825345,
+     3.66760878825345
+    ],
+    "thrust_F1b_over_F1_at_half_U": 0.7517415141884136,
+    "bollard_loss_jet_coanda": 0.042752027359285516,
+    "thrust_F1b_over_F1_crossflow": 0.815549795197635,
+    "tether_force_5m_0p3ms_over_bollard": 0.012293919173293994,
+    "wall_dM_over_M_1L": [
+     0.0008757683393034915,
+     0.0017144031751548877,
+     0.0
+    ],
+    "nudot_rel_rms_err": [
+     0.6584718440907202,
+     0.6351321129706453,
+     0.835804967676841
+    ]
+   },
+   "secs": 40.90484070777893,
+   "checks": {
+    "finite": true,
+    "stable": true,
+    "M_PD": true,
+    "added_mass": true,
+    "dissipative": true,
+    "bollard": true,
+    "max_speed": true,
+    "out_of_class": true
+   }
+  },
+  {
+   "family": "rov",
+   "layout": "simple4",
+   "seed": 3000003,
+   "cls": "rov",
+   "card": "0debd32bedc587d3",
+   "rho": 1000.0,
+   "n_act": 3,
+   "length": 0.4694518761938393,
+   "mass": 6.988059788302928,
+   "guard": [],
+   "fault": "derate",
+   "thruster_model": "T200",
+   "M_min_eig": 0.26728848507770725,
+   "M_hi_min_eig": 0.24702147280205003,
+   "MA_diag": [
+    1.3213244691523949,
+    10.19187516990063,
+    0.06727531215819552
+   ],
+   "MA_over_mrb": [
+    0.18908316602615713,
+    1.4584699442555513,
+    0.33570711952310867
+   ],
+   "diag_damp": {
+    "0:u": -3.703195766982804,
+    "0:u|u|": -23.230794511845957,
+    "1:v": -2.5426940849637503,
+    "1:v|v|": -24.171941767553427,
+    "2:r": -0.552735865792964,
+    "2:r|r|": -0.012321286824303425
+   },
+   "power_worst_norm": -0.00012000851103805631,
+   "power_frac_positive": 0.0,
+   "bollard_X_F1": 59.83000199307287,
+   "bollard_X_F1b": 57.312931060791016,
+   "bollard_F1b_over_F1": 0.9579296197821742,
+   "bollard_over_weight": 0.8727571147266288,
+   "Fx_max_card": 63.970419308772726,
+   "sizing": {
+    "rule": "ROV thruster model by displaced volume (bilge<2.5<T200<45<T500<400 kg)",
+    "V_est_kg": 6.238270416467434,
+    "expected": "T200",
+    "used": "T200",
+    "consistent": true,
+    "T_over_W_surge": 0.8727571147266288
+   },
+   "U_F1b": 0.9263601303100586,
+   "U_F1": 1.0243159532546997,
+   "U_card": 1.5247345346306918,
+   "U_F1b_over_F1": 0.9043695232575529,
+   "U_F1_over_card": 0.6717995362404517,
+   "U_settle_drift": 0.0,
+   "speed_finite": true,
+   "coast_E_max_rise_rel": -4.634647852359821e-18,
+   "coast_final_speed_rel": 3.6441377600511815e-09,
+   "random_finite": true,
+   "random_max_speed_over_U": 0.6549636721611023,
+   "out_of_class": {
+    "flags": {
+     "crossflow": true,
+     "advance": true,
+     "xflow": true,
+     "jet": true,
+     "coanda": true,
+     "prop_rudder": false,
+     "wall": true,
+     "memory": true,
+     "tether": true
+    },
+    "memory_f": [
+     0.3,
+     0.3,
+     0.3
+    ],
+    "memory_dA_over_M": [
+     0.04770477913451456,
+     0.17797288280827736,
+     0.07539986452485942
+    ],
+    "memory_beta": 1.0,
+    "lag_s": [
+     0.05803979580574599,
+     0.04697102233877902,
+     0.06592559069766123
+    ],
+    "lag_over_tau_u": 0.3215460134768205,
+    "tau_u": 0.20502692595942773,
+    "V0": [
+     3.086169413598494,
+     3.086169413598494,
+     3.086169413598494
+    ],
+    "strip_L_over_length": 0.5189137253603493,
+    "thrust_F1b_over_F1_at_half_U": 0.7970280790623909,
+    "bollard_loss_jet_coanda": 0.04207038021782583,
+    "thrust_F1b_over_F1_crossflow": 0.8471158877335977,
+    "tether_force_5m_0p3ms_over_bollard": 0.016005347954206505,
+    "wall_dM_over_M_1L": [
+     0.001297093471885756,
+     0.0012545090509436,
+     0.0
+    ],
+    "nudot_rel_rms_err": [
+     0.7382488718418733,
+     1.091896321338965,
+     0.520626944020144
+    ]
+   },
+   "secs": 45.58281636238098,
+   "checks": {
+    "finite": true,
+    "stable": true,
+    "M_PD": true,
+    "added_mass": true,
+    "dissipative": true,
+    "bollard": true,
+    "max_speed": true,
+    "out_of_class": false
+   }
+  },
+  {
+   "family": "rov",
+   "layout": "simple4",
+   "seed": 3000004,
+   "cls": "rov",
+   "card": "fe845e046ce9b969",
+   "rho": 1000.0,
+   "n_act": 3,
+   "length": 0.4175855880927111,
+   "mass": 5.144549690105901,
+   "guard": [
+    [
+     2,
+     "r|r|",
+     0.05282890735809213
+    ]
+   ],
+   "fault": "derate",
+   "thruster_model": "T200",
+   "M_min_eig": 0.18761771509954805,
+   "M_hi_min_eig": 0.16540522550018585,
+   "MA_diag": [
+    2.510355925647585,
+    7.444104807578896,
+    0.07391501103546598
+   ],
+   "MA_over_mrb": [
+    0.4879641711840301,
+    1.4469886104697451,
+    0.6490732038612829
+   ],
+   "diag_damp": {
+    "0:u": -14.067251386873542,
+    "0:u|u|": -25.991178075889334,
+    "1:v": -3.0984884164329234,
+    "1:v|v|": -42.349926750283494,
+    "2:r": -1.056158847753149,
+    "2:r|r|": 0.0
+   },
+   "power_worst_norm": -0.0002609403672128347,
+   "power_frac_positive": 0.0,
+   "bollard_X_F1": 46.86684988848009,
+   "bollard_X_F1b": 44.463714599609375,
+   "bollard_F1b_over_F1": 0.9487241985627584,
+   "bollard_over_weight": 0.9286442843929493,
+   "Fx_max_card": 63.1087155935934,
+   "sizing": {
+    "rule": "ROV thruster model by displaced volume (bilge<2.5<T200<45<T500<400 kg)",
+    "V_est_kg": 3.977549414768168,
+    "expected": "T200",
+    "used": "T200",
+    "consistent": true,
+    "T_over_W_surge": 0.9286442843929493
+   },
+   "U_F1b": 0.863238513469696,
+   "U_F1": 1.0559357404708862,
+   "U_card": 1.4914442869887514,
+   "U_F1b_over_F1": 0.8175104605179304,
+   "U_F1_over_card": 0.7079954307933529,
+   "U_settle_drift": 0.0,
+   "speed_finite": true,
+   "coast_E_max_rise_rel": -1.0695399945537408e-27,
+   "coast_final_speed_rel": 4.259063466267739e-14,
+   "random_finite": true,
+   "random_max_speed_over_U": 0.6057111620903015,
+   "out_of_class": {
+    "flags": {
+     "crossflow": false,
+     "advance": true,
+     "xflow": true,
+     "jet": true,
+     "coanda": true,
+     "prop_rudder": false,
+     "wall": true,
+     "memory": true,
+     "tether": true
+    },
+    "memory_f": [
+     0.3,
+     0.3,
+     0.3
+    ],
+    "memory_dA_over_M": [
+     0.09838224211993055,
+     0.17740032842146766,
+     0.11807963448950962
+    ],
+    "memory_beta": 1.0,
+    "lag_s": [
+     0.05286025279456192,
+     0.0576783341695604,
+     0.034848279810088485
+    ],
+    "lag_over_tau_u": 0.3164805860416732,
+    "tau_u": 0.1822492017313362,
+    "V0": [
+     3.5,
+     3.5,
+     3.5
+    ],
+    "thrust_F1b_over_F1_at_half_U": 0.7837211444048098,
+    "bollard_loss_jet_coanda": 0.05127580143724164,
+    "thrust_F1b_over_F1_crossflow": 0.8347088507344881,
+    "tether_force_5m_0p3ms_over_bollard": 0.020432352553641092,
+    "wall_dM_over_M_1L": [
+     0.0010851217041953545,
+     0.0013192202693704544,
+     0.0
+    ],
+    "nudot_rel_rms_err": [
+     0.5302900642978643,
+     0.61041633377769,
+     0.46825105823256485
+    ]
+   },
+   "secs": 40.19129300117493,
+   "checks": {
+    "finite": true,
+    "stable": true,
+    "M_PD": true,
+    "added_mass": true,
+    "dissipative": true,
+    "bollard": true,
+    "max_speed": true,
+    "out_of_class": true
+   }
+  },
+  {
+   "family": "rov",
+   "layout": "red10",
+   "seed": 3000000,
+   "cls": "rov",
+   "card": "cbb287549a213951",
+   "rho": 1000.0,
+   "n_act": 6,
+   "length": 0.42081925686779154,
+   "mass": 9.366019728148055,
+   "guard": [
+    [
+     2,
+     "r|r|",
+     0.07243486923357786
+    ]
+   ],
+   "fault": "none",
+   "thruster_model": "T200",
+   "M_min_eig": 0.9551698554649976,
+   "M_hi_min_eig": 0.771665438440423,
+   "MA_diag": [
+    10.638890005351302,
+    17.985129623563253,
+    0.6116770313552173
+   ],
+   "MA_over_mrb": [
+    1.135903010472831,
+    1.9202532287554188,
+    1.7807288081316328
+   ],
+   "diag_damp": {
+    "0:u": -45.48454286175168,
+    "0:u|u|": -42.518370428405355,
+    "1:v": -11.080565478579132,
+    "1:v|v|": -147.21942418238086,
+    "2:r": -6.304399861795052,
+    "2:r|r|": 0.0
+   },
+   "power_worst_norm": -0.0004015692250381768,
+   "power_frac_positive": 0.0,
+   "bollard_X_F1": 104.78084330241451,
+   "bollard_X_F1b": 96.53178405761719,
+   "bollard_F1b_over_F1": 0.921273211926829,
+   "bollard_over_weight": 1.1404015891618602,
+   "Fx_max_card": 131.71822603825711,
+   "sizing": {
+    "rule": "ROV thruster model by displaced volume (bilge<2.5<T200<45<T500<400 kg)",
+    "V_est_kg": 5.076639724962511,
+    "expected": "T200",
+    "used": "T200",
+    "consistent": true,
+    "T_over_W_surge": 1.1404015891618602
+   },
+   "U_F1b": 0.8573875427246094,
+   "U_F1": 1.1272310018539429,
+   "U_card": 1.4800806506748687,
+   "U_F1b_over_F1": 0.7606138771152272,
+   "U_F1_over_card": 0.7616010663607838,
+   "U_settle_drift": 0.0,
+   "speed_finite": true,
+   "coast_E_max_rise_rel": 0.0,
+   "coast_final_speed_rel": 7.298559623334443e-21,
+   "random_finite": true,
+   "random_max_speed_over_U": 0.3664619028568268,
+   "out_of_class": {
+    "flags": {
+     "crossflow": false,
+     "advance": true,
+     "xflow": true,
+     "jet": true,
+     "coanda": true,
+     "prop_rudder": false,
+     "wall": true,
+     "memory": true,
+     "tether": true
+    },
+    "memory_f": [
+     0.3,
+     0.3,
+     0.3
+    ],
+    "memory_dA_over_M": [
+     0.15954418410900215,
+     0.19726918301264687,
+     0.19211461429726062
+    ],
+    "memory_beta": 1.0,
+    "lag_s": [
+     0.0747904498411533,
+     0.07361528361805357,
+     0.0627542993915832,
+     0.06022946105712413,
+     0.07420913835817095,
+     0.07924730668748324
+    ],
+    "lag_over_tau_u": 0.3392874293997637,
+    "tau_u": 0.23356982847163046,
+    "V0": [
+     3.086169413598494,
+     3.086169413598494,
+     3.086169413598494,
+     3.086169413598494,
+     3.086169413598494,
+     3.086169413598494
+    ],
+    "thrust_F1b_over_F1_at_half_U": 0.755256068797339,
+    "bollard_loss_jet_coanda": 0.07872678807317102,
+    "thrust_F1b_over_F1_crossflow": 0.8131509698030954,
+    "tether_force_5m_0p3ms_over_bollard": 0.009139075138345765,
+    "wall_dM_over_M_1L": [
+     0.001365994790918563,
+     0.001997467931013978,
+     0.0
+    ],
+    "nudot_rel_rms_err": [
+     0.48783001547142796,
+     0.41692210413242337,
+     0.39974674028414786
+    ]
+   },
+   "secs": 41.938944816589355,
+   "checks": {
+    "finite": true,
+    "stable": true,
+    "M_PD": true,
+    "added_mass": true,
+    "dissipative": true,
+    "bollard": true,
+    "max_speed": true,
+    "out_of_class": true
+   }
+  },
+  {
+   "family": "rov",
+   "layout": "red10",
+   "seed": 3000001,
+   "cls": "rov",
+   "card": "8f48a833c479f1a1",
+   "rho": 1000.0,
+   "n_act": 6,
+   "length": 0.9037921061912066,
+   "mass": 30.32898423498993,
+   "guard": [],
+   "fault": "none",
+   "thruster_model": "T200",
+   "M_min_eig": 9.883768603615803,
+   "M_hi_min_eig": 7.753017825433331,
+   "MA_diag": [
+    12.039876930872296,
+    100.28159850379804,
+    6.75555258426926
+   ],
+   "MA_over_mrb": [
+    0.39697593686577,
+    3.306460833861531,
+    1.9447970582457843
+   ],
+   "diag_damp": {
+    "0:u": -11.937551918995386,
+    "0:u|u|": -137.64435551617544,
+    "1:v": -64.40025005191745,
+    "1:v|v|": -222.88507516219042,
+    "2:r": -5.259796364548723,
+    "2:r|r|": -1.6584262162007046
+   },
+   "power_worst_norm": -0.00013458066617605687,
+   "power_frac_positive": 0.0,
+   "bollard_X_F1": 200.57579403134073,
+   "bollard_X_F1b": 178.72994995117188,
+   "bollard_F1b_over_F1": 0.8910843445208779,
+   "bollard_over_weight": 0.6741424071122482,
+   "Fx_max_card": 235.24309499716588,
+   "sizing": {
+    "rule": "ROV thruster model by displaced volume (bilge<2.5<T200<45<T500<400 kg)",
+    "V_est_kg": 25.83602683500706,
+    "expected": "T200",
+    "used": "T200",
+    "consistent": true,
+    "T_over_W_surge": 0.6741424071122482
+   },
+   "U_F1b": 0.7911916375160217,
+   "U_F1": 0.721937358379364,
+   "U_card": 1.27777170848228,
+   "U_F1b_over_F1": 1.0959283770715547,
+   "U_F1_over_card": 0.5649971380543959,
+   "U_settle_drift": 0.0,
+   "speed_finite": true,
+   "coast_E_max_rise_rel": -4.6259060243953436e-32,
+   "coast_final_speed_rel": 3.430806964856606e-16,
+   "random_finite": true,
+   "random_max_speed_over_U": 0.6353803873062134,
+   "out_of_class": {
+    "flags": {
+     "crossflow": true,
+     "advance": true,
+     "xflow": true,
+     "jet": true,
+     "coanda": true,
+     "prop_rudder": false,
+     "wall": true,
+     "memory": true,
+     "tether": true
+    },
+    "memory_f": [
+     0.3,
+     0.3,
+     0.3
+    ],
+    "memory_dA_over_M": [
+     0.08525041693053453,
+     0.23033722781335617,
+     0.1981254076032289
+    ],
+    "memory_beta": 1.0,
+    "lag_s": [
+     0.07099024507250669,
+     0.05877117612830246,
+     0.04594583624047573,
+     0.06719816483530082,
+     0.05358539486293128,
+     0.06655612407133567
+    ],
+    "lag_over_tau_u": 0.31672533616545717,
+    "tau_u": 0.22413819472724916,
+    "V0": [
+     3.66760878825345,
+     3.66760878825345,
+     3.66760878825345,
+     3.66760878825345,
+     3.66760878825345,
+     3.66760878825345
+    ],
+    "strip_L_over_length": 0.6753822131281604,
+    "thrust_F1b_over_F1_at_half_U": 0.7993626297917111,
+    "bollard_loss_jet_coanda": 0.10891565547912208,
+    "thrust_F1b_over_F1_crossflow": 0.8309162276224853,
+    "tether_force_5m_0p3ms_over_bollard": 0.004774255062155562,
+    "wall_dM_over_M_1L": [
+     0.0006820533956622568,
+     0.00044242737509967307,
+     0.0
+    ],
+    "nudot_rel_rms_err": [
+     0.39831125272160395,
+     0.40940916557611834,
+     0.3691785740421643
+    ]
+   },
+   "secs": 42.24635624885559,
+   "checks": {
+    "finite": true,
+    "stable": true,
+    "M_PD": true,
+    "added_mass": true,
+    "dissipative": true,
+    "bollard": true,
+    "max_speed": false,
+    "out_of_class": true
+   }
+  },
+  {
+   "family": "rov",
+   "layout": "red10",
+   "seed": 3000002,
+   "cls": "rov",
+   "card": "ba711bfb127de7ad",
+   "rho": 1000.0,
+   "n_act": 6,
+   "length": 0.5321395382745971,
+   "mass": 11.323444847038902,
+   "guard": [
+    [
+     2,
+     "r|r|",
+     0.18263826143514017
+    ]
+   ],
+   "fault": "none",
+   "thruster_model": "T200",
+   "M_min_eig": 0.6538043487347603,
+   "M_hi_min_eig": 0.5680889790712561,
+   "MA_diag": [
+    6.990661460565223,
+    6.307532549002081,
+    0.28571537250065343
+   ],
+   "MA_over_mrb": [
+    0.6173617264884981,
+    0.5570330084357245,
+    0.7761993721926137
+   ],
+   "diag_damp": {
+    "0:u": -6.497445632977046,
+    "0:u|u|": -38.667734129194606,
+    "1:v": -7.817341346513726,
+    "1:v|v|": -34.22432423213586,
+    "2:r": -2.3610228443898738,
+    "2:r|r|": 0.0
+   },
+   "power_worst_norm": -0.0002285927430583496,
+   "power_frac_positive": 0.0,
+   "bollard_X_F1": 152.70451684503388,
+   "bollard_X_F1b": 134.69630432128906,
+   "bollard_F1b_over_F1": 0.8820715136932084,
+   "bollard_over_weight": 1.3746885226601124,
+   "Fx_max_card": 191.17075975411325,
+   "sizing": {
+    "rule": "ROV thruster model by displaced volume (bilge<2.5<T200<45<T500<400 kg)",
+    "V_est_kg": 7.961527103697106,
+    "expected": "T200",
+    "used": "T200",
+    "consistent": true,
+    "T_over_W_surge": 1.3746885226601124
+   },
+   "U_F1b": 1.3904732465744019,
+   "U_F1": 1.9118777513504028,
+   "U_card": 2.252228208009739,
+   "U_F1b_over_F1": 0.7272814622128841,
+   "U_F1_over_card": 0.8488827839697032,
+   "U_settle_drift": 0.0,
+   "speed_finite": true,
+   "coast_E_max_rise_rel": -7.249009329442427e-38,
+   "coast_final_speed_rel": 3.79606633221943e-19,
+   "random_finite": true,
+   "random_max_speed_over_U": 0.43005165457725525,
+   "out_of_class": {
+    "flags": {
+     "crossflow": false,
+     "advance": true,
+     "xflow": true,
+     "jet": true,
+     "coanda": true,
+     "prop_rudder": false,
+     "wall": true,
+     "memory": true,
+     "tether": true
+    },
+    "memory_f": [
+     0.3,
+     0.3,
+     0.3
+    ],
+    "memory_dA_over_M": [
+     0.11451273695505401,
+     0.10732585733593698,
+     0.1311000416413459
+    ],
+    "memory_beta": 1.0,
+    "lag_s": [
+     0.05011616362157665,
+     0.043679425984119294,
+     0.054195690138146714,
+     0.034390519312660336,
+     0.04248091076236753,
+     0.047883866507383424
+    ],
+    "lag_over_tau_u": 0.24122854905246313,
+    "tau_u": 0.22466532402995165,
+    "V0": [
+     3.66760878825345,
+     3.66760878825345,
+     3.66760878825345,
+     3.66760878825345,
+     3.66760878825345,
+     3.66760878825345
+    ],
+    "thrust_F1b_over_F1_at_half_U": 0.6507211397801435,
+    "bollard_loss_jet_coanda": 0.11792848630679165,
+    "thrust_F1b_over_F1_crossflow": 0.7315642496454169,
+    "tether_force_5m_0p3ms_over_bollard": 0.006270934349452036,
+    "wall_dM_over_M_1L": [
+     0.0010743739744864499,
+     0.0022311326982098812,
+     0.0
+    ],
+    "nudot_rel_rms_err": [
+     0.6583064024178343,
+     0.6782829038885376,
+     0.6862335619452906
+    ]
+   },
+   "secs": 36.823423862457275,
+   "checks": {
+    "finite": true,
+    "stable": true,
+    "M_PD": true,
+    "added_mass": true,
+    "dissipative": true,
+    "bollard": true,
+    "max_speed": true,
+    "out_of_class": true
+   }
+  },
+  {
+   "family": "rov",
+   "layout": "red10",
+   "seed": 3000003,
+   "cls": "rov",
+   "card": "d264fc9678b20f4f",
+   "rho": 1000.0,
+   "n_act": 6,
+   "length": 0.4694518761938393,
+   "mass": 9.233952451761544,
+   "guard": [
+    [
+     2,
+     "r|r|",
+     0.008578473026294064
+    ]
+   ],
+   "fault": "derate",
+   "thruster_model": "T200",
+   "M_min_eig": 0.5317541362211211,
+   "M_hi_min_eig": 0.4859995402578237,
+   "MA_diag": [
+    2.2801278614250347,
+    11.979730451483265,
+    0.15237931366918228
+   ],
+   "MA_over_mrb": [
+    0.24692869855422084,
+    1.297356740146297,
+    0.4014505112849444
+   ],
+   "diag_damp": {
+    "0:u": -6.471772238472048,
+    "0:u|u|": -31.740904061361412,
+    "1:v": -3.95164556017963,
+    "1:v|v|": -27.602766257017244,
+    "2:r": -1.316434770221775,
+    "2:r|r|": 0.0
+   },
+   "power_worst_norm": -0.00017401467401984588,
+   "power_frac_positive": 0.0,
+   "bollard_X_F1": 68.86812714279543,
+   "bollard_X_F1b": 60.83232879638672,
+   "bollard_F1b_over_F1": 0.8833161481254341,
+   "bollard_over_weight": 0.7602591071853426,
+   "Fx_max_card": 143.14647790403643,
+   "sizing": {
+    "rule": "ROV thruster model by displaced volume (bilge<2.5<T200<45<T500<400 kg)",
+    "V_est_kg": 6.238270416467434,
+    "expected": "T200",
+    "used": "T200",
+    "consistent": true,
+    "T_over_W_surge": 0.7602591071853426
+   },
+   "U_F1b": 0.9647687077522278,
+   "U_F1": 1.1998143196105957,
+   "U_card": 1.952239222382879,
+   "U_F1b_over_F1": 0.8040983442049159,
+   "U_F1_over_card": 0.614583656477364,
+   "U_settle_drift": 0.0,
+   "speed_finite": true,
+   "coast_E_max_rise_rel": -1.0176028858085588e-21,
+   "coast_final_speed_rel": 4.9854131127778927e-11,
+   "random_finite": true,
+   "random_max_speed_over_U": 0.5261425971984863,
+   "out_of_class": {
+    "flags": {
+     "crossflow": false,
+     "advance": true,
+     "xflow": true,
+     "jet": true,
+     "coanda": true,
+     "prop_rudder": false,
+     "wall": true,
+     "memory": true,
+     "tether": true
+    },
+    "memory_f": [
+     0.3,
+     0.3,
+     0.3
+    ],
+    "memory_dA_over_M": [
+     0.059408857661354925,
+     0.16941514360503898,
+     0.0859360729584809
+    ],
+    "memory_beta": 1.0,
+    "lag_s": [
+     0.05247362908441301,
+     0.038849124097655965,
+     0.057842773898467585,
+     0.05820325988450623,
+     0.06020996148926996,
+     0.051995794779628485
+    ],
+    "lag_over_tau_u": 0.3673254427827243,
+    "tau_u": 0.16391448692783472,
+    "V0": [
+     3.086169413598494,
+     3.086169413598494,
+     3.086169413598494,
+     3.086169413598494,
+     3.086169413598494,
+     3.086169413598494
+    ],
+    "thrust_F1b_over_F1_at_half_U": 0.6566005358091029,
+    "bollard_loss_jet_coanda": 0.11668385187456587,
+    "thrust_F1b_over_F1_crossflow": 0.733589279915388,
+    "tether_force_5m_0p3ms_over_bollard": 0.013904835803280273,
+    "wall_dM_over_M_1L": [
+     0.0016332960983205225,
+     0.0017726920306220136,
+     0.0
+    ],
+    "nudot_rel_rms_err": [
+     0.7166811865876583,
+     0.9847647955208673,
+     0.4712673729876419
+    ]
+   },
+   "secs": 37.370513677597046,
+   "checks": {
+    "finite": true,
+    "stable": true,
+    "M_PD": true,
+    "added_mass": true,
+    "dissipative": true,
+    "bollard": false,
+    "max_speed": true,
+    "out_of_class": true
+   }
+  },
+  {
+   "family": "rov",
+   "layout": "red10",
+   "seed": 3000004,
+   "cls": "rov",
+   "card": "f732283d2a681cd4",
+   "rho": 1000.0,
+   "n_act": 6,
+   "length": 0.4175855880927111,
+   "mass": 7.8701133615014855,
+   "guard": [
+    [
+     2,
+     "r|r|",
+     0.13819985307588725
+    ]
+   ],
+   "fault": "derate",
+   "thruster_model": "T200",
+   "M_min_eig": 0.5298159162705922,
+   "M_hi_min_eig": 0.45711254794391043,
+   "MA_diag": [
+    4.8210270736225675,
+    9.735387225538883,
+    0.2422933994034247
+   ],
+   "MA_over_mrb": [
+    0.6125740319327239,
+    1.2370072422541998,
+    0.8424689738548611
+   ],
+   "diag_damp": {
+    "0:u": -24.334135920530628,
+    "0:u|u|": -35.26055859249768,
+    "1:v": -5.256307534305663,
+    "1:v|v|": -54.7896934489633,
+    "2:r": -3.0459285977280652,
+    "2:r|r|": 0.0
+   },
+   "power_worst_norm": -0.000325990228238215,
+   "power_frac_positive": 0.0,
+   "bollard_X_F1": 104.77627618755989,
+   "bollard_X_F1b": 91.83488464355469,
+   "bollard_F1b_over_F1": 0.8764854792048647,
+   "bollard_over_weight": 1.357103479255846,
+   "Fx_max_card": 151.90392135701532,
+   "sizing": {
+    "rule": "ROV thruster model by displaced volume (bilge<2.5<T200<45<T500<400 kg)",
+    "V_est_kg": 3.977549414768168,
+    "expected": "T200",
+    "used": "T200",
+    "consistent": true,
+    "T_over_W_surge": 1.357103479255846
+   },
+   "U_F1b": 1.069183349609375,
+   "U_F1": 1.4583247900009155,
+   "U_card": 2.0528839101426324,
+   "U_F1b_over_F1": 0.7331585919270451,
+   "U_F1_over_card": 0.7103785960793041,
+   "U_settle_drift": 0.0,
+   "speed_finite": true,
+   "coast_E_max_rise_rel": -1.5803501771386997e-32,
+   "coast_final_speed_rel": 1.6806448530421673e-16,
+   "random_finite": true,
+   "random_max_speed_over_U": 0.46670153737068176,
+   "out_of_class": {
+    "flags": {
+     "crossflow": false,
+     "advance": true,
+     "xflow": true,
+     "jet": true,
+     "coanda": true,
+     "prop_rudder": false,
+     "wall": true,
+     "memory": true,
+     "tether": true
+    },
+    "memory_f": [
+     0.3,
+     0.3,
+     0.3
+    ],
+    "memory_dA_over_M": [
+     0.11396202961271801,
+     0.16589225357281617,
+     0.13717500579001216
+    ],
+    "memory_beta": 1.0,
+    "lag_s": [
+     0.07002248941683667,
+     0.058436702589983854,
+     0.04697345656884502,
+     0.042435586690940524,
+     0.05881576575038087,
+     0.05540752268716726
+    ],
+    "lag_over_tau_u": 0.40478790050281543,
+    "tau_u": 0.17298562859674615,
+    "V0": [
+     3.5,
+     3.5,
+     3.5,
+     3.5,
+     3.5,
+     3.5
+    ],
+    "thrust_F1b_over_F1_at_half_U": 0.6912701383645803,
+    "bollard_loss_jet_coanda": 0.12351452079513525,
+    "thrust_F1b_over_F1_crossflow": 0.7568570834405873,
+    "tether_force_5m_0p3ms_over_bollard": 0.009139473503389272,
+    "wall_dM_over_M_1L": [
+     0.0015295772610215864,
+     0.0022045454926115974,
+     0.0
+    ],
+    "nudot_rel_rms_err": [
+     0.5252787424589062,
+     0.6359589464540479,
+     0.40521132830743367
+    ]
+   },
+   "secs": 31.131603479385376,
+   "checks": {
+    "finite": true,
+    "stable": true,
+    "M_PD": true,
+    "added_mass": true,
+    "dissipative": true,
+    "bollard": true,
+    "max_speed": true,
+    "out_of_class": true
+   }
+  },
+  {
+   "family": "torpedo",
+   "layout": "stern",
+   "seed": 3000000,
+   "cls": "torpedo",
+   "card": "55cab4abd89f2dd9",
+   "rho": 1000.0,
+   "n_act": 2,
+   "length": 1.8800605943184512,
+   "mass": 79.83036508554817,
+   "guard": [],
+   "fault": "none",
+   "thruster_model": null,
+   "M_min_eig": 37.50529851755738,
+   "M_hi_min_eig": 35.14513433283,
+   "MA_diag": [
+    3.7142239122431704,
+    87.29824908698812,
+    23.463117878571097
+   ],
+   "MA_over_mrb": [
+    0.046526455293833584,
+    1.0935469102945625,
+    1.639604974842662
+   ],
+   "diag_damp": {
+    "0:u": -3.2387026802494866e-15,
+    "0:u|u|": -2.1639526969812857,
+    "1:v": -40.921032276086216,
+    "1:v|v|": -100.34044685872844,
+    "2:r": -12.936294678912027,
+    "2:r|r|": -10.19737188529641
+   },
+   "power_worst_norm": -8.695746236329671e-05,
+   "power_frac_positive": 0.0,
+   "bollard_X_F1": 10.529237660230898,
+   "bollard_X_F1b": 10.529237747192383,
+   "bollard_F1b_over_F1": 1.0000000082590486,
+   "bollard_over_weight": 0.013444969013816963,
+   "Fx_max_card": 10.584227822109769,
+   "sizing": {
+    "rule": "torpedo prop D = clip(0.086 D/0.19 prop_scale); T = Kt0 rho n^2 D^4 (1-t)",
+    "prop_D_rule": 0.10528227369530363,
+    "prop_D_used": 0.10528227369530363,
+    "consistent": true,
+    "kf_rule": 10.584227822109769,
+    "kf_card": 10.529237660230898,
+    "kf_ratio_unit_perturb": 0.994804518307514,
+    "T_over_W": 0.013444969013816963
+   },
+   "U_F1b": 1.446715235710144,
+   "U_F1": 1.9247578382492065,
+   "U_card": 1.9280534276741403,
+   "U_F1b_over_F1": 0.7516349365934271,
+   "U_F1_over_card": 0.9982907167521238,
+   "U_settle_drift": 0.0,
+   "speed_finite": true,
+   "coast_E_max_rise_rel": -0.00013527977385375224,
+   "coast_final_speed_rel": 0.14396652054660916,
+   "random_finite": true,
+   "random_max_speed_over_U": 0.3820556402206421,
+   "out_of_class": {
+    "flags": {
+     "crossflow": true,
+     "advance": true,
+     "xflow": false,
+     "jet": false,
+     "coanda": false,
+     "prop_rudder": true,
+     "wall": true,
+     "memory": true,
+     "tether": false
+    },
+    "memory_f": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "memory_dA_over_M": [
+     0.004445798293820517,
+     0.05223417277717939,
+     0.062115543441889194
+    ],
+    "memory_beta": 1.0,
+    "lag_s": [
+     0.28731395111099073,
+     0.10687677486085059
+    ],
+    "lag_over_tau_u": 0.018935178268217192,
+    "tau_u": 15.17355406118615,
+    "V0": [
+     2.624068977463867
+    ],
+    "strip_L_over_length": 0.7843140727107614,
+    "thrust_F1b_over_F1_at_half_U": 0.7065994751089094,
+    "rudder_N_F1b_over_F1_at_half_U": 1.2768208980560303,
+    "wall_dM_over_M_1L": [
+     6.694462537768748e-05,
+     6.668731719207704e-05,
+     8.147870947709965e-05
+    ],
+    "nudot_rel_rms_err": [
+     0.051627916385082726,
+     0.044253805550234206,
+     0.08163436206798486
+    ]
+   },
+   "secs": 30.335579872131348,
+   "checks": {
+    "finite": true,
+    "stable": true,
+    "M_PD": true,
+    "added_mass": true,
+    "dissipative": true,
+    "bollard": true,
+    "max_speed": true,
+    "out_of_class": true
+   }
+  },
+  {
+   "family": "torpedo",
+   "layout": "stern",
+   "seed": 3000001,
+   "cls": "torpedo",
+   "card": "f9713cab13edb07d",
+   "rho": 1000.0,
+   "n_act": 2,
+   "length": 1.1057308173144862,
+   "mass": 35.41373798696497,
+   "guard": [],
+   "fault": "none",
+   "thruster_model": null,
+   "M_min_eig": 6.2976253403116935,
+   "M_hi_min_eig": 5.896570505435463,
+   "MA_diag": [
+    3.7028192881896302,
+    33.46404594134979,
+    3.9862324270829657
+   ],
+   "MA_over_mrb": [
+    0.10455883785983162,
+    0.9449453190642337,
+    1.6886338931917604
+   ],
+   "diag_damp": {
+    "0:u": -6.938385751422734e-16,
+    "0:u|u|": -1.3107603456981316,
+    "1:v": -8.073209988300436,
+    "1:v|v|": -78.1409247427144,
+    "2:r": -2.0818118031761528,
+    "2:r|r|": -0.5069491152767551
+   },
+   "power_worst_norm": -8.330497255069428e-05,
+   "power_frac_positive": 0.0,
+   "bollard_X_F1": 9.549675075647823,
+   "bollard_X_F1b": 9.549674987792969,
+   "bollard_F1b_over_F1": 0.9999999908002258,
+   "bollard_over_weight": 0.02748829594949568,
+   "Fx_max_card": 10.013409338531893,
+   "sizing": {
+    "rule": "torpedo prop D = clip(0.086 D/0.19 prop_scale); T = Kt0 rho n^2 D^4 (1-t)",
+    "prop_D_rule": 0.0895716641504124,
+    "prop_D_used": 0.0895716641504124,
+    "consistent": true,
+    "kf_rule": 10.013409338531893,
+    "kf_card": 9.549675075647823,
+    "kf_ratio_unit_perturb": 0.9536886741362297,
+    "T_over_W": 0.02748829594949568
+   },
+   "U_F1b": 0.9323453307151794,
+   "U_F1": 1.4499824047088623,
+   "U_card": 2.606518768618672,
+   "U_F1b_over_F1": 0.643004582460697,
+   "U_F1_over_card": 0.5562907975825865,
+   "U_settle_drift": 0.0,
+   "speed_finite": true,
+   "coast_E_max_rise_rel": -3.93655232691419e-05,
+   "coast_final_speed_rel": 0.08930088151458677,
+   "random_finite": true,
+   "random_max_speed_over_U": 0.5633344650268555,
+   "out_of_class": {
+    "flags": {
+     "crossflow": true,
+     "advance": true,
+     "xflow": false,
+     "jet": false,
+     "coanda": false,
+     "prop_rudder": true,
+     "wall": true,
+     "memory": true,
+     "tether": false
+    },
+    "memory_f": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "memory_dA_over_M": [
+     0.009466117537244325,
+     0.04858467278241389,
+     0.06280639016966089
+    ],
+    "memory_beta": 1.0,
+    "lag_s": [
+     0.38099588322080147,
+     0.12568087033459072
+    ],
+    "lag_over_tau_u": 0.03775774912330949,
+    "tau_u": 10.090534845616533,
+    "V0": [
+     3.0
+    ],
+    "strip_L_over_length": 0.5135543478877896,
+    "thrust_F1b_over_F1_at_half_U": 0.8066689994055702,
+    "rudder_N_F1b_over_F1_at_half_U": 1.6977640390396118,
+    "wall_dM_over_M_1L": [
+     0.0001365786787901386,
+     0.00015456969039665252,
+     0.00016022686959263514
+    ],
+    "nudot_rel_rms_err": [
+     0.0985136157681994,
+     0.0415669310431075,
+     0.14124227577948212
+    ]
+   },
+   "secs": 33.35507917404175,
+   "checks": {
+    "finite": true,
+    "stable": true,
+    "M_PD": true,
+    "added_mass": true,
+    "dissipative": true,
+    "bollard": true,
+    "max_speed": true,
+    "out_of_class": true
+   }
+  },
+  {
+   "family": "torpedo",
+   "layout": "stern",
+   "seed": 3000002,
+   "cls": "torpedo",
+   "card": "a846c679180a4a8b",
+   "rho": 1000.0,
+   "n_act": 2,
+   "length": 3.2362581198848157,
+   "mass": 264.3962999062627,
+   "guard": [
+    [
+     0,
+     "u",
+     6.275555696498221e-15
+    ]
+   ],
+   "fault": "none",
+   "thruster_model": null,
+   "M_min_eig": 273.7739156599193,
+   "M_hi_min_eig": 272.83615408455364,
+   "MA_diag": [
+    9.377615753656585,
+    308.05931504521607,
+    244.93703289907646
+   ],
+   "MA_over_mrb": [
+    0.035468029457981304,
+    1.1651423077949024,
+    1.7491773509304744
+   ],
+   "diag_damp": {
+    "0:u": 0.0,
+    "0:u|u|": -5.16556751014542,
+    "1:v": -181.3523640755419,
+    "1:v|v|": -271.85227521799277,
+    "2:r": -111.64047970713172,
+    "2:r|r|": -151.92475227944024
+   },
+   "power_worst_norm": -4.902922826375239e-05,
+   "power_frac_positive": 0.0,
+   "bollard_X_F1": 23.201877598450466,
+   "bollard_X_F1b": 23.20187759399414,
+   "bollard_F1b_over_F1": 0.9999999998079325,
+   "bollard_over_weight": 0.00894537910816165,
+   "Fx_max_card": 24.635106274065222,
+   "sizing": {
+    "rule": "torpedo prop D = clip(0.086 D/0.19 prop_scale); T = Kt0 rho n^2 D^4 (1-t)",
+    "prop_D_rule": 0.1606212072787484,
+    "prop_D_used": 0.1606212072787484,
+    "consistent": true,
+    "kf_rule": 24.635106274065222,
+    "kf_card": 23.201877598450466,
+    "kf_ratio_unit_perturb": 0.9418216970663691,
+    "T_over_W": 0.00894537910816165
+   },
+   "U_F1b": 1.5248721837997437,
+   "U_F1": 2.1052966117858887,
+   "U_card": 2.191775102825233,
+   "U_F1b_over_F1": 0.7243027777003923,
+   "U_F1_over_card": 0.9605440855095615,
+   "U_settle_drift": 0.00018549863307271153,
+   "speed_finite": true,
+   "coast_E_max_rise_rel": -0.00021849639361268665,
+   "coast_final_speed_rel": 0.18307168076320848,
+   "random_finite": true,
+   "random_max_speed_over_U": 0.377710223197937,
+   "out_of_class": {
+    "flags": {
+     "crossflow": true,
+     "advance": true,
+     "xflow": false,
+     "jet": false,
+     "coanda": false,
+     "prop_rudder": true,
+     "wall": true,
+     "memory": true,
+     "tether": false
+    },
+    "memory_f": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "memory_dA_over_M": [
+     0.0034253138145218394,
+     0.05381365943477157,
+     0.06362548237706293
+    ],
+    "memory_beta": 1.0,
+    "lag_s": [
+     0.2771741971166912,
+     0.06703200460356394
+    ],
+    "lag_over_tau_u": 0.011359072537670297,
+    "tau_u": 24.401129246907566,
+    "V0": [
+     2.6240689774638675
+    ],
+    "strip_L_over_length": 0.7971482230237925,
+    "thrust_F1b_over_F1_at_half_U": 0.679079048633405,
+    "rudder_N_F1b_over_F1_at_half_U": 1.210524320602417,
+    "wall_dM_over_M_1L": [
+     4.338390388354495e-05,
+     4.134651630678316e-05,
+     5.030782286150472e-05
+    ],
+    "nudot_rel_rms_err": [
+     0.03410733506556018,
+     0.06175308275593683,
+     0.4212385019091406
+    ]
+   },
+   "secs": 29.768076181411743,
+   "checks": {
+    "finite": true,
+    "stable": true,
+    "M_PD": true,
+    "added_mass": true,
+    "dissipative": true,
+    "bollard": true,
+    "max_speed": true,
+    "out_of_class": true
+   }
+  },
+  {
+   "family": "torpedo",
+   "layout": "stern",
+   "seed": 3000003,
+   "cls": "torpedo",
+   "card": "461f7375766fd69f",
+   "rho": 1000.0,
+   "n_act": 2,
+   "length": 2.861197573637663,
+   "mass": 258.2190474806017,
+   "guard": [],
+   "fault": "none",
+   "thruster_model": null,
+   "M_min_eig": 268.3935368383349,
+   "M_hi_min_eig": 253.738689047809,
+   "MA_diag": [
+    10.174489357733194,
+    254.75890587913057,
+    163.7550269317527
+   ],
+   "MA_over_mrb": [
+    0.03940255165915882,
+    0.9865999753494905,
+    1.5177768008011419
+   ],
+   "diag_damp": {
+    "0:u": -1.0583336651745842e-14,
+    "0:u|u|": -4.001169052317801,
+    "1:v": -97.5126211165621,
+    "1:v|v|": -268.2039937734827,
+    "2:r": -132.9575174616161,
+    "2:r|r|": -115.0136433597893
+   },
+   "power_worst_norm": -6.774033551604054e-05,
+   "power_frac_positive": 0.0,
+   "bollard_X_F1": 25.60115382500422,
+   "bollard_X_F1b": 25.601154327392578,
+   "bollard_F1b_over_F1": 1.0000000196236607,
+   "bollard_over_weight": 0.010106534362253592,
+   "Fx_max_card": 25.086574497629144,
+   "sizing": {
+    "rule": "torpedo prop D = clip(0.086 D/0.19 prop_scale); T = Kt0 rho n^2 D^4 (1-t)",
+    "prop_D_rule": 0.1417752232498745,
+    "prop_D_used": 0.1417752232498745,
+    "consistent": true,
+    "kf_rule": 25.086574497629144,
+    "kf_card": 25.60115382500422,
+    "kf_ratio_unit_perturb": 1.0205121399664872,
+    "T_over_W": 0.010106534362253592
+   },
+   "U_F1b": 1.7788631916046143,
+   "U_F1": 2.475271701812744,
+   "U_card": 2.5499166439554193,
+   "U_F1b_over_F1": 0.718653709934905,
+   "U_F1_over_card": 0.9707265167590395,
+   "U_settle_drift": 0.00022298117983154953,
+   "speed_finite": true,
+   "coast_E_max_rise_rel": -0.00022810555813660265,
+   "coast_final_speed_rel": 0.19309957665283245,
+   "random_finite": true,
+   "random_max_speed_over_U": 0.37557080388069153,
+   "out_of_class": {
+    "flags": {
+     "crossflow": true,
+     "advance": true,
+     "xflow": false,
+     "jet": false,
+     "coanda": false,
+     "prop_rudder": true,
+     "wall": true,
+     "memory": true,
+     "tether": false
+    },
+    "memory_f": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "memory_dA_over_M": [
+     0.003790884638128127,
+     0.049662739735810375,
+     0.06028242059892657
+    ],
+    "memory_beta": 1.0,
+    "lag_s": [
+     0.34083143919418796,
+     0.08797776225610937
+    ],
+    "lag_over_tau_u": 0.012505148076896523,
+    "tau_u": 27.25529014917304,
+    "V0": [
+     2.9999999999999996
+    ],
+    "strip_L_over_length": 0.8300516257873964,
+    "thrust_F1b_over_F1_at_half_U": 0.6699637855874649,
+    "rudder_N_F1b_over_F1_at_half_U": 1.212792158126831,
+    "wall_dM_over_M_1L": [
+     6.0958161256947745e-05,
+     6.355726592730172e-05,
+     7.676220364489086e-05
+    ],
+    "nudot_rel_rms_err": [
+     0.03600352481904435,
+     0.08211820573438372,
+     0.20489224157237743
+    ]
+   },
+   "secs": 34.47802495956421,
+   "checks": {
+    "finite": true,
+    "stable": true,
+    "M_PD": true,
+    "added_mass": true,
+    "dissipative": true,
+    "bollard": false,
+    "max_speed": true,
+    "out_of_class": true
+   }
+  },
+  {
+   "family": "torpedo",
+   "layout": "stern",
+   "seed": 3000004,
+   "cls": "torpedo",
+   "card": "007b210349d9c0d2",
+   "rho": 1000.0,
+   "n_act": 2,
+   "length": 1.0566055078949077,
+   "mass": 13.690804221122583,
+   "guard": [],
+   "fault": "none",
+   "thruster_model": null,
+   "M_min_eig": 1.7676030634843976,
+   "M_hi_min_eig": 1.6717255181171806,
+   "MA_diag": [
+    0.6007111176256341,
+    17.515648572571518,
+    0.9474100349948577
+   ],
+   "MA_over_mrb": [
+    0.0438769781470426,
+    1.2793732413138923,
+    1.1288572402798034
+   ],
+   "diag_damp": {
+    "0:u": -1.89507805734892e-15,
+    "0:u|u|": -1.1600451803085352,
+    "1:v": -8.878162597637926,
+    "1:v|v|": -27.350667805094545,
+    "2:r": -1.3009069232230448,
+    "2:r|r|": -0.6307654638020587
+   },
+   "power_worst_norm": -0.0001397039966878881,
+   "power_frac_positive": 0.0,
+   "bollard_X_F1": 2.9988214055785622,
+   "bollard_X_F1b": 2.998821496963501,
+   "bollard_F1b_over_F1": 1.0000000304736183,
+   "bollard_over_weight": 0.022328144532154703,
+   "Fx_max_card": 3.1638531608522813,
+   "sizing": {
+    "rule": "torpedo prop D = clip(0.086 D/0.19 prop_scale); T = Kt0 rho n^2 D^4 (1-t)",
+    "prop_D_rule": 0.05756172831431074,
+    "prop_D_used": 0.05756172831431074,
+    "consistent": true,
+    "kf_rule": 3.1638531608522813,
+    "kf_card": 2.9988214055785622,
+    "kf_ratio_unit_perturb": 0.9478383645247105,
+    "T_over_W": 0.022328144532154703
+   },
+   "U_F1b": 1.238487720489502,
+   "U_F1": 1.5800312757492065,
+   "U_card": 1.5769496742532507,
+   "U_F1b_over_F1": 0.7838374717628585,
+   "U_F1_over_card": 1.0019541533545864,
+   "U_settle_drift": 0.0,
+   "speed_finite": true,
+   "coast_E_max_rise_rel": -3.079386645497543e-05,
+   "coast_final_speed_rel": 0.06222060123943585,
+   "random_finite": true,
+   "random_max_speed_over_U": 0.457254558801651,
+   "out_of_class": {
+    "flags": {
+     "crossflow": true,
+     "advance": true,
+     "xflow": false,
+     "jet": false,
+     "coanda": false,
+     "prop_rudder": true,
+     "wall": true,
+     "memory": true,
+     "tether": false
+    },
+    "memory_f": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "memory_dA_over_M": [
+     0.004203270985526227,
+     0.05612829080051967,
+     0.053026441553752746
+    ],
+    "memory_beta": 1.0,
+    "lag_s": [
+     0.4242754783634877,
+     0.09912947421737392
+    ],
+    "lag_over_tau_u": 0.05942572259799103,
+    "tau_u": 7.139593088899704,
+    "V0": [
+     2.624068977463867
+    ],
+    "strip_L_over_length": 0.7537958863236305,
+    "thrust_F1b_over_F1_at_half_U": 0.7591479428020956,
+    "rudder_N_F1b_over_F1_at_half_U": 1.4205032587051392,
+    "wall_dM_over_M_1L": [
+     6.266675297832799e-05,
+     5.719142952509877e-05,
+     8.712591928946996e-05
+    ],
+    "nudot_rel_rms_err": [
+     0.07731637703930874,
+     0.07022636467651794,
+     0.26571262829877323
+    ]
+   },
+   "secs": 36.305442094802856,
+   "checks": {
+    "finite": true,
+    "stable": true,
+    "M_PD": true,
+    "added_mass": true,
+    "dissipative": true,
+    "bollard": true,
+    "max_speed": true,
+    "out_of_class": true
+   }
+  }
+ ]
+}

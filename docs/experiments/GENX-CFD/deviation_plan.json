@@ -1,0 +1,22 @@
+{
+ "experiment": "GENX-CFD",
+ "kind": "post-hoc deviation wave (exploratory; NOT part of the frozen plan e5067635...)",
+ "campaign": "hydroid-genxcfd-2",
+ "trigger": [
+  "mono medium: Y has the wrong sign at drift 4 and 8 deg (+0.18, +0.05 N) and straight-ahead Y != 0 (-0.016 N at Fn 0.15, -0.14 N at Fn 0.30) on a port-starboard symmetric hull -> asymmetric steady solution / blunt-stern separation",
+  "mono drag: implied form factor 0.83-0.88 (< pre-registered 1.0); viscous X = 58 % of ITTC-57 friction; y+ mean 14-32 sits in the buffer layer where nutkWallFunction under-predicts wall shear",
+  "torpedo: arm r'0.2 not iteratively converged (3000 it, N half p2p 21 %), fails the body-level iterative criterion"
+ ],
+ "cases": {
+  "nutk_mirror": 16,
+  "spalding": 21,
+  "spalding_mirror": 16,
+  "spalding_mesh": 4
+ },
+ "analysis": [
+  "antisymmetrise Y,N and symmetrise X over (v,r) and (-v,-r) pairs (exact for a port-starboard symmetric hull): Y_s = (Y(v,r) - Y(-v,-r))/2, N_s likewise, X_s = mean",
+  "refit anchors (same bases, X on Fn <= 0.20) for nutk-antisym and spalding-antisym; report against the same acceptance criteria",
+  "torpedo/sphere: case-level exclusion of cases failing the iterative criterion (labelled), refit"
+ ],
+ "status_of_results": "deviation candidates for the orchestrator; primary verdict stays the pre-registered one"
+}
