@@ -1,0 +1,51 @@
+{
+ "experiment": "REFSCORE-ALL (owner priority 3, 2026-12-02), worker refscore-all",
+ "written": "2026-12-02, before any new computation (no reference rollouts, no rescoring of new sets). Only REV-LOCAL refs.jsonl (seeds 0-19, 200-219, already reported) exists as prior new-reference data.",
+ "question": "Do the headline conclusions (headroom P1, plateau, lost readiness, C2/C2b ratios) change when regret is scored against (a) the projected M* or (b) a true-dynamics controller reference, on every stored vehicle set that underlies a headline?",
+ "sets": {
+  "F1b_0-19": {"source": "docs/experiments/Q2-F1B/results_regret.csv (per-task lqr@step, lqr@eight)", "truth": "F1b", "suite": ["step", "eight"], "B": [900], "arms": ["protocol_ls", "ceiling_ttr", "c2", "c2_bias"]},
+  "F1b_200-219": {"source": "docs/experiments/Q2-F1B/c2b/results_regret.csv", "truth": "F1b", "suite": ["step", "eight"], "B": [900], "arms": ["protocol_ls", "ceiling_ttr", "c2", "c2b"]},
+  "R1a_500-519": {"source": "raw cluster artifacts hydroid-revwaves-a-1 arm_*.json (per-task regret per checkpoint), card_sanitize prior", "truth": "F1b", "suite": ["step", "eight"], "B": [900, 1800, 3600], "arms": ["protocol_ls (3600 s)", "ceiling_ttr (1800 s; B=3600 not evaluated)", "c2b (3600 s)"]},
+  "CORE-TTR_600-619": {"source": "raw cluster artifacts hydroid-corettr-4 design_protocol_ls_s6xx_c*.json; stored phis re-evaluated with run.regret_q1(tasks=(step, eight), recipes=(lqr,)) to recover per-task regrets (stored files hold only the task mean)", "truth": "F1b", "suite": ["step", "eight"], "B": [900], "arms": ["ls", "ee", "oe (protocol_ls design, primary)"], "excluded": "multisine and log pathway (exploratory)"},
+  "T3_400-419": {"source": "docs/experiments/P3-T3/exploratory/results_regret.csv (single task: regret = lqr_signed exactly)", "truth": "F1b:crossflow=0 on T3 draws", "suite": ["step"], "B": [900], "arms": ["protocol_ls", "ceiling_ttr", "c2", "c2b"], "status": "secondary (T3 has no TTR task under the frozen Q1 rule)"},
+  "T3_440-459": {"source": "raw cluster artifacts hydroid-revwaves-a-1 R1b arm_*.json", "truth": "F1b:crossflow=0 on T3 draws", "suite": ["step"], "B": [900, 1800, 3600], "arms": ["protocol_ls (3600)", "ceiling_ttr (1800)", "c2b (3600)"], "status": "secondary"}
+ },
+ "references": {
+  "raw": "stored reference: LQR(M*_rich raw), variant mean of variants 0-2 (as published). Recomputed with the same code as the others so the comparison is like-for-like.",
+  "a_projected": "LQR(sanitize(card, M*_rich)): M* passed through design.model.sanitize, the projection every arm's model gets (run.SANITIZE = prior). Per task k: J_arm,k = J_raw,k (1 + r_k) (exact for stored per-task signed relative changes), r'_k = J_arm,k / J_san,k - 1. Entries at the +-1e3 cap stay capped. J_san from REV-LOCAL refs.jsonl for 0-19 and 200-219 (reused), newly computed (REV-LOCAL local.py refs procedure, no noise floor) for 500-519, 600-619, 400-419, 440-459.",
+  "b_true_controller": "J_true,k = variant mean (variants 0-2, same tasks / currents / noise as RegretEval) of the cost of mpc_true (truth.make_episode('mpc_true'): MPC whose prediction model is the truth itself) with the FROZEN Q1-F1B mpc_true hyperparameters (recipe_hyper.json: rov step (35.94, 1.624), eight (7.743, 3.0)); T3 sets reuse the F1b step hyperparameters (not re-tuned on T3: declared deviation). r^b_k = J_arm,k / J_true,k - 1. The Q1-F1B mpc_true tuning was incomplete (edge on eight), so J_true is an upper bound on the best true-dynamics MPC cost and r^b a lower bound on regret to it.",
+  "b_decomposition (diagnostic, not a conclusion)": "also MPC(M*_raw) with frozen Q1-F1B mpc hyperparameters on the same variants: recipe gap = J_LQR(M*)/J_MPC(M*) - 1; recipe-matched model-form gap = J_MPC(M*)/J_true - 1. Reported per set (median, IQR).",
+  "recipe_gap_caveat": "Every arm is scored with the LQR recipe. Against an MPC true-dynamics reference, regret mixes the recipe gap (LQR vs MPC) with the model gap (in-class vs true dynamics); a change of conclusion under (b) cannot be attributed to model form alone. The decomposition above is reported to size the two parts.",
+  "lqr_true_linearization": "DECISION (before computing): not built. control.lqr_thr has a fixed in-class structure (9-state error/velocity/integral LQR on M^-1 dTheta/dnu at the nominal velocity, feedforward M nu_dot_d - Theta phi(nu_d), allocation through B and kr). The F1b truth adds hidden memory states (frequency-dependent added mass), actuator lag/delay and thruster losses that have no slot in that structure. An LQR on the true linearization therefore needs an augmented state, a true inverse-dynamics feedforward and a true allocation map: a new recipe that needs its own tuning, so it would carry its own recipe gap versus the arms' 9-state LQR and would not be the recipe-matched reference it seems. Feasible in principle (truth.step is JAX-differentiable, mpc_true already differentiates through it), not done here; reference (b) uses mpc_true."
+ },
+ "metrics": {
+  "regret": "per task clipped at 0 (headline definition), mean over the set's suite tasks; cap 1e3 kept. Signed (unclipped) versions reported as secondary for (a).",
+  "ttr": "first checkpoint t <= B (including t = 0) with regret <= eps; floored at 1 s; censored at B. RMST = mean censored TTR.",
+  "final_regret": "regret at the last checkpoint with t <= B.",
+  "drift_hysteresis": "after the first crossing (regret <= eps), regret > 1.5 eps on >= 2 consecutive checkpoints with t <= B.",
+  "ready_at_end": "final regret <= eps.",
+  "eps": [0.05, 0.1, 0.2],
+  "bootstrap": "paired seed resampling, 10,000 draws, numpy default_rng(20261202), percentile 95 % CI; Wilson 95 % for proportions."
+ },
+ "conclusions_and_rules": {
+  "rule_common": "Each conclusion is classified identically under raw, (a) and (b); 'changes' = the classification under the reference differs from the classification under raw (recomputed here). A secondary 'material shift' flag = |log(ratio_ref / ratio_raw)| > log(1.25) with the same classification.",
+  "C1_headroom_P1": {"quantity": "RMST(protocol_ls) / RMST(ceiling_ttr) at eps 0.05 / 0.1 / 0.2", "cells": "F1b_0-19 B900, F1b_200-219 B900, R1a B900 and B1800 (primary); T3_400-419 B900, T3_440-459 B900/B1800 (secondary)", "classes": "'headroom' if CI lower > 1; 'reversed' if CI upper < 1; 'none' otherwise; 'not identifiable' if both arms are >= 90 % censored at B."},
+  "C2_plateau": {"quantity": "protocol_ls mean final regret at B 900 / 1800 / 3600 on R1a (primary), T3_440-459 (secondary); relative paired change d = (mean_3600 - mean_900) / mean_900 and (mean_3600 - mean_1800) / mean_1800 with bootstrap CI; ready-at-end at eps 0.1 / 0.2 at each B", "classes": "'plateau' if the CI lower bound of d(3600 vs 900) > -0.10 (4x budget gives < 10 % improvement); 'improves' otherwise."},
+  "C3_lost_readiness": {"quantity": "hysteresis-drift count n_d among crossers n_c per arm and eps", "cells": "R1a ceiling_ttr B1800 eps 0.1 (primary), eps 0.2; pooled F1b_0-19 + F1b_200-219 ceiling_ttr and protocol_ls B900 eps 0.1; CORE-TTR ls / ee eps 0.1 / 0.2; T3 sets secondary", "classes": "'lost' if n_c >= 5 and Wilson lower bound of n_d/n_c > 0.5; 'kept' if n_c >= 5 and Wilson upper < 0.5; 'mixed' otherwise; 'not identifiable' if n_c < 5."},
+  "C4_C2_ratios": {"quantity": "RMST ratios: F1b_0-19 C2 = protocol_ls/c2_bias, C2_unbiased = protocol_ls/c2; F1b_200-219 C2b = protocol_ls/c2b, C2 = protocol_ls/c2; R1a protocol_ls/c2b at B 900/1800/3600; at eps 0.05/0.1/0.2", "classes": "as C1 ('<1' / '>1' / '=1' / 'not identifiable')."},
+  "C5_core_ttr_estimators (secondary)": {"quantity": "CORE-TTR RMST ratios ls/oe, ls/ee at eps 0.1 / 0.2, final regret ratio ls/ee", "classes": "as C1."}
+ },
+ "invariants (diagnostics.json; any failure marks the affected set invalid)": [
+  "raw rescoring from per-task values reproduces the stored aggregate lqr to <= 1e-4 absolute (non-capped entries)",
+  "recomputed J_raw (variant mean) equals RegretEval J_star within 1e-4 relative per seed/task",
+  "recomputed prior-card regret (mu0) equals the stored t = 0 regret within max(1e-3 abs, 1 % rel) per seed",
+  "CORE-TTR re-evaluated aggregate lqr equals the stored lqr within max(1e-3 abs, 1 % rel) at >= 99 % of checkpoints",
+  "mpc_true: a seed/task with any non-finite variant has no (b) reference; that seed is dropped from every (b) comparison of its set (paired). If > 25 % of a set's seeds are dropped the set's (b) results are 'not identifiable'."
+ ],
+ "compute": {
+  "local": "reference (a) rollouts (LQR; cheap) and CORE-TTR re-evaluation if a local pilot shows <= 2 min/seed; nice -n 15, one process, MemAvailable > 2 GB, OMP_NUM_THREADS=4, JAX_PLATFORMS=cpu.",
+  "cluster": "reference (b) rollouts (mpc_true + MPC(M*)) and anything local cannot do: campaign hydroid-refall-1 via hydroid.cluster.submit (canary first), runner hydroid.design.refall_runner, cap $0.60, cancel if 30 min pass with no completion; chunk 1 per vmap (memory).",
+  "timing_pilot": "DEV seed 1000 only."
+ },
+ "post_hoc_note": "Anything not listed here is reported as post hoc."
+}
