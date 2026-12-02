@@ -83,6 +83,9 @@ per-vehicle controller bandwidth (class-keyed gains confound); WS-ros skeleton; 
 - Generator: BlueROV2 truth chain quadratic yaw damping +0.07 (non-physical; clamped in design) → gen fix.
 - Q1 recipe hyperparameter grid too narrow (edge optima ROV lqr R_scale, mpc dist_gain) → widen in Q1b.
 
+- Launcher lacks a --mem-gb flag; jobs must declare needs.mem_gb (coordinator admits by host RAM); lost_worker trips
+  #186/#188 likely from over-packing (F1b jobs ~2.3 GB).
+
 ## Blockers / owner decisions pending
 - Owner question (non-blocking): catamaran draft/section shape, and was identified sway added mass a22 = 15.09
   prior-dominated (prior 15.0)? Until answered, the catamaran is not a T4 anchor.
