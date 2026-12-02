@@ -3,8 +3,8 @@
 **Last updated:** 2026-12-02 12:52 CST, loop iteration 32 (orchestrator).
 **Phase:** MAJOR REVISION (D0063): R1/R2 done (D0065), R3 done (D0066), R4 done (D0064). Now: MECH-DRIFT
 (cluster, cap $0.4) + paper v3 (papers/framework_v3), then independent re-review.
-**Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $44.27 spent (after MECH-DRIFT); wave plan + rules in plan.md §6.
-**Running:** MECH-DRIFT worker (campaign hydroid-mechdrift-1); paper-v3 worker (framework_v3, slot \pending{MECH-DRIFT}).
+**Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $45.04 spent (after OE-SS); wave plan + rules in plan.md §6.
+**Running:** paper final pass (framework_v3 -> v5).
 Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 latest). Claims: claims.yaml.
 
 ## Environment
@@ -38,15 +38,14 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 l
 | others (H2, H10, H11, H13, H14, H16) | draft |
 
 ## Active work (workers: docs/agents.md)
-- MECH-DRIFT DONE (D0067): pre-reg INCONCLUSIVE; 'prediction keeps improving' wording dropped; drift = empirical
-  finding at eps 0.1 with alternatives (clairvoyant selection, plateau fluctuation).
-- G3 re-review DONE (docs/reviews/G3_review_v3.md): MAJOR, text-level; 25/27 spot-checks OK. D0068 accepted:
-  thesis -> "which data, not how much" (phi* 0.013, ceiling 70% ready on F1b; richer class on T3); disclose Case P
-  velocity+IMU sensing; OE claim unequal sensing -> OE-SS rerun or retract; AUDIT post hoc; REPRO scope v2 only.
-- RUNNING: OE-SS worker (feasibility, then pre-registered same-sensor OE, campaign hydroid-oess-1, cap $1);
-  paper-v4 worker (revising papers/framework_v3 in place per G3; slot \pending{OE-SS}).
-- Next: fill OE-SS slot -> final independent check (fresh reviewer, focus on G3 must-items) -> done/qualified.
-- API gateway 524 timeouts recur: workers die mid-turn; resume via SendMessage after a short backoff.
+- Revision evidence COMPLETE: REV-WAVES D0065, REV-LOCAL D0066, MECH-DRIFT D0067 (inconclusive), G3 review D0068,
+  REPRO2 D0069 (23/23 reproduce), OE-SS D0070 (OE fidelity claim RETRACTED: OE never ready AND least faithful).
+- Verified thesis: under model-form error more of the SAME data converges to a non-ready model; which data matters
+  (phi* 0.013, ceiling 70% on F1b); T3 needs richer class/prior constraints; readiness at eps 0.1 is temporary
+  (mechanism unresolved); prior-informed constraints necessary; adaptive design + stopping rules negative;
+  control-validated structure selection beats prediction; P1 headroom reference/clamp-dependent.
+- RUNNING: paper worker final pass v5 (fill OE-SS, REPRO2 scope, 0 pending).
+- Next: fresh independent final check of v5 (spot-checks + G3 must-items) -> fix -> study complete (report to owner).
 - Completed experiments: experiments/INDEX.md.
 
 ## Blockers / owner items
