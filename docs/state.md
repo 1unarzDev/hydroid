@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-02 ~17:10 CST, loop iteration 36 (orchestrator).
 **Phase:** OWNER PRIORITIES (D0075, reviews/OWNER_PRIORITIES_2026-12-02.md) items 1-6 running in parallel; then paper v7 +
 independent review. Stopped: new adaptive designs, budget extensions. Deferred: cat/torpedo/GEN-X, validation-driven selection.
-**Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); ~$45.5 spent; wave plan + rules in plan.md §6.
+**Budget:** crane envelope $85 (owner D0081 +$25; set in research study + crane-vast until 12-06 23:00Z); ~$47 spent.
 **Running:** REFSCORE-ALL (#3), OE-ABL (#5), MPC-WAVE (#6); paper-v7 worker (integrating done results, slots for #3/#5/#6).
 Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 latest). Claims: claims.yaml.
 
@@ -45,7 +45,8 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 l
 - RUNNING: #3 REFSCORE-ALL, #5 OE-ABL, #6 MPC-WAVE (timing pilot -> sized design, cap $3).
 - paper-v7 worker started on papers/framework_v3 with \pending{REFSCORE-ALL|OE-ABL|MPC-WAVE}.
 - Next: fill slots -> fresh independent review -> fix -> report to owner.
-- Deferred: GEN-X/cat/torpedo, drift follow-up D, validation-driven experiment selection.
+- GEN-X ACTIVE (D0081, heavy focus, wide boxes): groundwork workers genx-truth, genx-tasks, genx-cfd -> G0 gate -> G1-G3 -> G5 held-out.
+- Deferred: drift follow-up D, validation-driven experiment selection.
 
 ## Blockers / owner items
 - Owner question (non-blocking): catamaran draft/sections; was identified a22 = 15.09 prior-dominated (prior 15.0)?
