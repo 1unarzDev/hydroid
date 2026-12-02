@@ -1,0 +1,365 @@
+{
+ "model_tau": {
+  "torpedo/heading/ctpid": 0.4222222222222222,
+  "torpedo/heading/lqr": 0.5555555555555555,
+  "torpedo/speed/ctpid": 0.06666666666666667,
+  "torpedo/speed/lqr": 0.3333333333333333
+ },
+ "recipe_tau": {
+  "torpedo/heading/oracle_own": -1.0,
+  "torpedo/heading/prior": -0.33333333333333337,
+  "torpedo/heading/Mstar_F1b": -0.33333333333333337,
+  "torpedo/speed/oracle_own": 0.33333333333333337,
+  "torpedo/speed/prior": 0.33333333333333337,
+  "torpedo/speed/Mstar_F1b": -0.33333333333333337
+ },
+ "recipe_detail": {
+  "torpedo/heading/oracle_own": {
+   "tau": -1.0,
+   "F1b": [
+    4.955952835083008,
+    6.155758476257324,
+    8.239191150665283
+   ],
+   "T2": [
+    31.48464490364667,
+    27.441784776869873,
+    21.848807666580576
+   ]
+  },
+  "torpedo/heading/prior": {
+   "tau": -0.33333333333333337,
+   "F1b": [
+    5.274563217163086,
+    6.792958736419678,
+    8.239191150665283
+   ],
+   "T2": [
+    31.562545940945917,
+    21.83376598581247,
+    21.848807666580576
+   ]
+  },
+  "torpedo/heading/Mstar_F1b": {
+   "tau": -0.33333333333333337,
+   "F1b": [
+    4.955952835083008,
+    6.155758476257324,
+    8.239191150665283
+   ],
+   "T2": [
+    31.3264413707882,
+    19.069055793355883,
+    21.848807666580576
+   ]
+  },
+  "torpedo/speed/oracle_own": {
+   "tau": 0.33333333333333337,
+   "F1b": [
+    0.3145322442054749,
+    0.5066826283931732,
+    0.4744644582271576
+   ],
+   "T2": [
+    3.171964531917503,
+    3.364411601326606,
+    2.3693954364443064
+   ]
+  },
+  "torpedo/speed/prior": {
+   "tau": 0.33333333333333337,
+   "F1b": [
+    0.5814883232116699,
+    2.3386118173599244,
+    0.4744644582271576
+   ],
+   "T2": [
+    14.933105850646522,
+    13.005159889763892,
+    2.3693954364443064
+   ]
+  },
+  "torpedo/speed/Mstar_F1b": {
+   "tau": -0.33333333333333337,
+   "F1b": [
+    0.3145322442054749,
+    0.5066826283931732,
+    0.4744644582271576
+   ],
+   "T2": [
+    8.159186909156015,
+    7.950437770758397,
+    2.3693954364443064
+   ]
+  }
+ },
+ "verdict_agreement": 0.7,
+ "n_verdict": 40,
+ "regrets": {
+  "torpedo/heading/ctpid/F1card": [
+   0.003066623213392683,
+   0.0024911802704723485
+  ],
+  "torpedo/heading/ctpid/Mstar_F1b": [
+   0.0,
+   0.0
+  ],
+  "torpedo/heading/ctpid/Mstar_T2": [
+   Infinity,
+   0.0
+  ],
+  "torpedo/heading/ctpid/pert25_0": [
+   0.08776325298557164,
+   0.014670523999768426
+  ],
+  "torpedo/heading/ctpid/pert25_1": [
+   0.0,
+   0.0
+  ],
+  "torpedo/heading/ctpid/pert25_2": [
+   0.030923126268066037,
+   0.017200185746002683
+  ],
+  "torpedo/heading/ctpid/pert50_0": [
+   0.018919935469732918,
+   0.0
+  ],
+  "torpedo/heading/ctpid/pert50_1": [
+   0.028083089453885934,
+   0.0014615902746275555
+  ],
+  "torpedo/heading/ctpid/pert50_2": [
+   0.0222318877704768,
+   0.0
+  ],
+  "torpedo/heading/ctpid/prior": [
+   0.06428842095200071,
+   0.0024742549118037527
+  ],
+  "torpedo/heading/lqr/F1card": [
+   0.01411256333019284,
+   0.0
+  ],
+  "torpedo/heading/lqr/Mstar_F1b": [
+   0.0,
+   0.0
+  ],
+  "torpedo/heading/lqr/Mstar_T2": [
+   0.2001789340446367,
+   0.0
+  ],
+  "torpedo/heading/lqr/pert25_0": [
+   0.01202654355130206,
+   0.0
+  ],
+  "torpedo/heading/lqr/pert25_1": [
+   0.043543602396028724,
+   0.0
+  ],
+  "torpedo/heading/lqr/pert25_2": [
+   0.0,
+   0.0
+  ],
+  "torpedo/heading/lqr/pert50_0": [
+   0.03890126025352436,
+   0.0
+  ],
+  "torpedo/heading/lqr/pert50_1": [
+   0.02779948864567139,
+   0.0
+  ],
+  "torpedo/heading/lqr/pert50_2": [
+   0.0,
+   0.0
+  ],
+  "torpedo/heading/lqr/prior": [
+   0.10351287540276743,
+   0.0
+  ],
+  "torpedo/speed/ctpid/F1card": [
+   0.11638099544674763,
+   1.8822192584595627
+  ],
+  "torpedo/speed/ctpid/Mstar_F1b": [
+   0.0,
+   1.572281886211274
+  ],
+  "torpedo/speed/ctpid/Mstar_T2": [
+   Infinity,
+   0.0
+  ],
+  "torpedo/speed/ctpid/pert25_0": [
+   0.038555741609104244,
+   1.824695966877408
+  ],
+  "torpedo/speed/ctpid/pert25_1": [
+   0.03980313230188637,
+   2.006038530830884
+  ],
+  "torpedo/speed/ctpid/pert25_2": [
+   0.2513929949341813,
+   1.032071885696066
+  ],
+  "torpedo/speed/ctpid/pert50_0": [
+   0.49663953332054556,
+   2.3112752714483777
+  ],
+  "torpedo/speed/ctpid/pert50_1": [
+   0.16633677124968216,
+   1.8077746678754623
+  ],
+  "torpedo/speed/ctpid/pert50_2": [
+   0.2664222577198292,
+   1.8216759163285117
+  ],
+  "torpedo/speed/ctpid/prior": [
+   0.8487399429605069,
+   3.7078413709812894
+  ],
+  "torpedo/speed/lqr/F1card": [
+   0.6863580053458742,
+   1.9398947802096456
+  ],
+  "torpedo/speed/lqr/Mstar_F1b": [
+   0.0,
+   1.3630990238006242
+  ],
+  "torpedo/speed/lqr/Mstar_T2": [
+   0.536507402622499,
+   0.0
+  ],
+  "torpedo/speed/lqr/pert25_0": [
+   0.009179100617536795,
+   1.4735614110440731
+  ],
+  "torpedo/speed/lqr/pert25_1": [
+   0.8875749628805141,
+   1.91009833148428
+  ],
+  "torpedo/speed/lqr/pert25_2": [
+   0.0,
+   1.0880262007627275
+  ],
+  "torpedo/speed/lqr/pert50_0": [
+   0.0,
+   2.0122158442200613
+  ],
+  "torpedo/speed/lqr/pert50_1": [
+   0.4051846808011257,
+   1.4440783656139602
+  ],
+  "torpedo/speed/lqr/pert50_2": [
+   0.39644955413738336,
+   1.440033944672571
+  ],
+  "torpedo/speed/lqr/prior": [
+   3.615535813367612,
+   2.8655079790581763
+  ]
+ },
+ "meanJ": {
+  "torpedo/speed/F1b/ctpid/F1card": 0.35113781988620757,
+  "torpedo/speed/F1b/ctpid/prior": 0.5814883232116699,
+  "torpedo/speed/F1b/ctpid/Mstar_F1b": 0.3145322442054749,
+  "torpedo/speed/F1b/ctpid/Mstar_T2": Infinity,
+  "torpedo/speed/F1b/ctpid/pert25_0": 0.3266592681407928,
+  "torpedo/speed/F1b/ctpid/pert25_1": 0.3270516127347946,
+  "torpedo/speed/F1b/ctpid/pert25_2": 0.3936034470796585,
+  "torpedo/speed/F1b/ctpid/pert50_0": 0.4707413911819458,
+  "torpedo/speed/F1b/ctpid/pert50_1": 0.3668505221605301,
+  "torpedo/speed/F1b/ctpid/pert50_2": 0.3983306348323822,
+  "torpedo/speed/F1b/ctpid/oracle_own": 0.3145322442054749,
+  "torpedo/speed/F1b/lqr/F1card": 0.8544483065605164,
+  "torpedo/speed/F1b/lqr/prior": 2.3386118173599244,
+  "torpedo/speed/F1b/lqr/Mstar_F1b": 0.5066826283931732,
+  "torpedo/speed/F1b/lqr/Mstar_T2": 0.7785216093063354,
+  "torpedo/speed/F1b/lqr/pert25_0": 0.5113335192203522,
+  "torpedo/speed/F1b/lqr/pert25_1": 0.9564014434814453,
+  "torpedo/speed/F1b/lqr/pert25_2": 0.28946980834007263,
+  "torpedo/speed/F1b/lqr/pert50_0": 0.3239796072244644,
+  "torpedo/speed/F1b/lqr/pert50_1": 0.7119826674461365,
+  "torpedo/speed/F1b/lqr/pert50_2": 0.7075567305088043,
+  "torpedo/speed/F1b/lqr/oracle_own": 0.5066826283931732,
+  "torpedo/speed/F1b/nomodel/nomodel": 0.4744644582271576,
+  "torpedo/speed/T2/ctpid/F1card": 9.1422972610433,
+  "torpedo/speed/T2/ctpid/prior": 14.933105850646522,
+  "torpedo/speed/T2/ctpid/Mstar_F1b": 8.159186909156015,
+  "torpedo/speed/T2/ctpid/Mstar_T2": 3.171964531917503,
+  "torpedo/speed/T2/ctpid/pert25_0": 8.959835420385556,
+  "torpedo/speed/T2/ctpid/pert25_1": 9.535047601372963,
+  "torpedo/speed/T2/ctpid/pert25_2": 6.44565994773464,
+  "torpedo/speed/T2/ctpid/pert50_0": 10.503247716449756,
+  "torpedo/speed/T2/ctpid/pert50_1": 8.906161660117412,
+  "torpedo/speed/T2/ctpid/pert50_2": 8.950255927159859,
+  "torpedo/speed/T2/ctpid/oracle_own": 3.171964531917503,
+  "torpedo/speed/T2/lqr/F1card": 9.891016105216863,
+  "torpedo/speed/T2/lqr/prior": 13.005159889763892,
+  "torpedo/speed/T2/lqr/Mstar_F1b": 7.950437770758397,
+  "torpedo/speed/T2/lqr/Mstar_T2": 3.364411601326606,
+  "torpedo/speed/T2/lqr/pert25_0": 8.322078707910489,
+  "torpedo/speed/T2/lqr/pert25_1": 9.79076858744691,
+  "torpedo/speed/T2/lqr/pert25_2": 7.024979573720037,
+  "torpedo/speed/T2/lqr/pert50_0": 10.13433393199379,
+  "torpedo/speed/T2/lqr/pert50_1": 8.222885607822978,
+  "torpedo/speed/T2/lqr/pert50_2": 8.209278511087119,
+  "torpedo/speed/T2/lqr/oracle_own": 3.364411601326606,
+  "torpedo/speed/T2/nomodel/nomodel": 2.3693954364443064,
+  "torpedo/heading/F1b/ctpid/F1card": 4.971150875091553,
+  "torpedo/heading/F1b/ctpid/prior": 5.274563217163086,
+  "torpedo/heading/F1b/ctpid/Mstar_F1b": 4.955952835083008,
+  "torpedo/heading/F1b/ctpid/Mstar_T2": Infinity,
+  "torpedo/heading/F1b/ctpid/pert25_0": 5.390903377532959,
+  "torpedo/heading/F1b/ctpid/pert25_1": 4.925535488128662,
+  "torpedo/heading/F1b/ctpid/pert25_2": 5.1092063903808596,
+  "torpedo/heading/F1b/ctpid/pert50_0": 5.049719142913818,
+  "torpedo/heading/F1b/ctpid/pert50_1": 5.095131301879883,
+  "torpedo/heading/F1b/ctpid/pert50_2": 5.06613302230835,
+  "torpedo/heading/F1b/ctpid/oracle_own": 4.955952835083008,
+  "torpedo/heading/F1b/lqr/F1card": 6.242632007598877,
+  "torpedo/heading/F1b/lqr/prior": 6.792958736419678,
+  "torpedo/heading/F1b/lqr/Mstar_F1b": 6.155758476257324,
+  "torpedo/heading/F1b/lqr/Mstar_T2": 7.388011646270752,
+  "torpedo/heading/F1b/lqr/pert25_0": 6.22979097366333,
+  "torpedo/heading/F1b/lqr/pert25_1": 6.423802375793457,
+  "torpedo/heading/F1b/lqr/pert25_2": 6.110665607452392,
+  "torpedo/heading/F1b/lqr/pert50_0": 6.395225238800049,
+  "torpedo/heading/F1b/lqr/pert50_1": 6.326885414123535,
+  "torpedo/heading/F1b/lqr/pert50_2": 6.098341464996338,
+  "torpedo/heading/F1b/lqr/oracle_own": 6.155758476257324,
+  "torpedo/heading/F1b/nomodel/nomodel": 8.239191150665283,
+  "torpedo/heading/T2/ctpid/F1card": 31.563078829853463,
+  "torpedo/heading/T2/ctpid/prior": 31.562545940945917,
+  "torpedo/heading/T2/ctpid/Mstar_F1b": 31.3264413707882,
+  "torpedo/heading/T2/ctpid/Mstar_T2": 31.48464490364667,
+  "torpedo/heading/T2/ctpid/pert25_0": 31.946541142329806,
+  "torpedo/heading/T2/ctpid/pert25_1": 31.107781791541477,
+  "torpedo/heading/T2/ctpid/pert25_2": 32.02618664413633,
+  "torpedo/heading/T2/ctpid/pert50_0": 29.853011127324947,
+  "torpedo/heading/T2/ctpid/pert50_1": 31.530662554437942,
+  "torpedo/heading/T2/ctpid/pert50_2": 31.39513911214176,
+  "torpedo/heading/T2/ctpid/oracle_own": 31.48464490364667,
+  "torpedo/heading/T2/lqr/F1card": 19.944986465794056,
+  "torpedo/heading/T2/lqr/prior": 21.83376598581247,
+  "torpedo/heading/T2/lqr/Mstar_F1b": 19.069055793355883,
+  "torpedo/heading/T2/lqr/Mstar_T2": 27.441784776869873,
+  "torpedo/heading/T2/lqr/pert25_0": 20.30190938193362,
+  "torpedo/heading/T2/lqr/pert25_1": 19.953729243804833,
+  "torpedo/heading/T2/lqr/pert25_2": 18.893102220298214,
+  "torpedo/heading/T2/lqr/pert50_0": 22.860805524860407,
+  "torpedo/heading/T2/lqr/pert50_1": 18.764553703535455,
+  "torpedo/heading/T2/lqr/pert50_2": 18.951802667801676,
+  "torpedo/heading/T2/lqr/oracle_own": 27.441784776869873,
+  "torpedo/heading/T2/nomodel/nomodel": 21.848807666580576
+ },
+ "wall_s": 803.0,
+ "args": {
+  "out": "docs/experiments/T2-TIER",
+  "viscous": "ittc",
+  "grid": 5,
+  "seeds": 5,
+  "n_oracle": 20000,
+  "cells": "torpedo:speed,torpedo:heading",
+  "rate": 500.0,
+  "tag": "_torpedo"
+ }
+}

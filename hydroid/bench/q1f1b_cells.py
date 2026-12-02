@@ -6,10 +6,12 @@
 Wave A:
   * MPC with M* (rich fit on F1b) on the 10 x 10 control.HYPER['mpc'] grid x tune seeds 1000/1001 (200 truth evals,
     = the other recipes' budget), every family (torpedo included; no longer the MVE-Q1 frozen values);
-  * ctpid / lqr / nomodel: one job per (family, task): tune with M* on F1b (grid 10; widened one decade past both
+  * lqr / nomodel: one job per (family, task): tune with M* on F1b (grid 10; widened one decade past both
     ends when the optimum is on an edge) and evaluate every model on eval seeds 100-119;
   * mpc_true (MPC on the true F1b dynamics; oracle-floor reference): local 5 x 5 grid (10-grid log steps, +-2 steps)
-    centred on the F1 (MVE-Q1b) MPC optimum, extended past any edge in wave B. mpc_true costs ~55 s per episode
+    centred on the F1 (MVE-Q1b) MPC optimum, extended past any edge in wave B. Budget revision (orchestrator, <=
+    $1.2): local grid 3 x 3 (+-1 step), ctpid (secondary) dropped, 5 perturbation directions per level; 20 eval
+    seeds kept (the frozen rule needs >= 20). mpc_true costs ~55 s per episode
     locally (rov step), ~8x model-MPC, so the full 10 x 10 grid is not affordable within the Q1-F1B budget.
 Pilot (local, 1 core): model-MPC 7 s/episode (rov step), mpc_true 55 s (rov step) / 18 s (torpedo); boxes ~2x.
 """
@@ -24,7 +26,8 @@ import numpy as np
 HERE = os.path.dirname(__file__)
 TASKS = {"rov": ["step", "eight"], "cat": ["station", "step", "eight", "line_fast"],
          "torpedo": ["heading", "speed", "line_fast"]}
-MODELS = (["oracle", "oracle_mask", "prior"] + [f"pert{L}_{d}" for L in (25, 50, 100) for d in range(10)])
+DIRS = 5   # budget (orchestrator 2026-12-02, <= $1.2): 5 of the 10 MVE-Q1 perturbation directions per level
+MODELS = (["oracle", "oracle_mask", "prior"] + [f"pert{L}_{d}" for L in (25, 50, 100) for d in range(DIRS)])
 SEEDS = list(range(100, 120))
 TUNE = [1000, 1001]
 MPC_RANGE = ((1e-2, 1e3), (3e-3, 3.0))
@@ -32,8 +35,8 @@ STEP = tuple((b / a) ** (1 / 9) for a, b in MPC_RANGE)
 F1_HYPER = os.path.join(HERE, "..", "..", "docs", "experiments", "MVE-Q1b", "mpc_hyper.json")
 # jobs per (task) for the expensive parts (box ~2x the local pilot; target ~30 min per job)
 SPLIT_MPC = {"eight": 5, "torpedo": 1, "default": 2}
-SPLIT_TRUE = {"eight": 9, "torpedo": 2, "default": 4}
-MCHUNK_EVAL = {"eight": 2, "torpedo": 11, "default": 5}
+SPLIT_TRUE = {"eight": 5, "torpedo": 1, "default": 2}
+MCHUNK_EVAL = {"eight": 2, "torpedo": 9, "default": 5}
 TRUE_EVAL_JOBS = {"eight": 4, "torpedo": 1, "default": 2}
 
 
@@ -41,7 +44,7 @@ def _k(fam, t, table):
     return table["torpedo"] if fam == "torpedo" else table.get(t, table["default"])
 
 
-def local_points(center, half=2):
+def local_points(center, half=1):
     return [[float(center[0] * STEP[0] ** i), float(center[1] * STEP[1] ** j)]
             for i in range(-half, half + 1) for j in range(-half, half + 1)]
 
@@ -58,7 +61,7 @@ def tune_cells():
                                   seeds=TUNE, chunk=10, tag=f"tune_{fam}_{t}_mpc_p{j}"))
             cells.append(dict(parts=[dict(truth="F1b", kind="eval", family=fam, task=t, recipe=r, hyper="adapt",
                                           grid=10, grid_wide=16, models="all", seeds=SEEDS,
-                                          tag=f"eval_{fam}_{t}_{r}") for r in ("ctpid", "lqr", "nomodel")],
+                                          tag=f"eval_{fam}_{t}_{r}") for r in ("lqr", "nomodel")],
                               tag=f"fast_{fam}_{t}"))
             pts = local_points(f1[fam][t]["h"])
             k = _k(fam, t, SPLIT_TRUE)

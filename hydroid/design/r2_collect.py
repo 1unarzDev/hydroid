@@ -130,7 +130,16 @@ def tuning(campaign, exp, suite=None):
     return out
 
 
-def cells_report(exp, out, seeds=REPORT_SEEDS, arms=None, truth="gen", fams=None):
+def load_suite(path):
+    """{fam: [tasks]} from a suite file: {fam: [...]}, {"suites": {...}} or {"families": {fam: {"in_envelope": [...]}}}."""
+    d = json.load(open(path))
+    d = d.get("suites", d.get("families", d))
+    return {f: list(v.get("in_envelope", v.get("tasks", []))) if isinstance(v, dict) else list(v)
+            for f, v in d.items() if f in FAMS}
+
+
+def cells_report(exp, out, seeds=REPORT_SEEDS, arms=None, truth="gen", fams=None, arenas=None, suite=None,
+                 all_tasks=False):
     """One job per (family, arena, seed, arm); the first arm of each (family, arena, seed) also writes the prior."""
     arms = arms or (TUNED + UNTUNED)
     tp = os.path.join(exp, "tuning.json")
@@ -141,13 +150,21 @@ def cells_report(exp, out, seeds=REPORT_SEEDS, arms=None, truth="gen", fams=None
             src = {H12_TUNED_FROM.get(a, a) for a in arms if H12_TUNED_FROM.get(a, a) in TUNED}
             n = {tj[fam][a]["n_configs"] for a in src}
             assert src <= set(tj[fam]) and n == {6}, f"tuning incomplete for {fam}: {n}"
-        for an in ARENAS:
+        su = load_suite(suite) if suite else None
+        if su is not None and not su.get(fam):
+            print(f"{fam}: empty suite on this tier -> no cells")
+            continue
+        for an in (arenas or ARENAS):
             for s in seeds:
                 for i, a in enumerate(arms):
                     src = H12_TUNED_FROM.get(a, a)
                     h = tj[fam][src]["best"] if src in TUNED else None
-                    cells.append(dict(mode="report", fam=fam, arena=an, seed=s, arm=a, h=h, truth=truth,
-                                      with_prior=(i == 0)))
+                    c = dict(mode="report", fam=fam, arena=an, seed=s, arm=a, h=h, truth=truth, with_prior=(i == 0))
+                    if su is not None:
+                        c["suite"] = su[fam]
+                    if all_tasks:
+                        c["tasks"] = "all"
+                    cells.append(c)
     json.dump(cells, open(out, "w"), indent=1)
     return len(cells)
 
@@ -560,6 +577,8 @@ def main():
     ap.add_argument("--truth", default="gen")
     ap.add_argument("--fams", nargs="+")
     ap.add_argument("--suite")
+    ap.add_argument("--arenas", nargs="+")
+    ap.add_argument("--seeds", nargs="+", type=int)
     ap.add_argument("--all-tasks", action="store_true")
     a = ap.parse_args()
     if a.mode == "cells-hyper":
@@ -571,7 +590,8 @@ def main():
     elif a.mode == "tuning":
         tuning(a.campaign, a.exp, a.suite)
     elif a.mode == "cells-report":
-        print(cells_report(a.exp, a.out, arms=a.arms, truth=a.truth, fams=a.fams))
+        print(cells_report(a.exp, a.out, seeds=a.seeds or REPORT_SEEDS, arms=a.arms, truth=a.truth, fams=a.fams,
+                           arenas=a.arenas, suite=a.suite, all_tasks=a.all_tasks))
     elif a.mode == "report":
         report(a.campaign, a.exp)    # comma-separated campaigns
     elif a.mode == "finalize":

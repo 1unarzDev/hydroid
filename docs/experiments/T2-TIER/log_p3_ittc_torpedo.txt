@@ -8,3 +8,7 @@
 19:33:07 torpedo heading F1b ctpid: h=[7.5659, 0.001] edge=[False, True] tune 3s eval 1s
 19:33:11 torpedo heading F1b lqr: h=[0.01, 177.8279] edge=[False, False] tune 3s eval 1s
 19:33:14 torpedo heading F1b nomodel: h=[128.0, 21.3997] edge=[True, False] tune 3s eval 0s
+19:35:54 torpedo heading T2 ctpid: h=[7.5659, 0.001] edge=[False, True] tune 76s eval 83s
+19:38:33 torpedo heading T2 lqr: h=[100.0, 10000.0] edge=[True, True] tune 75s eval 84s
+19:39:55 torpedo heading T2 nomodel: h=[0.5981, 128.0] edge=[False, True] tune 74s eval 8s
+19:39:57 {"model_tau": {"torpedo/heading/ctpid": 0.4222222222222222, "torpedo/heading/lqr": 0.5555555555555555, "torpedo/speed/ctpid": 0.06666666666666667, "torpedo/speed/lqr": 0.3333333333333333}, "recipe_tau": {"torpedo/heading/oracle_own": -1.0, "torpedo/heading/prior": -0.33333333333333337, "torpedo/heading/Mstar_F1b": -0.33333333333333337, "torpedo/speed/oracle_own": 0.33333333333333337, "torpedo/speed/prior": 0.33333333333333337, "torpedo/speed/Mstar_F1b": -0.33333333333333337}, "verdict_agreement": 0.7}

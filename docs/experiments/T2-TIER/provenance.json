@@ -1,0 +1,29 @@
+{
+ "worker": "t2-tier",
+ "date": "2026-12-01",
+ "git_sha_at_run": "bce511375b9bc668e1b51c921bd2f801ae4a21f1",
+ "label": "exploratory",
+ "stonefish": {
+  "repo": "github.com/patrykcieslak/stonefish",
+  "commit": "e296941d93939f5a37bea6d7483da18b38f5be30",
+  "version": "1.6.0",
+  "licence": "GPL-3.0-or-later (process boundary)"
+ },
+ "docker_image": {
+  "tag": "hydroid-stonefish:1.6",
+  "id": "sha256:b4b3da9a2bb69675521eeb72dda23c7ed02649e943efccc8d24852d656188211",
+  "dockerfile": "hydroid/adapters/stonefish/Dockerfile",
+  "build": "~8 min, 2 cores, no GPU"
+ },
+ "driver": "hydroid/adapters/stonefish/sfdrive.cpp (build.sh)",
+ "scenarios": "hydroid/adapters/stonefish/scn/ (from hydroid/adapters/t2_vehicles.py)",
+ "commands": {
+  "sanity": "python -m hydroid.adapters.t2_bench docs/experiments/T2-TIER",
+  "p3_torpedo": "python -m hydroid.adapters.t2_p3pilot docs/experiments/T2-TIER --cells torpedo:speed,torpedo:heading --tag _torpedo",
+  "p3_rov": "python -m hydroid.adapters.t2_p3pilot docs/experiments/T2-TIER --cells rov:step --rate 250 --tag _rov",
+  "p3_rov_default": "python -m hydroid.adapters.t2_p3pilot docs/experiments/T2-TIER --viscous default --cells rov:step --rate 250 --tag _rov"
+ },
+ "local_limits": "nice 15, <=2 python procs, containers --cpus=1 --memory=1g (build: --cpuset-cpus=0,1 --memory=3g)",
+ "cost_usd": 0.0,
+ "tests": "tests/test_t2_stonefish.py (4 pass)"
+}

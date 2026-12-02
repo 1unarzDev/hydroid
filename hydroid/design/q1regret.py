@@ -74,7 +74,7 @@ class RegretEval:
         self.T = truth_obj
         # tasks: None = the frozen suite of the family; "all" = every task of the vehicle (suite-independent runs whose
         # per-task regrets are re-aggregated once a tier's suite is known, e.g. Q1-F1B)
-        keep = (lambda k: True) if tasks == "all" else (lambda k: k in (tasks or suite(fam)))
+        keep = (lambda k: True) if tasks == "all" else (lambda k: k in (list(tasks) if tasks else suite(fam)))
         self.tasks = {k: t for k, t in T.tasks_for(truth_v).items() if keep(k)}
         self.vars = {k: [T.variant(t, s) for s in range(n_var)] for k, t in self.tasks.items()}
         if hyper is None:

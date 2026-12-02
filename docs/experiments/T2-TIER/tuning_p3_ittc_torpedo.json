@@ -106,5 +106,41 @@
    false
   ],
   "n": 50
+ },
+ "torpedo/heading/T2/ctpid": {
+  "h": [
+   7.56593287202541,
+   0.001
+  ],
+  "cost": 29.797550786447815,
+  "edge": [
+   false,
+   true
+  ],
+  "n": 50
+ },
+ "torpedo/heading/T2/lqr": {
+  "h": [
+   100.0,
+   10000.0
+  ],
+  "cost": 22.278890290393726,
+  "edge": [
+   true,
+   true
+  ],
+  "n": 50
+ },
+ "torpedo/heading/T2/nomodel": {
+  "h": [
+   0.5981395124884882,
+   128.0
+  ],
+  "cost": 19.14603044928195,
+  "edge": [
+   false,
+   true
+  ],
+  "n": 50
  }
 }

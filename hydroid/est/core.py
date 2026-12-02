@@ -50,7 +50,8 @@ from .logsim import GAMMA_V, V_NOM, phi_np
 K = len(BASIS)
 LAG_SCALES = (0.6, 0.8, 1.0, 1.25, 1.55, 1.9)      # == hydroid.design.model.LAG_SCALES
 COV_OPTIONS = ("fim", "sandwich", "bootstrap")
-DEFAULT_COV = "bootstrap"                           # EST-CORE coverage study (docs/experiments/EST-CORE)
+DEFAULT_COV = "sandwich"   # EST-CORE coverage study: block sandwich covers best in-class and on F1b (bootstrap with a
+                           # frozen noise model is narrower than FIM); docs/experiments/EST-CORE
 
 
 # ============================================================================= structure
@@ -1156,7 +1157,7 @@ def _estimate_log(log, struct, prior, method, anchors, qualify, dt_ee=0.02, sg_w
         covs = {"fim": eng.cov(), "fim_ar1": ee["cov"] if prior is None else eng.cov(), "sandwich": eng.cov_sandwich()}
         if n_boot:
             covs["bootstrap"] = _bootstrap_linear(eng, n_boot, rng)
-        ck = cov or ("bootstrap" if "bootstrap" in covs else "sandwich")
+        ck = cov or DEFAULT_COV
         card = _card_from_sf(struct, names, mean, covs[ck], f"est.core EE (scale-free, {'MAP' if prior else 'LS'}; "
                              f"cov={ck})", anchors, qsum, pathway, ee["sigma"], ee["n"])
         return EstimateResult(names, mean, covs[ck], ck, covs,

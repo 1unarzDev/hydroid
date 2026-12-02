@@ -1,0 +1,5 @@
+19:42:17 rov: oracles 26s; M* diag F1b [18.24 18.75  0.53] T2 [65.12 67.43  2.24]
+19:42:23 rov step F1b ctpid: h=[7.5659, 0.01] edge=[False, False] tune 4s eval 1s
+19:42:28 rov step F1b lqr: h=[100.0, 3.1623] edge=[True, False] tune 4s eval 1s
+19:42:32 rov step F1b nomodel: h=[3.5777, 3.5777] edge=[False, False] tune 4s eval 0s
+19:52:38 rov step T2 ctpid: h=[1.7889, 1.0] edge=[False, False] tune 282s eval 324s

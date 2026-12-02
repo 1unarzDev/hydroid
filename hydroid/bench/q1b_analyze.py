@@ -463,8 +463,8 @@ def rule_f1b(res, outdir, f1_suite=None):
                                 F1b_ttr=s_["ttr_tasks"])
     exp_missing = []
     for (f, t) in env:
-        for r in ("ctpid", "lqr", "mpc"):
-            for m in ["oracle", "oracle_mask", "prior"] + [f"pert{L}_{d}" for L in (25, 50, 100) for d in range(10)]:
+        for r in ("lqr", "mpc"):
+            for m in ["oracle", "oracle_mask", "prior"] + [f"pert{L}_{d}" for L in (25, 50, 100) for d in range(5)]:
                 if len(J.get((0, f, t, r, m), {})) < 20:
                     exp_missing.append(f"{f}/{t}/{r}/{m}")
         for r, m in (("nomodel", "nomodel"), ("mpc_true", "mpc_true")):

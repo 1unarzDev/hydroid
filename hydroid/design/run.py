@@ -241,6 +241,8 @@ def regret_q1(cell, phis, recipes=None, n_var=3, tasks=None):
     """MVE-Q1 frozen relative regret for a list of phi (dict recipe -> array, 'primary' = mean of lqr, mpc).
     tasks="all": every task of the vehicle (per-task values under "<recipe>@<task>")."""
     from . import q1regret as Q
+    if tasks is None and getattr(cell, "suite", None):          # tier-specific suite (e.g. Q1-F1B) for this cell
+        tasks = tuple(cell.suite)
     key = ("q1", n_var) if tasks is None else ("q1", n_var, tasks)
     if not hasattr(cell, "_reval"):
         cell._reval = {}

@@ -120,6 +120,7 @@ def run_report(c, out):
     primitive completion (TTR resolution = per primitive) plus t = 0; info proxies on the 60 s grid."""
     from . import run as R, baselines as BL
     cell = R.Cell(c["fam"], c["arena"], c["seed"], source="gen", truth=c.get("truth"))
+    cell.suite = c.get("suite")          # tier suite (Q1-F1B): the ceiling's objective and the default regret use it
     tag = f'{c["fam"]}_{c["arena"]}_s{c["seed"]}'
     if c.get("with_prior"):
         pfile = os.path.join(out, f"prior_{tag}.json")
