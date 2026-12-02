@@ -1,0 +1,19 @@
+{
+ "experiment": "GENX-G0",
+ "status": "deferred by owner before results",
+ "ts": "2026-12-02",
+ "worker": "genx-g0",
+ "git_sha_at_stop": "ff05b76b368ed06614a2f712a0224b96f6f858ca",
+ "cluster": {"campaign_hydroid-genx-g0-1": "never submitted (no dry run, no jobs)", "cost_usd": 0.0},
+ "analysis_plan_json": "not written, not committed",
+ "cells_computed": "none (no runner written, no task episodes run, no fits run)",
+ "local_work_done": "read-only design reading plus one local exportability probe (DEV generator seeds 3,000,000-3,030,039, 40 draws per core family; card build plus planar export only; no truth or control runs; not analysed)",
+ "probe_facts_for_resumption": {
+  "planar_exportable_layouts": {"rov": ["vectored6", "heavy8", "eps6", "simple4", "red10"], "torpedo": ["stern"], "mono": ["twin", "diff_bow"], "multi": ["x4", "twin"]},
+  "not_exportable_in_planar": {"torpedo": ["hover (mixed thruster+fin)"], "mono": ["azimuth (steerable)"], "multi": ["azimuth (steerable)"]},
+  "f1b_geometry_gap": "hydroid/truth/f1b.py GEOM is fixed per class (BlueROV2 / RoboBoat cat / REMUS 100 dimensions); F1b on generator draws would use named-vehicle length, displacement, hulls and prop D unless per-draw geometry is supplied",
+  "lqr_linearisation_keyed_on_task_name": "control.lqr_gain maps tname to u0 only for station/step/eight/line_fast; new task names need a wrapper",
+  "depth_tasks": "not expressible in the planar (x, y, psi) tier",
+  "card_build_time_s": {"rov": 0.66, "torpedo": 1.19, "mono": 0.25, "multi": 0.52}
+ }
+}

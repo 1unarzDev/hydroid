@@ -1,10 +1,10 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
 **Last updated:** 2026-12-02 15:20 CST, loop iteration 34 (orchestrator). LOOP RESTARTED by owner (D0072).
-**Phase:** CONTINUATION per docs/plan_next.md (owner-approved, ~$11 in current envelope). v6 paper in
-papers/framework_v3 (sole author Liam Bray, independent; D0072). Order: E,B,A parallel -> D -> C (after $1 Q1 gate) -> v7 + review.
+**Phase:** OWNER PRIORITIES (D0075, reviews/OWNER_PRIORITIES_2026-12-02.md) items 1-6 running in parallel; then paper v7 +
+independent review. Stopped: new adaptive designs, budget extensions. Deferred: cat/torpedo/GEN-X, validation-driven selection.
 **Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $45.04 spent (after OE-SS); wave plan + rules in plan.md §6.
-**Running:** REAL-LOG (E, cap $0.3), CTRL-EST (A, cap $1.5), GENX-G0 (generalization gate, cap $2.5). T3-LS done (D0073).
+**Running:** R1C-FIN+T3-FLOOR-CONF (#1,#2), REFSCORE-ALL (#3), F1B-ADMIT (#4), OE-ABL (#5), MPC-WAVE (#6); CTRL-EST, REAL-LOG.
 Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 latest). Claims: claims.yaml.
 
 ## Environment
@@ -37,16 +37,15 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 l
 | H15 | untested (wave 7, MVE-Q5) |
 | others (H2, H10, H11, H13, H14, H16) | draft |
 
-## Active work
-- RUNNING: REAL-LOG (E), T3-LS (B), CTRL-EST (A); next D (drift: independent-noise ceiling + MECH-DRIFT 200-219, cap $1.8),
-  then GEN-X (D0074; replaces C; G0 running, G1-G5 need owner +$15-20), then paper v7 + independent review.
-- v6 evidence: REV-WAVES D0065, REV-LOCAL D0066, MECH-DRIFT D0067, REPRO2 D0069, OE-SS D0070; reviews D0068/D0071.
-- Verified, qualified thesis: under model-form error more of the same protocol data plateaus at a non-ready model
-  (F1b, 4x budget); the class can be ready with the right data (phi* 0.013); readiness reached at eps 0.1 is usually
-  lost (mechanism unresolved); prior-informed constraints necessary for non-clairvoyant arms; on T3 no tested
-  estimator/design reached readiness; control-validated selection beats prediction; C2/C2b, stopping rules, OE negative.
-- Remaining limitation after plan_next: control-oriented estimator baseline (H_R weighting / validated-cost fit);
-  real-vehicle trial; second vehicle family; non-OE fits on T3 to separate model form from estimator.
+## Active work (owner priorities D0075; caps total ~$8.2 + CTRL-EST $1.5 + REAL-LOG $0.3)
+- #1 R1C-FIN + #2 T3-FLOOR-CONF (one worker, fresh T3 460-479 / 480-499, caps $1.0 each).
+- #3 REFSCORE-ALL (projected M* + true-dynamics ref on all headline sets, cap $0.6).
+- #4 F1B-ADMIT (K9b fresh 700-719; eight floor sequential 720-759 max, cap $0.8).
+- #5 OE-ABL (12 F1b vehicles 620-631 one-at-a-time toggles + OE on T3, cap $1.8).
+- #6 MPC-WAVE (ROV 640-659, protocol_ls vs ceiling under MPC, cap $3.0).
+- CTRL-EST (A) and REAL-LOG (E) continue. T3-LS DONE (D0073): LS/EE on T3 still not ready.
+- GEN-X deferred ($0 spent; planar-tier limits noted in GENX-G0/diagnostics.json). Plan D deferred.
+- Next: record each -> paper v7 -> independent review.
 - Completed experiments: experiments/INDEX.md.
 
 ## Blockers / owner items

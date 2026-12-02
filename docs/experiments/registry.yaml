@@ -482,4 +482,58 @@ experiments:
     p_changes_plan: 0.6
     importance: 5
     depends_on: []
+    status: deferred  # D0075 owner; $0; notes in GENX-G0/diagnostics.json
+  - id: R1C-FIN
+    hypotheses: [H9, P3]
+    decision_it_changes: "owner #1: uv maneuvers at protocol pool time + prediction vs validation-flight selection on fresh T3 (460-479)"
+    level: F2
+    est_cost: {usd: 1.0}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: []
+    status: running
+  - id: T3-FLOOR-CONF
+    hypotheses: [H9, P3]
+    decision_it_changes: "owner #2: confirmatory identifier+P vs M* floors on fresh T3 (480-499), step LQR/MPC; floor<0?"
+    level: F2
+    est_cost: {usd: 1.0}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: []
+    status: running
+  - id: REFSCORE-ALL
+    hypotheses: [P1]
+    decision_it_changes: "owner #3: regret vs projected M* and true-dynamics controller ref on all headline vehicle sets"
+    level: F2
+    est_cost: {usd: 0.6}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: []
+    status: running
+  - id: F1B-ADMIT
+    hypotheses: [P4]
+    decision_it_changes: "owner #4: K9b on fresh F1b (700-719) + sequential eight-task floor admission (720-759)"
+    level: F2
+    est_cost: {usd: 0.8}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: []
+    status: running
+  - id: OE-ABL
+    hypotheses: [H4]
+    decision_it_changes: "owner #5: OE failure ablation (multi-step loss, prior weight, lag) on 12 F1b vehicles + OE on T3"
+    level: F2
+    est_cost: {usd: 1.8}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: []
+    status: running
+  - id: MPC-WAVE
+    hypotheses: [P1, H9]
+    decision_it_changes: "owner #6: MPC design wave on ROV, protocol_ls vs clairvoyant ceiling (640-659)"
+    level: F2
+    est_cost: {usd: 3.0}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: []
     status: running
