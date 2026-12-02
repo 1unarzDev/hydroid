@@ -15,3 +15,4 @@
 | 9 | reviewer-g1 | none | mid-study critique | done → reviews/G1_midstudy_review.md (D0029) |
 | 11 | truth-f1b | hydroid/truth/, experiments/F1B/ | out-of-class truth + K9 acceptance | running |
 | 12 | design-c2b | hydroid/design/, experiments/Q2-R2/ | Q2-R2 completion from handoff (ceiling, tuning, report wave, analysis) | running |
+| 13 | est-core | hydroid/est/core.py, design_adapter.py | one-core API, robust covariance, design adapter | running |
