@@ -31,7 +31,7 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 | H6 | NOT supported for parameter-UQ stopping (D0050); C4b validation-based stopping in dev |
 | H7 | KILLED (D0031) |
 | H8 | partial: downstream disagreement detector AUROC 0.86; fallback = Pcal (D0031) |
-| H9 | partial (D0032); now decisive: STRUCT-T3 tests adding u·v terms on T3 (D0052) |
+| H9 | prediction-based adequacy NOT met (8/20); but 2 terms remove 7.5× control floor with 0.6 % prediction gain (D0053) |
 | H12 | not supported (D0041) |
 | H15 | untested (wave 7, MVE-Q5) |
 | others (H2, H10, H11, H13, H14, H16) | draft |
@@ -40,7 +40,8 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 - C4-STOP DONE (D0050): parameter-UQ stopping fails on F1b (FIM false stops; sandwich never stops); envelope verdict OK.
 - c4b → C4B: validation-based stopping (DEV, then fresh seeds 300–319; cap $1.5).
 - P3-T3 DONE (D0052): ROV no TTR task on CFD truth (identifier floor fails; missing u·v lift). P3 not met.
-- p3-t3 → STRUCT-T3: add Y_uv/N_uv to identifier class, re-run floor on T3 seeds 400–419 + adequacy detection.
+- STRUCT-T3 DONE (D0053): +Y_uv,N_ur fixes T3 ROV floor (7.5 → −0.11); prediction test misses it (0.6 % gain).
+  KEY FINDING: control-relevant structure invisible to prediction criteria. Next STRUCT-SEL (control-validated selection).
 - Q1-F1B DONE (D0045): frozen rule → TTR cells on F1b = ROV step + eight (LQR; eight marginal); cat/torpedo priors
   near-ready (no dynamic range); ROV model-form floor 80–140 % (H9/C9). Q2 F1b wave retargeted to ROV.
 - CFD-LEAN DONE (D0048): SUBOFF validated; T3 anchors REMUS/cat/ROV (anchors.json); REMUS card N_r|r| ≈ 12× CFD;

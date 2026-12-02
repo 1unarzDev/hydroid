@@ -51,5 +51,118 @@
   "ROV prior is far from control-ready on T3 step (LQR prior regret 3.0 [2.4, 3.6]) and feedback alone is not enough (no-model gap 1.9 [1.5, 2.3]): characterization matters on T3",
   "Q1-F1B model-form floor finding (H9/C9) strengthens: on T3 even the in-class pseudo-true is not ready for LQR or MPC (step MPC floor 5.4 [2.2, 8.7]); the identifier class lacks the u*v sway lift CFD shows"
  ],
- "cost_usd": "<= 0.10 (4.0 job-h; cap 0.15; total P3-T3 cap 3.0)"
+ "cost_usd": "<= 0.10 (4.0 job-h; cap 0.15; total P3-T3 cap 3.0)",
+ "struct_t3": {
+  "label": "confirmatory w.r.t. analysis_plan_struct.json (seeds 400-419; augmentation fixed before runs)",
+  "augmentation": "base + Y_uv + N_ur (N_uv already free in base)",
+  "part1_floor": {
+   "step/lqr/oracle_mask": {
+    "mean": 7.497390398085434,
+    "ci": [
+     2.1290863267327635,
+     12.865694469438104
+    ],
+    "n_nonfinite": 10,
+    "le_eps3": false
+   },
+   "step/lqr/oracle_mask_aug": {
+    "mean": -0.11167589802941139,
+    "ci": [
+     -0.14331128487915964,
+     -0.08004051117966313
+    ],
+    "n_nonfinite": 0,
+    "le_eps3": true
+   },
+   "step/mpc/oracle_mask": {
+    "mean": 5.5468228969803866,
+    "ci": [
+     2.3598764541105752,
+     8.733769339850198
+    ],
+    "n_nonfinite": 0,
+    "le_eps3": false
+   },
+   "step/mpc/oracle_mask_aug": {
+    "mean": 0.11409322146566789,
+    "ci": [
+     -0.011854860856174876,
+     0.24004130378751065
+    ],
+    "n_nonfinite": 0,
+    "le_eps3": false
+   },
+   "eight/lqr/oracle_mask": {
+    "mean": 4.138086914939939,
+    "ci": [
+     1.276007989600878,
+     7.000165840279001
+    ],
+    "n_nonfinite": 10,
+    "le_eps3": false
+   },
+   "eight/lqr/oracle_mask_aug": {
+    "mean": 0.06551678469273486,
+    "ci": [
+     0.025290800977380505,
+     0.10574276840808922
+    ],
+    "n_nonfinite": 0,
+    "le_eps3": false
+   },
+   "eight/mpc/oracle_mask": {
+    "mean": 4.225778766749592,
+    "ci": [
+     1.523271426347816,
+     6.928286107151368
+    ],
+    "n_nonfinite": 0,
+    "le_eps3": false
+   },
+   "eight/mpc/oracle_mask_aug": {
+    "mean": -0.08578474993969287,
+    "ci": [
+     -0.15081379549609653,
+     -0.020755704383289234
+    ],
+    "n_nonfinite": 0,
+    "le_eps3": true
+   }
+  },
+  "part1_reading": "STRUCTURE IS THE BINDING CONSTRAINT ON T3: augmented step LQR floor -0.11 [-0.14, -0.08] (0/20 diverge) vs base 7.5 [2.1, 12.9] + 10/20 diverge; eight LQR 0.066 [0.025, 0.106] (median 0.029) still > eps/3; MPC step 0.114 [-0.012, 0.24], eight -0.086",
+  "part2_adequacy": {
+   "power_base_vs_aug": {
+    "k": 8,
+    "n": 20,
+    "rate": 0.4,
+    "wilson95": [
+     0.21880396741419272,
+     0.613422057684794
+    ],
+    "median_rel_gain": 0.0064824552661007714
+   },
+   "flag_aug_vs_aug_linquad": {
+    "k": 13,
+    "n": 20,
+    "rate": 0.65,
+    "wilson95": [
+     0.43285051021946463,
+     0.8188104521320554
+    ],
+    "median_rel_gain": 0.049344802711513494
+   },
+   "ref_base_vs_base_linquad": {
+    "k": 14,
+    "n": 20,
+    "rate": 0.7,
+    "wilson95": [
+     0.4810232237710206,
+     0.854524726031006
+    ],
+    "median_rel_gain": 0.050866473951434524
+   }
+  },
+  "part2_reading": "H9 NOT met: the held-out predictive test flags the base class on 8/20 (0.40 [0.22, 0.61]) and flags the augmented class against +linquad on 13/20 (0.65 [0.43, 0.82]); base vs +linquad 14/20. Median held-out cost gain of adding Y_uv + N_ur is 0.6 %: the two terms that remove a 7.5x control floor are nearly invisible to a prediction-error adequacy test on protocol_ls data (remaining T3 effects outside every class also keep the augmented class flagged).",
+  "implication": "Q1 membership of ROV step on T3 would change with an augmented identifier class (floor passes) - that needs an identifier-class change (algorithm), not run; adequacy for control needs a control-aware criterion, not held-out prediction cost."
+ }
 }

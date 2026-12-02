@@ -145,5 +145,26 @@
   "hydroid/design/cluster_runner.py: Cell source from cell key 'source' (default 'gen'; 2 lines)",
   "hydroid/design/p3t3.py (new): Q1-on-T3 runner, NaN-aware floor, report cells, analysis, submit"
  ],
- "vehicle_set_hash": "t3_rov_anchors + b8d2f124c9c31274 base"
+ "vehicle_set_hash": "t3_rov_anchors + b8d2f124c9c31274 base",
+ "struct_t3": {
+  "plan": "docs/experiments/P3-T3/analysis_plan_struct.json (committed before runs)",
+  "campaigns": {
+   "hydroid-p3t3struct-1": "20 jobs + canary; 18 done, 2 cancelled (stall)",
+   "hydroid-p3t3struct-2": "2 jobs + canary (seeds 402, 413), done"
+  },
+  "job_hours": 3.79,
+  "stalled_job_hours_billed_est": 1.1,
+  "cost_usd": {
+   "estimate": 0.12,
+   "cap": 0.3,
+   "crane_spend_before": 38.02,
+   "crane_spend_after": 38.16,
+   "note": "delta includes concurrent hydroid c4b jobs; STRUCT-T3 <= $0.14"
+  },
+  "code": [
+   "hydroid/design/p3t3.py: AUG_TERMS, aug_view, cells_struct, protocol_oedata, adequacy_t3, run_struct, struct_analyze",
+   "hydroid/bench/q1b_analyze.py: evaluate NaN-aware (backward compatible)"
+  ],
+  "results": "docs/experiments/P3-T3/struct_t3.json; raw: ~/.cache/marine-runs/2026-12/hydroid/cluster/hydroid-p3t3struct-{1,2}/results"
+ }
 }

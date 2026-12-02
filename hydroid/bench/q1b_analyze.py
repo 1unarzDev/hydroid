@@ -159,13 +159,21 @@ def evaluate(J, nf, env, stress, primary=PRIMARY, nm_rec="nomodel"):
         lev = defaultdict(list)
         for m in models:
             d, n = paired(J, (stress, fam, t, r, m), ko)
-            mean, lo, hi = tci(d)
+            # non-finite paired costs (a diverged / failed controller; P3-T3): the model's regret is +inf, so the
+            # oracle-floor test (regret > eps/3) flags it instead of NaN > eps/3 == False; mean / CI / p on the finite
+            # seeds. With every cost finite this is the previous computation exactly.
+            fin = np.isfinite(d)
+            n_nf = int((~fin).sum())
+            df = d[fin] if n_nf else d
+            mean, lo, hi = tci(df) if len(df) > 1 else (np.nan, np.nan, np.nan)
             dvec[(fam, t, r, m)] = d
-            regd[(fam, t, r, m)] = dict(mean=mean, lo=lo, hi=hi, n=n, regret=max(mean, 0.0), p3=p_above(d, 3 * EPS),
-                                       frac_seed_neg=float(np.mean(d < 0)),
+            regd[(fam, t, r, m)] = dict(mean=mean, lo=lo, hi=hi, n=n, n_nonfinite=n_nf,
+                                       regret=np.inf if n_nf else max(mean, 0.0),
+                                       p3=p_above(df, 3 * EPS) if len(df) > 1 else 1.0,
+                                       frac_seed_neg=float(np.mean(df < 0)) if len(df) else np.nan,
                                        J=float(np.mean(list(J[(stress, fam, t, r, m)].values()))))
             reg.append(dict(stress=stress, family=fam, task=t, env=env[(fam, t)], recipe=r, model=m, n_seeds=n,
-                            J_model=regd[(fam, t, r, m)]["J"], J_oracle=jo, regret=max(mean, 0.0), mean_rel_diff=mean,
+                            J_model=regd[(fam, t, r, m)]["J"], J_oracle=jo, regret=regd[(fam, t, r, m)]["regret"], mean_rel_diff=mean,
                             ci_lo=lo, ci_hi=hi, nonfinite_eps=nf[(stress, fam, t, r, m)]))
             if m.startswith("pert"):
                 lev[m.split("_")[0]].append(max(mean, 0.0))

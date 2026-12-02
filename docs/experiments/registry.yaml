@@ -356,4 +356,13 @@ experiments:
     p_changes_plan: 0.7
     importance: 5
     depends_on: [P3-T3]
-    status: running
+    status: done
+  - id: STRUCT-SEL
+    hypotheses: [H9, H14]
+    decision_it_changes: "whether control-validated structure selection picks control-ready identifier classes where prediction-based selection fails (T3 seeds 420-439)"
+    level: T3
+    est_cost: {usd: 0.5}
+    p_changes_plan: 0.6
+    importance: 5
+    depends_on: [STRUCT-T3, C4B]
+    status: proposed

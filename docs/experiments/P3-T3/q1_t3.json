@@ -63,9 +63,7 @@
     "step"
    ],
    "extrapolation": [],
-   "ttr_tasks": [
-    "step"
-   ],
+   "ttr_tasks": [],
    "family_kept": true,
    "in_envelope_uncorrected": [
     "eight",
@@ -100,8 +98,8 @@
        "prior_holm_reject": false,
        "nomodel_holm_reject": true,
        "qualifies": false,
-       "oracle_mask_regret": NaN,
-       "floor_limited": false
+       "oracle_mask_regret": Infinity,
+       "floor_limited": true
       },
       "mpc": {
        "prior_regret": 1.1790448249922973,
@@ -156,8 +154,8 @@
        "prior_holm_reject": true,
        "nomodel_holm_reject": true,
        "qualifies": true,
-       "oracle_mask_regret": NaN,
-       "floor_limited": false
+       "oracle_mask_regret": Infinity,
+       "floor_limited": true
       },
       "mpc": {
        "prior_regret": 15.119193256315208,
@@ -182,7 +180,7 @@
      },
      "qualifies": true,
      "qualifies_uncorrected": true,
-     "floor_limited": false
+     "floor_limited": true
     }
    }
   }
@@ -193,18 +191,20 @@
    "lo": 0.0,
    "hi": 0.0,
    "n": 20,
+   "n_nonfinite": 0,
    "regret": 0.0,
    "p3": 1.0,
    "frac_seed_neg": 0.0,
    "J": 7.6400146067142485
   },
   "eight/lqr/oracle_mask": {
-   "mean": NaN,
-   "lo": NaN,
-   "hi": NaN,
+   "mean": 4.14412776088255,
+   "lo": 1.2694055407077407,
+   "hi": 7.018849981057359,
    "n": 20,
-   "regret": NaN,
-   "p3": 1.0,
+   "n_nonfinite": 10,
+   "regret": Infinity,
+   "p3": 0.014362626802445445,
    "frac_seed_neg": 0.0,
    "J": NaN
   },
@@ -213,6 +213,7 @@
    "lo": -0.5395287571416678,
    "hi": 0.14021167152857597,
    "n": 20,
+   "n_nonfinite": 0,
    "regret": 0.0,
    "p3": 1.0,
    "frac_seed_neg": 0.45,
@@ -223,6 +224,7 @@
    "lo": 0.0,
    "hi": 0.0,
    "n": 20,
+   "n_nonfinite": 0,
    "regret": 0.0,
    "p3": 1.0,
    "frac_seed_neg": 0.0,
@@ -233,6 +235,7 @@
    "lo": 1.2164526765639416,
    "hi": 6.628913161854804,
    "n": 20,
+   "n_nonfinite": 0,
    "regret": 3.9226829192093726,
    "p3": 0.01137853236309853,
    "frac_seed_neg": 0.05,
@@ -243,6 +246,7 @@
    "lo": 0.48407443461590416,
    "hi": 1.8740152153686904,
    "n": 20,
+   "n_nonfinite": 0,
    "regret": 1.1790448249922973,
    "p3": 0.015889399672859093,
    "frac_seed_neg": 0.2,
@@ -253,18 +257,20 @@
    "lo": 0.0,
    "hi": 0.0,
    "n": 20,
+   "n_nonfinite": 0,
    "regret": 0.0,
    "p3": 1.0,
    "frac_seed_neg": 0.0,
    "J": 4.093372273445129
   },
   "step/lqr/oracle_mask": {
-   "mean": NaN,
-   "lo": NaN,
-   "hi": NaN,
+   "mean": 7.497388453157517,
+   "lo": 2.1290858147014573,
+   "hi": 12.865691091613577,
    "n": 20,
-   "regret": NaN,
-   "p3": 1.0,
+   "n_nonfinite": 10,
+   "regret": Infinity,
+   "p3": 0.014179525776006764,
    "frac_seed_neg": 0.0,
    "J": NaN
   },
@@ -273,6 +279,7 @@
    "lo": 2.4015089291590113,
    "hi": 3.599552633056373,
    "n": 20,
+   "n_nonfinite": 0,
    "regret": 3.0005307811076922,
    "p3": 1.3299290163537972e-08,
    "frac_seed_neg": 0.0,
@@ -283,6 +290,7 @@
    "lo": 0.0,
    "hi": 0.0,
    "n": 20,
+   "n_nonfinite": 0,
    "regret": 0.0,
    "p3": 1.0,
    "frac_seed_neg": 0.0,
@@ -293,6 +301,7 @@
    "lo": 2.16073957098502,
    "hi": 8.678719391260326,
    "n": 20,
+   "n_nonfinite": 0,
    "regret": 5.4197294811226735,
    "p3": 0.003868073949645922,
    "frac_seed_neg": 0.0,
@@ -303,6 +312,7 @@
    "lo": 1.275223919090438,
    "hi": 28.963162593539977,
    "n": 20,
+   "n_nonfinite": 0,
    "regret": 15.119193256315208,
    "p3": 0.03720710302550375,
    "frac_seed_neg": 0.45,

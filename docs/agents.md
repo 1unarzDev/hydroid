@@ -23,4 +23,4 @@
 | 26 | q2-f1b | design runners | Q2-F1B, C2B | done (D0047, D0049); retired |
 | 27 | q1f1b-audit | — | audit never-run cells | done: no impact, $0 |
 | 30 | c4b | hydroid/stop/validate.py, experiments/C4B/ | validation-based stopping (DEV → seeds 300–319) | running |
-| 30 | p3-t3 | hydroid/truth/t3_rov.py, experiments/P3-T3/ | realism test on CFD-anchored ROV (seeds 400–419) | running |
+| 30 | p3-t3 | t3_rov, p3t3.py | P3-T3, STRUCT-T3 | done (D0052, D0053) |

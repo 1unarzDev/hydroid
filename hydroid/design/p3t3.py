@@ -255,6 +255,245 @@ def analyze(exp, ref):
     return o, p3
 
 
+# ------------------------------------------------------------------------------------------------ STRUCT-T3
+AUG_TERMS = ((1, "uv"), (2, "ur"))          # analysis_plan_struct.json: Y_uv (sway lift) + N_ur, nothing else
+PROTOCOL_H = {"amp_scale": 0.6, "t_on": 3.0, "rotations": True}     # Q2-F1B DEV-best protocol_ls config
+GAP_S = 4.0
+
+
+def aug_view(v):
+    """Shallow copy of a card whose identifier mask also frees AUG_TERMS."""
+    import copy
+    import numpy as np
+    from .. import planar as P
+    w = copy.copy(v)
+    m = np.array(v.mask, bool, copy=True)
+    for d, b in AUG_TERMS:
+        m[d, P.IDX[b]] = True
+    w.mask = m
+    return w
+
+
+def cells_struct(out, seeds=SEEDS):
+    cells = [dict(kind="struct_t3", seed=s, tag=f"struct_s{s}") for s in seeds]
+    json.dump(cells, open(out, "w"), indent=1)
+    return len(cells)
+
+
+def protocol_oedata(cell, rng_seed):
+    """Run the frozen protocol_ls arm on the cell's T3 truth (run.run_arm, unchanged) and log every executed
+    primitive; build an est.oe OEData on a 0.025 s grid: noisy pose (0.002 m / 0.003 rad) and gyro (0.005 rad/s) from
+    the true states (control rate, linear interpolation), the commands (zero in the GAP_S gaps between primitives,
+    where weights are 0 and pose is missing, so OE segments never cross a reset)."""
+    import numpy as np
+    from ..data.quality import sg_filter
+    from ..est import mine as MN, oe as OE
+    from ..tasks import DT_C
+    from . import baselines as BL, run as R
+    recs = []
+    T = cell.T_exec
+    orig = T.execute
+
+    def rec(cmds, psi0, rng, **kw):
+        ex = orig(cmds, psi0, rng, **kw)
+        recs.append((np.asarray(cmds, float), ex))
+        return ex
+    T.execute = rec
+    try:
+        arm = BL.make_arm("protocol_ls", cell.truth, cell.card, PROTOCOL_H)
+        log, _, _ = R.run_arm(cell, arm)
+    finally:
+        T.execute = orig
+    rng = np.random.default_rng([rng_seed, 31])
+    tc, cmd, tp, P_, Y_, G_ = [], [], [], [], [], []
+    t0 = 0.0
+    for cmds, ex in recs:
+        L = len(cmds)
+        xs = np.vstack([ex["x0"][None], ex["xs"]])               # state at k * DT_C, k = 0..L
+        tk = t0 + np.arange(L + 1) * DT_C
+        tc.append(t0 + np.arange(L) * DT_C)
+        cmd.append(cmds)
+        tp.append(tk)
+        P_.append(xs[:, :2])
+        Y_.append(xs[:, 2])
+        G_.append(xs[:, 5])
+        tc.append(np.array([tk[-1]]))                            # zero command through the gap
+        cmd.append(np.zeros((1, cmds.shape[1])))
+        t0 = tk[-1] + GAP_S
+    tc, cmd = np.concatenate(tc), np.vstack(cmd)
+    dt = 0.025
+    t = np.arange(0.0, t0 - GAP_S, dt)
+    pos = np.full((len(t), 2), np.nan)
+    psi = np.full(len(t), np.nan)
+    gyro = np.full(len(t), np.nan)
+    w = np.zeros(len(t), bool)
+    for tk, pp, yy, gg in zip(tp, P_, Y_, G_):
+        sel = (t >= tk[0]) & (t <= tk[-1])
+        pos[sel] = np.column_stack([np.interp(t[sel], tk, pp[:, j]) for j in range(2)])
+        psi[sel] = np.interp(t[sel], tk, np.unwrap(yy))
+        gyro[sel] = np.interp(t[sel], tk, gg)
+        w[sel] = True
+    n = int(w.sum())
+    pos[w] += 0.002 * rng.standard_normal((n, 2))
+    psi[w] += 0.003 * rng.standard_normal(n)
+    gyro[w] += 0.005 * rng.standard_normal(n)
+    spec = MN.make_spec(cell.truth, db=0.0, gamma=0.0)
+    inp = OE.InputModel(t, dt, tc, cmd, None, lambda af, vf: OE.exo_logsim(spec, af, vf),
+                        np.zeros(cmd.shape[1], int))
+    iota0 = inp.init(float(getattr(cell.truth, "delay_s", 0.0)), 0.05)
+    exo, exu = inp(iota0)
+    ii = np.arange(len(t))
+    okp = np.isfinite(pos[:, 0])
+    pf = np.column_stack([np.interp(ii, ii[okp], pos[okp, j]) for j in range(2)])
+    hf = np.interp(ii, ii[okp], psi[okp])
+    dp = sg_filter(pf, int(round(0.5 / dt)) | 1, 2, 1, dt)
+    c, s_ = np.cos(hf), np.sin(hf)
+    vel0 = np.column_stack([c * dp[:, 0] + s_ * dp[:, 1], -s_ * dp[:, 0] + c * dp[:, 1], np.nan_to_num(gyro)])
+    d = OE.OEData(t, pos, psi, gyro, exo, exu, w, vel0, dict(source="P3-T3 protocol_ls log", n_prims=len(recs)))
+    d.inp, d.iota0 = inp, iota0
+    return d, spec, dict(n_prims=len(recs), data_s=float(n * dt), water_s=float(log[-1]["t"]))
+
+
+def adequacy_t3(cell, seed):
+    """Classes base / augmented / augmented+linquad / base+linquad fitted by est.oe on the first 70 % of the
+    protocol_ls data (nested warm starts as est.oe_runner.cell_p23); held-out predictive tests on the last 30 %."""
+    import numpy as np
+    from .. import planar as P
+    from ..est import adequacy as AD, mine as MN, oe as OE
+    from . import genprior as G
+    d, spec, info = protocol_oedata(cell, seed)
+    span = d.t[-1] - d.t[0]
+    train = d.t < d.t[0] + 0.7 * span
+    cal = ~train
+    pv, _ = G.prior_vehicle("rov")
+    phi0 = MN.oracle_phi(cell.truth, spec, pv.params)
+    lq = OE.class_extras("linquad", "thr")
+    aug = {d_: [P.IDX[b]] for d_, b in AUG_TERMS}
+    aug_lq = {k: sorted(set(lq.get(k, [])) | set(aug.get(k, []))) for k in range(3)}
+    specs = {"base": OE.from_mine_spec(spec, None, label="base"),
+             "aug": OE.from_mine_spec(spec, aug, label="aug"),
+             "aug_linquad": OE.from_mine_spec(spec, aug_lq, label="aug_linquad"),
+             "base_linquad": OE.from_mine_spec(spec, lq, label="base_linquad")}
+    parent = {"aug": "base", "aug_linquad": "aug", "base_linquad": "base"}
+    fits = {"base": OE.fit_oe(d, specs["base"], phi0, noise=OE.Noise(), mask=train)}
+    for c in ("aug", "aug_linquad", "base_linquad"):
+        prev = fits[parent[c]]
+        ph0 = OE.project_to_spec(prev["phi"], prev["names"], specs[c])
+        fits[c] = OE.fit_oe(d, specs[c], ph0, noise=fits["base"]["noise"], mask=train, maxit=80,
+                            iota0=prev["theta"][prev["prob"].pm.n:], delay_starts=(), warm=prev)
+    nzA = fits["base"]["noise"]
+    sms = {c: OE.smooth_frozen(fits[c], d, mask=cal, noise=nzA) for c in fits}
+    tests = {"power_base_vs_aug": AD.predictive_test(sms["base"], sms["aug"]),
+             "flag_aug_vs_aug_linquad": AD.predictive_test(sms["aug"], sms["aug_linquad"]),
+             "ref_base_vs_base_linquad": AD.predictive_test(sms["base"], sms["base_linquad"])}
+    est = {c: dict(zip(fits[c]["names"], np.asarray(fits[c]["phi"], float).tolist())) for c in ("base", "aug")}
+    return dict(info, tests=tests, cal_cost={c: (sms[c] or {}).get("cost") for c in sms},
+                delay={c: fits[c]["input"].get("delay_s") for c in fits},
+                wall={c: fits[c]["wall_s"] for c in fits}, phi=est)
+
+
+def run_struct(c, out):
+    """STRUCT-T3 job (one seed): part 1 floor (augmented identifier class vs M*, LQR + MPC, step + eight; base
+    class recomputed) and part 2 adequacy on the frozen protocol_ls data."""
+    import numpy as np
+    from .. import fit as F, tasks as T
+    from ..bench import q1_cell as QC
+    from ..truth import t3_rov as T3
+    from . import run as R
+    s = int(c["seed"])
+    t0 = time.time()
+    cell = R.Cell("rov", ARENA, s, source=T3.SOURCE, truth=T3.TRUTH)
+    TE = cell.T_eval
+    nu, a, ph, nd = TE.truth_samples(20000, 0, None)
+    p_aug, _ = F.fit_ls(aug_view(cell.truth), nu, a, ph, nd, anchor="bollard")
+    models = {"oracle": cell.p_rich, "oracle_mask": cell.p_star, "oracle_mask_aug": p_aug}
+    QC.seed_models = lambda fam, ss, dirs=0: (cell.truth, TE, models)
+    t_fit = time.time() - t0
+    for tname in SUITE:
+        task = T.tasks_for(cell.truth)[tname]
+        for recipe in ("lqr", "mpc"):
+            cl = dict(truth="T3-rov", kind="eval_seedtruth", family="rov", task=tname, recipe=recipe,
+                      hyper=Q1_HYPER[tname][recipe], seeds=[s], dirs=0, models=list(models))
+            info = dict(cell=cl, tag=f"eval_struct_s{s}_{tname}_{recipe}")
+            QC.eval_seedtruth(cl, out, lambda m: print(m, flush=True), cell.truth, TE, task, tname, recipe, recipe,
+                              1 if recipe == "mpc" else 3, info, time.time())
+    t_q1 = time.time() - t0 - t_fit
+    res = dict(seed=s, aug_terms=[list(x) for x in AUG_TERMS],
+               theta_aug={f"{'XYN'[d]}:{b}": float(p_aug["Theta"][d, __import__("hydroid").planar.IDX[b]])
+                          for d, b in AUG_TERMS})
+    try:
+        res["adequacy"] = adequacy_t3(cell, s)
+    except Exception as ex:                                   # noqa: BLE001 (reported, counted as a failed test)
+        res["adequacy_error"] = repr(ex)
+    json.dump(res, open(os.path.join(out, f"struct_s{s}.json"), "w"), indent=1, default=float)
+    return dict(wall_fit=t_fit, wall_q1=t_q1, wall_adequacy=time.time() - t0 - t_fit - t_q1)
+
+
+def _wilson(k, n, z=1.96):
+    if n == 0:
+        return [float("nan"), float("nan")]
+    ph = k / n
+    den = 1 + z * z / n
+    c = (ph + z * z / (2 * n)) / den
+    h = z * (ph * (1 - ph) / n + z * z / (4 * n * n)) ** 0.5 / den
+    return [max(0.0, c - h), min(1.0, c + h)]
+
+
+def struct_analyze(res_dir, exp):
+    """analysis_plan_struct.json: NaN-aware floors (base vs augmented class) and adequacy flag rates."""
+    import csv
+    import glob
+    import numpy as np
+    from collections import defaultdict
+    from ..bench import q1b_analyze as QA
+    J = defaultdict(dict)
+    for f in glob.glob(os.path.join(res_dir, "**", "eval_struct_*.csv"), recursive=True):
+        for r in csv.DictReader(open(f)):
+            J[(r["task"], r["recipe"], r["model"])][int(r["seed"])] = float(r["cost"])
+    floors = {}
+    for t in SUITE:
+        for rc in ("lqr", "mpc"):
+            ko = (t, rc, "oracle")
+            for m in ("oracle_mask", "oracle_mask_aug"):
+                km = (t, rc, m)
+                if km not in J:
+                    continue
+                ss = sorted(set(J[km]) & set(J[ko]))
+                a = np.array([J[km][i] for i in ss])
+                b = np.array([J[ko][i] for i in ss])
+                fin = np.isfinite(a)
+                dd = (a[fin] - b[fin]) / b.mean()
+                mean, lo, hi = QA.tci(dd) if fin.sum() > 1 else (np.nan, np.nan, np.nan)
+                floors[f"{t}/{rc}/{m}"] = dict(n=len(ss), n_nonfinite=int((~fin).sum()), finite_mean=mean,
+                                              finite_ci=[lo, hi], finite_median=float(np.median(dd)) if fin.any() else None,
+                                              le_eps3=bool(fin.all() and mean <= QA.EPS / 3))
+    runs = []
+    for f in sorted(glob.glob(os.path.join(res_dir, "**", "struct_s*.json"), recursive=True)):
+        runs.append(json.load(open(f)))
+    ad = [r["adequacy"] for r in runs if "adequacy" in r]
+    rates = {}
+    for k in ("power_base_vs_aug", "flag_aug_vs_aug_linquad", "ref_base_vs_base_linquad"):
+        fl = [bool(x["tests"][k]["flag"]) for x in ad]
+        rates[k] = dict(k=int(sum(fl)), n=len(fl), rate=float(np.mean(fl)) if fl else None,
+                        wilson95=_wilson(int(sum(fl)), len(fl)),
+                        median_rel_gain=float(np.nanmedian([x["tests"][k].get("rel_gain", np.nan) for x in ad]))
+                        if ad else None)
+    sl = floors.get("step/lqr/oracle_mask_aug", {})
+    summary = dict(
+        floors=floors, adequacy=rates, n_struct_runs=len(runs), n_adequacy_ok=len(ad),
+        adequacy_errors=[(r["seed"], r["adequacy_error"]) for r in runs if "adequacy_error" in r],
+        reading_part1=("structure is the binding constraint on T3 (augmented step LQR floor <= eps/3)"
+                       if sl.get("le_eps3") else "augmented class does NOT bring the step LQR floor to <= eps/3"),
+        h9_bar="power >= 0.8 at false alarm <= 0.1",
+        h9_met=bool(rates["power_base_vs_aug"]["rate"] is not None and rates["power_base_vs_aug"]["rate"] >= 0.8 and
+                    rates["flag_aug_vs_aug_linquad"]["rate"] <= 0.1),
+        data=dict(n_prims=[x["n_prims"] for x in ad], data_s=[x["data_s"] for x in ad]),
+        theta_aug={r["seed"]: r["theta_aug"] for r in runs})
+    out = dict(summary=summary)
+    json.dump(summary, open(os.path.join(exp, "struct_t3.json"), "w"), indent=1, default=float)
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ submit
 def submit(cells_path, campaign, runner, est, mem_gb, purpose, go=False):
     """q2f1b.submit with a selectable runner (hydroid.design.p3t3 for Q1 cells, hydroid.design.cluster_runner for
@@ -306,7 +545,7 @@ def run_job(argv):
     c = cells[a.job]
     os.makedirs(a.out, exist_ok=True)
     t0 = time.time()
-    m = run_q1(c, a.out)
+    m = run_struct(c, a.out) if c.get("kind") == "struct_t3" else run_q1(c, a.out)
     m["wall_s"] = time.time() - t0
     json.dump(m, open(os.path.join(a.out, "metrics.json"), "w"))
     print(json.dumps(m))
@@ -317,7 +556,8 @@ def main(argv=None):
     if any(x == "--job" or x.startswith("--job=") for x in argv):
         return run_job(argv)
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["cells-q1", "cells-report", "q1", "analyze", "submit"])
+    ap.add_argument("mode", choices=["cells-q1", "cells-report", "q1", "analyze", "submit", "cells-struct",
+                                     "struct"])
     ap.add_argument("--cells")
     ap.add_argument("--campaign")
     ap.add_argument("--runner", default="hydroid.design.p3t3")
@@ -337,6 +577,11 @@ def main(argv=None):
         print(cells_q1(a.out))
     elif a.mode == "cells-report":
         print(cells_report(a.out, a.tuning, a.tuning_c2b, tasks=a.tasks))
+    elif a.mode == "cells-struct":
+        print(cells_struct(a.out))
+    elif a.mode == "struct":
+        o = struct_analyze(a.res, a.exp)
+        print(json.dumps(o["summary"], indent=1, default=float))
     elif a.mode == "submit":
         return submit(a.cells, a.campaign, a.runner, a.est, a.mem_gb, a.purpose, a.go)
     elif a.mode == "q1":

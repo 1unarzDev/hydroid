@@ -189,12 +189,74 @@
   "lqr/oracle_mask": "10/20 seeds on both tasks (closed-loop divergence on the T3 truth; the LQR gain itself is finite, checked seed 400)",
   "all other model x recipe cells": 0
  },
- "analysis_bug_fixed": "bench.q1b_analyze.evaluate returns NaN mean for oracle_mask when any episode is NaN, and 'NaN > eps/3' is False -> the stock floor flag said 'not floor-limited'. p3t3.q1_rule treats NaN as a failed controller (floor-limited) and reports the finite-seed floor; the verdict uses the NaN-aware flag.",
+ "analysis_bug_fixed": "bench.q1b_analyze.evaluate returns NaN mean for oracle_mask when any episode is NaN, and 'NaN > eps/3' is False -> the stock floor flag said 'not floor-limited'. p3t3.q1_rule treats NaN as a failed controller (floor-limited) and reports the finite-seed floor; the verdict uses the NaN-aware flag. UPDATE (STRUCT-T3): fixed at the source as well: bench.q1b_analyze.evaluate now sets regret=+inf (and n_nonfinite) for a model with any non-finite paired cost, with mean/CI/p over the finite seeds; with all costs finite the computation is unchanged (Q1-F1B and MVE-Q1b tables have nonfinite_eps 0 for every non-perturbation model, so their recorded results do not change). Re-applied to the P3-T3 data: oracle_mask LQR regret = inf -> floor-limited for step and eight through the stock rule (same verdict as the NaN-aware p3t3 rule).",
  "seed400_mask_fit_vs_truth": "oracle_mask (identifier class) fit: Y v -20, Y ur -4.6, N r -2.5, N uv -1.75 vs rich M*: Y uv -22.9 (sway lift, out of class), Y ur -11.6, N ur -2.1; the class absorbs the u*v lift into Y ur/Y v, which LQR relies on in turns",
  "sensitivity_design_regret_seed400": "design-wave regret (q2r2_recipe_hyper_F1b.json LQR gains, Cell.fit_oracle anchor=bollard): phi* (identifier-class pseudo-true) regret 0.127 (step 0.046, eight 0.209); prior 1.94 (step 3.88, eight -0.03). Single seed; under the design recipe gains the floor is near eps rather than >> eps. Not part of the frozen rule.",
  "checks": {
   "n_seeds": 20,
   "all_jobs_done": true,
   "guard_seeds_with_clamps": 17
+ },
+ "struct_t3": {
+  "base_floor_reproduced": "base-class floors recomputed in STRUCT jobs equal P3-T3 exactly (step LQR 7.497, 10/20 non-finite)",
+  "stalled_jobs": "hydroid-p3t3struct-1 .0002/.0013 (seeds 402, 413) no progress 34 min on vast-cpu-63680012 -> cancelled (stall rule), rerun as hydroid-p3t3struct-2 (2/2 done)",
+  "adequacy_data": {
+   "n_prims": [
+    16,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    16,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "data_s": [
+    276.375,
+    255.35000000000002,
+    263.35,
+    263.35,
+    263.35,
+    263.35,
+    263.35,
+    263.35,
+    284.375,
+    263.35,
+    263.35,
+    255.35000000000002,
+    263.35,
+    263.35,
+    263.35,
+    263.35,
+    263.35,
+    263.35,
+    263.35,
+    263.35
+   ]
+  },
+  "adequacy_errors": [],
+  "fitted_aug_terms_identifier_class": {
+   "Y:uv_range": [
+    -29.525386725014034,
+    -10.531102254450484
+   ],
+   "N:ur_range": [
+    -2.4672854018703143,
+    -0.7741728250243001
+   ]
+  },
+  "local_smoke": "seed 999 protocol_ls log + 4 OE fits (local, ~2 min, ~3 GB) before submit; test_design.py skipped per orchestrator"
  }
 }

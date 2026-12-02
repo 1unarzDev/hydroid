@@ -17,3 +17,17 @@ Sensitivity (1 seed, outside frozen rule): with design-wave regret settings (gen
 ## What survives realism: characterization matters on T3 (prior regret 3.0, no-model gap 1.9); model-form floor finding
 strengthens: identifier class lacks the u·v sway lift term (CFD Y_uv = −32), absorbed into Y_ur / Y_v → best in-class
 model not control-ready under LQR or MPC.
+
+# STRUCT-T3 (same worker; plan committed d0da5bc before runs). 20 seeds 400–419; augmentation = Y_uv + N_ur
+(N_uv already free). ~4.9 job-h (~$0.13).
+Floor (identifier class vs M*, NaN-aware): step LQR base 7.50 [2.13, 12.87] (10/20 diverge) → augmented −0.11
+[−0.14, −0.08] (0/20 diverge) → PASSES pre-registered ≤ ε/3 → structure is the binding constraint on T3.
+eight LQR 4.14 → 0.066 [0.025, 0.106] (median 0.029); step MPC 5.55 → 0.114 [−0.01, 0.24]; eight MPC 4.23 → −0.086.
+Base floors reproduce P3-T3 exactly. Fitted Y_uv −10.5…−29.5 (CFD −32 ± 11); N_ur −0.8…−2.5.
+Adequacy test (held-out predictive, protocol_ls T3 data ~263 s/seed, fit 70 % / test 30 %): base vs augmented flag
+8/20 = 0.40 [0.22, 0.61], median held-out gain 0.6 % → H9 NOT met (needs power ≥ 0.8). Augmented vs +linquad 13/20
+(flag rate, T3 has other out-of-class effects); base vs base+linquad 14/20.
+KEY: two terms that remove a ~7.5× control floor improve held-out prediction by only 0.6 % → prediction-error
+adequacy tests cannot see control-relevant structure; adequacy must be judged by control performance (cf. D0049).
+q1b_analyze.evaluate NaN fix: non-finite → regret +inf, n_nonfinite reported; finite cases unchanged; Q1-F1B / MVE-Q1b
+unaffected; re-applied to P3-T3 gives same verdict. Stall rule applied to seeds 402, 413 (rerun as struct-2).
