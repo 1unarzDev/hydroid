@@ -28,7 +28,7 @@ from hydroid.learn import data as DA, targets as TG
 
 ARENA = (18.0, 12.0)
 BUDGET = 360.0
-GRID = (0.0, 120.0, 240.0, 360.0)
+GRID = tuple(float(t) for t in range(0, 361, 30))
 COR = {(0, P.IDX["vr"]), (1, P.IDX["ur"]), (2, P.IDX["uv"])}
 
 

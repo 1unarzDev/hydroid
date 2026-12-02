@@ -64,7 +64,9 @@ Workers (roster docs/agents.md; reports saved by orchestrator to experiments/<ID
   built in jazzy container; recommend node waits for a design planner API.
 - est-oe → EST-OE. Checkpoint (exploratory, F1/T0-like): same sensors (pose+IMU) OE vs EE φ err rov 0.050 vs 0.26,
   cat 0.033 vs 0.22, torpedo 0.45 vs 0.53; 5-s ms NRMSE 0.07 vs 0.35–0.47. Heading-PID CL detector 0.87–0.95 detect,
-  ≤ 0.01 FA; missed-segment bias 0.25 → 0.045. UQ wave + D1/D2 band coverage running.
+  ≤ 0.01 FA; missed-segment bias 0.25 → 0.045. UQ wave uq-4 running (param-only band = definition artefact; model's own
+  band 0.93–0.94 even mis/out on F1 → K9-like failure absent until F1b). D2 bands: A→B own 0.77 / ens+conformal 0.97
+  (wide); B→A 0.46 / 0.57 = extrapolation beyond B's speed/voltage envelope → envelope_check, not UQ, must catch it.
 Done (key results; details in experiments/<ID>/REPORT.md):
 - MVE-Q0 PASS; DIAG-0 K9 FAIL (gates UQ claims) (D0019). MVE-Q3: bound valid, 1-DOF kill branch (D0023).
 - Q2-BUILD: C2 pilot not better than baselines (ROV model-form bias) (D0024).
