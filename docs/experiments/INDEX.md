@@ -20,3 +20,4 @@
 | Q2-R2 | D0041 | C2 negative on F1 (multisine wins ROV TTR); P1 not met (ceiling caveat); cat/torpedo floor-limited on GEN truth |
 | REV-WAVES | D0065 | budget 900→3600 s: protocol_ls plateaus (F1b 0.19→0.18, T3 0.46); ceiling ready then drifts 13/14; u·v excitation no readiness; P1 headroom exists only with prior clamps (raw/minimal 1.10) |
 | REV-LOCAL | D0066 | drift robust (hysteresis+noise floor); sanitized-M* reference → P1 ε0.1 ≈1.05; MPC-floor gaps = cross-machine float32; OE multi-start unchanged; headroom-vs-ε table; mechanism not run |
+| MECH-DRIFT | D0067 | pre-reg INCONCLUSIVE: prediction loss usually got worse at regret peak (not-worse frac 0.43/0.25); protocol_ls drift co-moves with prediction (ρ+0.69); ceiling cards open-loop divergent while control-ready (exploratory misalignment) |

@@ -1,0 +1,14 @@
+{
+ "experiment": "MECH-DRIFT",
+ "proposed_verdict": "inconclusive",
+ "valid": true,
+ "summary": "Pre-registered rule gives inconclusive at both eps. Prediction got worse at the peak re-exceedance in most drift runs (fraction not worse 0.43 [0.16,0.75] at eps 0.1, n=7; 0.25 [0.07,0.59] at eps 0.2, n=8), and pooled within-run Spearman(regret, open-loop NRMSE) is 0.28 [0.13,0.52]. The 'prediction keeps improving while control worsens' mechanism is NOT supported; it is not formally contradicted either (rho < 0.5). Arms differ: protocol_ls rho +0.69 (prediction and control move together), ceiling_ttr rho -0.25 with open-loop divergent cards on 454/630 checkpoints (exploratory).",
+ "hypotheses": [
+  "H9"
+ ],
+ "proposed_decisions": [
+  "Drop the mechanism wording 'prediction keeps improving while control regret worsens' from the paper; describe readiness loss as unexplained by held-out prediction loss (n=7-8 drift events, CIs wide).",
+  "Keep H9 'prediction fidelity misaligned with control' supported by STRUCT-SEL (D0057), and add as exploratory: ceiling cards with low regret are open-loop divergent on 72 % of checkpoints (open-loop NRMSE > 10), so open-loop held-out loss does not rank control-ready cards.",
+  "No further compute on MECH-DRIFT; more drift events would need more seeds (C2B seeds 200-219 rerun ~$0.3) if the orchestrator wants a tighter CI."
+ ]
+}

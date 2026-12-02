@@ -1,0 +1,58 @@
+{
+ "experiment": "MECH-DRIFT",
+ "decision": "D0066",
+ "git_sha": "a6322d8d5287 (analysis plan commit) + dirty working tree (new hydroid/design/mechdrift.py, uncommitted; copy in scripts/)",
+ "push_commit": "761cf058abd32cfd3438a4a1364d55a85aa6c471 (+dirty 11541af3)",
+ "campaign": "hydroid-mechdrift-1",
+ "jobs": 41,
+ "failed": 0,
+ "cost_usd": 0.31,
+ "cost_note": "upper bound: crane envelope spend went $43.96 -> $44.27 over the campaign window (other crane work may share it); compute 33,700 job-s = 9.4 core-h, i.e. about $0.02 core time plus fixed per-box cost; cap $0.40 respected",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "dev_seeds": [
+  1000
+ ],
+ "arms": [
+  "ceiling_ttr",
+  "protocol_ls"
+ ],
+ "truth_tier": "F1b",
+ "vehicle_set_hash": "b8d2f124c9c31274",
+ "family": "rov",
+ "arena": "pool18x12",
+ "suite": [
+  "step",
+  "eight"
+ ],
+ "recipe": "lqr",
+ "estimator": "core",
+ "budget_s": 900,
+ "stored_source": "docs/experiments/Q2-F1B/results_regret.csv; h from Q2-F1B/tuning.json",
+ "heldout": "24 non-bollard library primitives, rng [seed, 9071], executed on cell.T_exec",
+ "runner": "hydroid.design.mechdrift (logic = REV-LOCAL/scripts/local.py rerun; one change: non-finite one-step predictions -> 1e3 like the open-loop ones)",
+ "dev_validation": "seed 1000 protocol_ls locally (nice 15, 1 proc, MemAvailable ~15 GB): 18 ckpts, 116 s, finite losses",
+ "analysis": "scripts/analyze.py raw/ . (pre-registered analysis_plan.json, commit a6322d8)",
+ "submitted_utc": "2026-12-02T18:57Z",
+ "finished_utc": "2026-12-02T19:31Z"
+}

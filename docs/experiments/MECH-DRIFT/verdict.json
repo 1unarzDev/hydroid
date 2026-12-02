@@ -1,0 +1,12 @@
+{
+ "experiment": "MECH-DRIFT",
+ "decision": "D0067",
+ "verdict": {
+  "pre_registered": "INCONCLUSIVE (eps0.1 frac 0.43 [0.16,0.75], eps0.2 0.25 [0.07,0.59]; pooled rho 0.28 [0.13,0.52])",
+  "mechanism_wording": "'prediction keeps improving while regret worsens' NOT supported; remove",
+  "exploratory": "protocol_ls drift co-moves with prediction loss (rho +0.69); ceiling cards open-loop divergent on 454/630 checkpoints often while regret<=eps -> open-loop prediction does not rank control-ready cards (supports misalignment, exploratory)"
+ },
+ "hypotheses": {
+  "H9": "misalignment kept (STRUCT-SEL, CORE-TTR); drift mechanism unresolved"
+ }
+}
