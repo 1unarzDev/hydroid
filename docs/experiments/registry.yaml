@@ -239,7 +239,7 @@ experiments:
     p_changes_plan: 0.5
     importance: 5
     depends_on: [EST-MINE]
-    status: running
+    status: done
   - id: MVE-Q1b
     hypotheses: [P4]
     decision_it_changes: final task suite per family via frozen CI rule (>=20 seeds, MPC all families, primary recipes lqr+mpc); unblocks formal Q2
@@ -266,4 +266,13 @@ experiments:
     p_changes_plan: 0.7
     importance: 5
     depends_on: [DIAG-0]
+    status: running
+  - id: EST-CORE
+    hypotheses: [H4, H15]
+    decision_it_changes: "one core for any data: design arms, log pathway and manual pathway share one estimator (OE default, prior, EIV, lag, per-thruster gains); sandwich covariance"
+    level: F1
+    est_cost: {usd: 0.5}
+    p_changes_plan: 0.3
+    importance: 5
+    depends_on: [EST-OE, Q2-R2]
     status: running

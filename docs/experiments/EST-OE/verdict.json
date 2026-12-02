@@ -1,0 +1,13 @@
+{
+ "id": "EST-OE",
+ "valid": true,
+ "verdict": "OE (no DVL, pose+IMU) beats same-sensor EE 4-7x on phi and multi-step (rov, cat) in sim; modest gains on real D1/D2. K9 now behaves as expected on logsim out-of-class tiers (param CI coverage 0.58-0.65 vs 0.83 in-class) -> pipeline detects real misspecification; OE covariance over-confident in-class (~0.8; rov 0.69). Ensemble+conformal bands slightly conservative (0.98). Adequacy test meets H9 only on cat; disturbance-score test negative. Known-structure CL detector 0.87-0.95 detect, bias 0.25->0.045.",
+ "hypotheses": {
+  "K9": "passes on logsim out-of-class tiers (F1b pending for planar truth)",
+  "H9": "partial (cat only)",
+  "H5": "exploratory support"
+ },
+ "by": "orchestrator",
+ "ts": "2026-12-02T01:00:00Z",
+ "exploratory": true
+}

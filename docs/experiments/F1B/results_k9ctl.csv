@@ -1,0 +1,3 @@
+part,config,family,reps,n,coverage_FIM,coverage_sandwich,misfit_over_noise,k9_pass,knobs,wall_s
+k9,T0_inclass,rov,200,400,0.9526923076923077,0.9457692307692308,4.8914869818284966e-14,False,"""F1""",5.0
+k9traj,T0_inclass,rov,200,400,0.9357692307692308,0.933076923076923,3.1300736833878088e-06,False,"""F1""",4.5

@@ -75,6 +75,9 @@ def main(argv=None):
     out = a.out
     k9 = _read(os.path.join(out, "results_k9.csv"))
     k9t = _read(os.path.join(out, "results_k9traj.csv"))
+    ctl = _read(os.path.join(out, "results_k9ctl.csv"))
+    k9 += [r for r in ctl if r["part"] == "k9"]
+    k9t += [r for r in ctl if r["part"] == "k9traj"]
     pred = _read(os.path.join(out, "results_pred.csv"))
     raw = _read(os.path.join(out, "regret_raw.csv"))
     reg = regret_summary(raw)
@@ -129,6 +132,12 @@ def main(argv=None):
                                      misfit_over_noise=float(r["misfit_over_noise"])),
                                 "FIM coverage < 0.85 (same threshold)",
                                 "supplementary: same estimator, samples from one 40 s trajectory", status=None))
+    for part in ("k9", "k9traj"):
+        r = get(part, "T0_inclass", "rov")
+        if r:
+            cf = float(r["coverage_FIM"])
+            checks.append(D.chk(f"{part}_T0_inclass_coverage", "method", 0.93 <= cf <= 0.97, cf, "[0.93, 0.97]",
+                                "well-specified control: the design itself does not break FIM coverage"))
     f1t = get("k9traj", "F1", "rov")
     if f1t:
         checks.append(D.chk("K9traj_reference_F1", "positive", True, float(f1t["coverage_FIM"]), "reported",

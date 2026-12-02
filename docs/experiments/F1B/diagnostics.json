@@ -1,0 +1,128 @@
+{
+ "summary": {
+  "n": 11,
+  "passed": 9,
+  "failed": 2,
+  "warned": 0,
+  "na": 0,
+  "valid": false,
+  "failures": [
+   "K9_FIM_undercoverage_misspecified[F1b_default]",
+   "K9_FIM_undercoverage_misspecified[F1b_top_of_range]"
+  ],
+  "warnings": []
+ },
+ "git_sha": "6d542abf00305aefcedbb5bc1654aad667a31676",
+ "dirty": true,
+ "context": {
+  "experiment": "F1B",
+  "truth_tier": "F1b"
+ },
+ "checks": [
+  {
+   "name": "K9_replication_F1",
+   "group": "positive",
+   "status": "pass",
+   "value": 0.9215384615384615,
+   "threshold": "|cov - 0.92| < 0.02 (DIAG-0)",
+   "note": "this replication of the K9 protocol reproduces DIAG-0 on F1"
+  },
+  {
+   "name": "K9_FIM_undercoverage_misspecified[F1b_default]",
+   "group": "positive",
+   "status": "fail",
+   "value": {
+    "coverage_FIM": 0.8811538461538462,
+    "coverage_sandwich": 0.9465384615384616,
+    "misfit_over_noise": 4.101454663998529
+   },
+   "threshold": "FIM coverage < 0.85 (pre-set, not moved)",
+   "note": "exact K9 protocol (iid samples, n=400, 5 % force noise), identifier on F1b data"
+  },
+  {
+   "name": "K9traj_FIM_undercoverage[F1b_default]",
+   "group": "positive",
+   "status": "pass",
+   "value": {
+    "coverage_FIM": 0.4376923076923077,
+    "coverage_sandwich": 0.40615384615384614,
+    "misfit_over_noise": 8.228532104512285
+   },
+   "threshold": "FIM coverage < 0.85 (same threshold)",
+   "note": "supplementary: same estimator, samples from one 40 s trajectory"
+  },
+  {
+   "name": "K9_FIM_undercoverage_misspecified[F1b_top_of_range]",
+   "group": "positive",
+   "status": "fail",
+   "value": {
+    "coverage_FIM": 0.8861538461538462,
+    "coverage_sandwich": 0.9465384615384616,
+    "misfit_over_noise": 5.045402741212462
+   },
+   "threshold": "FIM coverage < 0.85 (pre-set, not moved)",
+   "note": "exact K9 protocol (iid samples, n=400, 5 % force noise), identifier on F1b data"
+  },
+  {
+   "name": "K9traj_FIM_undercoverage[F1b_top_of_range]",
+   "group": "positive",
+   "status": "pass",
+   "value": {
+    "coverage_FIM": 0.4230769230769231,
+    "coverage_sandwich": 0.4042307692307692,
+    "misfit_over_noise": 9.824392752171432
+   },
+   "threshold": "FIM coverage < 0.85 (same threshold)",
+   "note": "supplementary: same estimator, samples from one 40 s trajectory"
+  },
+  {
+   "name": "k9_T0_inclass_coverage",
+   "group": "method",
+   "status": "pass",
+   "value": 0.9526923076923077,
+   "threshold": "[0.93, 0.97]",
+   "note": "well-specified control: the design itself does not break FIM coverage"
+  },
+  {
+   "name": "k9traj_T0_inclass_coverage",
+   "group": "method",
+   "status": "pass",
+   "value": 0.9357692307692308,
+   "threshold": "[0.93, 0.97]",
+   "note": "well-specified control: the design itself does not break FIM coverage"
+  },
+  {
+   "name": "K9traj_reference_F1",
+   "group": "positive",
+   "status": "pass",
+   "value": 0.43576923076923074,
+   "threshold": "reported",
+   "note": "trajectory-sampled design on the F1 truth (reference for the F1b row)"
+  },
+  {
+   "name": "F1b_equals_F1_at_zero_knobs",
+   "group": "physics",
+   "status": "pass",
+   "value": 0.0,
+   "threshold": "<= 1e-9",
+   "note": "tests/test_truth.py::test_knobs_zero_equals_f1 (max abs state difference 0.0 measured)"
+  },
+  {
+   "name": "F1b_passive_without_input",
+   "group": "physics",
+   "status": "pass",
+   "value": null,
+   "threshold": "dE <= 1e-12 E0 per step",
+   "note": "tests/test_truth.py::test_passive_without_input (default and top-of-range knobs)"
+  },
+  {
+   "name": "wall_image_bank_suction",
+   "group": "physics",
+   "status": "pass",
+   "value": null,
+   "threshold": "rel. err < 1e-3",
+   "note": "tests/test_truth.py::test_bank_suction_matches_image_theory"
+  }
+ ],
+ "generated": "2026-12-01T18:24:02-0600"
+}

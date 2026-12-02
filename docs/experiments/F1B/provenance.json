@@ -1,0 +1,156 @@
+{
+ "experiment": "F1B",
+ "truth_tier": "F1b",
+ "git_sha": "6d542abf00305aefcedbb5bc1654aad667a31676",
+ "dirty": true,
+ "code": [
+  "hydroid/truth/f1b.py",
+  "hydroid/truth/core.py",
+  "hydroid/truth/mpc.py",
+  "hydroid/truth/f1b_run.py",
+  "hydroid/truth/f1b_finalize.py",
+  "tests/test_truth.py"
+ ],
+ "vehicle_set": [
+  "rov",
+  "cat",
+  "torpedo"
+ ],
+ "vehicle_set_hash": "efb11b65c1565ab6",
+ "f1b_params_hash": "54a55303948bef68",
+ "knobs": [
+  "crossflow",
+  "advance",
+  "xflow",
+  "jet",
+  "coanda",
+  "prop_rudder",
+  "wall",
+  "memory",
+  "tether"
+ ],
+ "defaults": {
+  "rov": {
+   "V0": 3.5,
+   "wake": 0.0,
+   "kx": 0.2,
+   "ktt": 1.0,
+   "kco": 0.1,
+   "eta_pr": 0.0,
+   "kwall": 1.0,
+   "f_mem": 0.3,
+   "beta_mem": 1.0,
+   "teth": 1.0,
+   "teth_cd": 1.2,
+   "teth_d": 0.0076,
+   "teth_slack": 2.0,
+   "cf": 1.0
+  },
+  "cat": {
+   "V0": 4.0,
+   "wake": 0.05,
+   "kx": 0.2,
+   "ktt": 1.0,
+   "kco": 0.15,
+   "eta_pr": 0.0,
+   "kwall": 1.0,
+   "f_mem": 0.3,
+   "beta_mem": 2.0,
+   "teth": 0.0,
+   "teth_cd": 1.2,
+   "teth_d": 0.0076,
+   "teth_slack": 2.0,
+   "cf": 1.0
+  },
+  "torpedo": {
+   "V0": 3.0,
+   "wake": 0.2,
+   "kx": 0.0,
+   "ktt": 0.0,
+   "kco": 0.0,
+   "eta_pr": 0.15,
+   "kwall": 1.0,
+   "f_mem": 0.1,
+   "beta_mem": 1.0,
+   "teth": 0.0,
+   "teth_cd": 1.2,
+   "teth_d": 0.0076,
+   "teth_slack": 2.0,
+   "cf": 1.0
+  }
+ },
+ "ranges": {
+  "crossflow": [
+   0.0,
+   1.4,
+   "strip blend <= 1; k x up to 1.4 = Hoerner 2-D C_D scatter 0.8-1.2 vs 1.2-1.7 at pool Re"
+  ],
+  "advance": [
+   0.0,
+   1.35,
+   "J0 0.6-1.1 for small ROV/ASV props (V0 3.5 -> 2.6 m/s)"
+  ],
+  "xflow": [
+   0.0,
+   2.5,
+   "k_x 0.2 -> 0.5 (tunnel-thruster losses, Saunders & Nahon 2002)"
+  ],
+  "jet": [
+   0.0,
+   1.0,
+   "published formula is the upper bound (in-line, fully developed jet)"
+  ],
+  "coanda": [
+   0.0,
+   3.0,
+   "k_co 0.1 -> 0.3 (Nienhuis 1992)"
+  ],
+  "prop_rudder": [
+   0.0,
+   4.0,
+   "eta 0.15 -> 0.6 (rudder fully in slipstream)"
+  ],
+  "wall": [
+   0.0,
+   3.0,
+   "sphere-equivalent is a lower bound for slender bodies; slender-body/bank fits ~2-3x"
+  ],
+  "memory": [
+   0.0,
+   1.67,
+   "f 0.3 -> 0.5 (Eidsvik & Schjolberg 2016 ~2x added-mass variation)"
+  ],
+  "tether": [
+   0.0,
+   2.0,
+   "C_D d: 1.2 x 7.6 mm -> faired/strummed 2x"
+  ]
+ },
+ "seeds": {
+  "k9_rng": 16,
+  "k9_pseudo_true_seed": 12345,
+  "k9_sigma_seed": 0,
+  "k9_hidden_pool_seed": 991,
+  "k9traj_sampler": "[sample seed, 77]",
+  "pred_heldout": 555,
+  "m_star": {
+   "n": 20000,
+   "seed": 0
+  },
+  "regret_eval": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "regret_tune": [
+   1000,
+   1001
+  ]
+ },
+ "cost_usd": 0.0,
+ "compute": "local CPU, nice -n 15, <= 2 processes",
+ "label": "exploratory",
+ "ts": "2026-12-01T18:24:02-0600"
+}

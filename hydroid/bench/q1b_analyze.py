@@ -387,7 +387,8 @@ def rule(res, outdir):
               f"uncorrected_in={s['in_envelope_uncorrected']}")
         for t, d in s["detail"].items():
             g = d["nomodel_gap"]
-            line = f"  {t:9s} {d['env']} NM gap {g['mean']:.3f} [{g['lo']:.3f},{g['hi']:.3f}] vs {g['best']}"
+            line = (f"  {t:9s} {d['env']} NM gap {g['mean']:.3f} [{g['lo']:.3f},{g['hi']:.3f}] vs {g['best']}" if g
+                    else f"  {t:9s} {d['env']} NM gap n/a")
             for r, x in d["recipes"].items():
                 if x:
                     line += (f" | {r} prior {x['prior_mean_two_sided']:.3f} [{x['prior_ci'][0]:.3f},{x['prior_ci'][1]:.3f}]"

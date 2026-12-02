@@ -1,0 +1,50 @@
+{
+ "experiment": "EST-OE",
+ "date": "2026-12-01",
+ "worker": "est-oe",
+ "git_sha": "6d542abf00305aefcedbb5bc1654aad667a31676",
+ "hydroid_git_sha": "6d542abf00305aefcedbb5bc1654aad667a31676",
+ "dirty": true,
+ "dirty_note": "concurrent workers' uncommitted changes; EST-OE code is new/untracked (owned files listed in code_sha256)",
+ "code_sha256": {
+  "hydroid/est/oe.py": "ba2e1f39b28520e030833d5f3162cc287387c03bee959486e7e3c8c5b512c994",
+  "hydroid/est/uq.py": "c429f3d32e2c7ab5db1324f7bb21f4b88a49827b5a5481e7c39688e6dd07fb23",
+  "hydroid/est/adequacy.py": "9a4e5397417a287601bc84d4fc951bc1a2ec824e2c916e894b637100d5e77003",
+  "hydroid/est/cldetect.py": "56c12527e863a539467b99674709d71d473ddd34a1f8c4ac6390904709ad2f34",
+  "hydroid/est/oe_runner.py": "5e7b2f3eb3e7baeb9aea3d78c259c50b0f0f65627cfe12959b99c48a1fc92e90",
+  "tests/test_est_oe.py": "4578589434d97d7285a8cabdc4fa3cf67cddd1ae665629c4be19b6799e6d9f8a",
+  "docs/experiments/EST-OE/run.py": "62332d143f0037cc300dfaf6f6260ab3dc1e76a4d83c5248829a6f7520800bfa",
+  "hydroid/est/logsim.py": "106c1c2450efe1f0435a9674579ef5ce1438f7e330730a1225dd6eec1cd01e69",
+  "hydroid/est/mine.py": "d13a956b34579b29a0c7d39744ffc57c9acc85c09e6509569f67a447540c08bd",
+  "hydroid/est/qualify.py": "9a778e6b2abd9a6d85ec8b9331797cde9cfc0951ac783316a94378a427e1f45f",
+  "hydroid/est/reparam.py": "8dff784e490a2b3a3c7be32ed0e65ad3ead31e09fefa99c1928e9c50a21845b8",
+  "hydroid/planar.py": "117198d72cbb5b92da4e64321ae963d9f5f09f26858f64842765a30bf7ea6f7c",
+  "hydroid/fit.py": "071f21f19f86f1ea00e6ef681abf642aa3d3e8db98c3d23ec02cd60d0078b5e1"
+ },
+ "seeds": {
+  "item1": "EST-MINE formula 1000*veh+100*profile+10*richness(med)+sd, sd 0..4 (sd 0,1 = EST-MINE logs); hold-out seed 999",
+  "items2_3": "train 20000+100*veh+sd, test +50, sd 0..9; pose-noise rng [7, seed]",
+  "item4": "EST-MINE part B 5000..5004 + D2 bags",
+  "item5": "D2 bags; draws rng 0/5"
+ },
+ "cost_usd": 0.5,
+ "cost_bounds_usd": [
+  0.03,
+  4.69
+ ],
+ "cluster_core_hours": 13.84,
+ "cluster_jobs": 67,
+ "cost_note": "estimate: 13.8 core-h x $2.4/1000 core-h = $0.03 compute + shared box fixed costs (upper bound $0.07 x 67 jobs); research cluster project crane (campaigns hydroid-estoe-grid-1 [item 1], hydroid-estoe-uq-2 and -uq-3 [superseded: torpedo smoother failure + qualification weights], hydroid-estoe-uq-4 [items 2-3 final]); items 4-5 local CPU",
+ "cluster_eta_at_write": [
+  "crane: 11 queued, 240 running, 102 h 57 min of work left (717 done in the last hour)",
+  "ETA 25 min (finish ~2026-12-02T00:57:35.823Z): LATE for 2026-12-01T22:49:22.000Z",
+  "spent $6.75 of $30.00"
+ ],
+ "truth_tier": "F1-planar logsim truth with extra physics (deadband, voltage, coloured disturbance 3 %, off-mask coupling, actuator lag); items 2-3 tiers in/mis/out (in-class / off-mask coupling / + out-of-library u^2 terms + actuator lag); real D2 (T4-DATA)",
+ "vehicle_set_hash": "f7b78035c8de89a2",
+ "vehicle_set": "planar named3 (rov, cat, torpedo) + D2 BlueROV2 Heavy",
+ "measurement_model": "no DVL: pose 2 mm, heading 3 mrad injected noise on logsim gt_pose; gyro from logsim IMU; D2 mocap position + onboard attitude heading",
+ "priors": "scale-free; no T4-derived thrust gain used (D0021); weak prior on log actuator lag N(log 0.05, 2^2)",
+ "command": "cd ~/hydroid && OMP_NUM_THREADS=4 JAX_PLATFORMS=cpu nice -n 15 ~/.cache/hydroid-venv/bin/python docs/experiments/EST-OE/run.py {p4|p5|p5d1|oracle|cells|merge hydroid-estoe-grid-1 hydroid-estoe-uq-4}; cluster: python -m hydroid.cluster.submit --runner hydroid.est.oe_runner --cells docs/experiments/EST-OE/parts/cells[_p23].json",
+ "memory_policy": "local runs wait while MemAvailable <= 2,000,000 kB (memlog in diagnostics.json)"
+}

@@ -166,7 +166,7 @@ class TrajSampler:
         got = []
         tries = 0
         while len(got) < nseg:
-            B = max(8, 2 * (nseg - len(got)))
+            B = 16                                   # fixed batch: one compilation (varying B leaked jit caches)
             tries += B
             lv = rng.uniform(0.7 * v.cmd_lo, 0.7 * v.cmd_hi, size=(B, self.seg_T // 15 + 2, v.n_act))
             if v.kind == "fin":
@@ -261,8 +261,9 @@ def _pred_errors(T, pmod, d, n_traj, L):
 
 
 # ------------------------------------------------------------------------------------------------ regret
-def part_regret(out, log, seeds, grid_n=6, fams=("torpedo", "rov", "cat"), path=None):
-    fr = json.load(open(FROZEN))
+def part_regret(out, log, seeds, grid_n=6, fams=("torpedo", "rov", "cat"), path=None, tiers=("F1b", "F1"),
+                tasks=None, frozen=None):
+    fr = frozen if frozen is not None else json.load(open(FROZEN))   # docs/ is not shipped to cluster boxes
     rows = []
     done = set()
     if path and os.path.exists(path):
@@ -273,11 +274,13 @@ def part_regret(out, log, seeds, grid_n=6, fams=("torpedo", "rov", "cat"), path=
         v = P.FAMILIES[fam]()
         suite = fr["families"][fam]["in_envelope"]
         hyp = fr["families"][fam]["frozen_hyperparameters"]
-        for tier in ("F1b", "F1"):
+        for tier in tiers:
             T = factory(tier, v)
             ps = m_star(T)
             mp_star = C.prep_model(v, ps)
             for tname in suite:
+                if tasks is not None and tname not in tasks:
+                    continue
                 task = TK.tasks_for(v)[tname]
                 tp = T.params(task)
                 eps = {r: T.make_episode(r, noisy=True) for r in ("lqr", "mpc", "mpc_true")}
@@ -297,7 +300,7 @@ def part_regret(out, log, seeds, grid_n=6, fams=("torpedo", "rov", "cat"), path=
                 h_mpc = (mh["effort"], mh["dist_gain"]) if mh else (1.0, 1.0)
                 log(f"regret {fam} {tier} {tname}: lqr tuned {tuple(round(x, 4) for x in h_lqr)} "
                     f"({time.time() - t0:.0f}s); mpc h {h_mpc}")
-                for s in range(seeds):
+                for s in (range(seeds) if isinstance(seeds, int) else seeds):
                     var = TK.variant(task, s)
                     for arm, rec, h in (("lqr_Mstar", "lqr", h_lqr), ("mpc_Mstar", "mpc", h_mpc),
                                         ("mpc_true", "mpc_true", h_mpc)):
@@ -364,3 +367,27 @@ def main(argv=None):
 
 if __name__ == "__main__":
     main()
+
+
+def cell_main(argv=None):
+    """Cluster cell runner (hydroid/cluster/RECIPE.txt): cells = [{"fam", "tier", "task", "seeds"}]."""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--job", type=int, required=True)
+    ap.add_argument("--cells", required=True)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args(argv)
+    raw = json.load(open(a.cells))
+    cells = raw.get("jobs") if isinstance(raw, dict) else raw
+    c = cells[a.job]
+    os.makedirs(a.out, exist_ok=True)
+    t0 = time.time()
+    logf = open(os.path.join(a.out, "log.txt"), "a")
+
+    def log(m):
+        logf.write(f"[{time.strftime('%H:%M:%S')}] {m}\n")
+        logf.flush()
+        print(m, flush=True)
+    part_regret(a.out, log, list(c["seeds"]), fams=(c["fam"],), path=os.path.join(a.out, "regret_raw.csv"),
+                tiers=(c["tier"],), tasks=(c["task"],), frozen=c["frozen"])
+    with open(os.path.join(a.out, "metrics.json"), "w") as fh:
+        json.dump(dict(wall_s=time.time() - t0), fh)

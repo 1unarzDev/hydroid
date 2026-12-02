@@ -281,3 +281,15 @@ def test_truth_key_F1_matches_legacy_and_F1b_runs(gen_cell):
     reg = R.regret_q1(cb, [phis[0], phis[-1]], n_var=1)
     assert np.all(np.isfinite(reg["primary"]))
     assert CR._tier({"truth": "gen"}) is None and CR._tier({"truth": "F1b"}) == "F1b" and CR._tier({}) is None
+
+
+def test_h12_arms_use_single_recipe_HR(gen_cell):
+    card = gen_cell.card
+    assert hasattr(card, "H_by_recipe")
+    a = BL.make_arm("c2_bias_Hlqr", gen_cell.truth, card, dict(bias_w=1.0, lookahead=0))
+    b = BL.make_arm("c2_bias_Hmpc", gen_cell.truth, card, dict(bias_w=1.0, lookahead=0))
+    assert np.allclose(a._hr_card(card).H_R, card.H_by_recipe["lqr"])
+    assert np.allclose(b._hr_card(card).H_R, card.H_by_recipe["mpc"])
+    assert np.allclose(card.H_R, 0.5 * (card.H_by_recipe["lqr"] + card.H_by_recipe["mpc"]))   # shared card untouched
+    log, phis, _ = R.run_arm(gen_cell, b, 150.0)
+    assert len(log) > 1 and np.all(np.isfinite(phis[-1]))

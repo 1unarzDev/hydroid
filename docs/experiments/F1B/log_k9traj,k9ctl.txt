@@ -1,8 +1,21 @@
-[17:56:03] k9traj F1 rov: FIM 0.436 sandwich 0.425 misfit/noise 2.82
-[17:57:41] k9traj F1 cat: FIM 0.457 sandwich 0.438 misfit/noise 2.70
-[17:59:18] k9traj F1 torpedo: FIM 0.943 sandwich 0.933 misfit/noise 0.09
-[18:00:05] k9traj F1b_default rov: FIM 0.438 sandwich 0.403 misfit/noise 8.25
-[18:00:36] k9traj F1b_default cat: FIM 0.448 sandwich 0.425 misfit/noise 5.58
-[18:01:46] k9traj F1b_default torpedo: FIM 0.774 sandwich 0.608 misfit/noise 3.96
-[18:03:23] k9traj F1b_only_crossflow rov: FIM 0.454 sandwich 0.407 misfit/noise 7.49
-[18:05:08] k9traj F1b_only_advance rov: FIM 0.457 sandwich 0.458 misfit/noise 3.01
+[18:17:25] k9traj F1 rov: FIM 0.436 sandwich 0.423 misfit/noise 2.82
+[18:17:28] k9traj F1 cat: FIM 0.454 sandwich 0.434 misfit/noise 2.73
+[18:17:30] k9traj F1 torpedo: FIM 0.950 sandwich 0.939 misfit/noise 0.08
+[18:18:10] k9traj F1b_default rov: FIM 0.438 sandwich 0.406 misfit/noise 8.23
+[18:18:32] k9traj F1b_default cat: FIM 0.447 sandwich 0.423 misfit/noise 5.60
+[18:18:44] k9traj F1b_default torpedo: FIM 0.773 sandwich 0.598 misfit/noise 3.92
+[18:18:50] k9traj F1b_only_crossflow rov: FIM 0.455 sandwich 0.409 misfit/noise 7.48
+[18:18:57] k9traj F1b_only_advance rov: FIM 0.454 sandwich 0.457 misfit/noise 3.02
+[18:19:02] k9traj F1b_only_xflow rov: FIM 0.431 sandwich 0.428 misfit/noise 2.87
+[18:19:08] k9traj F1b_only_jet rov: FIM 0.436 sandwich 0.423 misfit/noise 2.82
+[18:19:13] k9traj F1b_only_coanda rov: FIM 0.437 sandwich 0.425 misfit/noise 2.88
+[18:19:41] k9traj F1b_only_wall rov: FIM 0.436 sandwich 0.423 misfit/noise 2.82
+[18:19:46] k9traj F1b_only_memory rov: FIM 0.457 sandwich 0.456 misfit/noise 3.11
+[18:19:53] k9traj F1b_only_tether rov: FIM 0.449 sandwich 0.471 misfit/noise 3.31
+[18:20:29] k9traj F1b_top_of_range rov: FIM 0.423 sandwich 0.404 misfit/noise 9.82
+[18:20:50] k9traj F1b_top_of_range cat: FIM 0.451 sandwich 0.432 misfit/noise 7.20
+[18:21:01] k9traj F1b_top_of_range torpedo: FIM 0.702 sandwich 0.565 misfit/noise 5.35
+[18:21:01] part k9traj done in 221s
+[18:21:06] k9 T0_inclass rov: FIM 0.953 sandwich 0.946 misfit/noise 0.00
+[18:21:10] k9traj T0_inclass rov: FIM 0.936 sandwich 0.933 misfit/noise 0.00
+[18:21:10] part k9ctl done in 10s

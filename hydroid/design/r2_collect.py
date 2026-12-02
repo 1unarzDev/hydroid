@@ -424,6 +424,62 @@ def seeds_analysis(exp, metric="primary", c2_choice=None):
     return verdict, rows_h, rows_c, rows_a
 
 
+def _git(repo):
+    import subprocess
+    sha = subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    st = subprocess.run(["git", "-C", repo, "status", "--porcelain", "hydroid"], capture_output=True,
+                        text=True).stdout
+    return sha, bool(st.strip())
+
+
+def diagnostics(exp):
+    """Invariants of the aggregated report: equal budget / grid, credited-by-completion, incidents, decision
+    latency vs the charged L_dec, regret finiteness and clipped mass, run completeness."""
+    from . import analyze as A
+    from . import run as R
+    steps = A.load(os.path.join(exp, "results_steps.csv"))
+    regs = A.load(os.path.join(exp, "results_regret.csv"))
+    dec = A.load(os.path.join(exp, "decision_times.csv"))
+    grid = A.load(os.path.join(exp, "results_grid.csv"))
+    runs = defaultdict(list)
+    for r in steps:
+        runs[(r["fam"], r["arena"], int(r["seed"]), r["arm"])].append(r)
+    gruns = defaultdict(list)
+    for r in grid:
+        gruns[(r["fam"], r["arena"], int(r["seed"]), r["arm"])].append(r)
+    cred_ok, grids = True, set()
+    for k, gg in gruns.items():
+        st = sorted(runs[k], key=lambda r: r["step"])
+        grids.add(tuple(sorted(float(g["t"]) for g in gg)))
+        for g in gg:
+            if st[int(g["k"])]["t"] > float(g["t"]) + 1e-9:
+                cred_ok = False
+    inc = {k: max(float(r["incidents"]) for r in v) for k, v in runs.items()}
+    arms = sorted({k[3] for k in runs})
+    expect = {a: len(FAMS) * len(ARENAS) * len(REPORT_SEEDS) for a in arms}
+    have = {a: sum(1 for k in runs if k[3] == a) for a in arms}
+    per = defaultdict(list)
+    for r in dec:
+        per[r["arm"]].append(float(r["dec_s"]))
+    v = np.array([float(r["primary"]) for r in regs])
+    cap = np.mean(v >= 999.0) if len(v) else np.nan
+    out = dict(
+        runs_per_arm=have, runs_expected_per_arm=expect,
+        missing_runs={a: expect[a] - have[a] for a in arms if have[a] < expect[a]},
+        equal_water_time_budget=dict(budget_s=R.BUDGET, identical_grid_all_runs=len(grids) == 1,
+                                     credited_only_completed_by_grid_time=cred_ok),
+        boundary_incidents_total=int(sum(inc.values())),
+        boundary_incidents_by_arm={a: int(sum(x for k, x in inc.items() if k[3] == a)) for a in arms},
+        decision_latency=dict(charged_s=R.L_DEC, **{a: dict(p50=float(np.median(x)), p99=float(np.percentile(x, 99)),
+                                                            n=len(x), exceeds_charge_p99=bool(np.percentile(x, 99) > R.L_DEC))
+                                                     for a, x in per.items() if x}),
+        regret=dict(rows=len(v), nonfinite=int(np.sum(~np.isfinite(v))), frac_at_cap_1e3=float(cap),
+                    by_family_frac_rel_regret_gt_1={f: float(np.mean([float(r["primary"]) > 1 for r in regs
+                                                                      if r["fam"] == f])) for f in FAMS}),
+    )
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["cells-hyper", "hyper", "cells-tune", "tuning", "cells-report", "report",
