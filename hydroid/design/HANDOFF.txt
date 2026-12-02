@@ -64,3 +64,20 @@ OPEN ISSUES
 D0029 status: (1) H_R from lqr+mpc DONE; (2) signed regret/clipfrac/eps set/per-primitive TTR DONE in code, needs
 report wave; (3) ceiling prioritised (ceil-2 first); (4) documented, not adopted; (5) plain-LS arm DONE, Karras not;
 (6) truth factory DONE.
+
+UPDATE design-c2b (2026-12-01 ~20:15 CST)
+- F1 analysis done (exploratory, T0-like): docs/experiments/Q2-R2/{verdict_proposal,provenance,diagnostics}.json + csvs.
+  Waves used: ceil-2 (343/361), reporta (365/480; rov pool18/25 all 12 arms), reportb/c (minimal arms, 10 seeds), tune-2.
+- New code: truth key (Cell(truth="F1b[:knobs]"), T_exec walls = characterization arena, T_eval = task arena; factory("F1")
+  == legacy exactly); RegretEval(truth_obj, tasks="all" -> per-task "<recipe>@<task>"); cell keys "truth", "tasks",
+  "suite" (tier suite for regret + ceiling objective), "estimator":"core" (est.design_adapter.patched_design, D0037);
+  H12 arms c2_bias_Hlqr/Hmpc; r2_collect modes cells-hyper/hyper/finalize, --truth/--suite/--arenas/--seeds/--estimator;
+  seeds_analysis -> headroom_p1*.csv, c2_vs_base*.csv, ablations*.csv. Tests: 22 pass.
+- F1b: q2r2_recipe_hyper_F1b.json (wave hydroid-q2r2hyperf1b-1, all 4 tasks). tunef1b-1 lost (#188, cancelled).
+  READY, NOT SUBMITTED: ~/.cache/marine-runs/2026-12/hydroid/cluster/hydroid-q2r2tunef1b-2/jobs.json (72 cells cat+torpedo,
+  needs.mem_gb=3, estimator=core): research bundle push -p crane hydroid_hydroid_q2r2tunef1b_2 <push dir> <push_sha from
+  campaign.json>; research submit -p crane jobs.json.  Then (after Q1-F1B suite_result.json):
+  r2_collect tuning --campaign hydroid-q2r2tunef1b-2 --suite docs/experiments/Q1-F1B/suite_result.json --exp docs/experiments/Q2-R2/F1b
+  r2_collect cells-report --exp docs/experiments/Q2-R2/F1b --truth F1b --fams cat torpedo --arenas pool18x12 --seeds 0..9
+     --arms ceiling c2 c2_bias <best D-opt> protocol_ls multisine --suite .../suite_result.json --all-tasks --estimator core
+  (add needs.mem_gb=3 to the generated jobs.json as for tunef1b-2; ~$0.9 est.)

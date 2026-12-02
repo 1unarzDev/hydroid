@@ -1,0 +1,13 @@
+{
+ "id": "Q2-R2",
+ "valid": true,
+ "verdict": "Exploratory F1: P1 headroom NOT met under the regret ceiling (ROV 0.37-0.45, torpedo 0.94); C2 slower than best baseline (multisine on ROV: TTR ratio 0.20-0.39; torpedo 0.70). Bias term hurts ROV (pilot did not replicate). H12 not supported. Cat and torpedo floor-limited on this truth. Ceiling is regret-optimal not TTR-optimal, so P1 is not cleanly read.",
+ "hypotheses": {
+  "P1": "not met (exploratory; ceiling caveat)",
+  "H3": "not met (exploratory)",
+  "H12": "not supported"
+ },
+ "by": "orchestrator",
+ "ts": "2026-12-02T03:00:00Z",
+ "exploratory": true
+}

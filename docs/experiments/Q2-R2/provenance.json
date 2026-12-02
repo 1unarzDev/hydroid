@@ -358,10 +358,32 @@
  "notes": [
   "Design actually run (budget cuts by the orchestrator, D0035/D0036): ROV pool18x12+pool25x12 all 12 arms x 20 seeds (wave reporta; 116 of 480 jobs cancelled mid-run -> 7-19 seeds per arm); ROV basin40x25 and torpedo x 3 arenas: minimal arms (c2, c2_bias, best DEV D-opt [rov rhD_HR, torpedo ljung_HR], protocol_ls, multisine) x seeds 0-9 (waves reportb/c); cat: NO report arms (tune incomplete; F1 cat set cancelled) - ceiling/oracle/prior only.",
   "Ceiling/oracle from hydroid-q2r2-ceil-2 (343/361 done; 18 cat ceilings cancelled after the 01:27-02:10Z cluster stall).",
-  "Tuning: hydroid-q2r2-tune-2, 6 configs x 6 DEV runs per (family, arm); cat 177/181 configs done (4 cat configs missing: rhD_HR, random, multisine x2? see tuning.json n_configs).",
+  "Tuning: hydroid-q2r2-tune-2, 6 configs x 6 DEV runs (seeds 1000-1002 x pool18x12/basin40x25) per (family, arm); rov and torpedo complete; cat incomplete (multisine 3/6, protocol_ls 5/6) and unused (no cat report arms).",
   "Paired comparisons use the seeds both arms ran (cancelled jobs vary per arm); best arm picked on its own seeds (>=5).",
   "Ceiling decision latency is not charged beyond L_dec = 1 s (oracle compute is not a method cost).",
   "Cost: ~400 job-h completed + ~150 job-h lost to cancellations / the cluster stall; at ~$0.011 per job-h (project burn / running jobs) ~= $6 (+-50%); project crane spent $27.56 of $30 at finalize.",
   "F1b: runners take truth='F1b' (verified: factory('F1') reproduces the legacy regret exactly); hyper re-tune on F1b done (hydroid-q2r2hyperf1b-1 -> hydroid/design/q2r2_recipe_hyper_F1b.json, all 4 tasks); tunef1b-1 lost to lost_worker (#188, cancelled); tunef1b-2 (cat+torpedo, mem_gb=3, estimator=core) built, NOT submitted; F1b report wave not run."
+ ],
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
  ]
 }

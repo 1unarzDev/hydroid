@@ -14,7 +14,7 @@
 | 9 | core-card | hydroid/core/, ros/ | ModelCard + ROS 2 | done (23 tests; colcon OK) |
 | 9 | reviewer-g1 | none | mid-study critique | done → reviews/G1_midstudy_review.md (D0029) |
 | 11 | truth-f1b | hydroid/truth/ | F1B | done (D0034) |
-| 12 | design-c2b | hydroid/design/, experiments/Q2-R2/ | Q2-R2 completion from handoff (ceiling, tuning, report wave, analysis) | running |
+| 12 | design-c2b | hydroid/design/ | Q2-R2 | done (D0041); F1b wave staged |
 | 13 | est-core | hydroid/est/core.py | EST-CORE | done (D0037); cov-3 cancelled; retired |
 | 14 | t2-tier | hydroid/adapters/ | T2-TIER | done (D0038) |
 | 17 | c4-stop | hydroid/stop/, experiments/C4-STOP/ | stopping rule + local calibration on F1b | running |

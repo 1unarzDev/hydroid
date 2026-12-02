@@ -221,7 +221,7 @@ experiments:
     p_changes_plan: 0.6
     importance: 5
     depends_on: [Q2-BUILD]
-    status: running
+    status: done
   - id: MVE-2-PRIOR
     hypotheses: [H7, H8]
     decision_it_changes: whether a morphology-conditioned learned prior beats the physics prior where the arena leaves information deficits; OOD fallback signal (DEV leave-one-family-out only)

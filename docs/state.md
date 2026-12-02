@@ -23,7 +23,7 @@ hydroid-*, envelope set, until 2026-12-04T23Z; keep `research study set -p crane
 | ID | Status |
 |---|---|
 | P4 | Q1b (D0033): cat {station,step,eight}, torpedo {speed}; ROV none (MPC on prior already ready) |
-| P1 | draft: design headroom ≥ 1.3× (MVE-Q2) |
+| P1 | NOT met under regret ceiling (D0041; ceiling not TTR-optimal caveat) |
 | P0 | sanity only |
 | P2 | NOT met ×3 (GEN-V0/V0b/L2); re-scoped to measured coefficients (D0022) |
 | P2b | FAILED (D0033): 75 % verdicts unchanged, τ 0.30 → damping realism matters (CFD/T2 priority) |
@@ -32,7 +32,7 @@ hydroid-*, envelope set, until 2026-12-04T23Z; keep `research study set -p crane
 | H1a | SUPPORTED 1-DOF (D0040): formally certified (exact SOS), order 4 tightness 0.76–0.88, lag-aware |
 | H1b | NOT supported (D0040): 3-DOF bound arena-insensitive at order 3; Π regression wins |
 | H2 | draft: ≤ k groups explain multi-DOF precision |
-| H3 | pilot NOT met (D0024): C2 ties cat, loses ROV (model-form bias), torpedo-basin ≈ prior; R2 running |
+| H3 | NOT met (Q2-R2, D0041, exploratory): fixed multisine beats C2 on ROV TTR (ratio 0.20–0.39); torpedo 0.70 |
 | H4 | exploratory (EST-MINE): qualification helps; mining = efficiency only; autopilot logs insufficient |
 | H5 | draft: parameter vs model-form attribution |
 | H6 | draft: anytime-valid stopping on UNSEEN/T2/T4 |
@@ -56,9 +56,8 @@ Review: reviews/G1_midstudy_review.md + replies (8 actions accepted).
 Workers (roster docs/agents.md; reports saved by orchestrator to experiments/<ID>/REPORT.md):
 - MVE-Q1/Q1b DONE (D0028, D0033): ε = 0.10; suite cat{station,step,eight}, torpedo{speed}; ROV removed; P2b FAIL.
 - C1-SPARSE DONE (D0040): 1-DOF certified + lag-aware; 3-DOF arena-blind; H1b not supported.
-- design-c2b (fresh, from design/HANDOFF.txt) → Q2-R2: ceil-2 (361 jobs) + tune-2 (181) running; report wave next.
-  Trimmed per D0033 (760 jobs cancelled; minimal arms c2, c2_bias, best D-opt, protocol_ls, multisine at 10 seeds);
-  runners accept truth="F1b"; F1b re-run of minimal set est. $3–5, waits for F1B K9 acceptance.
+- Q2-R2 DONE (D0041): C2 negative on F1 (multisine wins); paper centre → C3 + C1 + C4; C2 qualified/negative
+  unless F1b re-run (TTR-optimal ceiling, aligned vehicles) reverses it. F1b 1-arena wave ready (~$0.9), awaits cluster.
 - MVE-2-PRIOR DONE (D0031): learned helps in-family, hurts out-of-family downstream; Pcal is strong baseline.
 - Launcher thread-oversubscription fixed (D0030; affinity pinning, numba workqueue, preflight log); canary-3 9/9;
   tripped batches #176–#183 being resubmitted under new names. cluster launcher VERIFIED (hydroid/cluster/RECIPE.txt; canary-1 ran on a free worker). All workers told to move grids there.

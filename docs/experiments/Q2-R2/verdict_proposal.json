@@ -1,0 +1,240 @@
+{
+ "experiment": "Q2-R2",
+ "label": "exploratory; F1 truth = T0-like (D0029); NOT headline-eligible",
+ "proposed_by": "design-c2b",
+ "date": "2026-12-01",
+ "floor_check_D0029": {
+  "rule": "oracle_mask regret vs M* > eps/3 (0.033) -> floor-limited, excluded from TTR claims",
+  "rov": {
+   "phi_star_mask_regret": 0.011,
+   "prior_regret": 2.14,
+   "floor_limited": false
+  },
+  "cat": {
+   "phi_star_mask_regret": "0.68-0.73",
+   "prior_regret": "0.10-0.11",
+   "floor_limited": true,
+   "note": "identifier-class optimum is 7x worse than the prior; ceiling 0.10-0.24 at 900 s"
+  },
+  "torpedo": {
+   "phi_star_mask_regret": "0.096-0.104",
+   "prior_regret": 0.41,
+   "floor_limited": true,
+   "note": "floor ~ eps; estimated models unstable under MPC (36% of regret rows > 1, cap hits)"
+  }
+ },
+ "P1_headroom": {
+  "definition": "TTR(best fixed protocol)/TTR(regret ceiling), primary regret, eps=0.10, TTR restricted at 900 s, seed bootstrap",
+  "seed": ">=1.3x in >=1 family",
+  "rov": {
+   "family": [
+    0.37,
+    0.26,
+    0.55
+   ],
+   "n_seeds_all_arenas": 5,
+   "per_arena": {
+    "pool18x12": [
+     0.45,
+     0.33,
+     0.61
+    ],
+    "pool25x12": [
+     0.4,
+     0.32,
+     0.52
+    ],
+    "basin40x25": [
+     0.44,
+     0.3,
+     0.61
+    ]
+   },
+   "best_fixed": "multisine (TTR 37-48 s vs ceiling 92-110 s)"
+  },
+  "torpedo": {
+   "family": [
+    0.94,
+    0.79,
+    1.18
+   ],
+   "per_arena": {
+    "pool18x12": [
+     0.99,
+     0.55,
+     1.98
+    ],
+    "pool25x12": [
+     0.68,
+     0.41,
+     0.91
+    ],
+    "basin40x25": [
+     1.36,
+     0.89,
+     2.47
+    ]
+   },
+   "floor_limited": true
+  },
+  "cat": "not measured (floor-limited; no fixed-protocol arms run)",
+  "result": "NOT MET as measured",
+  "caveat": "the rollout ceiling optimises LQR regret at 300/600/900 s, not TTR, and is beaten by a fixed multisine on ROV TTR, so it is not a TTR upper bound; P1 is a failed seed under this ceiling, not a proof of zero headroom"
+ },
+ "C2_vs_best_nonoracle": {
+  "seed": ">=1.2x where P1 holds",
+  "c2_variant_by_DEV": {
+   "rov": "c2",
+   "torpedo": "c2"
+  },
+  "rov": {
+   "family": "n=2 seeds with all 3 arenas -> use per-arena",
+   "per_arena": {
+    "pool18x12": [
+     0.28,
+     0.18,
+     0.48
+    ],
+    "pool25x12": [
+     0.2,
+     0.16,
+     0.25
+    ],
+    "basin40x25": [
+     0.39,
+     0.25,
+     0.68
+    ]
+   },
+   "best_baseline": "multisine"
+  },
+  "torpedo": {
+   "family": [
+    0.7,
+    0.55,
+    0.9
+   ],
+   "best_baseline": "ljung_HR"
+  },
+  "result": "NOT MET (C2 slower than the best baseline in both measured families)"
+ },
+ "bias_term_ablation": {
+  "rov_pool18x12_TTR_c2/c2_bias": [
+   0.49,
+   0.26,
+   1.06
+  ],
+  "rov_regret900": {
+   "c2": 0.026,
+   "c2_bias": 0.75
+  },
+  "torpedo_TTR_c2/c2_bias": {
+   "pool18x12": [
+    1.2,
+    0.99,
+    1.61
+   ],
+   "pool25x12": [
+    1.37,
+    0.98,
+    2.29
+   ],
+   "basin40x25": [
+    0.99,
+    0.4,
+    2.37
+   ]
+  },
+  "reading": "bias term hurts ROV (heavy-tailed final regret), weakly helps torpedo TTR (CIs touch 1); the Q2-BUILD pilot's 'flip' does not replicate"
+ },
+ "H12_lqr_vs_mpc_HR": {
+  "card": "H_lqr vs H_mpc diag corr -0.2..0, traces 914 vs 6.8 (rov)",
+  "rov_pool18x12_primary_TTR_Hmpc/Hlqr": [
+   0.37,
+   0.18,
+   1.22
+  ],
+  "TTR_Hmean/Hmpc": [
+   3.16,
+   1.32,
+   5.73
+  ],
+  "lqr_regret_TTR_Hmpc/Hlqr": [
+   0.46,
+   0.09,
+   2.62
+  ],
+  "reading": "H_mpc-designed C2 is faster than H_mean on ROV primary regret (CI excludes 1); no evidence of architecture-matched benefit (H_lqr is not better on LQR regret); n = 12-13 seeds, one arena"
+ },
+ "envelope_verdicts": {
+  "torpedo": "PROPOSE envelope/floor verdict: control-ready at eps=0.10 not certifiable with the mask-class identifier in any of the three arenas (class floor ~ eps; estimates frequently worse than the prior under MPC). Verdict is class-limited, not water-limited (basin no better).",
+  "cat": "PROPOSE floor-limited verdict (identifier-class optimum regret 0.7 >> eps; the prior is already near-ready at 0.10)"
+ },
+ "F1b": "not run: runners take truth='F1b'; hyper re-tune on F1b done; tunef1b-2 + 1-arena report wave (cat+torpedo, 6 arms incl. ceiling, seeds 0-9, mem_gb=3, estimator=core) prepared, awaiting a healthy cluster and Q1-F1B suite_result.json",
+ "files": [
+  "summary.csv",
+  "paired.csv",
+  "ttr.csv",
+  "readiness_curves.csv",
+  "headroom.csv",
+  "headroom_p1*.csv",
+  "c2_vs_base*.csv",
+  "ablations*.csv",
+  "tuning.json",
+  "provenance.json",
+  "diagnostics.json"
+ ],
+ "eps_sweep_family": {
+  "rov_P1": {
+   "0.05": [
+    0.37,
+    0.27,
+    0.51
+   ],
+   "0.2": [
+    0.47,
+    0.4,
+    0.56
+   ],
+   "0.3": [
+    0.45,
+    0.41,
+    0.5
+   ]
+  },
+  "torpedo_P1": {
+   "0.05": [
+    0.95,
+    0.81,
+    1.13
+   ],
+   "0.2": [
+    0.89,
+    0.62,
+    1.34
+   ],
+   "0.3": [
+    0.79,
+    0.45,
+    1.53
+   ]
+  },
+  "torpedo_C2": {
+   "0.05": [
+    0.84,
+    0.71,
+    0.99
+   ],
+   "0.2": [
+    0.7,
+    0.53,
+    0.87
+   ],
+   "0.3": [
+    0.5,
+    0.27,
+    0.79
+   ]
+  }
+ }
+}
