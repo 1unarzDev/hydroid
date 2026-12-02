@@ -1,0 +1,17 @@
+{
+ "experiment": "Q2-F1B",
+ "written": "2026-12-02, after tune-1 submit, before any tune or report result was seen (orchestrator request)",
+ "cells": "ROV, pool18x12, truth F1b (GEN-V1 aligned vehicles, set hash b8d2f124c9c31274, per-seed genprior.draw_truth), suite = Q1-F1B frozen ROV TTR tasks {step, eight}, recipe LQR (D0045), est.core, report seeds 0-19, DEV seeds 1000-1002",
+ "metric": "frozen MVE-Q1 relative regret (clipped at 0 per task, mean over step+eight, 3 paired variants, cap 1e3) of the LQR recipe, evaluated at t=0 and at every primitive completion; water-time budget B = 900 s",
+ "ttr": "TTR(eps) = first completion time with regret <= eps; not ready by B -> right-censored at B. Primary statistic = restricted mean TTR (RMST at B: mean of min(TTR, B)); 1 s floor for TTR 0",
+ "censoring": {
+  "survival": "Kaplan-Meier fraction-ready-by-time per arm on the 30 s grid 0..900 s (only administrative censoring at B, so KM = empirical fraction ready), for eps in {0.05, 0.1, 0.2, 0.3}",
+  "fixed_budget": "regret at 300/600/900 s per arm (mean, median, seed bootstrap CI) and paired ratios best-baseline/C2 of mean regret at those budgets, reported alongside TTR",
+  "flag": "a TTR ratio is labelled censoring-dominated when both arms are censored on > 50 % of seeds at that eps; the verdict statistic is unchanged (RMST ratio), the flag and the fixed-budget regret ratios are reported next to it"
+ },
+ "P1": "headroom = RMST(best fixed protocol) / RMST(ceiling_ttr) at eps = 0.10, paired seed bootstrap (4000) 95 % CI; best fixed = lowest RMST among the non-adaptive arms run (protocol_ls, multisine, and the D-opt arm if it is ljung_*), ties by mean regret at 900 s; prior-only also reported. PASS iff point >= 1.3 (pre-registered seed); CI lower bound >= 1.3 reported as 'confirmed'",
+ "C2": "ratio = RMST(best non-oracle baseline among protocol_ls, multisine, DEV-best D-opt) / RMST(C2 variant) at eps = 0.10, paired seed bootstrap 95 % CI; C2 variant (c2 vs c2_bias) = lower DEV tuning objective, fixed before report results. PASS iff point >= 1.2; CI lower >= 1.2 'confirmed'; H3 kill rule Delta < 1.1 also stated",
+ "ablation": "c2 vs c2_bias RMST ratio and regret at 900 s, same bootstrap",
+ "guardrails": "boundary incidents per arm, clipped fraction (lqr_clipfrac) per arm at 900 s, decision latency vs charged L_dec",
+ "no_retuning": "C2 and baseline hyperparameters are the DEV-best configs from hydroid-q2f1b-tune-1; no change after report results"
+}

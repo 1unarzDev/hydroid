@@ -1,0 +1,220 @@
+"""Q2-F1B (D0045): the decisive C2 test on the gate truth, retargeted to ROV only (step + eight, LQR recipe).
+
+  python -m hydroid.design.q2f1b cells-tune   --out /tmp/q2f1b/tune_cells.json
+  python -m hydroid.design.q2f1b cells-report --best-dopt <arm> --out /tmp/q2f1b/report_cells.json
+  python -m hydroid.design.q2f1b submit --cells C --campaign hydroid-q2f1b-tune-1 --est S --mem-gb 3 --purpose P [--go]
+
+Vehicles: genprior.truth_base("rov") with per-seed genprior.draw_truth (set hash b8d2f124c9c31274), truth "F1b";
+suite = frozen Q1-F1B ROV TTR tasks (step, eight); regret recipe LQR only (MPC is not a confirmatory cell on F1b and is
+not free: it doubles the regret evaluations); estimator est.core. Equal tuning: 6 configs x DEV seeds 1000-1002 on
+the report arena (pool18x12) per arm, one objective (frozen tune objective on LQR suite regret at 600/900 s).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import time
+
+SUITE = ["step", "eight"]
+RECIPES = ["lqr"]
+DEV_SEEDS = [1000, 1001, 1002]
+REPORT_SEEDS = list(range(20))
+ARENA = "pool18x12"
+TUNE_ARMS = ["c2", "c2_bias", "protocol_ls", "multisine", "ljung_D", "ljung_HR", "rhD", "rhD_HR"]
+DOPT = ["ljung_D", "ljung_HR", "rhD", "rhD_HR"]
+COMMON = dict(fam="rov", truth="F1b", tasks=SUITE, recipes=RECIPES, estimator="core")
+
+
+def cells_tune(out):
+    from . import baselines as BL
+    cells = [dict(mode="tune", arm=a, h_index=i, h=h, dev_seeds=DEV_SEEDS, arenas=[ARENA], **COMMON)
+             for a in TUNE_ARMS for i, h in enumerate(BL.HYPER_GRIDS[a])]
+    json.dump(cells, open(out, "w"), indent=1)
+    return len(cells)
+
+
+def cells_report(out, tuning, best_dopt, arms=None):
+    """ceiling_ttr first (its job also writes the prior-only file); tuned arms take the DEV-best config."""
+    tj = json.load(open(tuning))["rov"]
+    arms = arms or ["ceiling_ttr", "c2", "c2_bias", best_dopt, "protocol_ls", "multisine"]
+    cells = []
+    for s in REPORT_SEEDS:
+        for i, a in enumerate(arms):
+            h = tj[a]["best"] if a in tj else None
+            cells.append(dict(mode="report", arena=ARENA, seed=s, arm=a, h=h, with_prior=(i == 0), suite=SUITE,
+                              **COMMON))
+    json.dump(cells, open(out, "w"), indent=1)
+    return len(cells)
+
+
+def submit(cells_path, campaign, est, mem_gb, purpose, go=False):
+    """hydroid.cluster.submit --dry-run, add needs.mem_gb (submit.py has no flag), then bundle push + submit."""
+    from hydroid.cluster import submit as S
+    S.main(["--runner", "hydroid.design.cluster_runner", "--cells", cells_path, "--campaign", campaign, "--est",
+            str(est), "--rented-only", "--purpose", purpose, "--dry-run"])
+    base = os.path.join(S.ROOT, campaign)
+    jp = os.path.join(base, "jobs.json")
+    J = json.load(open(jp))
+    for j in J["jobs"]:
+        j["needs"]["mem_gb"] = 1.0 if j["job_id"].endswith(".canary") else float(mem_gb)
+    json.dump(J, open(jp, "w"), indent=1)
+    print(f"{len(J['jobs'])} jobs, needs.mem_gb={mem_gb} -> {jp}")
+    if not go:
+        print("dry run (no --go)")
+        return 0
+    meta = json.load(open(os.path.join(base, "campaign.json")))
+    name = "hydroid_" + campaign.replace("-", "_").replace(".", "_")
+    r = S.sh([S.RESEARCH, "bundle", "push", "-p", S.PROJECT, name, meta["push"], meta["push_sha"]], timeout=900)
+    if r.returncode:
+        raise SystemExit("bundle push failed: " + (r.stderr or r.stdout)[-400:])
+    r = S.sh([S.RESEARCH, "submit", "-p", S.PROJECT, jp], timeout=900)
+    out = (r.stdout or "") + (r.stderr or "")
+    if r.returncode or any(w in out.lower() for w in ("refused", "rejected", "invalid", "error")):
+        raise SystemExit(f"submit refused (exit {r.returncode}):\n{out[-2000:]}")
+    print(out[-800:])
+    json.dump(dict(meta, submitted=time.time()), open(os.path.join(base, "submitted.json"), "w"), indent=1)
+    return 0
+
+
+EPS = (0.05, 0.1, 0.2, 0.3)
+B = 900.0
+FIXED = ["protocol", "protocol_ls", "multisine", "random", "ljung_D", "ljung_HR"]
+BASE = ["protocol", "protocol_ls", "multisine", "random", "ljung_D", "ljung_HR", "rhD", "rhD_HR"]
+
+
+def _boot(fn, n, Bn=4000, seed=7):
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    v = [fn(rng.integers(0, n, n)) for _ in range(Bn)]
+    return float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))
+
+
+def analyze(exp):
+    """Pre-registered analysis (analysis_plan.json): RMST-at-B TTR ratios with censoring flags, KM fraction-ready
+    curves, fixed-budget regret, ablation, guardrails. Inputs: results_regret.csv / results_prior.csv /
+    results_steps.csv written by r2_collect.report."""
+    import numpy as np
+    from collections import defaultdict
+    from . import analyze as A
+    regs = A.load(os.path.join(exp, "results_regret.csv"))
+    runs = defaultdict(list)
+    for r in regs:
+        runs[(r["arm"], int(r["seed"]))].append((float(r["t"]), float(r["lqr"]), float(r.get("lqr_clipfrac") or 0)))
+    for r in A.load(os.path.join(exp, "results_prior.csv")):
+        runs[("prior", int(r["seed"]))] = [(0.0, float(r["prior_lqr"]), np.nan)]
+        runs[("phi_star_mask", int(r["seed"]))] = [(0.0, float(r["star_lqr"]), np.nan)]
+    for k in runs:
+        runs[k].sort()
+    arms = sorted({a for a, _ in runs})
+    seeds = {a: sorted(s for b, s in runs if b == a) for a in arms}
+
+    def at(a, s, t):
+        rr = runs[(a, s)]
+        k = max(i for i, x in enumerate(rr) if x[0] <= t + 1e-9)
+        return rr[k]
+
+    def ttr(a, s, e):
+        for t, v, _ in runs[(a, s)]:
+            if t > B + 1e-9:
+                break
+            if v <= e:
+                return t
+        return np.inf
+
+    rm = lambda x: np.maximum(np.minimum(np.asarray(x, float), B), 1.0)
+    out = dict(arms=arms, n_seeds={a: len(seeds[a]) for a in arms}, per_arm={}, km={}, ratios={})
+    for a in arms:
+        d = {}
+        for e in EPS:
+            T = np.array([ttr(a, s, e) for s in seeds[a]])
+            lo, hi = _boot(lambda ii: rm(T)[ii].mean(), len(T))
+            d[f"eps{e}"] = dict(rmst=float(rm(T).mean()), ci=[lo, hi], frac_ready=float(np.mean(np.isfinite(T))),
+                                median=float(np.median(T)))
+            out["km"].setdefault(str(e), {})[a] = [float(np.mean(T <= t)) for t in np.arange(0, B + 1, 30.0)]
+        for t in (0.0, 300.0, 600.0, 900.0):
+            x = np.array([at(a, s, t)[1] for s in seeds[a]])
+            lo, hi = _boot(lambda ii: x[ii].mean(), len(x))
+            d[f"regret{int(t)}"] = dict(mean=float(x.mean()), median=float(np.median(x)), ci=[lo, hi])
+        cf = [at(a, s, B)[2] for s in seeds[a]]
+        d["clipfrac900"] = float(np.nanmean(cf)) if np.any(np.isfinite(cf)) else None
+        out["per_arm"][a] = d
+    tj = json.load(open(os.path.join(exp, "tuning.json")))["rov"]
+    c2a = min(("c2", "c2_bias"), key=lambda a: tj[a]["best_objective"])
+    key = lambda a, e: (out["per_arm"][a][f"eps{e}"]["rmst"], out["per_arm"][a]["regret900"]["mean"])
+
+    def ratio(num, den, e):
+        ss = sorted(set(seeds[num]) & set(seeds[den]))
+        Tn = rm([ttr(num, s, e) for s in ss])
+        Td = rm([ttr(den, s, e) for s in ss])
+        lo, hi = _boot(lambda ii: Tn[ii].mean() / Td[ii].mean(), len(ss))
+        cn = np.mean(Tn >= B) > 0.5 and np.mean(Td >= B) > 0.5
+        res = dict(num=num, den=den, n=len(ss), ratio=float(Tn.mean() / Td.mean()), ci=[lo, hi],
+                   censoring_dominated=bool(cn), cens_frac=[float(np.mean(Tn >= B)), float(np.mean(Td >= B))])
+        for t in (300.0, 600.0, 900.0):
+            xn = np.array([at(num, s, t)[1] for s in ss])
+            xd = np.array([at(den, s, t)[1] for s in ss])
+            l2, h2 = _boot(lambda ii: (xn[ii].mean() + 1e-9) / (xd[ii].mean() + 1e-9), len(ss))
+            res[f"regret_ratio{int(t)}"] = dict(ratio=float((xn.mean() + 1e-9) / (xd.mean() + 1e-9)), ci=[l2, h2])
+        return res
+
+    for e in EPS:
+        fx = [a for a in FIXED if a in arms and len(seeds[a]) >= 5]
+        bs = [a for a in BASE if a in arms and len(seeds[a]) >= 5]
+        bf = min(fx, key=lambda a: key(a, e))
+        bb = min(bs, key=lambda a: key(a, e))
+        r = dict(best_fixed=bf, best_base=bb, c2_variant=c2a)
+        if "ceiling_ttr" in arms:
+            r["P1"] = ratio(bf, "ceiling_ttr", e)
+            r["P1_prior_vs_ceiling"] = ratio("prior", "ceiling_ttr", e)
+        r["C2"] = ratio(bb, c2a, e)
+        r["C2_other_variant"] = ratio(bb, "c2_bias" if c2a == "c2" else "c2", e)
+        r["bias_ablation_c2_over_c2bias"] = ratio("c2", "c2_bias", e)
+        out["ratios"][str(e)] = r
+    p1, c2 = out["ratios"]["0.1"].get("P1"), out["ratios"]["0.1"]["C2"]
+    out["seeds"] = dict(
+        P1=dict(threshold=1.3, value=p1 and p1["ratio"], ci=p1 and p1["ci"], passed=bool(p1 and p1["ratio"] >= 1.3),
+                confirmed=bool(p1 and p1["ci"][0] >= 1.3)),
+        C2=dict(threshold=1.2, value=c2["ratio"], ci=c2["ci"], passed=bool(c2["ratio"] >= 1.2),
+                confirmed=bool(c2["ci"][0] >= 1.2), H3_kill_lt_1_1=bool(c2["ratio"] < 1.1)))
+    # guardrails
+    st = A.load(os.path.join(exp, "results_steps.csv"))
+    inc = defaultdict(float)
+    for r in st:
+        inc[(r["arm"], int(r["seed"]))] = max(inc[(r["arm"], int(r["seed"]))], float(r["incidents"]))
+    out["boundary_incidents_by_arm"] = {a: int(sum(v for (b, _), v in inc.items() if b == a)) for a in arms}
+    json.dump(out, open(os.path.join(exp, "analysis.json"), "w"), indent=1, default=float)
+    rows = [dict(arm=a, eps=e, t=float(t), frac_ready=out["km"][str(e)][a][i])
+            for e in EPS for a in arms for i, t in enumerate(np.arange(0, B + 1, 30.0))]
+    A.write_csv(os.path.join(exp, "readiness_curves.csv"), rows)
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("mode", choices=["cells-tune", "cells-report", "submit", "analyze"])
+    ap.add_argument("--exp", default=os.path.expanduser("~/hydroid/docs/experiments/Q2-F1B"))
+    ap.add_argument("--out")
+    ap.add_argument("--tuning", default=os.path.expanduser("~/hydroid/docs/experiments/Q2-F1B/tuning.json"))
+    ap.add_argument("--best-dopt")
+    ap.add_argument("--arms", nargs="+")
+    ap.add_argument("--cells")
+    ap.add_argument("--campaign")
+    ap.add_argument("--est", type=int)
+    ap.add_argument("--mem-gb", type=float, default=3.0)
+    ap.add_argument("--purpose")
+    ap.add_argument("--go", action="store_true")
+    a = ap.parse_args()
+    if a.mode == "cells-tune":
+        print(cells_tune(a.out))
+    elif a.mode == "cells-report":
+        print(cells_report(a.out, a.tuning, a.best_dopt, a.arms))
+    elif a.mode == "analyze":
+        o = analyze(a.exp)
+        print(json.dumps(o["seeds"], indent=1))
+    else:
+        return submit(a.cells, a.campaign, a.est, a.mem_gb, a.purpose, a.go)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
