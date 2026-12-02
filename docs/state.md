@@ -1,10 +1,10 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-02 12:52 CST, loop iteration 32 (orchestrator).
-**Phase:** MAJOR REVISION (D0063): R1/R2 done (D0065), R3 done (D0066), R4 done (D0064). Now: MECH-DRIFT
-(cluster, cap $0.4) + paper v3 (papers/framework_v3), then independent re-review.
+**Last updated:** 2026-12-02 15:00 CST, loop iteration 33 (orchestrator). LOOP STOPPED: study complete (qualified).
+**Phase:** COMPLETE. Paper papers/framework_v3 (v6, 10 pp, 163 traced claims) passed G4 final independent check
+(minor; all fixes applied, D0071). Reviews: docs/reviews/G2, G3, G4.
 **Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $45.04 spent (after OE-SS); wave plan + rules in plan.md §6.
-**Running:** paper final pass (framework_v3 -> v5).
+**Running:** nothing.
 Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 latest). Claims: claims.yaml.
 
 ## Environment
@@ -37,15 +37,14 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 l
 | H15 | untested (wave 7, MVE-Q5) |
 | others (H2, H10, H11, H13, H14, H16) | draft |
 
-## Active work (workers: docs/agents.md)
-- Revision evidence COMPLETE: REV-WAVES D0065, REV-LOCAL D0066, MECH-DRIFT D0067 (inconclusive), G3 review D0068,
-  REPRO2 D0069 (23/23 reproduce), OE-SS D0070 (OE fidelity claim RETRACTED: OE never ready AND least faithful).
-- Verified thesis: under model-form error more of the SAME data converges to a non-ready model; which data matters
-  (phi* 0.013, ceiling 70% on F1b); T3 needs richer class/prior constraints; readiness at eps 0.1 is temporary
-  (mechanism unresolved); prior-informed constraints necessary; adaptive design + stopping rules negative;
-  control-validated structure selection beats prediction; P1 headroom reference/clamp-dependent.
-- RUNNING: paper worker final pass v5 (fill OE-SS, REPRO2 scope, 0 pending).
-- Next: fresh independent final check of v5 (spot-checks + G3 must-items) -> fix -> study complete (report to owner).
+## Active work
+- None. Final evidence: REV-WAVES D0065, REV-LOCAL D0066, MECH-DRIFT D0067, REPRO2 D0069, OE-SS D0070; reviews D0068/D0071.
+- Verified, qualified thesis: under model-form error more of the same protocol data plateaus at a non-ready model
+  (F1b, 4x budget); the class can be ready with the right data (phi* 0.013); readiness reached at eps 0.1 is usually
+  lost (mechanism unresolved); prior-informed constraints necessary for non-clairvoyant arms; on T3 no tested
+  estimator/design reached readiness; control-validated selection beats prediction; C2/C2b, stopping rules, OE negative.
+- Possible future work (needs owner budget): control-oriented estimator baseline (H_R weighting / validated-cost fit);
+  real-vehicle trial; second vehicle family; non-OE fits on T3 to separate model form from estimator.
 - Completed experiments: experiments/INDEX.md.
 
 ## Blockers / owner items
