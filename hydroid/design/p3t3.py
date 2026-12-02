@@ -494,6 +494,92 @@ def struct_analyze(res_dir, exp):
     return out
 
 
+# ------------------------------------------------------------------------------------------------ D0058 projection
+def project_min(p, kr_card, mrb):
+    """Minimal admissibility projection (analysis_plan.json addendum_D0058): kr_i >= 1e-3 kr_card_i; M symmetrised
+    and eigen-floored at 1e-3 min diag(M_RB) only if not PD. Nothing else."""
+    import numpy as np
+    q = {k: np.array(val, float, copy=True) for k, val in p.items()}
+    if "kr" in q:
+        q["kr"] = np.maximum(q["kr"], 1e-3 * np.asarray(kr_card, float))
+    M = 0.5 * (q["M"] + q["M"].T)
+    w, V = np.linalg.eigh(M)
+    floor = 1e-3 * float(np.min(np.diag(mrb)))
+    if w.min() <= floor:
+        M = (V * np.maximum(w, floor)) @ V.T
+    q["M"] = M
+    return q
+
+
+def run_proj(c, out):
+    """One seed: Q1 models (oracle, oracle_mask, prior) under projection_min (suffix _min) and design sanitize
+    (suffix _san; oracle raw), LQR + MPC on step + eight, Q1-F1B frozen hyperparameters."""
+    import numpy as np
+    from .. import tasks as T
+    from ..bench import q1_cell as QC
+    from ..truth import t3_rov as T3
+    from . import genprior as G, model as M, run as R
+    s = int(c["seed"])
+    cell = R.Cell("rov", ARENA, s, source=T3.SOURCE, truth=T3.TRUTH)
+    TE = cell.T_eval
+    pv, _ = G.prior_vehicle("rov")
+    raw = {"oracle": cell.p_rich, "oracle_mask": cell.p_star,
+           "prior": {k: np.array(x, float, copy=True) for k, x in pv.params.items()}}
+    krc = cell.card.v.params["kr"]
+    models = {}
+    for k, p in raw.items():
+        models[k + "_min"] = project_min(p, krc, cell.truth.mrb)
+        models[k + "_san"] = p if k == "oracle" else M.sanitize(cell.card, p)
+    adm = {k: dict(kr_neg=int(np.sum(np.asarray(p["kr"]) < 0)), kr_min=float(np.min(p["kr"])),
+                   M_mineig=float(np.linalg.eigvalsh(0.5 * (p["M"] + p["M"].T)).min())) for k, p in raw.items()}
+    QC.seed_models = lambda fam, ss, dirs=0: (cell.truth, TE, models)
+    for tname in SUITE:
+        task = T.tasks_for(cell.truth)[tname]
+        for recipe in ("lqr", "mpc"):
+            cl = dict(truth="T3-rov", kind="eval_seedtruth", family="rov", task=tname, recipe=recipe,
+                      hyper=Q1_HYPER[tname][recipe], seeds=[s], dirs=0, models=list(models))
+            info = dict(cell=cl, tag=f"eval_proj_s{s}_{tname}_{recipe}")
+            QC.eval_seedtruth(cl, out, lambda m: print(m, flush=True), cell.truth, TE, task, tname, recipe, recipe,
+                              1 if recipe == "mpc" else 3, info, time.time())
+    json.dump(dict(seed=s, admissibility_raw=adm), open(os.path.join(out, f"proj_s{s}.json"), "w"), indent=1)
+    return dict(n_models=float(len(models)))
+
+
+def proj_rule(res_proj, res_q1, exp):
+    """Frozen rule per variant (NaN-aware evaluate) with no-model rows from the P3-T3 Q1 wave."""
+    import csv
+    import glob
+    from collections import defaultdict
+    from ..bench import q1b_analyze as QA
+    out = {}
+    nm_rows = [r for f in glob.glob(os.path.join(res_q1, "**", "eval_q1t3_*_nomodel.csv"), recursive=True)
+               for r in csv.DictReader(open(f))]
+    pr_rows = [r for f in glob.glob(os.path.join(res_proj, "**", "eval_proj_*.csv"), recursive=True)
+               for r in csv.DictReader(open(f))]
+    adm = [json.load(open(f)) for f in glob.glob(os.path.join(res_proj, "**", "proj_s*.json"), recursive=True)]
+    for var in ("min", "san"):
+        J, nf, env = defaultdict(dict), defaultdict(int), {}
+        for r in nm_rows + [r for r in pr_rows if r["model"].endswith("_" + var)]:
+            m = r["model"].rsplit("_", 1)[0] if r["model"] != "nomodel" else "nomodel"
+            k = (0, "rov", r["task"], r["recipe"], m)
+            J[k][int(r["seed"])] = float(r["cost"])
+            nf[k] += r["nonfinite"] == "True"
+            env[("rov", r["task"])] = r["env"]
+        reg, nm, suite, regd, nmd = QA.evaluate(J, nf, env, 0, primary=("lqr", "mpc"))
+        det = suite["rov"]["detail"]
+        out[var] = dict(
+            regret={f"{k[1]}/{k[2]}/{k[3]}": v for k, v in regd.items()},
+            nomodel={f"{k[1]}": v for k, v in nmd.items()},
+            lqr_ttr={t: bool((det[t]["recipes"].get("lqr") or {}).get("qualifies") and
+                             not (det[t]["recipes"].get("lqr") or {}).get("floor_limited")) for t in det},
+            detail=det)
+    out["admissibility_raw"] = {a["seed"]: a["admissibility_raw"] for a in adm}
+    out["verdict_variant"] = "min"
+    out["step_lqr_qualifies"] = out["min"]["lqr_ttr"].get("step", False)
+    json.dump(out, open(os.path.join(exp, "q1_t3_proj.json"), "w"), indent=1, default=float)
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ submit
 def submit(cells_path, campaign, runner, est, mem_gb, purpose, go=False):
     """q2f1b.submit with a selectable runner (hydroid.design.p3t3 for Q1 cells, hydroid.design.cluster_runner for
@@ -545,7 +631,7 @@ def run_job(argv):
     c = cells[a.job]
     os.makedirs(a.out, exist_ok=True)
     t0 = time.time()
-    m = run_struct(c, a.out) if c.get("kind") == "struct_t3" else run_q1(c, a.out)
+    m = {"struct_t3": run_struct, "q1_proj": run_proj}.get(c.get("kind"), run_q1)(c, a.out)
     m["wall_s"] = time.time() - t0
     json.dump(m, open(os.path.join(a.out, "metrics.json"), "w"))
     print(json.dumps(m))
@@ -557,7 +643,8 @@ def main(argv=None):
         return run_job(argv)
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["cells-q1", "cells-report", "q1", "analyze", "submit", "cells-struct",
-                                     "struct"])
+                                     "struct", "cells-proj", "proj"])
+    ap.add_argument("--res-q1")
     ap.add_argument("--cells")
     ap.add_argument("--campaign")
     ap.add_argument("--runner", default="hydroid.design.p3t3")
@@ -577,6 +664,13 @@ def main(argv=None):
         print(cells_q1(a.out))
     elif a.mode == "cells-report":
         print(cells_report(a.out, a.tuning, a.tuning_c2b, tasks=a.tasks))
+    elif a.mode == "cells-proj":
+        json.dump([dict(kind="q1_proj", seed=s_, tag=f"proj_s{s_}") for s_ in SEEDS], open(a.out, "w"), indent=1)
+        print(len(SEEDS))
+    elif a.mode == "proj":
+        o = proj_rule(a.res, a.res_q1, a.exp)
+        print(json.dumps(dict(step_lqr_qualifies=o["step_lqr_qualifies"], min=o["min"]["lqr_ttr"],
+                              san=o["san"]["lqr_ttr"]), indent=1))
     elif a.mode == "cells-struct":
         print(cells_struct(a.out))
     elif a.mode == "struct":

@@ -49,3 +49,5 @@ Start every session and every loop iteration here: read `goal.md` (GOAL ANCHOR),
 - Local machine is shared with other studies: `nice -n 15`, `OMP_NUM_THREADS=4`, `JAX_PLATFORMS=cpu`,
   `XLA_PYTHON_CLIENT_PREALLOCATE=false`, ≤ 1.5 GB RAM per worker; run only if MemAvailable > 2 GB (other studies' jobs must not be disturbed).
 - Agent log: `docs/agents.md` (who ran what, when, outcome).
+- Never wait on `pgrep -f <pattern>`: the waiter's own command line matches (two incidents, D0058). Wait on a PID
+  (`wait $PID` / `while kill -0 $PID`) or use `hydroid.cluster.collect --wait`.
