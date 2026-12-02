@@ -429,3 +429,12 @@ experiments:
     importance: 4
     depends_on: [R3-LOCAL]
     status: done  # D0067 inconclusive
+  - id: OE-SS
+    hypotheses: [H9, H4]
+    decision_it_changes: "whether 'most faithful estimator never control-ready' survives equal sensing (OE on Case P velocity) or is retracted (G3 #2, D0068)"
+    level: F2
+    est_cost: {usd: 1.0}
+    p_changes_plan: 0.5
+    importance: 4
+    depends_on: [CORE-TTR]
+    status: running

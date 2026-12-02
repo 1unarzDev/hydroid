@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-02 12:52 CST, loop iteration 32 (orchestrator).
 **Phase:** MAJOR REVISION (D0063): R1/R2 done (D0065), R3 done (D0066), R4 done (D0064). Now: MECH-DRIFT
 (cluster, cap $0.4) + paper v3 (papers/framework_v3), then independent re-review.
-**Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $43.93 spent (crane ledger ~12:40); wave plan + rules in plan.md §6.
+**Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $44.27 spent (after MECH-DRIFT); wave plan + rules in plan.md §6.
 **Running:** MECH-DRIFT worker (campaign hydroid-mechdrift-1); paper-v3 worker (framework_v3, slot \pending{MECH-DRIFT}).
 Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 latest). Claims: claims.yaml.
 
@@ -38,15 +38,16 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 l
 | others (H2, H10, H11, H13, H14, H16) | draft |
 
 ## Active work (workers: docs/agents.md)
-- MECH-DRIFT (running): does held-out prediction loss stay flat/improve while regret worsens after readiness?
-  Pre-registered rule: support if >=0.6 of drift runs dPred <= 0 and median rho < 0.3. Seeds 0-19 x ceiling/protocol_ls.
-- paper-v3 DONE (papers/framework_v3, 10 pp; response docs/reviews/G2_response_v3.md); G3 re-review RUNNING (fresh reviewer).
-  Was: thesis = model-form limit (D0065) + temporary readiness (drift, pooled counts D0066) +
-  fidelity/control misalignment (D0064, STRUCT) + prior-informed constraints necessary (R2); P1 demoted/qualified.
-- Next: on both -> save REPORTs, fill \pending slot, fresh independent re-review (no prior-review context), final fix.
-- Open: drift mechanism untested until MECH-DRIFT; sanitized vs raw M* reference -> report both (D0066).
-- API gateway 524 timeouts 12:15-13:00: workers die mid-turn; resume via SendMessage after ~2-15 min backoff.
-- Earlier details: experiments/INDEX.md (all completed experiments incl. REV-WAVES, REV-LOCAL, CORE-TTR).
+- MECH-DRIFT DONE (D0067): pre-reg INCONCLUSIVE; 'prediction keeps improving' wording dropped; drift = empirical
+  finding at eps 0.1 with alternatives (clairvoyant selection, plateau fluctuation).
+- G3 re-review DONE (docs/reviews/G3_review_v3.md): MAJOR, text-level; 25/27 spot-checks OK. D0068 accepted:
+  thesis -> "which data, not how much" (phi* 0.013, ceiling 70% ready on F1b; richer class on T3); disclose Case P
+  velocity+IMU sensing; OE claim unequal sensing -> OE-SS rerun or retract; AUDIT post hoc; REPRO scope v2 only.
+- RUNNING: OE-SS worker (feasibility, then pre-registered same-sensor OE, campaign hydroid-oess-1, cap $1);
+  paper-v4 worker (revising papers/framework_v3 in place per G3; slot \pending{OE-SS}).
+- Next: fill OE-SS slot -> final independent check (fresh reviewer, focus on G3 must-items) -> done/qualified.
+- API gateway 524 timeouts recur: workers die mid-turn; resume via SendMessage after a short backoff.
+- Completed experiments: experiments/INDEX.md.
 
 ## Blockers / owner items
 - Owner question (non-blocking): catamaran draft/sections; was identified a22 = 15.09 prior-dominated (prior 15.0)?
