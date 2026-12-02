@@ -81,3 +81,17 @@ UPDATE design-c2b (2026-12-01 ~20:15 CST)
   r2_collect cells-report --exp docs/experiments/Q2-R2/F1b --truth F1b --fams cat torpedo --arenas pool18x12 --seeds 0..9
      --arms ceiling c2 c2_bias <best D-opt> protocol_ls multisine --suite .../suite_result.json --all-tasks --estimator core
   (add needs.mem_gb=3 to the generated jobs.json as for tunef1b-2; ~$0.9 est.)
+
+UPDATE 2 design-c2b (D0041 requests)
+- New arm "ceiling_ttr" (baselines.RolloutCeilingTTR): rollouts scored by first completion with regret <= eps (frozen 0.10;
+  LQR one-variant proxy like "ceiling"; h={"eps":..,"recipes":[..]}); unready rollouts = budget + final regret.
+  seeds_analysis uses ceiling_ttr for family P1 when it ran (>= 5 seeds), else "ceiling"; "prior" pseudo-arm (prior-only,
+  from with_prior files) is in headroom_p1*.csv (headroom_prior). Test test_ttr_ceiling_runs.
+- Vehicle definitions: base vehicles = genprior.truth_base(fam) (GEN-V1 named: bluerov2_heavy, roboboat_cat, remus100),
+  vehicle_set_hash = run.vehicle_hash([...rov, cat, torpedo]) = b8d2f124c9c31274; per-seed truth =
+  genprior.draw_truth(fam, default_rng([seed, FAM_ID[fam], 13])), FAM_ID rov 1 / cat 2 / torpedo 3.
+- STAGED F1b report arm set (6 jobs-arms, 1 arena, est ~$0.9 + tunef1b-2 ~$1.0): ceiling_ttr c2 c2_bias <best D-opt from
+  tunef1b-2> protocol_ls multisine; prior-only comes from with_prior on the first arm (keep ceiling_ttr first).
+  Submit ONLY after a canary completes on crane and docs/experiments/Q1-F1B/suite_result.json exists (neither true at
+  2026-12-02 02:21Z: last completion 01:27Z, no suite file). Order: tunef1b-2 -> tuning --suite -> cells-report -> add
+  needs.mem_gb=3 to jobs.json -> bundle push + submit.

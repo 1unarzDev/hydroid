@@ -306,3 +306,9 @@ def test_runner_estimator_core_switch():
         from hydroid.design import model as M2
         assert M2.LagProfilePosterior.__name__ == "_CoreLag"
     assert M.LagProfilePosterior.__name__ == "LagProfilePosterior"
+
+
+def test_ttr_ceiling_runs(gen_cell):
+    arm = BL.make_arm("ceiling_ttr", gen_cell.truth, gen_cell.card, {"eps": 0.1})
+    log, _, _ = R.run_arm(gen_cell, arm, 80.0)
+    assert len(log) > 1 and arm.eps == 0.1

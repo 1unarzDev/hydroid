@@ -33,6 +33,10 @@ TUNE = [1000, 1001]
 MPC_RANGE = ((1e-2, 1e3), (3e-3, 3.0))
 STEP = tuple((b / a) ** (1 / 9) for a, b in MPC_RANGE)
 F1_HYPER = os.path.join(HERE, "..", "..", "docs", "experiments", "MVE-Q1b", "mpc_hyper.json")
+# D0041: the vehicle source of the design module (GEN-V1 truth chain); mpc_true local grids are centred on the design
+# worker's coarse (6 x 6) F1b MPC optimum for these vehicles
+TRUTH = "F1b-gen"
+GEN_HYPER = os.path.join(HERE, "..", "design", "q2r2_recipe_hyper_F1b.json")
 # jobs per (task) for the expensive parts (box ~2x the local pilot; target ~30 min per job)
 SPLIT_MPC = {"eight": 5, "torpedo": 1, "default": 2}
 SPLIT_TRUE = {"eight": 5, "torpedo": 1, "default": 2}
@@ -49,24 +53,25 @@ def local_points(center, half=1):
             for i in range(-half, half + 1) for j in range(-half, half + 1)]
 
 
-def tune_cells():
-    f1 = json.load(open(F1_HYPER))["s0"]
+def tune_cells(tasks=None):
+    gh = json.load(open(GEN_HYPER))
+    TASKS_ = tasks or TASKS
     cells = []
-    for fam, ts in TASKS.items():
+    for fam, ts in TASKS_.items():
         for t in ts:
             k = _k(fam, t, SPLIT_MPC)
             idx = list(range(100))
             for j in range(k):
-                cells.append(dict(truth="F1b", kind="tune", family=fam, task=t, recipe="mpc", grid=10, idx=idx[j::k],
+                cells.append(dict(truth=TRUTH, kind="tune", family=fam, task=t, recipe="mpc", grid=10, idx=idx[j::k],
                                   seeds=TUNE, chunk=10, tag=f"tune_{fam}_{t}_mpc_p{j}"))
-            cells.append(dict(parts=[dict(truth="F1b", kind="eval", family=fam, task=t, recipe=r, hyper="adapt",
+            cells.append(dict(parts=[dict(truth=TRUTH, kind="eval", family=fam, task=t, recipe=r, hyper="adapt",
                                           grid=10, grid_wide=16, models="all", seeds=SEEDS,
                                           tag=f"eval_{fam}_{t}_{r}") for r in ("lqr", "nomodel")],
                               tag=f"fast_{fam}_{t}"))
-            pts = local_points(f1[fam][t]["h"])
+            pts = local_points(gh[fam][t]["mpc"])
             k = _k(fam, t, SPLIT_TRUE)
             for j in range(k):
-                cells.append(dict(truth="F1b", kind="tune", family=fam, task=t, recipe="mpc_true", grid=10,
+                cells.append(dict(truth=TRUTH, kind="tune", family=fam, task=t, recipe="mpc_true", grid=10,
                                   points=pts[j::k], seeds=TUNE, chunk=1, tag=f"tune_{fam}_{t}_mpctrue_p{j}"))
     return cells
 
@@ -81,7 +86,7 @@ def eval_cells(hyp, skip_true=False, only_true=False, only=None):
                 h = hyp["mpc"][fam][t]["h"]
                 mc = _k(fam, t, MCHUNK_EVAL)
                 for j in range(0, len(MODELS), mc):
-                    cells.append(dict(truth="F1b", kind="eval", family=fam, task=t, recipe="mpc", hyper=h,
+                    cells.append(dict(truth=TRUTH, kind="eval", family=fam, task=t, recipe="mpc", hyper=h,
                                       models=MODELS[j:j + mc], seeds=SEEDS, chunk=10,
                                       tag=f"eval_{fam}_{t}_mpc_m{j // mc}"))
             if not skip_true:
@@ -89,7 +94,7 @@ def eval_cells(hyp, skip_true=False, only_true=False, only=None):
                 k = _k(fam, t, TRUE_EVAL_JOBS)
                 for j in range(k):
                     sd = SEEDS[j::k]
-                    cells.append(dict(truth="F1b", kind="eval", family=fam, task=t, recipe="mpc_true", hyper=h,
+                    cells.append(dict(truth=TRUTH, kind="eval", family=fam, task=t, recipe="mpc_true", hyper=h,
                                       seeds=sd, chunk=1, tag=f"eval_{fam}_{t}_mpctrue_s{j}"))
     return cells
 

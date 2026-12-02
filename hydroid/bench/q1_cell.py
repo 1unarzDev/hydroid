@@ -84,8 +84,8 @@ def vehicle_and_models(fam, stress, dirs=10, truth="F1"):
     truth="F1b" (Q1-F1B, D0034): returns (v, None, M*, models, T) with T = hydroid.truth.factory("F1b", v); the
     truth params are task dependent (T.params(task)); M* / oracle_mask are fitted on F1b samples; no "truth" model
     (F1b is outside the model class)."""
-    if truth == "F1b":
-        return _f1b_models(fam, dirs)
+    if truth in ("F1b", "F1b-gen"):
+        return _f1b_models(fam, dirs, gen=truth == "F1b-gen")
     key = (fam, stress)
     if key in _CACHE:
         return _CACHE[key]
@@ -113,8 +113,25 @@ def vehicle_and_models(fam, stress, dirs=10, truth="F1"):
     return out
 
 
-def _f1b_models(fam, dirs=10):
-    key = ("F1b", fam)
+def gen_vehicle(fam):
+    """The GEN-V1 truth-chain vehicle the design module (Q2) uses (D0041): hydroid.design.genprior.truth_base with
+    the same dissipativity guard as genprior.draw_truth (positive diagonal damping clamped to 0), no per-seed
+    perturbation. Prior proxy = genprior.prior_vehicle (prior chain + the truth's weighed M_RB)."""
+    from hydroid import planar as P
+    from hydroid.design import genprior as G
+    import numpy as np
+    v = G.truth_base(fam)
+    th = np.array(v.params["Theta"], float)
+    for d, b in ((0, "u"), (0, "u|u|"), (1, "v"), (1, "v|v|"), (2, "r"), (2, "r|r|")):
+        if th[d, P.IDX[b]] > 0:
+            th[d, P.IDX[b]] = 0.0
+    v.params = dict(v.params, Theta=th)
+    pv, _ = G.prior_vehicle(fam)
+    return v, {k: np.array(x, float, copy=True) for k, x in pv.params.items()}
+
+
+def _f1b_models(fam, dirs=10, gen=False):
+    key = ("F1b", fam, gen)
     if key in _CACHE:
         return _CACHE[key]
     import numpy as np
@@ -123,12 +140,16 @@ def _f1b_models(fam, dirs=10):
     from hydroid import planar as P
     from hydroid import truth as TR
     from hydroid.bench.q1 import LEVELS, prior_params
-    v = P.FAMILIES[fam]()
+    if gen:
+        v, prior = gen_vehicle(fam)
+    else:
+        v = P.FAMILIES[fam]()
+        prior = prior_params(v)
     TT = TR.factory("F1b", v)
     p_star, _ = TT.fit_oracle(n=20000, cls="rich")
     p_mask, _ = TT.fit_oracle(n=20000, cls="mask")
     rng = np.random.default_rng(7)
-    models = {"oracle": p_star, "oracle_mask": p_mask, "prior": prior_params(v)}
+    models = {"oracle": p_star, "oracle_mask": p_mask, "prior": prior}
     vr = F.rich_view(v)
     for L in LEVELS:
         for d in range(dirs):
@@ -213,8 +234,8 @@ def run_part(cell, out, log):
     truth = cell.get("truth", "F1")
     rs = "mpc" if recipe == "mpc_true" else recipe      # recipe whose gains/hyperparameters the controller uses
     chunk = int(cell.get("chunk", 10 if rs == "mpc" else 100))  # MPC chunk 25 peaked at ~6 GB RSS (local); 10: ~0.8 GB
-    if truth == "F1b":
-        v, _, mp_star, models, TT = vehicle_and_models(fam, stress, truth="F1b")
+    if truth in ("F1b", "F1b-gen"):
+        v, _, mp_star, models, TT = vehicle_and_models(fam, stress, truth=truth)
         task = T.tasks_for(v)[tname]
         tp = TT.params(task)
         runner = EpRunner(TT.make_episode(recipe, noisy=True), chunk)

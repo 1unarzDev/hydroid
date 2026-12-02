@@ -239,6 +239,54 @@ class RolloutCeiling:
         return best
 
 
+class RolloutCeilingTTR(RolloutCeiling):
+    """TTR-optimal variant of the rollout ceiling (P1 must compare time-to-readiness): each top-M candidate is rolled
+    out on the truth (clairvoyant noise stream) with greedy completion, and scored by the FIRST completion time whose
+    regret is <= eps (frozen Q1 relative regret; default LQR one variant as in RolloutCeiling, ``recipes`` to change),
+    unready rollouts scored budget + their final regret (so they rank below every ready one and among themselves by
+    regret). Rollouts stop at the first ready completion (that is all the score needs)."""
+
+    def __init__(self, truth_v, card, name="ceiling_ttr", M=5, eps=None, recipes=("lqr",)):
+        super().__init__(truth_v, card, name=name, M=M)
+        from . import q1regret as Q
+        self.eps = Q.eps() if eps is None else eps
+        self.recipes = tuple(recipes)
+
+    def _reg(self, cell, phi):
+        from . import run as R
+        r = R.regret_q1(cell, [phi], recipes=self.recipes, n_var=1)
+        return float(np.mean([r[x][0] for x in self.recipes]))
+
+    def choose(self, ctx, remaining):
+        import copy
+        from . import run as R
+        card, cell = ctx["card"], ctx["cell"]
+        t0 = ctx["budget"] - remaining
+        i0, score = self._base(card, ctx["post"], remaining)
+        if i0 is None:
+            return None
+        cand = [int(c) for c in np.argsort(-score)[:self.M] if np.isfinite(score[c])]
+        best, best_val = i0, np.inf
+        for c in cand:
+            post, rng = ctx["post"].copy(), copy.deepcopy(ctx["rng"])
+            t, k, val, last = t0, c, None, np.inf
+            while k is not None:
+                used, _ = R.do_step(cell, ctx, ctx["lib"].prims[k], rng, post=post)
+                t += ctx["latency"] + used
+                if t > ctx["budget"] + 1e-9:
+                    break
+                last = self._reg(cell, post.mean())
+                if last <= self.eps:
+                    val = t
+                    break
+                k, _ = self._base(card, post, ctx["budget"] - t)
+            if val is None:
+                val = ctx["budget"] + (last if np.isfinite(last) else 1e3)
+            if val < best_val:
+                best, best_val = c, val
+        return best
+
+
 # hyperparameter grids for the equal tuning budget (same number of evaluations per arm; round 2 item 3)
 N_EVAL = 6
 HYPER_GRIDS = {
@@ -289,6 +337,8 @@ def make_arm(name, truth_v, card, h=None):
         return oracle(truth_v, card)
     if name == "ceiling":
         return RolloutCeiling(truth_v, card)
+    if name == "ceiling_ttr":
+        return RolloutCeilingTTR(truth_v, card, **h)
     return make_arms(truth_v, card, [name])[name]
 
 

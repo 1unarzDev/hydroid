@@ -23,7 +23,7 @@ FAMS = ["rov", "cat", "torpedo"]
 ARENAS = ["pool18x12", "pool25x12", "basin40x25"]
 TUNED = ["protocol", "protocol_ls", "multisine", "random", "ljung_D", "ljung_HR", "rhD", "rhD_HR", "c2", "c2_bias"]
 H12_TUNED_FROM = {"c2_bias_Hlqr": "c2_bias", "c2_bias_Hmpc": "c2_bias"}    # H12 arms reuse c2_bias's tuned h
-UNTUNED = ["oracle", "ceiling"]
+UNTUNED = ["oracle", "ceiling", "ceiling_ttr"]
 EXTRA = list(H12_TUNED_FROM)
 BASE = ["protocol", "protocol_ls", "multisine", "random", "ljung_D", "ljung_HR", "rhD", "rhD_HR"]
 EPS_SET = (0.05, 0.1, 0.2, 0.3)
@@ -336,7 +336,7 @@ def analyze(exp):
     print("summary", len(summ), "paired", len(paired), "ttr", len(ttr), "curves", len(curves), "headroom", len(head))
 
 
-MIN_N = 5
+MIN_N = 5             # family-level P1 uses ceiling_ttr where it ran (>= MIN_N seeds), else the regret ceiling
 FIXED = ["protocol", "protocol_ls", "multisine", "random", "ljung_D", "ljung_HR"]   # non-adaptive (fixed before wet)
 H12_ARMS = ["c2_bias_Hlqr", "c2_bias_Hmpc"]
 B_T = 900.0
@@ -349,6 +349,12 @@ def _ttr_table(exp, metric="primary"):
     runs = defaultdict(list)
     for r in regs:
         runs[(r["fam"], r["arena"], r["arm"], int(r["seed"]))].append((float(r["t"]), float(r[metric])))
+    # prior-only arm: the prior's regret (with_prior files) held for the whole budget (TTR 0 if ready, else never)
+    pp = os.path.join(exp, "results_prior.csv")
+    if os.path.exists(pp):
+        for r in A.load(pp):
+            if f"prior_{metric}" in r and r[f"prior_{metric}"] != "":
+                runs[(r["fam"], r["arena"], "prior", int(r["seed"]))] = [(0.0, float(r[f"prior_{metric}"]))]
     out, final = {}, {}
     for k, rr in runs.items():
         rr.sort()
@@ -420,14 +426,16 @@ def seeds_analysis(exp, metric="primary", c2_choice=None):
                            fixed_arms_present="|".join(fixed), base_arms_present="|".join(base),
                            T_best_fixed=float(np.mean(np.minimum(vec(bf, sorted(avail[bf])), B_T))),
                            ready_best_fixed=float(np.mean(np.isfinite(vec(bf, sorted(avail[bf]))))))
-                for o in ("ceiling", "oracle"):
+                for o in ("ceiling", "ceiling_ttr", "oracle", "prior"):
                     ss = pair(bf, o)
                     if len(ss) >= MIN_N:
                         r, lo, hi = _paired_ratio(vec(bf, ss), vec(o, ss))
                         row.update({f"n_{o}": len(ss), f"T_{o}": float(np.mean(np.minimum(vec(o, ss), B_T))),
                                     f"ready_{o}": float(np.mean(np.isfinite(vec(o, ss)))),
                                     f"headroom_{o}": r, f"headroom_{o}_lo": lo, f"headroom_{o}_hi": hi})
-                        if o == "ceiling":
+                        p1c = "ceiling_ttr" if len(avail["ceiling_ttr"]) >= MIN_N else "ceiling"
+                        if o == p1c:
+                            row["p1_ceiling"] = p1c
                             for s_, x, y in zip(ss, vec(bf, ss), vec(o, ss)):
                                 fam_num_h[s_].append(x)
                                 fam_den_h[s_].append(y)

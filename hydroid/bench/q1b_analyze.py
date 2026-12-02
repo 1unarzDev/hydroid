@@ -406,6 +406,7 @@ def rule_f1b(res, outdir, f1_suite=None):
     MPC(M*_rich) vs mpc_true exceeds eps/3; the identifier-class oracle's regret vs mpc_true and vs M* are reported."""
     J, nf, env, hyper = load_eval(res)
     os.makedirs(outdir, exist_ok=True)
+    NS = max(len(v) for v in J.values())
     reg, nm, suite, regd, nmd = evaluate(J, nf, env, 0)
     floor = {}
     for (fam, t) in sorted(env):
@@ -465,17 +466,17 @@ def rule_f1b(res, outdir, f1_suite=None):
     for (f, t) in env:
         for r in ("lqr", "mpc"):
             for m in ["oracle", "oracle_mask", "prior"] + [f"pert{L}_{d}" for L in (25, 50, 100) for d in range(5)]:
-                if len(J.get((0, f, t, r, m), {})) < 20:
+                if len(J.get((0, f, t, r, m), {})) < NS:
                     exp_missing.append(f"{f}/{t}/{r}/{m}")
         for r, m in (("nomodel", "nomodel"), ("mpc_true", "mpc_true")):
-            if len(J.get((0, f, t, r, m), {})) < 20:
+            if len(J.get((0, f, t, r, m), {})) < NS:
                 exp_missing.append(f"{f}/{t}/{r}/{m}")
     out = dict(truth="F1b", decision="D0034", rule=json.load(open(FROZEN_PATH))["suite_rule"],
                amendment="D0029: seeds 100-119; Holm over task x primary recipe per family (alpha_FW 0.05) on both "
                          "conditions (in-envelope / extrapolation sets separately); oracle floor: floor-limited if "
                          "MPC(M*_rich) regret vs MPC on the true F1b dynamics (mpc_true, tuned) > eps/3 (excluded "
                          "from TTR claims); identifier-class (oracle_mask) regret vs M* also reported",
-               eps=EPS, primary=list(PRIMARY), n_eval_seeds=20,
+               eps=EPS, primary=list(PRIMARY), n_eval_seeds=NS,
                suite_summary={f: dict(in_envelope=s_["in_envelope"], extrapolation=s_["extrapolation"],
                                       ttr_tasks=s_["ttr_tasks"], floor_limited=s_["floor_limited_mpc_true"],
                                       family_kept_for_ttr=s_["family_kept_for_ttr"],

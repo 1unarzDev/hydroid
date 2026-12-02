@@ -1,6 +1,6 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-01 20:12 CST, loop iteration 17 (orchestrator). Cluster STALLED; all hydroid jobs cancelled (D0039); $27.01/30 spent.
+**Last updated:** 2026-12-01 20:25 CST, loop iteration 18 (orchestrator). Cluster stalled since 01:27Z; crane $28.00/30 (≈$2 left; Q2 F1b needs ~$1.9; Q1-F1B local fallback).
 **Phase:** loop started (D0016). G0 passed with fixes; G1 foundations + MVE in progress. All tracks build in parallel (D0015); local runs: INFRA-F1-3DOF → DIAG-0 → Q0 → {Q1,Q3,Q5} → Q2.
 **Budget:** $30 rented compute, owner D0027: burn within ~3 days on many parallel boxes (project **crane**, campaigns
 hydroid-*, envelope set, until 2026-12-04T23Z; keep `research study set -p crane --by` IN THE PAST per wave or deadline_trim rents only ~1 box). Compute never limits scope (D0002). Local: ≤ 2–4 procs, MemAvailable > 2 GB.
@@ -57,7 +57,8 @@ Workers (roster docs/agents.md; reports saved by orchestrator to experiments/<ID
 - MVE-Q1/Q1b DONE (D0028, D0033): ε = 0.10; suite cat{station,step,eight}, torpedo{speed}; ROV removed; P2b FAIL.
 - C1-SPARSE DONE (D0040): 1-DOF certified + lag-aware; 3-DOF arena-blind; H1b not supported.
 - Q2-R2 DONE (D0041): C2 negative on F1 (multisine wins); paper centre → C3 + C1 + C4; C2 qualified/negative
-  unless F1b re-run (TTR-optimal ceiling, aligned vehicles) reverses it. F1b 1-arena wave ready (~$0.9), awaits cluster.
+  unless F1b re-run (TTR-optimal ceiling, aligned vehicles) reverses it. F1b staged (HANDOFF.txt UPDATE 2: ceiling_ttr arm, vehicles
+  genprior.truth_base hash b8d2f124c9c31274, tunef1b-2 ~$1.0 + report ~$0.9); awaits healthy cluster + Q1-F1B suite.
 - MVE-2-PRIOR DONE (D0031): learned helps in-family, hurts out-of-family downstream; Pcal is strong baseline.
 - Launcher thread-oversubscription fixed (D0030; affinity pinning, numba workqueue, preflight log); canary-3 9/9;
   tripped batches #176–#183 being resubmitted under new names. cluster launcher VERIFIED (hydroid/cluster/RECIPE.txt; canary-1 ran on a free worker). All workers told to move grids there.
