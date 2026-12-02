@@ -1,0 +1,13 @@
+{
+ "experiment": "P3-T3",
+ "written": "2026-12-02, before any T3 Q1 or report result was seen (one local pilot cell, seed 400, prior/phi* regret only, was running for timing; its output had not been read)",
+ "decisions": ["D0038 (P3 realism pre-registration: tau >= 0.6 vs F1b)", "D0046 (TTR analysis rules)", "D0048 (wave 8, cap $3)", "D0049 (drift finding)"],
+ "truth": "T3 ROV = hydroid.truth.t3_rov.draw (CFD-LEAN BlueROV2 anchors, per-seed uniform draw over the +-1 sigma fit band x one per-row model-form factor U(0.7, 1.3); GEN-V1 non-hydrodynamic unit-to-unit draw as F1b; dissipativity guard) inside F1b with knob crossflow=0 (= the effect set active on every F1b ROV seed)",
+ "seeds": "400-419 (fresh; never used)",
+ "step1_q1": "Frozen Q1 rule (bench.q1b_analyze.evaluate, eps 0.1, t-intervals, Holm over tasks) on T3 ROV step and eight, primary recipes LQR + MPC as frozen (Holm over task x recipe; no-model gap vs the best-primary M* recipe), TTR claim recipe LQR, Q1-F1B frozen hyperparameters (lqr, mpc, nomodel); models M*_rich, oracle_mask (n=20000 fits on the T3 truth), prior (GEN prior chain). Task is a TTR task iff prior regret lo95 >= 0.3 AND no-model gap lo95 > 0.1 (Holm) AND oracle_mask regret vs M* <= 0.033. If neither task survives: report and stop (no report wave). If one survives: the report wave uses that task only.",
+ "step3_report": "Arms ceiling_ttr, c2b, protocol_ls, c2 with frozen DEV-best configs (Q2-F1B tuning.json, C2B tuning.json; no re-tuning), prior-only from with_prior; pool18x12; est.core; LQR regret (q2r2_recipe_hyper_F1b.json); B = 900 s.",
+ "statistics": "q2f1b.analyze_c2b verbatim (RMST of TTR censored at 900 s, paired seed bootstrap 4000; KM; regret at 300/600/900; drift/re-exceedance per arm and eps).",
+ "P3": "Kendall tau-b between F1b ranking (C2B seeds 200-219 analysis_c2b.json) and T3 ranking of the 5 arms {ceiling_ttr, c2b, protocol_ls, c2, prior}: (a) by RMST at eps 0.1, (b) by mean regret at 900 s. PASS iff tau >= 0.6 for both; each reported separately with a T3-seed bootstrap CI. Ties (e.g. RMST = 900 for never-ready arms) are ties in tau-b.",
+ "reproduction_checks": "P1 headroom RMST(protocol_ls)/RMST(ceiling_ttr) at eps 0.1 reproduces iff point >= 1.3 (confirmed iff CI LB >= 1.3); drift reproduces iff >= 50 % of runs (pooled over arms) that cross eps 0.1 re-exceed it before 900 s, reported with counts per arm (and eps 0.2).",
+ "no_retuning": "no arm, recipe or estimator hyperparameter changes"
+}
