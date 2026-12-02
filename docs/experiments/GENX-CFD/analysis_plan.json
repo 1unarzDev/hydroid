@@ -1,0 +1,744 @@
+{
+ "experiment": "GENX-CFD",
+ "stage": "GEN-X G4 (GENX_BRIEF.md)",
+ "registry_id": "GENX-CFD",
+ "worker": "genx-cfd",
+ "date": "2026-12-02",
+ "hypotheses": [
+  "P2",
+  "H2"
+ ],
+ "purpose": "Extend the T3 CFD-anchored truth tier to generator shapes (monohull, held-out sphere, non-REMUS torpedo) so generalization claims are not limited to the ROV.",
+ "pipeline": "CFD-LEAN unchanged: OpenFOAM v2412, snappyHexMesh, k-omega SST, wall functions (y+ ~50), steady simpleFoam; yaw cases = whole-domain MRF rotating arm; forces about the design CG (FRD); hydroid.cfd.{geometry,case,cases,runner,post,anchors}; new: hydroid/cfd/genx.py (bodies + matrices), hydroid/cfd/genx_report.py (collector).",
+ "code_fix_before_runs": "post.forces doubled the patch force on every half domain; for a DOUBLE-BODY hull the half domain z>=0 is the wetted hull itself, so the factor must be 1 (flowinfo.double_body). Applied to the mono here; CFD-LEAN roboboat_cat anchors were computed with x2 (reported to orchestrator, not edited).",
+ "bodies": {
+  "gen_mono_11002": {
+   "family": "mono",
+   "seed": 11002,
+   "heldout_family": false,
+   "basis_family": "cat",
+   "L_ref": 0.9278,
+   "U_nom": 0.4525,
+   "Fn_nom": 0.15,
+   "rho": 1025.0,
+   "nu": 1e-06,
+   "n_cases": 21,
+   "mesh_study_idx": [
+    6,
+    14
+   ],
+   "cases": [
+    {
+     "idx": 0,
+     "tag": "surge",
+     "kind": "drift",
+     "u": 0.15084,
+     "v": 0.0,
+     "r": 0.0,
+     "beta": 0.0,
+     "rp": null,
+     "Fn": 0.05
+    },
+    {
+     "idx": 1,
+     "tag": "surge",
+     "kind": "drift",
+     "u": 0.30169,
+     "v": 0.0,
+     "r": 0.0,
+     "beta": 0.0,
+     "rp": null,
+     "Fn": 0.1
+    },
+    {
+     "idx": 2,
+     "tag": "surge",
+     "kind": "drift",
+     "u": 0.45253,
+     "v": 0.0,
+     "r": 0.0,
+     "beta": 0.0,
+     "rp": null,
+     "Fn": 0.15
+    },
+    {
+     "idx": 3,
+     "tag": "surge",
+     "kind": "drift",
+     "u": 0.60338,
+     "v": 0.0,
+     "r": 0.0,
+     "beta": 0.0,
+     "rp": null,
+     "Fn": 0.2
+    },
+    {
+     "idx": 4,
+     "tag": "surge",
+     "kind": "drift",
+     "u": 0.90507,
+     "v": 0.0,
+     "r": 0.0,
+     "beta": 0.0,
+     "rp": null,
+     "Fn": 0.3
+    },
+    {
+     "idx": 5,
+     "tag": "drift",
+     "kind": "drift",
+     "u": 0.45143,
+     "v": 0.03157,
+     "r": 0.0,
+     "beta": 4,
+     "rp": null,
+     "Fn": 0.15
+    },
+    {
+     "idx": 6,
+     "tag": "drift",
+     "kind": "drift",
+     "u": 0.44813,
+     "v": 0.06298,
+     "r": 0.0,
+     "beta": 8,
+     "rp": null,
+     "Fn": 0.15
+    },
+    {
+     "idx": 7,
+     "tag": "drift",
+     "kind": "drift",
+     "u": 0.44265,
+     "v": 0.09409,
+     "r": 0.0,
+     "beta": 12,
+     "rp": null,
+     "Fn": 0.15
+    },
+    {
+     "idx": 8,
+     "tag": "drift",
+     "kind": "drift",
+     "u": 0.42524,
+     "v": 0.15478,
+     "r": 0.0,
+     "beta": 20,
+     "rp": null,
+     "Fn": 0.15
+    },
+    {
+     "idx": 9,
+     "tag": "drift",
+     "kind": "drift",
+     "u": 0.39191,
+     "v": 0.22627,
+     "r": 0.0,
+     "beta": 30,
+     "rp": null,
+     "Fn": 0.15
+    },
+    {
+     "idx": 10,
+     "tag": "sway",
+     "kind": "drift",
+     "u": 0.0,
+     "v": 0.11313,
+     "r": 0.0,
+     "beta": 90.0,
+     "rp": null,
+     "Fn": 0.0375
+    },
+    {
+     "idx": 11,
+     "tag": "sway",
+     "kind": "drift",
+     "u": 0.0,
+     "v": 0.22627,
+     "r": 0.0,
+     "beta": 90.0,
+     "rp": null,
+     "Fn": 0.075
+    },
+    {
+     "idx": 12,
+     "tag": "arm",
+     "kind": "srf",
+     "u": 0.45253,
+     "v": 0.0,
+     "r": 0.04878,
+     "beta": 0.0,
+     "rp": 0.1,
+     "Fn": 0.15
+    },
+    {
+     "idx": 13,
+     "tag": "arm",
+     "kind": "srf",
+     "u": 0.45253,
+     "v": 0.0,
+     "r": 0.09755,
+     "beta": 0.0,
+     "rp": 0.2,
+     "Fn": 0.15
+    },
+    {
+     "idx": 14,
+     "tag": "arm",
+     "kind": "srf",
+     "u": 0.45253,
+     "v": 0.0,
+     "r": 0.14633,
+     "beta": 0.0,
+     "rp": 0.3,
+     "Fn": 0.15
+    },
+    {
+     "idx": 15,
+     "tag": "arm",
+     "kind": "srf",
+     "u": 0.45253,
+     "v": 0.0,
+     "r": 0.24388,
+     "beta": 0.0,
+     "rp": 0.5,
+     "Fn": 0.15
+    },
+    {
+     "idx": 16,
+     "tag": "spin",
+     "kind": "srf",
+     "u": 0.0,
+     "v": 0.0,
+     "r": 0.25,
+     "beta": 0.0,
+     "rp": null,
+     "Fn": 0.0
+    },
+    {
+     "idx": 17,
+     "tag": "spin",
+     "kind": "srf",
+     "u": 0.0,
+     "v": 0.0,
+     "r": 0.5,
+     "beta": 0.0,
+     "rp": null,
+     "Fn": 0.0
+    },
+    {
+     "idx": 18,
+     "tag": "combined",
+     "kind": "srf",
+     "u": 0.44813,
+     "v": 0.06298,
+     "r": 0.09755,
+     "beta": 8,
+     "rp": 0.2,
+     "Fn": 0.15
+    },
+    {
+     "idx": 19,
+     "tag": "combined",
+     "kind": "srf",
+     "u": 0.44813,
+     "v": 0.06298,
+     "r": -0.09755,
+     "beta": 8,
+     "rp": -0.2,
+     "Fn": 0.15
+    },
+    {
+     "idx": 20,
+     "tag": "combined",
+     "kind": "srf",
+     "u": 0.42524,
+     "v": 0.15478,
+     "r": 0.14633,
+     "beta": 20,
+     "rp": 0.3,
+     "Fn": 0.15
+    }
+   ]
+  },
+  "gen_torpedo_11001": {
+   "family": "torpedo",
+   "seed": 11001,
+   "heldout_family": false,
+   "basis_family": "torpedo",
+   "L_ref": 4.7486,
+   "U_nom": 1.0,
+   "Fn_nom": 0.1465,
+   "rho": 1000.0,
+   "nu": 1e-06,
+   "n_cases": 18,
+   "mesh_study_idx": [
+    5,
+    11
+   ],
+   "cases": [
+    {
+     "idx": 0,
+     "tag": "surge",
+     "kind": "drift",
+     "u": 0.5,
+     "v": 0.0,
+     "r": 0.0,
+     "beta": 0.0,
+     "rp": null,
+     "Fn": 0.0733
+    },
+    {
+     "idx": 1,
+     "tag": "surge",
+     "kind": "drift",
+     "u": 1.0,
+     "v": 0.0,
+     "r": 0.0,
+     "beta": 0.0,
+     "rp": null,
+     "Fn": 0.1465
+    },
+    {
+     "idx": 2,
+     "tag": "surge",
+     "kind": "drift",
+     "u": 2.0,
+     "v": 0.0,
+     "r": 0.0,
+     "beta": 0.0,
+     "rp": null,
+     "Fn": 0.293
+    },
+    {
+     "idx": 3,
+     "tag": "drift",
+     "kind": "drift",
+     "u": 0.99939,
+     "v": 0.0349,
+     "r": 0.0,
+     "beta": 2,
+     "rp": null,
+     "Fn": 0.1465
+    },
+    {
+     "idx": 4,
+     "tag": "drift",
+     "kind": "drift",
+     "u": 0.99756,
+     "v": 0.06976,
+     "r": 0.0,
+     "beta": 4,
+     "rp": null,
+     "Fn": 0.1465
+    },
+    {
+     "idx": 5,
+     "tag": "drift",
+     "kind": "drift",
+     "u": 0.99027,
+     "v": 0.13917,
+     "r": 0.0,
+     "beta": 8,
+     "rp": null,
+     "Fn": 0.1465
+    },
+    {
+     "idx": 6,
+     "tag": "drift",
+     "kind": "drift",
+     "u": 0.97815,
+     "v": 0.20791,
+     "r": 0.0,
+     "beta": 12,
+     "rp": null,
+     "Fn": 0.1465
+    },
+    {
+     "idx": 7,
+     "tag": "drift",
+     "kind": "drift",
+     "u": 0.96126,
+     "v": 0.27564,
+     "r": 0.0,
+     "beta": 16,
+     "rp": null,
+     "Fn": 0.1465
+    },
+    {
+     "idx": 8,
+     "tag": "drift",
+     "kind": "drift",
+     "u": 0.93969,
+     "v": 0.34202,
+     "r": 0.0,
+     "beta": 20,
+     "rp": null,
+     "Fn": 0.1465
+    },
+    {
+     "idx": 9,
+     "tag": "arm",
+     "kind": "srf",
+     "u": 1.0,
+     "v": 0.0,
+     "r": 0.02106,
+     "beta": 0.0,
+     "rp": 0.1,
+     "Fn": 0.1465
+    },
+    {
+     "idx": 10,
+     "tag": "arm",
+     "kind": "srf",
+     "u": 1.0,
+     "v": 0.0,
+     "r": 0.04212,
+     "beta": 0.0,
+     "rp": 0.2,
+     "Fn": 0.1465
+    },
+    {
+     "idx": 11,
+     "tag": "arm",
+     "kind": "srf",
+     "u": 1.0,
+     "v": 0.0,
+     "r": 0.06318,
+     "beta": 0.0,
+     "rp": 0.3,
+     "Fn": 0.1465
+    },
+    {
+     "idx": 12,
+     "tag": "arm",
+     "kind": "srf",
+     "u": 1.0,
+     "v": 0.0,
+     "r": 0.08424,
+     "beta": 0.0,
+     "rp": 0.4,
+     "Fn": 0.1465
+    },
+    {
+     "idx": 13,
+     "tag": "arm",
+     "kind": "srf",
+     "u": 1.0,
+     "v": 0.0,
+     "r": 0.1053,
+     "beta": 0.0,
+     "rp": 0.5,
+     "Fn": 0.1465
+    },
+    {
+     "idx": 14,
+     "tag": "combined",
+     "kind": "srf",
+     "u": 0.99756,
+     "v": 0.06976,
+     "r": 0.04212,
+     "beta": 4,
+     "rp": 0.2,
+     "Fn": 0.1465
+    },
+    {
+     "idx": 15,
+     "tag": "combined",
+     "kind": "srf",
+     "u": 0.99756,
+     "v": 0.06976,
+     "r": -0.04212,
+     "beta": 4,
+     "rp": -0.2,
+     "Fn": 0.1465
+    },
+    {
+     "idx": 16,
+     "tag": "combined",
+     "kind": "srf",
+     "u": 0.99027,
+     "v": 0.13917,
+     "r": 0.06318,
+     "beta": 8,
+     "rp": 0.3,
+     "Fn": 0.1465
+    },
+    {
+     "idx": 17,
+     "tag": "combined",
+     "kind": "srf",
+     "u": 0.99027,
+     "v": 0.13917,
+     "r": -0.06318,
+     "beta": 8,
+     "rp": -0.3,
+     "Fn": 0.1465
+    }
+   ]
+  },
+  "gen_sphere_20000": {
+   "family": "sphere",
+   "seed": 20000,
+   "heldout_family": true,
+   "basis_family": "rov",
+   "L_ref": 0.7042,
+   "U_nom": 0.5,
+   "Fn_nom": 0.1902,
+   "rho": 1000.0,
+   "nu": 1e-06,
+   "n_cases": 17,
+   "mesh_study_idx": [
+    9,
+    13
+   ],
+   "cases": [
+    {
+     "idx": 0,
+     "tag": "surge",
+     "kind": "drift",
+     "u": 0.25,
+     "v": 0.0,
+     "r": 0.0,
+     "beta": 0.0,
+     "rp": null,
+     "Fn": 0.0951
+    },
+    {
+     "idx": 1,
+     "tag": "surge",
+     "kind": "drift",
+     "u": 0.5,
+     "v": 0.0,
+     "r": 0.0,
+     "beta": 0.0,
+     "rp": null,
+     "Fn": 0.1902
+    },
+    {
+     "idx": 2,
+     "tag": "surge",
+     "kind": "drift",
+     "u": 1.0,
+     "v": 0.0,
+     "r": 0.0,
+     "beta": 0.0,
+     "rp": null,
+     "Fn": 0.3805
+    },
+    {
+     "idx": 3,
+     "tag": "surge_rev",
+     "kind": "drift",
+     "u": -0.25,
+     "v": 0.0,
+     "r": 0.0,
+     "beta": 180.0,
+     "rp": null,
+     "Fn": 0.0951
+    },
+    {
+     "idx": 4,
+     "tag": "surge_rev",
+     "kind": "drift",
+     "u": -0.5,
+     "v": 0.0,
+     "r": 0.0,
+     "beta": 180.0,
+     "rp": null,
+     "Fn": 0.1902
+    },
+    {
+     "idx": 5,
+     "tag": "surge_rev",
+     "kind": "drift",
+     "u": -1.0,
+     "v": 0.0,
+     "r": 0.0,
+     "beta": 180.0,
+     "rp": null,
+     "Fn": 0.3805
+    },
+    {
+     "idx": 6,
+     "tag": "sway",
+     "kind": "drift",
+     "u": 0.0,
+     "v": 0.25,
+     "r": 0.0,
+     "beta": 90.0,
+     "rp": null,
+     "Fn": 0.0951
+    },
+    {
+     "idx": 7,
+     "tag": "sway",
+     "kind": "drift",
+     "u": 0.0,
+     "v": 0.5,
+     "r": 0.0,
+     "beta": 90.0,
+     "rp": null,
+     "Fn": 0.1902
+    },
+    {
+     "idx": 8,
+     "tag": "oblique",
+     "kind": "drift",
+     "u": 0.48296,
+     "v": 0.12941,
+     "r": 0.0,
+     "beta": 15,
+     "rp": null,
+     "Fn": 0.1902
+    },
+    {
+     "idx": 9,
+     "tag": "oblique",
+     "kind": "drift",
+     "u": 0.43301,
+     "v": 0.25,
+     "r": 0.0,
+     "beta": 30,
+     "rp": null,
+     "Fn": 0.1902
+    },
+    {
+     "idx": 10,
+     "tag": "oblique",
+     "kind": "drift",
+     "u": 0.35355,
+     "v": 0.35355,
+     "r": 0.0,
+     "beta": 45,
+     "rp": null,
+     "Fn": 0.1902
+    },
+    {
+     "idx": 11,
+     "tag": "oblique",
+     "kind": "drift",
+     "u": 0.25,
+     "v": 0.43301,
+     "r": 0.0,
+     "beta": 60,
+     "rp": null,
+     "Fn": 0.1902
+    },
+    {
+     "idx": 12,
+     "tag": "spin",
+     "kind": "srf",
+     "u": 0.0,
+     "v": 0.0,
+     "r": 0.25,
+     "beta": 0.0,
+     "rp": null,
+     "Fn": 0.0
+    },
+    {
+     "idx": 13,
+     "tag": "spin",
+     "kind": "srf",
+     "u": 0.0,
+     "v": 0.0,
+     "r": 0.5,
+     "beta": 0.0,
+     "rp": null,
+     "Fn": 0.0
+    },
+    {
+     "idx": 14,
+     "tag": "spin",
+     "kind": "srf",
+     "u": 0.0,
+     "v": 0.0,
+     "r": 1.0,
+     "beta": 0.0,
+     "rp": null,
+     "Fn": 0.0
+    },
+    {
+     "idx": 15,
+     "tag": "combined",
+     "kind": "srf",
+     "u": 0.5,
+     "v": 0.0,
+     "r": 0.5,
+     "beta": 0.0,
+     "rp": null,
+     "Fn": 0.1902
+    },
+    {
+     "idx": 16,
+     "tag": "combined",
+     "kind": "srf",
+     "u": 0.0,
+     "v": 0.25,
+     "r": 0.5,
+     "beta": 0.0,
+     "rp": null,
+     "Fn": 0.0951
+    }
+   ]
+  }
+ },
+ "selection_rule": "first seed of the stated range whose draw is planar-runnable (core: G1 range 11000-11999, layout in GENX-G0 planar-exportable list) / first G5 seed for the held-out family; no shape screening on CFD outcomes.",
+ "heldout_rule": "gen_sphere_20000 (held-out family, G5 seed 20000): anchors only (force table + fitted coefficients in anchors_genx.json); NO comparison with GEN truth/PRIOR cards, no model fit/evaluation; reserved for G5.",
+ "target_choice_rationale": "sphere over workclass: single smooth hull + 8 thruster pods (9 wet parts) vs a 30-34-part tube frame 1.75-2.06 m; the BlueROV2 open frame had 2/17 cases unfinished and 3 fine-mesh failures in CFD-LEAN, so the sphere meshes more reliably.",
+ "froude": "Fn = U / sqrt(g L_ref). Monohull double-body approximation (free surface = symmetry plane): no wave-making resistance, no sinkage/trim, no wave-induced side force; valid at low Fn only. Pre-registered validity bound Fn <= 0.20: mono X anchors are fitted on surge cases with Fn <= 0.20 only; the Fn 0.30 surge case is reported as outside validity. Mono manoeuvring cases at Fn 0.15.",
+ "mesh_levels": "coarse / medium / fine = N0, sqrt2 N0, 2 N0 background cells per L_ref (N0 = 24); production on medium; mesh sensitivity on coarse+fine for two conditions per body (MESH_IDX: one drift/oblique, one arm/spin), 3-grid GCI (report.gci) as CFD-LEAN.",
+ "iterations": "hulls: up to 3000 SIMPLE iterations, stop when X,Y,N 100-it window means change < 0.2 % (post.converged); sphere (bluff): 1200 iterations, tail mean of last 20 %, half peak-to-peak enters sd (as BlueROV2).",
+ "fit": "hydroid.cfd.anchors.fit (weighted LS, sd = sqrt((0.5 GCI)^2 + osc^2 + (2 %)^2)); bases: mono -> anchors.BASES['cat'], torpedo -> BASES['torpedo'], sphere -> BASES['rov']; X rows on straight-ahead states only.",
+ "acceptance": {
+  "complete": ">= 80 % of the medium case matrix finished with mesh OK and finite forces",
+  "iterative": "max over cases of tail half peak-to-peak / max(|F|, 0.3 max|F|) <= 2 % (hulls), <= 20 % (sphere)",
+  "signs": "X < 0 in surge; Y opposes sway/drift (v>0 -> Y<0); N opposes pure spin",
+  "drag_plausibility": "hulls: implied form factor -X / ITTC-57 friction (wetted area of the CFD surface) in [1.0, 1.6] for every surge case in the validity range",
+  "mesh": "GCI (medium, carrying rows) <= 20 % hulls / 30 % sphere -> confidence 'standard', else 'lower' (anchor kept, labelled)",
+  "fit": "fit_rms_rel <= 25 % hulls / 40 % sphere -> 'standard', else 'lower'",
+  "anchor_rule": "accept = complete & mesh OK & iterative & signs & drag_plausibility; confidence standard iff accept & mesh & fit; rejected bodies get no anchor entry"
+ },
+ "comparisons": "mono + torpedo only: CFD vs GEN truth and PRIOR planar cards (hydroid.gen.coeffs.vehicle_card, unperturbed), force ratios per state and coefficient ratios. F1b comparison not made (F1b geometry pass-through owned by genx-truth).",
+ "cluster": {
+  "project": "crane",
+  "campaign": "hydroid-genxcfd-1",
+  "runner": "hydroid.cfd.runner",
+  "submit": "hydroid.cfd.submit_cfd (needs.mem_gb per cell)",
+  "profile": "cpu_x (one job per box, all cores, threads = $CRANE_CPUS; as CFD-LEAN cfdrov-1) -- the sphere fine mesh (~3 M cells, full domain) does not fit the 240 min per-job limit single-core",
+  "canary": "auto canary job + the batch gate; then all cells queued at once (one case per job)",
+  "stop": "cancel the campaign after 30 min with no completions; failures resubmitted under hydroid-genxcfd-2 at most once",
+  "mem_gb": {
+   "mono": 4,
+   "torpedo": 6,
+   "sphere": 8,
+   "sphere_fine": 16,
+   "torpedo_fine": 10
+  },
+  "order": "mono coarse mesh-study cells first (fastest real case = canary case after the auto canary job), then every remaining cell queued at once"
+ },
+ "cost_projection": {
+  "single_core_h_est": 85,
+  "box_core_h_est_with_cpu_x_overhead": 170,
+  "usd_low": 0.8,
+  "usd_high": 3.0,
+  "cap_usd": 6.0,
+  "basis": "CFD-LEAN timing 6.4 us per cell-iteration (BlueROV2 medium single core); medium cells ~2.3x coarse, fine ~6.5x coarse; $2.4 per 1000 core-h + $0.03-0.07 per box"
+ },
+ "outputs": [
+  "results.json",
+  "anchors_genx.json",
+  "provenance.json",
+  "diagnostics.json",
+  "verdict_proposal.json"
+ ],
+ "pilot": {
+  "coarse_mesh_cells": {
+   "gen_mono_11002": 48338,
+   "gen_torpedo_11001": 232755,
+   "gen_sphere_20000": 458069
+  },
+  "all_mesh_ok": true,
+  "local": "docker hydroid-foam:2412, serial snappyHexMesh 12/40/105 s"
+ }
+}
