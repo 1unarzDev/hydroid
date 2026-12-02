@@ -52,3 +52,14 @@ Drift reproduces for the ceiling (3/3 lost ε 0.1, median 28 s; 5/7 lost ε 0.2)
 final regret 0.80 [0.60, 0.80] (step+eight ref), 1.00 [0.80, 1.00] (step-only ref); RMST 0.76/0.67 (fragile, ties).
 0 boundary incidents. Qualitative picture (ceiling fastest; protocol_ls best non-oracle; C2/C2b no headroom captured;
 readiness temporary) carries to CFD-anchored truth; P3 still formally not met.
+
+# REOPEN (D0058 → D0059; q1_t3_proj.json; hydroid-p3t3proj-2, 21/21). Minimal admissibility projection (per-thruster
+kr ≥ 1e-3 × card kr; M PD; no prior floors, no gain merging): M* unchanged (kr ≥ 0, λmin(M) 0.41); identifier-class card
+negative kr on 10/20 seeds. step-LQR identifier vs M*: minimal projection 29.6 [13.2, 45.9] (0 diverge) → floor-limited;
+design sanitize −0.22 [−0.33, −0.11] → passes. On the 10 already-admissible seeds the floor is 7.5 (median 6.4); on the
+10 negative-kr seeds clipping removes divergence but floor median 50.5. eight-LQR: prior regret −0.20 → fails; floor 43.6
+(minimal) / 0.063 (sanitize). MPC step/eight 4.2/3.8 (minimal) / 2.55/0.20 (sanitize). Verdict (D0059): frozen "no TTR
+task on T3" STANDS; design sanitize passes only via prior-informed clamps (kr ≥ 0.2 card, damping ≥ 10 % nominal,
+M_dd ≥ 0.5 M_RB) — 'low damping' here refers to these clamps; the audit itself reported low M_vv.
+KNOWN DISCREPANCIES (unexplained, flagged): base MPC floors differ between STRUCT-T3 and the audit/reopen runs
+(step MPC 5.55 vs 5.34; eight MPC 4.23 vs 7.02); same seeds, recomputed in separate waves; no verdict depends on them.
