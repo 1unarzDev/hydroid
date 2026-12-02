@@ -1,10 +1,10 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-02 15:20 CST, loop iteration 34 (orchestrator). LOOP RESTARTED by owner (D0072).
+**Last updated:** 2026-12-02 ~17:10 CST, loop iteration 36 (orchestrator).
 **Phase:** OWNER PRIORITIES (D0075, reviews/OWNER_PRIORITIES_2026-12-02.md) items 1-6 running in parallel; then paper v7 +
 independent review. Stopped: new adaptive designs, budget extensions. Deferred: cat/torpedo/GEN-X, validation-driven selection.
-**Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $45.04 spent (after OE-SS); wave plan + rules in plan.md §6.
-**Running:** R1C-FIN+T3-FLOOR-CONF (#1,#2), REFSCORE-ALL (#3), F1B-ADMIT (#4), OE-ABL (#5), MPC-WAVE (#6); CTRL-EST, REAL-LOG.
+**Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); ~$45.5 spent; wave plan + rules in plan.md §6.
+**Running:** REFSCORE-ALL (#3), OE-ABL (#5), MPC-WAVE (#6); paper-v7 worker (integrating done results, slots for #3/#5/#6).
 Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 latest). Claims: claims.yaml.
 
 ## Environment
@@ -37,16 +37,15 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 l
 | H15 | untested (wave 7, MVE-Q5) |
 | others (H2, H10, H11, H13, H14, H16) | draft |
 
-## Active work (owner priorities D0075; caps total ~$8.2 + CTRL-EST $1.5 + REAL-LOG $0.3)
-- #1 R1C-FIN + #2 T3-FLOOR-CONF (one worker, fresh T3 460-479 / 480-499, caps $1.0 each).
-- #3 REFSCORE-ALL (projected M* + true-dynamics ref on all headline sets, cap $0.6).
-- #4 F1B-ADMIT (K9b fresh 700-719; eight floor sequential 720-759 max, cap $0.8).
-- #5 OE-ABL (12 F1b vehicles 620-631 one-at-a-time toggles + OE on T3, cap $1.8).
-- #6 MPC-WAVE (ROV 640-659, protocol_ls vs ceiling under MPC, cap $3.0).
-- CTRL-EST (A) and REAL-LOG (E) continue. T3-LS DONE (D0073): LS/EE on T3 still not ready.
-- GEN-X deferred ($0 spent; planar-tier limits noted in GENX-G0/diagnostics.json). Plan D deferred.
-- Next: record each -> paper v7 -> independent review.
-- Completed experiments: experiments/INDEX.md.
+## Active work (owner priorities D0075)
+- DONE: T3-LS D0073 (LS/EE on T3 not ready), REAL-LOG D0076 (partial transfer), F1B-ADMIT D0077 (K9b pass; eight
+  admitted nominal only), R1C-FIN + T3-FLOOR-CONF D0078 (aug not ready; validation ~oracle but picks aug 7/20;
+  identifier+P beats M* CONFIRMED step/LQR -0.262, NOT MPC +5.97), CTRL-EST D0079 (no control-oriented gain;
+  letter-verdict = early-stop artefact; LS regret 0.135@620s -> 0.187@885s).
+- RUNNING: #3 REFSCORE-ALL, #5 OE-ABL, #6 MPC-WAVE (timing pilot -> sized design, cap $3).
+- paper-v7 worker started on papers/framework_v3 with \pending{REFSCORE-ALL|OE-ABL|MPC-WAVE}.
+- Next: fill slots -> fresh independent review -> fix -> report to owner.
+- Deferred: GEN-X/cat/torpedo, drift follow-up D, validation-driven experiment selection.
 
 ## Blockers / owner items
 - Owner question (non-blocking): catamaran draft/sections; was identified a22 = 15.09 prior-dominated (prior 15.0)?
