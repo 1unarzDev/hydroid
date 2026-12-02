@@ -28,4 +28,5 @@
 | 33 | struct-sel | structsel.py | STRUCT-SEL + audit | done (D0057) |
 | 35 | audit-cards | — | integrity audit | done (D0058) |
 | 36 | repro | — | independent reproduction | done (D0060) |
-| 37 | paper-v2 | papers/framework_v2/ | consolidate corrections D0053–D0062 | running |
+| 37 | paper-v2 | papers/framework_v2/ | consolidated draft | done (9 pp, 93 traced claims) |
+| 38 | reviewer-final | none | adversarial T-RO-level review of v2 with claim checking | running |

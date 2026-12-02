@@ -50,7 +50,7 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
   near-ready (no dynamic range); ROV model-form floor 80–140 % (H9/C9). Q2 F1b wave retargeted to ROV.
 - CFD-LEAN DONE (D0048): SUBOFF validated; T3 anchors REMUS/cat/ROV (anchors.json); REMUS card N_r|r| ≈ 12× CFD;
   cat card lacks lift; GEN/PRIOR chains closer. Next: P3-T3 (wave 8, cap $3) after C2B lands.
-- paper-v1 DONE: papers/framework_v1 (7 pp, 76 traced claims; \todo STRUCT-SEL). Title: "Model-Form Error, Not Data
+- paper-v2 DONE: papers/framework_v2 (9 pp, 93 traced claims). Final independent review running.
   Quantity, Limits Control-Ready Characterization of Marine Robots".
 - cluster-infra: idle (launcher done; --mem-gb flag still missing).
 - Staged for the cluster: Q2 F1b (tunef1b-2 ~$1.0 + 1-arena report incl. ceiling_ttr ~$0.9; design/HANDOFF.txt UPDATE
