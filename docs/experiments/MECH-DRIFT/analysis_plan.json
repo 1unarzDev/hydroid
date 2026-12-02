@@ -1,0 +1,33 @@
+{
+ "experiment": "MECH-DRIFT",
+ "decision": "D0066 (registry MECH-DRIFT, H9)",
+ "written": "2026-12-02, before any non-DEV rerun was executed or any held-out prediction loss was seen",
+ "question": "On F1b, after a run first reaches regret <= eps, does held-out prediction loss keep improving (or stay flat) while LQR control regret worsens again?",
+ "scope": {
+  "truth_tier": "F1b (GEN-V1 aligned vehicles, set hash b8d2f124c9c31274), ROV, pool18x12, suite {step, eight}, recipe LQR, est.core, n_var 3, budget 900 s",
+  "seeds": "0-19 (stored Q2-F1B report seeds)",
+  "arms": ["ceiling_ttr", "protocol_ls (Q2-F1B tuning.json best: amp_scale 0.6, t_on 3.0, rotations)"],
+  "runs": 40,
+  "eps": [0.1, 0.2],
+  "dev": "seed 1000 (ceiling_ttr, protocol_ls) used only to validate the rerun pipeline; excluded from all statistics"
+ },
+ "measurements": "docs/experiments/REV-LOCAL/scripts/local.py rerun logic (shipped as hydroid.design.mechdrift): re-run the stored arm with phis kept; at every checkpoint (t=0 and each primitive completion): clipped relative LQR regret (frozen MVE-Q1 definition), one-step acceleration NRMSE and open-loop velocity NRMSE on a fixed held-out set of 24 non-bollard library primitives executed on the truth with rng [seed, 9071] (per-DOF RMSE / held-out signal SD, mean over surge/sway/yaw; non-finite open-loop predictions replaced by 1e3). Primary prediction loss = open-loop velocity NRMSE.",
+ "reproduction_check": "max |rerun regret - stored Q2-F1B regret| per run reported. Tolerance: relative 1 % (cross-machine float32 known). All statistics use the rerun regrets (the prediction losses belong to the rerun phis). If any run misses the tolerance, the drift classification is also recomputed on stored regrets and both are reported; disagreement is listed as a deviation.",
+ "definitions": {
+  "first_crossing": "k1 = first checkpoint with regret <= eps",
+  "re_exceedance": "hysteresis: after k1, regret > 1.5*eps on >= 2 consecutive checkpoints",
+  "drift_run": "a run with a first crossing and a later re-exceedance",
+  "peak_re_exceedance": "kp = checkpoint with the maximum regret among checkpoints k > k1 that belong to a hysteresis exceedance stretch (>= 2 consecutive checkpoints > 1.5*eps); ties -> earliest",
+  "delta_pred": "Delta = open-loop velocity NRMSE(kp) - open-loop velocity NRMSE(k1); same for one-step acceleration NRMSE (reported, not decisive)"
+ },
+ "primary": "Per eps, pooled over both arms: fraction of drift runs with Delta (open-loop) <= 0 (prediction did NOT get worse), Wilson 95 % CI. Also reported per arm.",
+ "secondary": {
+  "spearman": "For every one of the 40 runs: within-run Spearman rho across all checkpoints between regret and open-loop velocity NRMSE (and separately one-step acceleration NRMSE). Runs with < 5 checkpoints or a constant series are excluded (count reported). Pooled median rho with 95 % seed bootstrap CI (resample the 20 seeds with replacement, both arms of a seed together; 10000 reps, numpy default_rng(0), percentile CI). Also reported per arm.",
+  "exploratory_only": "rho restricted to checkpoints k >= k1 in drift runs; per-checkpoint plots; prediction loss of M* and phi_star mask cards as floors"
+ },
+ "decision_rule": {
+  "per_eps": "supported if fraction >= 0.6 AND pooled median rho (open-loop) < 0.3; contradicted if fraction <= 0.3 AND rho > 0.5; otherwise inconclusive. If fewer than 5 drift runs at an eps, that eps is inconclusive (insufficient events) regardless of the point estimate.",
+  "overall": "the common label if eps 0.1 and eps 0.2 agree; if one eps is inconclusive by insufficient events, the other eps decides; any other disagreement -> inconclusive (eps-dependent)"
+ },
+ "invalid_if": "any of the 40 runs missing or non-finite regret series; reproduction check failing on > 4 runs by more than 5 % relative"
+}
