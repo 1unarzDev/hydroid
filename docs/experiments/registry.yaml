@@ -537,3 +537,30 @@ experiments:
     importance: 5
     depends_on: []
     status: running
+  - id: GENX-TRUTH
+    hypotheses: [P2, H2]
+    decision_it_changes: "F1b truth from generator geometry for 10 planar core cells; validated entry point"
+    level: F2
+    est_cost: {usd: 0.0}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: []
+    status: running
+  - id: GENX-TASKS
+    hypotheses: [P2, H2]
+    decision_it_changes: "family-generic capability-scaled task suite + recipe wrapper; dynamic-range feasibility"
+    level: F2
+    est_cost: {usd: 0.0}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: []
+    status: running
+  - id: GENX-CFD
+    hypotheses: [P2, H2]
+    decision_it_changes: "G4: CFD anchors for monohull (double-body), workclass/sphere (held-out), generator torpedo"
+    level: F2
+    est_cost: {usd: 6.0}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: []
+    status: running
