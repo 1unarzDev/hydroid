@@ -1,10 +1,10 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-02 11:35 CST, loop iteration 31 (orchestrator).
-**Phase:** MAJOR REVISION after final independent review (D0063): R1 budget-ext, R2 sanitization ablation, R3 local
-analyses, R4 CORE-TTR, then paper v3 + re-review.
-**Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); ≈$43.3 spent (CORE-TTR $0.75 incl.); wave plan + rules in plan.md §6.
-**Running:** REV-WAVES (R1 budget-ext wave A done, R1c/STRUCT-SEL wave B hydroid-revwaves-c-1 cap $0.4; agent adbc445); REV-LOCAL R3 (agent a2ca36d resumed 11:35 — refs 4/20 seeds).
+**Last updated:** 2026-12-02 13:30 CST, loop iteration 32 (orchestrator).
+**Phase:** MAJOR REVISION (D0063): R1/R2 done (D0065), R3 done (D0066), R4 done (D0064). Now: MECH-DRIFT
+(cluster, cap $0.4) + paper v3 (papers/framework_v3), then independent re-review.
+**Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $43.93 spent (crane ledger 13:00); wave plan + rules in plan.md §6.
+**Running:** MECH-DRIFT worker (campaign hydroid-mechdrift-1); paper-v3 worker (framework_v3, slot \pending{MECH-DRIFT}).
 Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 latest). Claims: claims.yaml.
 
 ## Environment
@@ -20,7 +20,7 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 l
 | ID | Status |
 |---|---|
 | P4 | F1b (D0045): only ROV step/eight (LQR) qualify; cat/torpedo priors near-ready (no dynamic range) |
-| P1 | F1b ROV (D0047): headroom 1.43× [1.19, 1.81] vs best fixed protocol — pass at point, not CI-confirmed |
+| P1 | QUALIFIED (D0065/66): 1.43× (fresh seeds 1.87×) vs raw-M* ref with prior clamps; 1.05× vs sanitized-M* ref; 1.10× without clamps |
 | P2 | NOT met on independent measured vehicles (D0022) |
 | P2b | FAILED (D0033): damping realism changes verdicts/rankings |
 | P3 | formally NOT met (D0059); exploratory T3: final-regret ranking τ 0.80–1.00 vs F1b, drift + headroom (ε 0.2) reproduce (D0062) |
@@ -32,41 +32,20 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 l
 | H6 | NOT supported: parameter-UQ (D0050) and validation-based (D0054; reference cost unobservable in pool) |
 | H7 | KILLED (D0031) |
 | H8 | partial: downstream disagreement detector AUROC 0.86; fallback = Pcal (D0031) |
-| H9 | prediction adequacy NOT met; control-validated selection beats prediction on regret (D0057); readiness data-limited |
+| H9 | model-form limit SUPPORTED (D0065: 4× budget, protocol_ls flat; u·v excitation no readiness); prediction adequacy NOT met; control-validated selection beats prediction on regret (D0057); readiness data-limited |
 | H12 | not supported (D0041) |
 | H15 | untested (wave 7, MVE-Q5) |
 | others (H2, H10, H11, H13, H14, H16) | draft |
 
 ## Active work (workers: docs/agents.md)
-- C4-STOP DONE (D0050): parameter-UQ stopping fails on F1b (FIM false stops; sandwich never stops); envelope verdict OK.
-- C4B DONE (D0054): validation stopping never stops (absolute bound can't certify relative regret); best-card
-  median better 15–16/20 but mean criterion missed.
-- P3-T3 DONE (D0052): ROV no TTR task on CFD truth (identifier floor fails; missing u·v lift). P3 not met.
-- STRUCT-T3 CORRECTED (D0057): step-LQR 7.5 floor was unsanitized-card artefact; real smaller deficit on eight-LQR
-  and MPC. STRUCT-SEL (D0057): control-validated selection beats prediction (−0.157 regret; 15/20 oracle agreement);
-  readiness data-limited (0/20). AUDIT-CARDS DONE (D0058): earlier F1/F1b results unaffected;
-  re-check (D0059): minimal projection → floor 29.6, verdict stands; prior-informed sanitize → passes.
-  Synthesis: missing structure → non-physical LS parameters → control failure; fixed by right terms OR physical priors.
-- Q1-F1B DONE (D0045): frozen rule → TTR cells on F1b = ROV step + eight (LQR; eight marginal); cat/torpedo priors
-  near-ready (no dynamic range); ROV model-form floor 80–140 % (H9/C9). Q2 F1b wave retargeted to ROV.
-- CFD-LEAN DONE (D0048): SUBOFF validated; T3 anchors REMUS/cat/ROV (anchors.json); REMUS card N_r|r| ≈ 12× CFD;
-  cat card lacks lift; GEN/PRIOR chains closer. Next: P3-T3 (wave 8, cap $3) after C2B lands.
-- paper-v2 DONE: papers/framework_v2 (9 pp, 93 traced claims). Final independent review running.
-  Quantity, Limits Control-Ready Characterization of Marine Robots".
-- cluster-infra: idle (launcher done; --mem-gb flag still missing).
-- Staged for the cluster: Q2 F1b (tunef1b-2 ~$1.0 + 1-arena report incl. ceiling_ttr ~$0.9; design/HANDOFF.txt UPDATE
-  2); EST-CORE multi-start coverage (cells_cov3_multistart.json, ~$0.7).
-
-- Q2-F1B DONE (D0047): headroom 1.43× exists; C2 fails (0.97×), kill rule met; c2 bias term causes blow-ups.
-- C2B DONE (D0049): fails (0.94×); P1 replicates at point (1.33×). NEW: readiness is temporary under model-form
-  error (all arms lose ε within ~75 s) → C4 + control-aware estimation central. No more C2 variants.
-- Local machine at memory limit (cluster-ops): heavy runs go to the cluster only; no pgrep -f waiters.
-- Q1-F1B never-run local cells: audited, NO impact (cluster covered all points); secondary mpc_true floor used
-  pre-refreeze settings (≤1.5 % understated) — noted in diagnostics.json.
-- Generator: BlueROV2 truth-chain quadratic yaw damping +0.07 (non-physical; clamped in design) → gen fix.
-- Launcher lacks --mem-gb; lost_worker trips (#186/#188) likely from over-packing F1b jobs (~2.3 GB).
-- rov OE single-start local optimum: EST-OE rov numbers to re-check with multi-start.
-- C2 vehicles (GEN-V1 named) ≠ Q1 planar cards: aligned for F1b runs (D0041).
+- MECH-DRIFT (running): does held-out prediction loss stay flat/improve while regret worsens after readiness?
+  Pre-registered rule: support if >=0.6 of drift runs dPred <= 0 and median rho < 0.3. Seeds 0-19 x ceiling/protocol_ls.
+- paper-v3 (running): thesis = model-form limit (D0065) + temporary readiness (drift, pooled counts D0066) +
+  fidelity/control misalignment (D0064, STRUCT) + prior-informed constraints necessary (R2); P1 demoted/qualified.
+- Next: on both -> save REPORTs, fill \pending slot, fresh independent re-review (no prior-review context), final fix.
+- Open: drift mechanism untested until MECH-DRIFT; sanitized vs raw M* reference -> report both (D0066).
+- API gateway 524 timeouts 12:15-13:00: workers die mid-turn; resume via SendMessage after ~2-15 min backoff.
+- Earlier details: experiments/INDEX.md (all completed experiments incl. REV-WAVES, REV-LOCAL, CORE-TTR).
 
 ## Blockers / owner items
 - Owner question (non-blocking): catamaran draft/sections; was identified a22 = 15.09 prior-dominated (prior 15.0)?
