@@ -86,7 +86,7 @@ def _patched(shadow):
     return cm()
 
 
-def run_job(fam, seed, arm_name, out, budget=900.0, n_var=3):
+def run_job(fam, seed, arm_name, out, budget=900.0, n_var=3, ls_regret=True):
     from ..design import run as R, baselines as BL, info as I
     t0 = time.time()
     cell = R.Cell(fam, ARENA, seed, source="gen", truth=TRUTH)
@@ -118,7 +118,11 @@ def run_job(fam, seed, arm_name, out, budget=900.0, n_var=3):
         log, phis, dec = R.run_arm(cell, arm, budget)
     t_run = time.time() - t0
     assert len(snaps) == len(log), (len(snaps), len(log))
-    reg = R.regret_q1(cell, phis, n_var=n_var)
+    if ls_regret or not shadow_phis:
+        reg = R.regret_q1(cell, phis, n_var=n_var)
+    else:          # deployed plain-LS model scored at the final primitive only (compute; see REPORT limitations)
+        reg = {k: np.full(len(phis), np.nan) for k in ("primary",)}
+        reg["primary"][-1] = R.regret_q1(cell, [phis[-1]], n_var=n_var)["primary"][0]
     res = dict(fam=fam, seed=seed, arm=arm_name, h=h, truth=TRUTH, arena=ARENA, suite=cell.suite, budget=budget,
                t=[r["t"] for r in log], prim=[r["prim"] for r in log], type=[r["type"] for r in log],
                hr_err=[r["hr_err"] for r in log], incidents=log[-1]["incidents"],
@@ -170,10 +174,11 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--arm", default="c2")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--ls-regret", default="all", choices=["all", "final"])
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     if a.mode == "run":
-        r = run_job(a.fam, a.seed, a.arm, a.out)
+        r = run_job(a.fam, a.seed, a.arm, a.out, ls_regret=a.ls_regret == "all")
         print(f"{a.fam} s{a.seed} {a.arm} n={len(r['t']) - 1} final={r['regret']['primary'][-1]:.3f} "
               f"wall={r['wall_s']:.0f}s", flush=True)
     else:

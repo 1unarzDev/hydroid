@@ -1,4 +1,4 @@
-"""OpenFOAM (v1912, Debian `openfoam` package) case writer for steady RANS force cases.
+"""OpenFOAM (v2412, OpenCFD apt package) case writer for steady RANS force cases.
 
 Two case kinds share one mesh (built once per body x mesh level):
   * "drift": simpleFoam, body fixed, uniform free stream U_inf = -(u, v, 0) applied on every outer face through
@@ -54,12 +54,14 @@ def domain(info, kind_hint="hull"):
 
 
 def mesh_params(info, level_name, U_nom, nu, kind_hint="hull"):
-    """Background spacing L/N, refinement levels and layer settings. level_name: coarse | medium | fine (ratio ~sqrt2
-    in every direction: N = 6, 8.5, 12); surface/box levels and the first-layer height are the same on all meshes."""
-    N = {"coarse": 6.0, "medium": 8.5, "fine": 12.0}[level_name]
+    """Body-region background spacing L/N (graded to ~L/4 at the outer boundary), refinement levels and layers.
+    level_name: coarse | medium | fine (ratio sqrt2 in every direction: N = N0, sqrt2 N0, 2 N0); surface/box levels
+    and the first-layer height are the same on all meshes (wall functions)."""
+    N0 = info.get("N0", 24.0)
+    N = {"coarse": N0, "medium": N0 * 2 ** 0.5, "fine": 2.0 * N0}[level_name]
     L = info["L_ref"]
     dx0 = L / N
-    lev = info.get("surf_level", 5)
+    lev = info.get("surf_level", 3)
     h_surf = dx0 / 2 ** lev
     Re = U_nom * L / nu
     cf = 0.075 / (math.log10(Re) - 2) ** 2
@@ -67,17 +69,60 @@ def mesh_params(info, level_name, U_nom, nu, kind_hint="hull"):
     y1 = 2 * info.get("yplus", 50.0) * nu / ut              # first-cell height for y+(centre) = target
     layers = 0
     if y1 < 0.6 * h_surf:
-        # expansion 1.25 until the last layer reaches ~0.6 h_surf
         layers = max(2, min(8, int(math.ceil(math.log(0.6 * h_surf / y1) / math.log(1.25)))))
     return dict(N=N, dx0=dx0, lev=lev, h_surf=h_surf, y1=y1, layers=layers, Re=Re, ut=ut,
-                feat_level=info.get("feat_level", lev + 1), kind_hint=kind_hint)
+                feat_level=info.get("feat_level", lev + 1), kind_hint=kind_hint, dx_far=L / 3.0)
+
+
+def _grade_axis(a, b, lo, hi, dx, dx_far):
+    """Three-section multi-grading for one axis: [a, lo] expanding outward, [lo, hi] uniform dx, [hi, b]."""
+    secs = []
+    total = 0
+    for (s0, s1, kind) in ((a, lo, "in"), (lo, hi, "mid"), (hi, b, "out")):
+        Ls = s1 - s0
+        if Ls <= 1e-9:
+            continue
+        if kind == "mid":
+            n = max(1, int(round(Ls / dx)))
+            secs.append((Ls, n, 1.0))
+        else:
+            # geometric cells from dx (body side) towards dx_far; find n with sum ~ Ls
+            best = None
+            for n in range(1, 400):
+                lo_q, hi_q = 1.0, 3.0
+                for _ in range(80):
+                    q = 0.5 * (lo_q + hi_q)
+                    S = dx * n if abs(q - 1) < 1e-12 else dx * (q ** n - 1) / (q - 1)
+                    lo_q, hi_q = (q, hi_q) if S < Ls else (lo_q, q)
+                if dx * q ** (n - 1) <= dx_far * 1.05 or n > Ls / dx:
+                    best = (n, q)
+                    break
+            n, q = best
+            E = q ** (n - 1)
+            secs.append((Ls, n, 1.0 / E if kind == "in" else E))
+        total += secs[-1][1]
+    Ltot = sum(s[0] for s in secs)
+    spec = " ".join(f"({s[0] / Ltot:.8f} {s[1]} {s[2]:.8f})" for s in secs)
+    return total, f"({spec})"
 
 
 def write_mesh_case(cdir, tris, info, mp):
     os.makedirs(os.path.join(cdir, "constant", "triSurface"), exist_ok=True)
     G.write_stl(os.path.join(cdir, "constant", "triSurface", "body.stl"), tris, "body")
     a, b = domain(info, mp["kind_hint"])
-    n = np.maximum(1, np.round((b - a) / mp["dx0"])).astype(int)
+    lo, hi = np.asarray(info["bbox"][0]), np.asarray(info["bbox"][1])
+    L = info["L_ref"]
+    pad = np.array([0.6 * L, 0.3 * L, 0.3 * L]) if mp["kind_hint"] != "frame" else np.full(3, 0.6 * L)
+    glo = np.maximum(lo - pad * [2.5, 1, 1], a)
+    ghi = np.minimum(hi + pad, b)
+    if info["half"]:
+        glo[2] = a[2]
+    n, gr = [], []
+    for k in range(3):
+        nk, gk = _grade_axis(a[k], b[k], glo[k], ghi[k], mp["dx0"], mp["dx_far"])
+        n.append(nk)
+        gr.append(gk)
+    n = np.array(n)
     half = info["half"]
     zlo_patch = "symZ" if half else "farfield"
     _w(f"{cdir}/system/blockMeshDict", "dictionary", "blockMeshDict", f"""
@@ -87,7 +132,7 @@ vertices
     ({a[0]} {a[1]} {a[2]}) ({b[0]} {a[1]} {a[2]}) ({b[0]} {b[1]} {a[2]}) ({a[0]} {b[1]} {a[2]})
     ({a[0]} {a[1]} {b[2]}) ({b[0]} {a[1]} {b[2]}) ({b[0]} {b[1]} {b[2]}) ({a[0]} {b[1]} {b[2]})
 );
-blocks ( hex (0 1 2 3 4 5 6 7) ({n[0]} {n[1]} {n[2]}) simpleGrading (1 1 1) );
+blocks ( hex (0 1 2 3 4 5 6 7) ({n[0]} {n[1]} {n[2]}) simpleGrading ({gr[0]} {gr[1]} {gr[2]}) );
 edges ();
 boundary
 (
@@ -95,8 +140,6 @@ boundary
     {'symZ { type symmetryPlane; faces ( (0 3 2 1) ); }' if half else ''}
 );
 """)
-    lo, hi = np.asarray(info["bbox"][0]), np.asarray(info["bbox"][1])
-    L = info["L_ref"]
     e1 = 0.15 * L
     b1lo, b1hi = lo - e1, hi + e1
     b2lo, b2hi = lo - [1.6 * L, 0.35 * L, 0.35 * L], hi + [0.4 * L, 0.35 * L, 0.35 * L]
@@ -106,9 +149,9 @@ boundary
         b1lo[2] = b2lo[2] = -1.0
     lev = mp["lev"]
     inside = [float(x) for x in (0.5 * (a + b) + [0.0, 0.0, 0.0])]
-    inside[0] = float(a[0] + 0.37 * mp["dx0"] + 0.011)       # a point surely outside the body, off cell faces
-    inside[1] = float(a[1] + 0.41 * mp["dx0"] + 0.013)
-    inside[2] = float(b[2] - 0.43 * mp["dx0"] - 0.017)
+    inside[0] = float(a[0] + 0.0137 * (b[0] - a[0]))         # a point surely outside the body, off cell faces
+    inside[1] = float(a[1] + 0.0141 * (b[1] - a[1]))
+    inside[2] = float(b[2] - 0.0143 * (b[2] - a[2]))
     lay = mp["layers"]
     _w(f"{cdir}/system/surfaceFeatureExtractDict", "dictionary", "surfaceFeatureExtractDict", """
 body.stl { extractionMethod extractFromSurface; extractFromSurfaceCoeffs { includedAngle 150; } subsetFeatures { nonManifoldEdges no; openEdges yes; } writeObj no; }
@@ -132,8 +175,8 @@ castellatedMeshControls
     resolveFeatureAngle 30;
     refinementRegions
     {{
-        box1 {{ mode inside; levels ((1e15 {max(lev - 2, 1)})); }}
-        box2 {{ mode inside; levels ((1e15 {max(lev - 3, 1)})); }}
+        box1 {{ mode inside; levels ((1e15 {max(lev - 1, 1)})); }}
+        box2 {{ mode inside; levels ((1e15 {max(lev - 2, 0)})); }}
     }}
     locationInMesh ({inside[0]} {inside[1]} {inside[2]});
     allowFreeStandingZoneFaces true;
@@ -167,9 +210,13 @@ mergeTolerance 1e-6;
     _w(f"{cdir}/system/fvSchemes", "dictionary", "fvSchemes", "ddtSchemes{default steadyState;} gradSchemes{default Gauss linear;} divSchemes{default none;} laplacianSchemes{default Gauss linear corrected;} interpolationSchemes{default linear;} snGradSchemes{default corrected;}\n")
     _w(f"{cdir}/system/fvSolution", "dictionary", "fvSolution", "\n")
     _w(f"{cdir}/system/decomposeParDict", "dictionary", "decomposeParDict",
-       f"numberOfSubdomains {int(info.get('nproc', 2))}; method scotch;\n")
+       _decomp(int(info.get('nproc', 2))))
     json.dump(dict(info=info, mesh=mp, domain=[a.tolist(), b.tolist()], n_block=n.tolist()),
               open(os.path.join(cdir, "meshinfo.json"), "w"), indent=1, default=float)
+
+
+def _decomp(n):
+    return f"numberOfSubdomains {n}; method scotch;\n"
 
 
 def _controldict(cdir, app, n_iter, cofr, fo_extra, U="U", rho=1000.0, Lref=1.0, Aref=1.0, write=None):
@@ -282,7 +329,8 @@ SIMPLE
 }}
 relaxationFactors {{ fields {{ p 0.5; }} equations {{ {Uname} 0.7; k 0.6; omega 0.6; }} }}
 """)
-    Aref = info.get("wetted_area", 1.0)
+    _w(f"{cdir}/system/decomposeParDict", "dictionary", "decomposeParDict",
+       _decomp(int(cond.get('nproc', 2))))
     _controldict(cdir, "SRFSimpleFoam" if srf else "simpleFoam", n_iter, cofr, None, U=Uname, rho=rho)
     json.dump(dict(cond=cond, nu=nu, rho=rho, cofr=cofr, half=half, k=k, omega=om), open(f"{cdir}/flowinfo.json", "w"),
               indent=1)

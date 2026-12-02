@@ -1,5 +1,7 @@
-"""Run OpenFOAM steps locally (Docker image hydroid-foam:1912, --cpus=2 --memory=3g, nice 15) or natively on a box
-(Debian/Ubuntu `apt-get install openfoam`, v1912 on python:3.12-slim / trixie).
+"""Run OpenFOAM steps locally (Docker image hydroid-foam:2412 = python:3.12-slim + OpenCFD openfoam2412 from
+dl.openfoam.com, --cpus=2 --memory=3g, nice 15) or natively on a box (same apt install, ~35 s on trixie).
+(The Debian `openfoam` package, v1912, installs in 16 s but every function object aborts with an IOstream "sha1"
+error, so forces cannot be extracted with it.)
 
     ensure_foam()                         # native: install if simpleFoam is missing; returns install seconds
     sh(cdir, "blockMesh", docker=True)    # one OpenFOAM command in the case directory, log to cdir/log.<app>
@@ -14,20 +16,22 @@ import shutil
 import subprocess
 import time
 
-IMAGE = "hydroid-foam:1912"
-ENV = dict(WM_PROJECT_DIR="/usr/share/openfoam", WM_PROJECT="OpenFOAM", WM_PROJECT_VERSION="v1912",
-           OMPI_ALLOW_RUN_AS_ROOT="1", OMPI_ALLOW_RUN_AS_ROOT_CONFIRM="1", OMPI_MCA_btl_vader_single_copy_mechanism="none",
+IMAGE = "hydroid-foam:2412"
+BASHRC = "/usr/lib/openfoam/openfoam2412/etc/bashrc"
+ENV = dict(OMPI_ALLOW_RUN_AS_ROOT="1", OMPI_ALLOW_RUN_AS_ROOT_CONFIRM="1", OMPI_MCA_btl_vader_single_copy_mechanism="none",
            OMPI_MCA_rmaps_base_oversubscribe="1")
 
 
 def ensure_foam():
-    if shutil.which("simpleFoam"):
+    if os.path.exists(BASHRC):
         return 0.0
     t0 = time.time()
     env = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
-    subprocess.run(["apt-get", "update", "-qq"], check=True, env=env, capture_output=True)
-    subprocess.run(["apt-get", "install", "-y", "-qq", "--no-install-recommends", "openfoam"], check=True, env=env,
-                   capture_output=True)
+    sudo = [] if os.geteuid() == 0 else ["sudo", "-E"]
+    cmd = ("apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates && "
+           "curl -fsSL https://dl.openfoam.com/add-debian-repo.sh | bash && "
+           "apt-get install -y -qq --no-install-recommends openfoam2412")
+    subprocess.run(sudo + ["bash", "-c", cmd], check=True, env=env, capture_output=True)
     return time.time() - t0
 
 
@@ -39,9 +43,9 @@ def sh(cdir, cmd, docker=False, nproc=1, log=None, timeout=None):
         envs = sum([["-e", f"{k}={v}"] for k, v in ENV.items()], [])
         full = ["nice", "-n", "15", "docker", "run", "--rm", f"--cpus={max(nproc, 1)}", "--memory=3g",
                 "-u", f"{os.getuid()}:{os.getgid()}", "-e", "HOME=/tmp", *envs, "-v", f"{cdir}:/case", "-w", "/case",
-                IMAGE, "bash", "-c", f"{cmd} > {log} 2>&1"]
+                IMAGE, "bash", "-c", f"source {BASHRC} >/dev/null 2>&1; {cmd} > {log} 2>&1"]
     else:
-        full = ["bash", "-c", f"cd '{cdir}' && {cmd} > {log} 2>&1"]
+        full = ["bash", "-c", f"source {BASHRC} >/dev/null 2>&1; cd '{cdir}' && {cmd} > {log} 2>&1"]
     env = dict(os.environ, **ENV)
     t0 = time.time()
     r = subprocess.run(full, env=env, timeout=timeout)
@@ -65,13 +69,34 @@ def mesh(cdir, docker=False):
                 failed_checks=re.findall(r"\*\*\*(.*)", txt)[:6])
 
 
-def solve(cdir, nproc=1, docker=False, app=None, timeout=None):
+def _set_end(cdir, end, chunk):
+    p = os.path.join(cdir, "system", "controlDict")
+    s = open(p).read()
+    s = re.sub(r"endTime \d+;", f"endTime {end};", s)
+    s = re.sub(r"writeInterval \d+; purgeWrite", f"writeInterval {chunk}; purgeWrite", s)
+    open(p, "w").write(s)
+
+
+def solve(cdir, nproc=1, docker=False, app=None, timeout=None, chunk=200, max_iter=2500, L=1.0, tol=0.002):
+    """Run in chunks of `chunk` iterations (restart from the last written time) until the X, Y, N window means
+    change by < tol (post.converged) or max_iter. Returns (seconds, convergence info)."""
     import json
+    from . import post
     app = app or ("SRFSimpleFoam" if json.load(open(os.path.join(cdir, "flowinfo.json")))["cond"]["kind"] == "srf"
                   else "simpleFoam")
     if nproc > 1:
         sh(cdir, "decomposePar -force", docker)
-        dt = sh(cdir, f"mpirun -np {nproc} {app} -parallel", docker, nproc=nproc, log=f"log.{app}", timeout=timeout)
-    else:
-        dt = sh(cdir, app, docker, timeout=timeout)
-    return dt
+    dt, end, k, info = 0.0, 0, 0, None
+    while end < max_iter:
+        end = min(end + chunk, max_iter)
+        _set_end(cdir, end, chunk)
+        log = f"log.{app}.{k}"
+        if nproc > 1:
+            dt += sh(cdir, f"mpirun -np {nproc} {app} -parallel", docker, nproc=nproc, log=log, timeout=timeout)
+        else:
+            dt += sh(cdir, app, docker, log=log, timeout=timeout)
+        k += 1
+        ok, info = post.converged(cdir, L, tol=tol)
+        if ok:
+            break
+    return dt, dict(info or {}, n_end=end, converged=bool(info) and ok)

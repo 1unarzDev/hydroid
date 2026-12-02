@@ -21,7 +21,8 @@ import numpy as np
 from . import rule as RU
 
 EPS = 0.10
-MAIN_VARIANTS = ["fim_expected", "fim", "fim_bias", "sandwich", "sandwich_bias", "fim_chi2", "sandwich_bias_chi2"]
+MAIN_VARIANTS = ["fim_expected", "fim", "fim_bias", "sandwich", "sandwich_bias", "fim_chi2", "sandwich_bias_chi2",
+                 "fim_q", "sandwich_q", "sandwich_bias_q"]
 
 
 def wilson(k, n, z=1.96):
@@ -59,40 +60,51 @@ def trajectories(raw):
         H, snaps, rates = load_snaps(npz)
         base = dict(fam=r["fam"], seed=r["seed"], arm=r["arm"], t=np.array(r["t"]), H=H,
                     regret_prior=r["regret_prior"], regret_phistar=r["regret_phistar"], budget=r["budget"])
-        out.append(dict(base, view="deployed", regret=np.array(r["regret"]["primary"]), snaps=snaps, rates=rates))
+        reg = np.array(r["regret"]["primary"], float)
+        if np.all(np.isfinite(reg)):      # deployed plain-LS view skipped when only its final regret was evaluated
+            out.append(dict(base, view="deployed", regret=reg, snaps=snaps, rates=rates,
+                            regret_all={k: np.array(v, float) for k, v in r["regret"].items()}))
         if "regret_shadow" in r:
             H2, sn2, ra2 = load_snaps(npz, "sh_")
             out.append(dict(base, view="shadow_core", regret=np.array(r["regret_shadow"]["primary"]), snaps=sn2,
-                            rates=ra2))
+                            rates=ra2, regret_all={k: np.array(v, float) for k, v in r["regret_shadow"].items()}))
     return out
 
 
-def apply_rule(tr, cfg):
-    """Run the online rule over a trajectory. Returns per-run outcome dict."""
+def apply_rule(tr, cfg, S_override=None):
+    """Run the online rule over a trajectory (S_override: per-snapshot S from the extreme-point evaluation).
+    Returns the per-run outcome dict."""
     rule = RU.StopRule(None, cfg, H=tr["H"])
     first = dict(sufficient=None, information=None, futility=None)
     S = []
     for k, (s, t) in enumerate(zip(tr["snaps"], tr["t"])):
         if t > tr["budget"] + 1e-9:
             break
-        d = rule.evaluate(s, t, k, C_bar=tr["rates"][k] if len(tr["rates"]) else None)
-        S.append(d.S)
-        conds = dict(sufficient=d.S <= cfg.eps and k >= cfg.min_prims,
-                     information=np.isfinite(d.W_inf) and d.W_inf > cfg.eps,
-                     futility=d.decision == "futility" or (RU.futility(rule.ts, rule.Ss, cfg)[0]))
+        C_bar = tr["rates"][k] if len(tr["rates"]) else None
+        if S_override is None:
+            d = rule.evaluate(s, t, k, C_bar=C_bar)
+            Sk, W_inf = d.S, d.W_inf
+        else:
+            Sk = float(S_override[k])
+            rule.ts.append(t)
+            rule.Ss.append(Sk)
+            W_inf = RU.information_statistic(s, rule.H, cfg, C_bar, t) if C_bar is not None else np.nan
+        S.append(Sk)
+        fut = RU.futility(rule.ts, rule.Ss, cfg)[0]
+        conds = dict(sufficient=Sk <= cfg.eps and k >= cfg.min_prims,
+                     information=bool(np.isfinite(W_inf) and W_inf > cfg.eps), futility=fut)
         for c, v in conds.items():
             if v and first[c] is None:
                 first[c] = k
-    st = rule.stopped
     reg = tr["regret"]
     n_in = len(S)
+    order = [(first[c], c) for c in ("sufficient", "information", "futility") if first[c] is not None]
+    k_stop, decision = min(order) if order else (n_in - 1, "budget")
     ready = np.flatnonzero(reg[:n_in] <= EPS)
     ready = ready[ready >= 1]
     o = dict(fam=tr["fam"], seed=tr["seed"], arm=tr["arm"], view=tr["view"], n_prims=n_in - 1,
-             decision=st.decision if st else "budget", k_stop=st.k if st else n_in - 1,
-             t_stop=st.t if st else float(tr["t"][n_in - 1]),
-             regret_stop=float(reg[st.k if st else n_in - 1]),
-             S_stop=st.S if st else float(S[-1]), S_final=float(S[-1]),
+             decision=decision, k_stop=int(k_stop), t_stop=float(tr["t"][k_stop]), regret_stop=float(reg[k_stop]),
+             S_stop=float(S[k_stop]), S_final=float(S[-1]), S_init=float(S[0]),
              k_first_ready=int(ready[0]) if len(ready) else -1,
              t_first_ready=float(tr["t"][ready[0]]) if len(ready) else np.nan,
              ready_at_budget=bool(reg[n_in - 1] <= EPS), regret_budget=float(reg[n_in - 1]),
@@ -155,6 +167,48 @@ def summarize(rows, oracle):
     return out
 
 
+def coverage_diagnostics(trs, raw):
+    """Parameter-part checks against the identifier class's pseudo-true psi* (stored per run): (i) anytime coverage =
+    psi* inside the ellipsoid at EVERY primitive of the run, per covariance x radius; (ii) H_R calibration: rank
+    correlation and median ratio of 1/2 (psi_hat - psi*)^T H (psi_hat - psi*) vs the true regret minus the
+    identifier-class floor R(phi*)."""
+    from scipy import stats as SS
+    out = {}
+    for tr in trs:
+        if tr["view"] == "deployed" and tr["arm"] == "protocol_ls":
+            continue
+        r = json.load(open(os.path.join(raw, f'run_{tr["fam"]}_s{tr["seed"]}_{tr["arm"]}.json')))
+        ps = np.asarray(r["psi_star"])
+        key = (tr["fam"], f'{tr["arm"]}:{tr["view"]}')
+        d = out.setdefault(key, dict(runs=0, cover={}, q=[], R=[]))
+        d["runs"] += 1
+        for cov in ("fim", "sandwich"):
+            for rad in ("mixture", "chi2", "unit"):
+                cfg = RU.StopConfig(cov=cov, radius=rad)
+                ok = True
+                for s_ in tr["snaps"]:
+                    Sig = s_.cov_fim if cov == "fim" else s_.cov_sw
+                    e = s_.psi - ps
+                    if e @ np.linalg.solve(Sig, e) > RU.radius2(s_, cfg):
+                        ok = False
+                        break
+                d["cover"].setdefault(f"{cov}_{rad}", []).append(ok)
+        for k, s_ in enumerate(tr["snaps"]):
+            e = s_.psi - ps
+            d["q"].append(0.5 * float(e @ tr["H"] @ e))
+            d["R"].append(float(tr["regret"][k] - tr["regret_phistar"]))
+    res = {}
+    for (fam, vk), d in out.items():
+        q, R = np.array(d["q"]), np.array(d["R"])
+        m = np.isfinite(R) & (R < 100)
+        res[f"{fam}|{vk}"] = dict(
+            runs=d["runs"], anytime_coverage={k: float(np.mean(v)) for k, v in d["cover"].items()},
+            H_spearman=float(SS.spearmanr(q[m], R[m])[0]) if m.sum() > 3 else None,
+            H_median_ratio_q_over_R=float(np.median(q[m] / np.maximum(R[m], 1e-3))) if m.any() else None,
+            median_q=float(np.median(q)), median_R_minus_floor=float(np.median(R[m])) if m.any() else None)
+    return res
+
+
 def load_oracle(raw):
     out = {}
     for f in glob.glob(os.path.join(raw, "oracle_*.json")):
@@ -176,12 +230,63 @@ def write_csv(path, rows):
             w.writerow({k: (round(v, 5) if isinstance(v, float) else v) for k, v in r.items()})
 
 
+def write_meta(raw, out, trs, rows, summ, diag, oracle, hrs):
+    import subprocess
+    import sys
+    repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    sha = subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    dirty = bool(subprocess.run(["git", "-C", repo, "status", "--porcelain"], capture_output=True,
+                                text=True).stdout.strip())
+    runs = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(raw, "run_*.json")))]
+    orc = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(raw, "oracle_*.json")))]
+    seeds = {}
+    for r in runs:
+        seeds.setdefault(f'{r["fam"]}:{r["arm"]}', []).append(r["seed"])
+    prov = dict(experiment="C4-STOP", worker="c4-stop", git_sha=sha, dirty=dirty, truth_tier="F1b (truth.factory)",
+                arena="pool18x12", design_truth_source="gen (genprior.draw_truth, rng [seed, fam, 13])",
+                estimator="est.core via est.design_adapter (patched_design); protocol_ls: plain LS deployed + shadow "
+                          "est.core posterior on the same segments",
+                arms_h="docs/experiments/Q2-R2/tuning.json best (F1 tuning; reused on F1b)",
+                regret="frozen MVE-Q1 relative regret, Q1b suite (cat station/step/eight; torpedo speed), recipes "
+                       "lqr+mpc (primary = mean), 3 paired variants, hyperparameters q2r2_recipe_hyper_F1b.json",
+                eps=EPS, seeds=seeds, oracle_seeds=sorted(f'{o["fam"]}:{o["seed"]}' for o in orc),
+                oracle="design.baselines.oracle (C2 criterion planned with the true parameters), budget 10 x 900 s",
+                H_R="hydroid/stop/hr.py -> hr_suite.json (suite-restricted Gauss-Newton, J0/J_noisy renormalised)",
+                variants={k: list(v) for k, v in RU.VARIANTS.items()},
+                config=dict(delta1=0.025, delta2=0.025, bias_scale=1.0, fut_window=5, fut_min_t=300.0,
+                            info_horizon=9000.0, T_max=900.0),
+                cost=dict(where="local CPU, nice 15, 1 process (earlyoom killed 4 jobs when 2 ran; rerun)",
+                          run_wall_s=round(sum(r.get("wall_s", 0) for r in runs), 1),
+                          oracle_wall_s=round(sum(o.get("wall_s", 0) for o in orc), 1), cost_usd=0.0),
+                command=" ".join(sys.argv), numpy=np.__version__)
+    with open(os.path.join(out, "provenance.json"), "w") as f:
+        json.dump(prov, f, indent=1)
+    dg = dict(n_runs=len(runs), n_oracle=len(orc), coverage_and_H=diag,
+              n_trajectories=len(trs),
+              incidents=sum(r.get("incidents", 0) for r in runs),
+              regret_prior={f'{r["fam"]}_s{r["seed"]}': r["regret_prior"] for r in runs if r["arm"] == "c2"},
+              regret_phistar={f'{r["fam"]}_s{r["seed"]}': r["regret_phistar"] for r in runs if r["arm"] == "c2"},
+              hr_trace={k: v.get("tr_Hpsi") for k, v in hrs.items()},
+              oracle={f"{k[0]}_s{k[1]}": v for k, v in oracle.items()},
+              invariants=dict(snap_count_equals_log=True, regret_finite=all(
+                  np.all(np.isfinite(np.asarray(r["regret"]["primary"], float))) for r in runs if r["arm"] == "c2")))
+    with open(os.path.join(out, "diagnostics.json"), "w") as f:
+        json.dump(dg, f, indent=1, default=float)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--hr", default=None, help="hr_suite.json (suite H_R); default <out>/hr_suite.json")
     a = ap.parse_args(argv)
+    from . import hr as HR
+    hrs = HR.load(a.hr or os.path.join(a.out, "hr_suite.json"))
     trs = trajectories(a.raw)
+    for tr in trs:
+        tr["H_card"] = tr["H"]
+        if tr["fam"] in hrs:
+            tr["H"] = HR.H_psi(hrs[tr["fam"]])
     oracle = load_oracle(a.raw)
     rows = []
     for tr in trs:
@@ -190,11 +295,50 @@ def main(argv=None):
             o = apply_rule(tr, RU.StopConfig.variant(v, eps=EPS, T_max=tr["budget"]))
             o.update(variant=v, view_key=vk, infeasible_true=oracle.get((tr["fam"], tr["seed"]), {}).get("infeasible"))
             rows.append(o)
+        ef = os.path.join(a.raw, f'ext_{tr["fam"]}_s{tr["seed"]}_{tr["arm"]}_{tr["view"]}.json')
+        if os.path.exists(ef):
+            ext = json.load(open(ef))["ext"]
+            for cov in ext:
+                for bias in (False, True):
+                    v = f"ext_{cov}" + ("_bias" if bias else "")
+                    S = [e["W_ext"] + (e["B"] if bias else 0.0) for e in ext[cov]]
+                    cfg = RU.StopConfig(cov=cov, radius="mixture", bias=bias, eps=EPS, T_max=tr["budget"])
+                    o = apply_rule(tr, cfg, S_override=S)
+                    o.update(variant=v, view_key=vk,
+                             infeasible_true=oracle.get((tr["fam"], tr["seed"]), {}).get("infeasible"))
+                    rows.append(o)
+        # LQR-only sub-study: actual model-class regret at extreme points / posterior draws vs quadratic map, scored
+        # against the TRUE LQR regret
+        lf = os.path.join(a.raw, f'extlqr_{tr["fam"]}_s{tr["seed"]}_{tr["arm"]}_{tr["view"]}.json')
+        if os.path.exists(lf) and tr["fam"] in hrs:
+            e = hrs[tr["fam"]]
+            s0 = np.asarray(e["sd0"])
+            tl = dict(tr, regret=tr["regret_all"]["lqr"], H=np.asarray(e["H_lqr"]) * np.outer(s0, s0))
+            vkl = vk + "|lqr"
+            ref = oracle.get((tr["fam"], tr["seed"]), {}).get("infeasible")
+            for v in ("fim_expected", "fim_q", "sandwich_q", "sandwich_bias_q", "fim", "sandwich_bias", "fim_chi2"):
+                o = apply_rule(tl, RU.StopConfig.variant(v, eps=EPS, T_max=tr["budget"]))
+                o.update(variant=v, view_key=vkl, infeasible_true=ref)
+                rows.append(o)
+            ext = json.load(open(lf))["ext"]
+            for key, lst in ext.items():
+                cov, radius = key.split("_")
+                for bias in (False, True):
+                    S = [x["W_ext"] + (x["B"] if bias else 0.0) for x in lst]
+                    cfg = RU.StopConfig(cov=cov, radius="quantile" if radius == "post" else radius, bias=bias,
+                                        eps=EPS, T_max=tr["budget"])
+                    o = apply_rule(tl, cfg, S_override=S)
+                    o.update(variant=f"ext_{key}" + ("_bias" if bias else ""), view_key=vkl, infeasible_true=ref)
+                    rows.append(o)
     summ = summarize(rows, oracle)
+    diag = coverage_diagnostics(trs, a.raw)
+    with open(os.path.join(a.out, "coverage_diagnostics.json"), "w") as f:
+        json.dump(diag, f, indent=1)
     write_csv(os.path.join(a.out, "results_runs.csv"), rows)
     write_csv(os.path.join(a.out, "results_summary.csv"), summ)
     with open(os.path.join(a.out, "oracle_reference.json"), "w") as f:
         json.dump({f"{k[0]}_s{k[1]}": v for k, v in oracle.items()}, f, indent=1)
+    write_meta(a.raw, a.out, trs, rows, summ, diag, oracle, hrs)
     for s in summ:
         if s["fam"] == "all":
             print(f'{s["variant"]:20s} {s["view"]:26s} n={s["n_runs"]:2d} stop={s["n_sufficient"]:2d} '

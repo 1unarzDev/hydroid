@@ -55,6 +55,11 @@ VARIANTS = {
     "fim_chi2": ("fim", "chi2", False),          # fixed-time credible radius (not anytime)
     "sandwich_bias_chi2": ("sandwich", "chi2", True),
     "fim_expected": ("fim", "expected", False),  # naive plug-in 1/2 tr(H Sigma): the design objective as a stop rule
+    # posterior regret quantile (Bayes-valid under optional stopping if prior and noise model hold; not frequentist
+    # anytime): the (1 - delta) quantile of 1/2 d^T H d, d ~ N(0, Sigma)
+    "fim_q": ("fim", "quantile", False),
+    "sandwich_q": ("sandwich", "quantile", False),
+    "sandwich_bias_q": ("sandwich", "quantile", True),
 }
 
 
@@ -64,7 +69,7 @@ class StopConfig:
     delta1: float = 0.025          # noise part of the anytime radius
     delta2: float = 0.025          # prior-radius part
     cov: str = "sandwich"          # fim | sandwich
-    radius: str = "mixture"        # mixture | chi2 | unit | expected
+    radius: str = "mixture"        # mixture | chi2 | unit | expected | quantile
     bias: bool = True
     bias_scale: float = 1.0
     T_max: float = 900.0           # water-time budget of a characterization session (s)
@@ -185,6 +190,26 @@ def extreme_points(Sigma, H, beta2, k=2):
     return pts
 
 
+_Z = np.random.default_rng(12345).standard_normal((20000, 64)) ** 2
+
+
+def quantile_regret(Sigma, H, q):
+    """q-quantile of 1/2 d^T H d for d ~ N(0, Sigma) (weighted chi-square, fixed-seed Monte Carlo)."""
+    R = _sqrtm_psd(Sigma)
+    w = np.maximum(np.linalg.eigvalsh(R @ H @ R), 0.0)
+    return 0.5 * float(np.quantile(_Z[:, :len(w)] @ w, q))
+
+
+def param_part(Sig, H, snap, cfg):
+    """(W, beta2) for covariance Sig under the config's radius rule."""
+    if cfg.radius == "expected":
+        return 0.5 * float(np.trace(H @ Sig)), np.nan
+    if cfg.radius == "quantile":
+        return quantile_regret(Sig, H, 1 - cfg.delta1 - cfg.delta2), np.nan
+    b2 = radius2(snap, cfg)
+    return worst_case(Sig, H, b2)[0], b2
+
+
 def bias_allowance(snap, H, scale=1.0):
     if not snap.dpsi_struct:
         return 0.0
@@ -194,11 +219,7 @@ def bias_allowance(snap, H, scale=1.0):
 def statistic(snap, H, cfg):
     """dict(S, W, B, beta2): the stopping statistic of a snapshot under config ``cfg`` (H = H_R in psi coordinates)."""
     Sig = snap.cov_fim if cfg.cov == "fim" else snap.cov_sw
-    if cfg.radius == "expected":
-        W, b2 = 0.5 * float(np.trace(H @ Sig)), np.nan
-    else:
-        b2 = radius2(snap, cfg)
-        W, _ = worst_case(Sig, H, b2)
+    W, b2 = param_part(Sig, H, snap, cfg)
     B = bias_allowance(snap, H, cfg.bias_scale) if cfg.bias else 0.0
     return dict(S=W + B, W=W, B=B, beta2=b2)
 
@@ -218,11 +239,7 @@ def information_statistic(snap, H, cfg, C_bar, t):
     same kind; the radius is held at its current value). Returns W_inf."""
     T_rem = max(cfg.info_horizon - t, 0.0)
     L_inf = snap.L + T_rem * C_bar
-    Sig = np.linalg.inv(L_inf)
-    if cfg.radius == "expected":
-        return 0.5 * float(np.trace(H @ Sig))
-    W, _ = worst_case(Sig, H, radius2(snap, cfg))
-    return W
+    return param_part(np.linalg.inv(L_inf), H, snap, cfg)[0]
 
 
 def futility(ts, Ss, cfg):

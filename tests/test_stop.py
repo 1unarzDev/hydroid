@@ -120,3 +120,14 @@ def test_futility_and_decisions():
     r2 = RU.StopRule(card=None, cfg=RU.StopConfig.variant("fim"), H=np.diag([0.01, 5.0]))
     d2 = r2.evaluate(RU.snapshot(post2), t=0.0, k=0, C_bar=np.diag([1.0, 0.0]))
     assert d2.decision == "information"
+
+
+def test_quantile_regret_matches_chi2_for_rank_one():
+    from scipy import stats
+    h = np.array([1.0, 0.0, 0.0])
+    H = np.outer(h, h)
+    Sig = np.diag([0.04, 1.0, 1.0])
+    q = RU.quantile_regret(Sig, H, 0.95)
+    assert q == pytest.approx(0.5 * 0.04 * stats.chi2.ppf(0.95, 1), rel=0.03)
+    # worst case over the p-dim ellipsoid is much larger than the regret quantile
+    assert RU.worst_case(Sig, H, stats.chi2.ppf(0.95, 3))[0] > 2 * q
