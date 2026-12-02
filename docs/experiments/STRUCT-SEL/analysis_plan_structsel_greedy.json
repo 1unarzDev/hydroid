@@ -1,0 +1,15 @@
+{
+ "experiment": "STRUCT-SEL second analysis (pre-declared): CFD-agnostic greedy forward structure selection",
+ "written": "2026-12-02 (after analysis_plan_structsel.json was frozen, sha in plan_freeze.sha256; still before ANY STRUCT-SEL run on any seed, dev or confirmatory). Added at the orchestrator's request: the main plan's Y_uv + N_ur candidate was chosen with CFD knowledge.",
+ "status": "pre-declared SECOND analysis; the main plan's verdict rule is unchanged and decided only by analysis_plan_structsel.json",
+ "seeds_truth_data_split_fitting": "identical to analysis_plan_structsel.json (T3 ROV seeds 420-439, frozen protocol_ls data, train = first 70 %, held-out = last 30 %, est.oe.fit_oe, card -> controller as main plan)",
+ "library": "standard Fossen second-order cross-coupling terms in the sway (Y) and yaw (N) rows: {uv, ur, vr, |v|r, |r|v}; terms already in the identifier class (Y_ur, N_uv) are excluded, leaving 8 candidates: Y_uv, Y_vr, Y_|v|r, Y_|r|v, N_ur, N_vr, N_|v|r, N_|r|v",
+ "procedure": "start from the base fit; at each step fit base + current terms + each remaining library term (est.oe.fit_oe warm-started from the current model, maxit 80, base noise model, as STRUCT-T3's nested fits); score every candidate by the step criterion; add the best-scoring term only if it improves on the current model's score; stop otherwise or after 3 added terms. Run separately with criterion (a) and criterion (b) (paths may share fits).",
+ "step_criteria": {
+  "a": "held-out penalised smoother cost on the last 30 % (base noise model), lower is better",
+  "b": "control-validated cost: C4B frozen segment (first 33 % of step), realisation rep 0 of default_rng([910000, seed, 0, rep]), same realisation for every candidate (paired); lower is better. Every candidate flight is charged 7.4 + 10 s water."
+ },
+ "outputs": "per criterion: selected terms, whether Y_uv and/or N_ur are selected (fraction of seeds, Wilson 95 %), true regret of the final model (frozen LQR step + eight regret, as main plan), fraction ready (regret <= 0.10, Wilson), paired mean regret difference (b - a) with seed-bootstrap 95 % CI (4000, rng 7), number of fits and validation water time per seed (b). Diagnostic: true regret of every fitted candidate (oracle-greedy path).",
+ "reading": "descriptive; reported as: (b) 'finds Y_uv/N_ur-like terms without being told' if it selects Y_uv or N_ur on >= 70 % of seeds; readiness and the paired difference are reported with CIs and the same thresholds as the main rule (ready >= 0.70 and CI < 0), labelled secondary.",
+ "budget": "same single cluster wave as the main analysis (computed in the same job per seed)"
+}
