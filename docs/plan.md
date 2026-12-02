@@ -83,3 +83,24 @@ Candidate papers:
 - **(c) Tool paper:** C8, as a JOSS or workshop paper.
 
 Venue dates must be verified live (COMMON.md §3).
+
+## 6. Compute plan for the +$20 top-up (owner 2026-12-01 ~20:30 CST: "plan more efficiently"; D0042)
+Envelope $50 total; $28.65 spent; ~$21 usable. Lessons from the first $30: ~40 % went to T0-like F1 waves, overlapping
+campaigns, a stalled cluster billing idle boxes, and thread/memory trips. Rules from now:
+1. **One wave at a time per worker; orchestrator approves a written cost estimate before each submit** (cap per wave).
+2. **Health canary** before any wave after a stall; `needs.mem_gb` declared; affinity-pinned launcher.
+3. **No F1 (T0-like) waves.** Only F1b / T3 / T4 evidence, or theory.
+4. **Stall rule:** no completions for 30 min → cancel that campaign's leased jobs; resubmit after a canary.
+5. **Burn check every iteration** (`crane-vast budget`); stop any wave exceeding its cap by > 20 %.
+6. Local machine for pilots and anything < 10 CPU-min.
+| # | Wave | Decision it changes | Cap |
+|---|---|---|---|
+| 0 | hydroid-health-1 canary | is the cluster usable | $0.05 |
+| 1 | Q1-F1B membership on aligned vehicles (hash b8d2f124c9c31274) | which cells are confirmatory | $1.2 |
+| 2 | Q2 F1b tune (tunef1b-2) + 1-arena report incl. ceiling_ttr | P1/H3 on gate truth (C2 alive or negative) | $1.9 |
+| 3 | CFD lean: SUBOFF validation canary → REMUS, BlueROV2 frame, catamaran (cfd_plan.txt) | realism anchor for P2b/P3; unqualified claims | $9.7 |
+| 4 | C4 calibration (if local insufficient) | stopping false-sufficient rate | $1.0 |
+| 5 | EST-CORE multi-start coverage (cells_cov3_multistart.json) | covariance for C4/C3 | $0.7 |
+| 6 | Conditional: Q2 F1b 2nd arena / DEV vehicles only if wave 2 shows C2 within 1.2× of best | C2 generality | $2.5 |
+| — | Reserve (reruns, preemption) | — | $2.5 |
+Total planned ≤ $19.5 of ~$21.

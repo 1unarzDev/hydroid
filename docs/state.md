@@ -1,9 +1,9 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-01 20:25 CST, loop iteration 18 (orchestrator). Cluster stalled since 01:27Z; crane $28.00/30 (≈$2 left; Q2 F1b needs ~$1.9; Q1-F1B local fallback).
+**Last updated:** 2026-12-01 20:31 CST, loop iteration 19 (orchestrator). Wave 0 health canary submitted.
 **Phase:** loop started (D0016). G0 passed with fixes; G1 foundations + MVE in progress. All tracks build in parallel (D0015); local runs: INFRA-F1-3DOF → DIAG-0 → Q0 → {Q1,Q3,Q5} → Q2.
-**Budget:** $30 rented compute, owner D0027: burn within ~3 days on many parallel boxes (project **crane**, campaigns
-hydroid-*, envelope set, until 2026-12-04T23Z; keep `research study set -p crane --by` IN THE PAST per wave or deadline_trim rents only ~1 box). Compute never limits scope (D0002). Local: ≤ 2–4 procs, MemAvailable > 2 GB.
+**Budget:** crane envelope $50 (owner D0042: +$20, money being added), $28.65 spent. Efficient wave plan + rules in
+plan.md §6 (approved cost cap per wave; no F1 waves; health canary; stall-cancel). Project crane, campaigns hydroid-*.
 
 ## Environment
 - Repo: `~/hydroid` (local git, never pushed); harness under test by worker "harness".
@@ -88,8 +88,7 @@ per-vehicle controller bandwidth (class-keyed gains confound); WS-ros skeleton; 
   #186/#188 likely from over-packing (F1b jobs ~2.3 GB).
 
 ## Blockers / owner decisions pending
-- BUDGET REQUEST (D0038) sent to owner: ~$40 more (CFD lean $10, F1b confirmatory Q2 on DEV300 $15, P3 pipelines +
-  MuJoCo T2b $4, C1 high-order $3, Q1/Q5 $4, reserve $4). Crane envelope ~$6 left.
+- Budget: owner granted +$20 (D0042) → plan.md §6 waves 0–6.
 - Owner question (non-blocking): catamaran draft/section shape, and was identified sway added mass a22 = 15.09
   prior-dominated (prior 15.0)? Until answered, the catamaran is not a T4 anchor.
 - Decided (D0011–D0013): sim + published data only (no own corpus); no LLM component; proceed to MVEs.
