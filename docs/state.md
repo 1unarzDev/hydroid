@@ -1,6 +1,6 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-01 23:12 CST, loop iteration 24 (orchestrator).
+**Last updated:** 2026-12-02 00:20 CST, loop iteration 26 (orchestrator).
 **Phase:** G1/G2 exploratory phase; F1b is the gate truth (D0034). Paper centre shifting to C3 + C1 + C4 (D0041).
 **Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $29.84 spent; wave plan + rules in plan.md §6.
 **Cluster:** RECOVERED ~05:09Z (completions resumed). Running: hydroid-q1f1b-eval-1 (44 leased), hydroid-cfdveh-1 (51 queued).
@@ -38,8 +38,10 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 
 ## Active work (workers: docs/agents.md)
 - c4-stop → C4-STOP: stopping rule + verdicts; local calibration on F1b (FIM vs block sandwich vs + bias allowance).
-- q1b → Q1-F1B: suite membership + oracle floor on F1b with aligned vehicles (hash b8d2f124c9c31274); cluster wave 1
-  ($1.2) approved but gated on cluster health; local fallback.
+- q1b → Q1-F1B: done under a NON-frozen floor definition (M* vs true-dynamics MPC) → no task qualifies for TTR in any
+  family; recomputing with the frozen rule (identifier-class vs M*). Key finding either way: on F1b, cat/torpedo priors
+  are nearly ready (prior regret < 3ε); ROV MPC with the best rich-class model is 80–140 % worse than true-dynamics MPC
+  (model-form floor). ~16.6 core-h.
 - cfd → CFD-LEAN: SUBOFF validation PASSES on medium mesh (drag −4.0 %; drift Y′ −1…−12 %, N′ +1…+10 %; mesh trend
   toward EFD); REMUS medium matrix running locally; vehicle wave (~50 jobs, cap $1.0) GO, gated on cluster health.
 - paper-a DONE: papers/framework_v0 (7 pp, compiles; 69 claims traced; \todo: C4, Q2 F1b, CFD, P3-T3, Q5, core-TTR).

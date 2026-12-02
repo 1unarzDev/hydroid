@@ -375,7 +375,12 @@ def main(argv=None):
             for key, lst in ext.items():
                 cov, radius = key.split("_")
                 for bias in (False, True):
-                    S = [x["W_ext"] + (x["B"] if bias else 0.0) for x in lst]
+                    # conservative: a confidence-set point whose plant its own recipe cannot control (NaN) counts as
+                    # unbounded regret (the set contains implausible plants -> cannot certify)
+                    W = [float(np.quantile(np.nan_to_num(np.asarray(x["vals"], float), nan=np.inf), 0.95,
+                                           method="higher")) if radius == "post"
+                         else float(np.max(np.nan_to_num(np.asarray(x["vals"], float), nan=np.inf))) for x in lst]
+                    S = [w + (x["B"] if bias else 0.0) for w, x in zip(W, lst)]
                     cfg = RU.StopConfig(cov=cov, radius="quantile" if radius == "post" else radius, bias=bias,
                                         eps=EPS, T_max=tr["budget"])
                     o = apply_rule(tl, cfg, S_override=S)

@@ -23,15 +23,33 @@ ENV = dict(OMPI_ALLOW_RUN_AS_ROOT="1", OMPI_ALLOW_RUN_AS_ROOT_CONFIRM="1", OMPI_
 
 
 def ensure_foam():
+    """Install OpenFOAM v2412 (OpenCFD apt repo) once per box: flock-serialised (several jobs share a box and dpkg has
+    one lock), dpkg lock timeout, 3 attempts, stderr kept in the error."""
     if os.path.exists(BASHRC):
         return 0.0
+    import fcntl
     t0 = time.time()
     env = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
     sudo = [] if os.geteuid() == 0 else ["sudo", "-E"]
-    cmd = ("apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates && "
-           "curl -fsSL https://dl.openfoam.com/add-debian-repo.sh | bash && "
-           "apt-get install -y -qq --no-install-recommends openfoam2412")
-    subprocess.run(sudo + ["bash", "-c", cmd], check=True, env=env, capture_output=True)
+    apt = "apt-get -o DPkg::Lock::Timeout=900 -o Acquire::Retries=3"
+    cmd = (f"{apt} update -qq && {apt} install -y -qq --no-install-recommends curl ca-certificates gnupg && "
+           "curl -fsSL https://dl.openfoam.com/add-debian-repo.sh -o /tmp/of-repo.sh && bash /tmp/of-repo.sh && "
+           f"{apt} install -y -qq --no-install-recommends openfoam2412")
+    lockdir = "/workspace" if os.path.isdir("/workspace") and os.access("/workspace", os.W_OK) else "/tmp"
+    with open(os.path.join(lockdir, "hydroid-openfoam.lock"), "w") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        err = ""
+        for attempt in range(3):
+            if os.path.exists(BASHRC):
+                break
+            r = subprocess.run(sudo + ["bash", "-c", cmd], env=env, capture_output=True, text=True)
+            if r.returncode == 0 and os.path.exists(BASHRC):
+                break
+            err = (r.stdout or "")[-800:] + (r.stderr or "")[-1500:]
+            time.sleep(20 * (attempt + 1))
+        fcntl.flock(lk, fcntl.LOCK_UN)
+    if not os.path.exists(BASHRC):
+        raise RuntimeError(f"OpenFOAM install failed (uid {os.geteuid()}):\n{err}")
     return time.time() - t0
 
 
