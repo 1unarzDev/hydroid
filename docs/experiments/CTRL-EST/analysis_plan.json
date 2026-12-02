@@ -1,0 +1,70 @@
+{
+ "experiment": "CTRL-EST",
+ "registry_id": "CTRL-EST (plan_next.md package A; G3 review v3 section 2g / item 11)",
+ "written": "2026-12-02, before any report-seed run. Only DEV runs so far: local pilot and tuning on DEV seed 1000 (F1b, protocol_ls, 900 s); seeds 600-619 never run with the new arms",
+ "question": "On the same protocol_ls data stream, can an estimator that fits for control (H_R-weighted LS, band-pass prefiltered LS, or selection by in-pool validated closed-loop cost) get past the LS plateau (final regret ~0.19, P(ready eps 0.1) 0.45 on CORE-TTR)?",
+ "decision_changed": "whether the paper's 'model form / which data, not how much' thesis must be qualified by 'or how the data are weighted for control' (identification-for-control remedy), and whether a control-oriented estimator replaces LS/EE as the recommended pathway",
+ "pairing": "identical to CORE-TTR primary (analysis_plan_coreTTR.json): ROV, pool18x12, truth F1b on genprior.draw_truth('rov', default_rng([seed,1,13])) (set hash b8d2f124c9c31274), suite {step, eight}, recipe LQR, frozen Q1-F1B relative regret (3 variants, cap 1e3), report seeds 600-619, design protocol_ls with Q2-F1B frozen h {amp_scale 0.6, t_on 3.0, rotations true}, budget B = 900 s water time, checkpoints t = 0 and every primitive completion, same execution loop and rng draw order (est.core_ttr.run_design logic without OE), Case P sensing (velocity + IMU acceleration), prior-informed constraints (design.run.SANITIZE = 'prior': M.sanitize clamps on the card handed to the controller, for every arm and for validation flights). Paired with the stored CORE-TTR ls / ee runs (hydroid-corettr-4, chunk c0); ls / ee are recomputed in every job as a reproduction check",
+ "arms": {
+  "ls": "CORE-TTR naive LS (stored values used)",
+  "ee": "CORE-TTR est.core EE (stored values used; comparator, not a control-oriented arm)",
+  "hr": "(a) H_R-weighted LS: plain LS (CorePosterior 'ls': non-informative prior, ridge 1e-6, plain per-axis weights 1/eq_sd^2, no EIV) with each equation-error row weight multiplied by (q_i / mean_seg,eq q)^gamma, q_i = a_i^T H a_i / a_i^T a_i, a_i the regressor row in prior-sd (psi) coordinates, H = the ROV suite H_R for {step, eight}, LQR, of docs/experiments/C4-STOP/hr_suite.json key 'rov' (Gauss-Newton at the prior mean, designer-side, no truth; fixed in advance, file unchanged), mean taken per segment and equation (u, v, r)",
+  "pf": "(b) prefiltered LS: plain LS on rows whose regressor columns and target are zero-phase band-pass filtered per segment and per equation (scipy butter order 2, sosfiltfilt, odd padding, padlen min(default, N-1)), passband [w_lo / kappa, kappa * w_hi] rad/s (upper edge capped at 0.8 Nyquist), w_lo / w_hi = min / max |eig| of the closed loop A + B K of the frozen LQR designs (step, eight; control.lqr_gain construction, frozen Q1 hyperparameters) on the sanitised prior-mean card (designer-side)",
+  "val": "(c) validated-cost selection: at every checkpoint k >= 1, the card among {ls, ee, hr, pf} with the lowest measured closed-loop cost of one short LQR validation flight in the pool (stop.validate.Validator on cell.T_exec, step task, C4B/STRUCT-SEL frozen prefix FRAC = 0.33 of the step task, mean measured stage cost from logged navigation states = true state + sensor noise), the SAME fresh disturbance + sensor-noise realisation (val_seeds(seed, k, 1)) for the four cards; ties -> order ls, ee, hr, pf; k = 0 -> ls (all cards = prior). Uses only pool flight measurements, never the truth parameters, phi* or the true regret. Validation flight data are not used for fitting",
+  "val_clocks": "val_charged (PRIMARY for (c)): each validation round costs 4 x flight_s of water time, so checkpoint k of val is at t_k + 4 * flight_s * k (TTR, RMST, P(ready) and 'final regret at the last checkpoint <= 900 s' on that clock); val (free clock: validation water not charged) is a secondary optimistic bound"
+ },
+ "tuning": {
+  "rule": "gamma in {0.5, 1, 2} and kappa in {1, 2, 4} chosen on DEV seed 1000 ONLY (hydroid.est.ctrl_est dev), by the lowest final (900 s) LQR regret of that arm on the DEV run; frozen in hydroid/est/ctrl_est.py TUNED and in the cells before any report run. No weighting, band or selection setting is changed after any report-seed result",
+  "dev_result": {
+   "seed": 1000,
+   "final_regret_900s": {
+    "ls": 0.2383,
+    "ee": 0.1726,
+    "hr_g0.5": 0.2608,
+    "hr_g1.0": 0.2553,
+    "hr_g2.0": 0.2675,
+    "pf_k1.0": 0.2341,
+    "pf_k2.0": 0.2577,
+    "pf_k4.0": 0.2592
+   },
+   "selected": {
+    "gamma": 1.0,
+    "kappa": 1.0
+   },
+   "band_rad_s_seed1000": [
+    0.1789,
+    41.7578
+   ],
+   "note": "band upper edge (41.8 rad/s) exceeds Nyquist (31.4 rad/s) and is capped at 0.8 Nyquist = 25.1 rad/s, so the passband is effectively [w_lo/kappa, 25.1] rad/s; on DEV no tuned arm beat ls (0.238): hr 0.255, pf 0.234"
+  }
+ },
+ "metrics_primary": {
+  "p_ready": "P(ready at eps = 0.1 by 900 s) = fraction of seeds with regret <= 0.1 at some checkpoint <= 900 s; seed-bootstrap 95 % CI; paired difference vs ls with CI",
+  "rmst": "RMST of TTR(eps = 0.1) at B = 900 s (censored at B, 1 s floor; CORE-TTR definition); ratio RMST(ls) / RMST(arm), paired bootstrap CI",
+  "final_regret": "LQR relative regret at the last checkpoint <= 900 s: mean, median, CI; paired difference mean(arm - ls) with paired bootstrap 95 % CI",
+  "perr900": "prior-sd-scaled RMS parameter error vs phi* at the last checkpoint <= 900 s (CORE-TTR definition), median per arm with CI; for completeness only"
+ },
+ "bootstrap": "paired seed bootstrap, 4000 resamples, numpy default_rng(7), percentile 95 % CI (est.core_ttr._boot)",
+ "decision_rule": {
+  "arms_tested": "hr, pf, val_charged (ee is a comparator, not tested)",
+  "BEATS_PLATEAU": "'control-oriented fitting beats the plateau': for SOME tested arm, the paired 95 % CI of mean final regret (arm - ls) lies entirely below 0 AND its P(ready eps 0.1 by 900 s) point estimate is higher than ls's",
+  "NO_GAIN": "for EVERY tested arm the paired CI of mean final regret (arm - ls) includes 0 or lies above 0 (worse), and val on the free clock does not meet the BEATS condition either",
+  "PARTIAL": "otherwise (e.g. a regret CI below 0 without a higher P(ready), or only the free-clock val meets BEATS)",
+  "multiplicity": "three tested arms, no correction; reported as such"
+ },
+ "secondary_exploratory": [
+  "same metrics at eps 0.05 and 0.2; drift; KM fraction ready by time",
+  "val picks per checkpoint and at 900 s; validation-cost vs true-regret rank agreement (Spearman per checkpoint)",
+  "each arm vs ee (paired final regret)",
+  "estimator wall-clock per update"
+ ],
+ "invariants_diagnostics": [
+  "the executed stream (checkpoint times, primitive labels) equals the stored CORE-TTR run for every seed; else that seed is invalid",
+  "recomputed ls / ee regret vs stored CORE-TTR: max abs diff <= 0.05 and median of per-seed max abs diff <= 1e-3 (OE-SS showed float32/JAX box differences up to 0.039 abs, so 1e-6 is not used); the analysis uses the stored values; a miss is reported as a deviation",
+  "every seed has hr, pf regret and 4 validation costs at every checkpoint; non-finite validation cost counted (treated as 1e4 by Validator)",
+  "missing seeds are dropped from paired statistics and reported"
+ ],
+ "exclusions": "none planned; failed jobs rerun under a new campaign name",
+ "compute": "cluster project crane, campaign hydroid-ctrlest-1 (rented boxes, hydroid.cluster RECIPE), one job per seed (20 + canary), needs.mem_gb declared, HARD cap $1.50, cancel if 30 min with no completions",
+ "labels": "decision rule = confirmatory for 'control-oriented estimation does / does not beat the LS plateau on F1b' (one family, arena, recipe, one data stream); everything else exploratory"
+}
