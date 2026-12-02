@@ -1,0 +1,100 @@
+{
+ "id": "F1B-ADMIT",
+ "status": "pre-registered; frozen before any non-DEV run",
+ "by": "worker f1b-admit",
+ "ts": "2026-12-02T21:50:00Z",
+ "motivation": "Owner priorities 2026-12-02 item 4: re-establish F1b admission. K9b was added post hoc (D0034) and evaluated on the planar card vehicles that defined it (F1B); the rov eight identifier-class floor was marginal in Q1-F1B (0.0329 [-0.000, 0.066] vs eps/3 = 0.033).",
+ "code": "hydroid/bench/f1badmit.py (runner, cells, submit, analyze); reuses hydroid/truth/f1b_run.py (fim_coverage, TrajSampler, _in_class) and hydroid/bench/q1_cell.py (eval_seedtruth, seed_models, gen_vehicle) unchanged",
+ "dev_seeds_not_reported": [
+  9001,
+  9002
+ ],
+ "vehicles": "ROV only: genprior.draw_truth('rov', numpy.random.default_rng([seed, 1, 13])) (GEN-V1 truth chain, D0041; same draw function as Q1-F1B per-seed truths), F1b truth hydroid.truth.factory('F1b', v) with default knobs. ROV is the family whose tasks are at stake and the family the pre-set K9 status is taken from (F1B).",
+ "part_A_K9b": {
+  "hypothesis": "K9b (hypotheses.md): trajectory-protocol misspecification control",
+  "seeds": "700-719 (20 fresh vehicle draws); each vehicle gives both arms",
+  "arms": {
+   "in_class": "F1 truth of v_s restricted to the identifier mask (f1b_run._in_class: Theta outside the mask set to 0) -> the identifier class is correctly specified",
+   "out_of_class": "F1b truth of v_s, default knobs"
+  },
+  "protocol": "exactly the F1B K9b protocol (f1b_run.fim_coverage with TrajSampler(seg_T=400)): n = 400 consecutive control-rate samples = one 40-s in-pool trajectory under random piecewise-constant commands; 5 % force noise; GLS weights; M_A known; bollard anchor; mask identifier class; pseudo-true = LS on 100k samples of the same design (seed 12345); 95 % FIM (and sandwich, informational) intervals per identifier-mask parameter",
+  "reps_per_vehicle_per_arm": 50,
+  "rng": "default_rng([seed, 16]) per vehicle and arm",
+  "statistic": "per vehicle: FIM coverage = fraction of (rep, parameter) intervals covering the pseudo-true value; arm coverage = unweighted mean over the 20 vehicles",
+  "thresholds_frozen": "pass iff in_class coverage >= 0.90 AND out_of_class coverage < 0.85 (thresholds of the K9b row, unchanged)",
+  "outcomes": {
+   "pass": "K9b reproduces on fresh F1b draws",
+   "fail_in_class": "in_class < 0.90 -> the protocol is invalid (K9b row)",
+   "fail_out_of_class": "out_of_class >= 0.85 -> the protocol does not detect F1b misspecification on fresh draws"
+  },
+  "informational_only": [
+   "per-vehicle min/max and a vehicle-level t 95 % interval of each arm",
+   "sandwich coverage",
+   "median misfit/noise"
+  ]
+ },
+ "part_B_floor": {
+  "rule": "frozen Q1 floor (D0028 + D0029 as applied in Q1-F1B, hydroid.bench.q1b_analyze.paired + tci): for task t in {step, eight}, recipe lqr, d_s = (J_s(K_lqr(oracle_mask)) - J_s(K_lqr(M*))) / mean_s J_s(K_lqr(M*)) over paired seeds; floor = mean d_s; two-sided t 95 % interval",
+  "recipe": "lqr only: in Q1-F1B both rov step and rov eight qualify only via LQR (MPC fails the prior condition), and the frozen floor criterion applies to qualifying recipes",
+  "hyperparameters_frozen": {
+   "step": [
+    12.915496650148826,
+    1.291549665014884
+   ],
+   "eight": [
+    1.6681005372000557,
+    0.03593813663804628
+   ],
+   "source": "docs/experiments/Q1-F1B/suite_result.json hyperparameters 0/rov/*/lqr"
+  },
+  "models": "per seed: M* = fit_oracle(n=20000, cls='rich') and oracle_mask = fit_oracle(n=20000, cls='mask') on that seed's F1b truth (q1_cell.seed_models); prior = genprior prior chain (informational)",
+  "episodes": "q1_cell.eval_seedtruth: tasks.tasks_for(base rov)[t], disturbance/noise variant tasks.variant(task, seed), noisy episodes",
+  "sequential_rule": {
+   "blocks": [
+    "720-739",
+    "740-759",
+    "760-779"
+   ],
+   "max_vehicles": 60,
+   "look_k": "after block k, compute the eight floor 95 % CI on ALL fresh vehicles so far (20k)",
+   "admit": "if UB95(eight floor) < eps/3 = 0.0333: eight ADMITTED; stop",
+   "futility": "else if the point estimate mean d_s >= eps/3: eight DROPPED; stop (binding)",
+   "continue": "else if k < 3: run the next block",
+   "final": "after block 3 (60 vehicles) without admission: eight DROPPED from confirmatory claims"
+  },
+  "optional_stopping": "The decision uses the nominal two-sided 95 % t interval at each look, as specified by the owner item. With up to three looks this is optional stopping, so the nominal interval understates the chance of a false admission. Report: the final CI on all vehicles used, the number of looks, and a Bonferroni-over-3-looks interval (two-sided 98.33 %) as a sensitivity. If eight is admitted but the Bonferroni upper bound is >= eps/3, the verdict says 'admitted at the nominal level; not robust to the optional-stopping correction'. Q1-F1B seeds 100-119 are not pooled (they produced the marginal result being re-tested).",
+  "step": "the step floor is computed on the same vehicles and reported with its 95 % CI; it does not drive the sequential rule. Step membership stays under the frozen rule (point floor <= eps/3); if its UB95 >= eps/3 this is flagged, not acted on",
+  "informational_only": [
+   "LQR prior regret per task (mean, 95 % CI)",
+   "fraction of seeds with d_s < 0",
+   "per-seed d_s"
+  ],
+  "eps": 0.1
+ },
+ "validity": {
+  "invalid_if": [
+   "any planned vehicle missing from its block (failed jobs are rerun, never dropped)",
+   "any non-finite oracle or oracle_mask episode in the floor arms (reported; counted per arm)",
+   "any K9b vehicle with a non-finite coverage",
+   "code differing from the frozen git sha beyond the runner shipped with the campaign (dirty hash recorded)"
+  ],
+  "exclusions": "none"
+ },
+ "compute": {
+  "campaigns": "hydroid-f1badmit-1 (K9b 700-719 + floor block 1); hydroid-f1badmit-2/-3 only if the sequential rule calls for block 2/3",
+  "cap_usd": 0.8,
+  "canary_first": true,
+  "needs_mem_gb": 2,
+  "stall_rule": "cancel after 30 min with no completions"
+ },
+ "outputs": [
+  "results.json",
+  "provenance.json",
+  "diagnostics.json",
+  "verdict_proposal.json"
+ ],
+ "dev_checks_before_freeze": {
+  "timing": "DEV seeds 9001 (K9b, 10 reps: 30 s, in-class 0.900 / out-of-class 0.377) and 9002 (floor step+eight: 58 s); peak RSS 0.97 GB -> needs.mem_gb 2",
+  "replication": "floor pipeline on Q1-F1B seed 100 (eight, lqr) reproduces the Q1-F1B episode costs: oracle 5.991922 (identical), oracle_mask 6.126078 vs 6.126079; not used in results"
+ }
+}
