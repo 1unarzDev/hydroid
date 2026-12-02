@@ -447,3 +447,30 @@ experiments:
     importance: 4
     depends_on: [REV-WAVES, REV-LOCAL, MECH-DRIFT, CORE-TTR]
     status: done  # D0069 23/23
+  - id: REAL-LOG
+    hypotheses: [H9]
+    decision_it_changes: "plan_next E: do plateau + control-vs-prediction selection show up on published BlueROV2 logs D1/D2"
+    level: F2
+    est_cost: {usd: 0.3}
+    p_changes_plan: 0.4
+    importance: 4
+    depends_on: []
+    status: running
+  - id: T3-LS
+    hypotheses: [H9, P3]
+    decision_it_changes: "plan_next B: non-OE (LS/EE) fits on T3 separate model form from estimator (G4 #2)"
+    level: F2
+    est_cost: {usd: 1.5}
+    p_changes_plan: 0.4
+    importance: 4
+    depends_on: []
+    status: running
+  - id: CTRL-EST
+    hypotheses: [H9, H4]
+    decision_it_changes: "plan_next A: control-oriented estimators (H_R-weighted, prefiltered, validated-cost selection) vs LS plateau on F1b"
+    level: F2
+    est_cost: {usd: 1.5}
+    p_changes_plan: 0.4
+    importance: 4
+    depends_on: []
+    status: running

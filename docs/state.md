@@ -1,10 +1,10 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-02 15:00 CST, loop iteration 33 (orchestrator). LOOP STOPPED: study complete (qualified).
-**Phase:** COMPLETE. Paper papers/framework_v3 (v6, 10 pp, 163 traced claims) passed G4 final independent check
-(minor; all fixes applied, D0071). Reviews: docs/reviews/G2, G3, G4.
+**Last updated:** 2026-12-02 15:20 CST, loop iteration 34 (orchestrator). LOOP RESTARTED by owner (D0072).
+**Phase:** CONTINUATION per docs/plan_next.md (owner-approved, ~$11 in current envelope). v6 paper in
+papers/framework_v3 (sole author Liam Bray, independent; D0072). Order: E,B,A parallel -> D -> C (after $1 Q1 gate) -> v7 + review.
 **Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $45.04 spent (after OE-SS); wave plan + rules in plan.md §6.
-**Running:** nothing.
+**Running:** REAL-LOG (E, local, cap $0.3), T3-LS (B, hydroid-t3ls-1, cap $1.5), CTRL-EST (A, hydroid-ctrlest-1, cap $1.5).
 Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 latest). Claims: claims.yaml.
 
 ## Environment
@@ -38,12 +38,14 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 l
 | others (H2, H10, H11, H13, H14, H16) | draft |
 
 ## Active work
-- None. Final evidence: REV-WAVES D0065, REV-LOCAL D0066, MECH-DRIFT D0067, REPRO2 D0069, OE-SS D0070; reviews D0068/D0071.
+- RUNNING: REAL-LOG (E), T3-LS (B), CTRL-EST (A); next D (drift: independent-noise ceiling + MECH-DRIFT 200-219, cap $1.8),
+  then C (second family; $1 Q1 gate, then $3), then paper v7 + independent review.
+- v6 evidence: REV-WAVES D0065, REV-LOCAL D0066, MECH-DRIFT D0067, REPRO2 D0069, OE-SS D0070; reviews D0068/D0071.
 - Verified, qualified thesis: under model-form error more of the same protocol data plateaus at a non-ready model
   (F1b, 4x budget); the class can be ready with the right data (phi* 0.013); readiness reached at eps 0.1 is usually
   lost (mechanism unresolved); prior-informed constraints necessary for non-clairvoyant arms; on T3 no tested
   estimator/design reached readiness; control-validated selection beats prediction; C2/C2b, stopping rules, OE negative.
-- Possible future work (needs owner budget): control-oriented estimator baseline (H_R weighting / validated-cost fit);
+- Remaining limitation after plan_next: control-oriented estimator baseline (H_R weighting / validated-cost fit);
   real-vehicle trial; second vehicle family; non-OE fits on T3 to separate model form from estimator.
 - Completed experiments: experiments/INDEX.md.
 
