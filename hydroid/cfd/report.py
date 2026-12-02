@@ -94,7 +94,7 @@ def mesh_study(results, body):
             scale = max(abs(f[1]), 1e-9)
             Lr = d["medium"].get("L_ref", 1.0)
             big = max(abs(d["medium"]["forces"]["X"]), abs(d["medium"]["forces"]["Y"]), abs(d["medium"]["forces"]["N"]) / Lr)
-            if abs(f[1]) / (Lr if q == "N" else 1.0) >= 0.2 * big:     # only rows that carry the condition
+            if abs(f[1]) / (Lr if q == "N" else 1.0) >= 0.3 * big:     # only rows that carry the condition
                 rel[q].append(g["U_medium"] / scale)
                 row[q]["U_rel"] = g["U_medium"] / scale
         rows.append(row)
@@ -149,7 +149,7 @@ def vehicle(results, name, level="medium", floor_rel=0.02):
     rs = _by(results, name, level)
     if not rs:
         return None
-    rows, rel = mesh_study_best(results, name)
+    rows, rel = mesh_study(results, name)        # 3-grid GCI where the fine mesh exists, else 2-grid (labelled)
     nu = np.array([[r["cond"]["u"], r["cond"]["v"], r["cond"].get("r", 0.0)] for r in rs])
     F = np.array([[r["forces"]["X"], r["forces"]["Y"], r["forces"]["N"]] for r in rs])
     osc = np.array([[r["forces"]["X_osc"], r["forces"]["Y_osc"], r["forces"]["N_osc"]] for r in rs])

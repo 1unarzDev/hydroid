@@ -1,0 +1,11 @@
+{
+ "id": "CFD-LEAN",
+ "valid": true,
+ "verdict": "T3 anchors produced for REMUS, catamaran, BlueROV2 (lower confidence); SUBOFF validation passes (drag -4.5%, Y' -11%, N' +3% fine mesh). Shows planar-card truths far off (REMUS yaw 4-6x too strong; cat lacks lift, sway force 6x under), GEN truth chain closer, PRIOR chain often closest for REMUS.",
+ "hypotheses": {
+  "P2": "T3 comparison available",
+  "P2b": "explains sensitivity (missing lift, wrong yaw damping)"
+ },
+ "by": "orchestrator",
+ "ts": "2026-12-02T10:00:00Z"
+}

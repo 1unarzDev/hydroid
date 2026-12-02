@@ -22,7 +22,7 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 | P1 | F1b ROV (D0047): headroom 1.43× [1.19, 1.81] vs best fixed protocol — pass at point, not CI-confirmed |
 | P2 | NOT met on independent measured vehicles (D0022) |
 | P2b | FAILED (D0033): damping realism changes verdicts/rankings |
-| P3 | FAILED on Stonefish pilot (D0038); CFD-anchored truth = pre-registered realism anchor |
+| P3 | FAILED on Stonefish (D0038); T3 CFD anchors ready (D0048) → P3-T3 on ROV next |
 | H1a | SUPPORTED 1-DOF: formally certified, lag-aware (D0040) |
 | H1b | NOT supported: 3-DOF bound arena-insensitive at order 3 (D0040) |
 | H3 | KILLED for C2 on F1b ROV (D0047): 0.97× vs protocol_ls; successor C2b (TTR posterior rollouts) in dev |
@@ -40,9 +40,8 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 - c4-stop → C4-STOP: cluster wave hydroid-c4stop-1 GO (59 jobs, ≤ $1.0; ROV step/eight LQR + cat cells).
 - Q1-F1B DONE (D0045): frozen rule → TTR cells on F1b = ROV step + eight (LQR; eight marginal); cat/torpedo priors
   near-ready (no dynamic range); ROV model-form floor 80–140 % (H9/C9). Q2 F1b wave retargeted to ROV.
-- cfd → CFD-LEAN: cfdrov-1 16/20; cfdrov-2 (2 stuck jobs, ≈$0.06) GO; ROV 2-grid GCI. Partial CFD/F1b ratios: REMUS yaw
-  0.27 of Prestero −94 (origin-offset issue), sway 0.47; cat sway at speed 5.8–6.4× (card lacks lift), surge 0.14;
-  ROV surge 0.24, yaw 0.70; PRIOR-chain REMUS yaw ≈ CFD (0.97).
+- CFD-LEAN DONE (D0048): SUBOFF validated; T3 anchors REMUS/cat/ROV (anchors.json); REMUS card N_r|r| ≈ 12× CFD;
+  cat card lacks lift; GEN/PRIOR chains closer. Next: P3-T3 (wave 8, cap $3) after C2B lands.
 - paper-a DONE: papers/framework_v0 (7 pp, compiles; 69 claims traced; \todo: C4, Q2 F1b, CFD, P3-T3, Q5, core-TTR).
 - cluster-infra: idle (launcher done; --mem-gb flag still missing).
 - Staged for the cluster: Q2 F1b (tunef1b-2 ~$1.0 + 1-arena report incl. ceiling_ttr ~$0.9; design/HANDOFF.txt UPDATE

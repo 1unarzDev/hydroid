@@ -1,0 +1,7 @@
+{
+ "cost_usd": 1.5,
+ "truth_tier": "T3 (CFD anchors)",
+ "vehicle_set_hash": "SUBOFF+REMUS+cat+BlueROV2",
+ "seeds": [],
+ "git_sha": "working tree"
+}

@@ -18,7 +18,7 @@
 | 13 | est-core | hydroid/est/core.py | EST-CORE | done (D0037); cov-3 cancelled; retired |
 | 14 | t2-tier | hydroid/adapters/ | T2-TIER | done (D0038) |
 | 17 | c4-stop | hydroid/stop/, experiments/C4-STOP/ | stopping rule + local calibration on F1b | running |
-| 19 | cfd | hydroid/cfd/, experiments/CFD-LEAN/ | wave 3: SUBOFF validation → REMUS/cat/BlueROV2 anchors (cap $9.7, per-wave go) | running |
+| 19 | cfd | hydroid/cfd/ | CFD-LEAN | done (D0048) |
 | 21 | paper-a | papers/framework_v0/ | paper skeleton | done (D0044) |
 | 26 | q2-f1b | design runners | Q2-F1B | done (D0047) |
 | 27 | q1f1b-audit | — | audit never-run cells | done: no impact, $0 |
