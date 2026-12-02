@@ -1,0 +1,48 @@
+{
+ "experiment": "T3-LS (plan_next.md package B; G4_final_check_v5 item 2): non-OE (LS / EE) fits of the base and u*v-augmented classes on the CFD-anchored T3 truth -- does 'no tested design reached readiness on T3' come from model form or from the OE estimator?",
+ "written": "2026-12-02, before any non-DEV run (only DEV seed 1000 was used, for code check and timing; no setting below is tuned on it)",
+ "owner": "worker b-t3ls; code hydroid/design/t3ls.py (new runner; no change to existing modules)",
+ "hypothesis": "The 0/20 readiness of every STRUCT-SEL / R1c class on T3 is estimator-limited (OE is never ready even on F1b), not model-form-limited.",
+ "decision_changed": "Paper V-A / V-E wording on T3 (G4 v5 item 2): whether 'model form' can be named as the limit on T3, or must be reported as 'estimator' or 'not separated'.",
+ "truth": "T3 ROV: run.Cell('rov', 'pool18x12', seed, source=hydroid.truth.t3_rov.SOURCE, truth=T3.TRUTH = 'F1b:crossflow=0'); identical to REV-WAVES R1b / R1c",
+ "seeds": [440,441,442,443,444,445,446,447,448,449,450,451,452,453,454,455,456,457,458,459],
+ "dev_seed_for_code_check_only": 1000,
+ "designs": {
+  "protocol_ls": "frozen protocol_ls arm, Q2-F1B DEV-best h = {amp_scale 0.6, t_on 3.0, rotations True}, primitives.UV_DIRS False",
+  "uv": "REV-WAVES R1c u*v-exciting variant: same h + uv True, primitives.UV_DIRS True (X+Y, X-Y steps, 35 %, 3 s)"
+ },
+ "budgets_s": [900, 1800],
+ "data": "Each (seed, design, budget) runs run.run_arm(cell, protocol_ls arm, budget) unchanged (same arm seed and rng order as R1b / R1c, separate runs per budget as R1c). Sensing = design Case P (velocity + IMU acceleration, design.sim rows), as the F1b pipeline.",
+ "estimators": {
+  "ls": "plain LS = model.PlainLSPosterior arithmetic (no prior; 1e-6 ridge in prior-sd units; constant per-axis row weights; no EIV; nominal lag) -- the protocol_ls arm's own estimator; bollard pulls as direct kr observations",
+  "ee": "shared EE estimator = model.LagProfilePosterior credited by C2Planner.credit (prior MAP, EIV, effective-variance + lag weights, lag profile); arithmetic-equivalent to est.core EE (est.design_adapter) used as 'ee' in CORE-TTR"
+ },
+ "classes": {
+  "base": "identifier class of the card (GEN ROV card mask)",
+  "aug": "base + Y_uv + N_ur (p3t3.AUG_TERMS, the STRUCT-SEL / R1c 'aug' class), fitted JOINTLY with the base parameters from the same normal equations (card structure-ensemble extra set {(1,uv),(2,ur)}); ls: 1e-6 ridge in prior-sd units on the two extras; ee: the card's extra-term prior sd (sdE)"
+ },
+ "prior_informed_constraints": "controller card = model.assemble(truth anchors, card, phi) then model.sanitize(card, .) -- exactly the F1b pipeline's run.model_params with run.SANITIZE = 'prior' (M_dd >= 0.5 M_RB, diagonal damping dissipative, kr >= 0.2 card kr); the two aug terms are written into Theta and not clamped",
+ "regret": "STRUCT-SEL / R1c recipe: q1regret.RegretEval('rov', truth, M*_rich, LQR, tasks step + eight, n_var 3, truth_obj T_eval), mean of clipped per-task relative regret (CAP 1e3). Evaluated at every 60-s water-time checkpoint (last completion <= checkpoint) and at the end of the budget (last completion).",
+ "arms": "16 = estimator {ls, ee} x class {base, aug} x design {protocol_ls, uv} x budget {900, 1800}",
+ "primary_metrics": {
+  "P_ready": "per arm: fraction of the 20 seeds whose END-OF-BUDGET regret <= eps, eps in {0.1, 0.2}; Wilson 95 % CI",
+  "final_regret": "per arm: mean and median end-of-budget regret; seed bootstrap 95 % CI (4000 resamples, rng 7, percentile)",
+  "paired_aug_minus_base": "per (estimator, design, budget): per-seed aug - base end-of-budget regret; mean with seed-bootstrap CI; n aug better / worse",
+  "ls_vs_oe": "design uv only (the stored R1c OE runs, docs/experiments/REV-WAVES/structsel_runs/structsel_s<seed>_uv<budget>.json, regret['base'] / regret['aug'], same seeds, same executed protocol): per (class, budget) paired LS - OE and EE - OE on the seeds present in both; mean with seed-bootstrap CI, n better; OE ready counts from the same files. protocol_ls design has no stored OE fit on 440-459 (STRUCT-SEL used 420-439): reported unpaired against STRUCT-SEL only as context, not tested."
+ },
+ "secondary_metrics": "P(ready at ANY 60-s checkpoint) at eps 0.1 / 0.2 per arm (Wilson); 1800 - 900 paired per (est, class, design); ls - ee paired; uv - protocol_ls paired; fitted Y_uv / N_ur (vs CFD Y_uv -32 +- 11); per-task end regret (step, eight)",
+ "decision_rule": {
+  "estimator_limited": "some LS/EE arm (of the 16) has END-OF-BUDGET regret <= 0.2 on >= 25 % of seeds (>= 5/20, point estimate)",
+  "model_form_or_data_limited_even_with_LS": "no arm reaches that AND the lowest per-arm mean end-of-budget regret is >= 0.40 (2 x eps 0.2)",
+  "inconclusive": "otherwise (no arm reaches eps 0.2 on >= 25 % of seeds, but some arm's mean end-of-budget regret < 0.40)",
+  "note": "the any-checkpoint readiness is reported next to the rule; it does not change the verdict"
+ },
+ "invariants_for_validity": [
+  "LS base estimate equals the protocol_ls arm's own PlainLS posterior mean at every step (max abs diff <= 1e-8)",
+  "design uv: executed water time and primitive count equal the R1c run of the same seed and budget (|water diff| < 1e-6 s) -> same data as the stored OE fits",
+  "all 80 cells present; regret finite (CAP applies)"
+ ],
+ "failure_handling": "infrastructure failures rerun once under a new campaign name; a cell that raises in the estimator is reported and excluded from that arm (n reported); no reruns otherwise; cancel the wave after 30 min with no completions",
+ "no_retuning": "nothing in this plan changes after any non-DEV result",
+ "budget": "one cluster wave hydroid-t3ls-1 (80 cells + canary), crane, needs.mem_gb declared; HARD cap $1.50"
+}
