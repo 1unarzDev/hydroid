@@ -3,8 +3,9 @@
 Two case kinds share one mesh (built once per body x mesh level):
   * "drift": simpleFoam, body fixed, uniform free stream U_inf = -(u, v, 0) applied on every outer face through
     freestream BCs (any drift angle without remeshing);
-  * "srf": SRFSimpleFoam, single rotating frame about a z axis through o = cofr + (-v/r, u/r) (FRD, z down), so the
-    body moves at (u, v) with yaw rate r relative to water at rest (rotating-arm equivalent, combined drift + yaw).
+  * "srf": simpleFoam with an MRF zone covering the whole domain, rotating about a z axis through
+    o = cofr + (-v/r, u/r) (FRD, z down), so the body moves at (u, v) with yaw rate r relative to water at rest
+    (rotating-arm equivalent, combined drift + yaw; absolute-velocity formulation, far field at rest).
 Turbulence: k-omega SST with wall functions (target y+ ~ 50 at the nominal speed; layers only when the first layer is
 thinner than ~0.6 surface cells). Forces: `forces` function object about the moment reference point (cofr).
 Half domain (symmetry plane z = 0) for bodies symmetric about the x-y plane (and the double-body catamaran).
@@ -68,8 +69,9 @@ def mesh_params(info, level_name, U_nom, nu, kind_hint="hull"):
     ut = U_nom * math.sqrt(cf / 2)
     y1 = 2 * info.get("yplus", 50.0) * nu / ut              # first-cell height for y+(centre) = target
     layers = 0
-    if y1 < 0.6 * h_surf:
-        layers = max(2, min(8, int(math.ceil(math.log(0.6 * h_surf / y1) / math.log(1.25)))))
+    h_med = L / (N0 * 2 ** 0.5) / 2 ** lev               # layer count from the MEDIUM mesh, same on all three
+    if y1 < 0.6 * h_med:
+        layers = max(2, min(8, int(math.ceil(math.log(0.6 * h_med / y1) / math.log(1.25)))))
     return dict(N=N, dx0=dx0, lev=lev, h_surf=h_surf, y1=y1, layers=layers, Re=Re, ut=ut,
                 feat_level=info.get("feat_level", lev + 1), kind_hint=kind_hint, dx_far=L / 3.0)
 
@@ -206,6 +208,9 @@ meshQualityControls
 }}
 mergeTolerance 1e-6;
 """)
+    _w(f"{cdir}/system/topoSetDict", "dictionary", "topoSetDict", """
+actions ( { name all; type cellZoneSet; action new; source boxToCell; box (-1e9 -1e9 -1e9) (1e9 1e9 1e9); } );
+""")
     _controldict(cdir, "snappyHexMesh", 1, None, None)
     _w(f"{cdir}/system/fvSchemes", "dictionary", "fvSchemes", "ddtSchemes{default steadyState;} gradSchemes{default Gauss linear;} divSchemes{default none;} laplacianSchemes{default Gauss linear corrected;} interpolationSchemes{default linear;} snGradSchemes{default corrected;}\n")
     _w(f"{cdir}/system/fvSolution", "dictionary", "fvSolution", "\n")
@@ -248,19 +253,29 @@ def write_flow_case(cdir, info, cond, n_iter=2000, nu=1.0e-6, rho=1000.0, I=0.00
     half = info["half"] if half is None else half
     u, v, r = float(cond["u"]), float(cond["v"]), float(cond.get("r", 0.0))
     srf = cond["kind"] == "srf"
-    Uname = "Urel" if srf else "U"
+    Uname = "U"
     cofr = info["cofr"]
     Uref = max(math.hypot(u, v), abs(r) * info["L_ref"] / 2, 1e-3)
     k = 1.5 * (Uref * I) ** 2
     om = k / (nu * visc_ratio)
     sym = "    symZ { type symmetryPlane; }\n" if half else ""
     if srf:
+        # MRF over the whole domain (absolute-velocity formulation): fluid at rest in the far field, the body and the
+        # frame rotate about o at r. (SRFSimpleFoam + SRFFreestreamVelocity diverged from iteration 1 in v2412.)
         o = [cofr[0] - v / r, cofr[1] + u / r, 0.0]
-        rpm = r * 60.0 / (2 * math.pi)
-        _w(f"{cdir}/constant/SRFProperties", "dictionary", "SRFProperties",
-           f"SRFModel rpm; origin ({o[0]} {o[1]} {o[2]}); axis (0 0 1); rpmCoeffs {{ rpm {rpm:.10g}; }}\n")
-        ubc = "farfield { type SRFFreestreamVelocity; UInf (0 0 0); relative no; value uniform (0 0 0); }"
-        pbc = "farfield { type freestreamPressure; freestreamValue uniform 0; U Urel; value uniform 0; }"
+        _w(f"{cdir}/constant/MRFProperties", "dictionary", "MRFProperties", f"""
+MRF1
+{{
+    cellZone all;
+    active yes;
+    nonRotatingPatches (farfield);
+    origin ({o[0]!r} {o[1]!r} {o[2]!r});
+    axis (0 0 1);
+    omega {r!r};
+}}
+""")
+        ubc = "farfield { type inletOutlet; inletValue uniform (0 0 0); value uniform (0 0 0); }"
+        pbc = "farfield { type fixedValue; value uniform 0; }"
         Uin = (0.0, 0.0, 0.0)
     else:
         Uin = (-u, -v, 0.0)
@@ -331,7 +346,7 @@ relaxationFactors {{ fields {{ p 0.5; }} equations {{ {Uname} 0.7; k 0.6; omega 
 """)
     _w(f"{cdir}/system/decomposeParDict", "dictionary", "decomposeParDict",
        _decomp(int(cond.get('nproc', 2))))
-    _controldict(cdir, "SRFSimpleFoam" if srf else "simpleFoam", n_iter, cofr, None, U=Uname, rho=rho)
+    _controldict(cdir, "simpleFoam", n_iter, cofr, None, U=Uname, rho=rho)
     json.dump(dict(cond=cond, nu=nu, rho=rho, cofr=cofr, half=half, k=k, omega=om), open(f"{cdir}/flowinfo.json", "w"),
               indent=1)
 

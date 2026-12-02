@@ -31,6 +31,7 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--seeds", default="100-109")
     ap.add_argument("--seed-chunk", type=int, default=10)
+    ap.add_argument("--mpc-min", action="store_true", help="MPC: only M*, oracle_mask and the prior (local minimum)")
     a = ap.parse_args()
     s0, s1 = map(int, a.seeds.split("-"))
     seeds = list(range(s0, s1 + 1))
@@ -42,9 +43,10 @@ def main():
             for r in ("lqr", "nomodel", "mpc", "mpc_true"):
                 h = fh[(fam, t, r)] if r in ("lqr", "nomodel") else hy[r][fam][t]["h"]
                 for j in range(0, len(seeds), a.seed_chunk):
+                    extra = {"models": ["oracle", "oracle_mask", "prior"]} if (r == "mpc" and a.mpc_min) else {}
                     cells.append(dict(truth="F1b-gen", kind="eval_seedtruth", family=fam, task=t, recipe=r, hyper=h,
-                                      seeds=seeds[j:j + a.seed_chunk], dirs=5,
-                                      chunk={"mpc": 9, "mpc_true": 1}.get(r, 18),
+                                      seeds=seeds[j:j + a.seed_chunk], dirs=5, **extra,
+                                      chunk={"mpc": 3 if a.mpc_min else 9, "mpc_true": 1}.get(r, 18),
                                       tag=f"eval_{fam}_{t}_{r}_st{j // a.seed_chunk}"))
     json.dump(cells, open(a.out, "w"), indent=1)
     print(len(cells), "cells")

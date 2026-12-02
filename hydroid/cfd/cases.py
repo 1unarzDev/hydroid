@@ -22,9 +22,9 @@ from . import run as R
 # fluid: SUBOFF as in the DTRC basin (Re_L 1.2e7 at 3.05 m/s, L_oa 4.356 m -> nu 1.107e-6); pool vehicles fresh water
 BODIES = {
     "suboff": dict(U_nom=3.34, nu=1.107e-6, rho=998.5, N0=24.0, surf_level=3, kind_hint="hull"),
-    "remus100": dict(U_nom=1.0, nu=1.0e-6, rho=1000.0, N0=24.0, surf_level=3, feat_level=5, kind_hint="hull"),
-    "roboboat_cat": dict(U_nom=0.6, nu=1.0e-6, rho=998.0, N0=24.0, surf_level=3, feat_level=4, kind_hint="hull"),
-    "bluerov2_heavy": dict(U_nom=0.5, nu=1.0e-6, rho=1000.0, N0=24.0, surf_level=2, feat_level=3, kind_hint="frame"),
+    "remus100": dict(U_nom=1.0, nu=1.0e-6, rho=1000.0, N0=24.0, surf_level=3, feat_level=4, kind_hint="hull"),
+    "roboboat_cat": dict(U_nom=0.6, nu=1.0e-6, rho=998.0, N0=24.0, surf_level=2, feat_level=3, kind_hint="hull"),
+    "bluerov2_heavy": dict(U_nom=0.5, nu=1.0e-6, rho=1000.0, N0=24.0, surf_level=1, feat_level=2, kind_hint="frame"),
 }
 
 

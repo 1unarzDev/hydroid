@@ -143,6 +143,7 @@ def summarize(rows, oracle):
         fut_f = [r for r in sel if r["first_futility"] is not None]
         never = [r for r in sel if r["k_first_ready"] < 1]
         known = [r for r in sel if inf_true(r) is not None]
+        conf_ok = True
         n_inf = sum(bool(inf_true(r)) for r in known)
 
         def conf(fired):
@@ -152,6 +153,10 @@ def summarize(rows, oracle):
 
         info_tp, info_fp = conf(info_f)
         fut_tp, fut_fp = conf(fut_f)
+        alt = lambda r: oracle.get((r["fam"], r["seed"]), {}).get("infeasible_alt")
+        n_inf_alt = sum(bool(alt(r)) for r in sel)
+        info_fp_alt = sum(1 for r in info_f if alt(r) is False)
+        fut_fp_alt = sum(1 for r in fut_f if alt(r) is False)
         fut_never = sum(1 for r in fut_f if r["k_first_ready"] < 1)
         out.append(dict(variant=v, view=vk, fam=fam, n_runs=n, n_sufficient=len(suff), n_false_sufficient=len(fs),
                         fs_rate=p, fs_lo=lo, fs_hi=hi, fs_per_run=pu, fs_per_run_lo=lou, fs_per_run_hi=hiu,
@@ -163,7 +168,8 @@ def summarize(rows, oracle):
                         median_delay_s=float(np.median(delay)) if delay else np.nan,
                         n_never_ready=len(never), n_ref_known=len(known), n_infeasible_true=n_inf,
                         info_fired=len(info_f), info_tp=info_tp, info_fp=info_fp,
-                        fut_fired=len(fut_f), fut_tp=fut_tp, fut_fp=fut_fp, fut_on_never_ready=fut_never))
+                        fut_fired=len(fut_f), fut_tp=fut_tp, fut_fp=fut_fp, fut_on_never_ready=fut_never,
+                        n_infeasible_alt=n_inf_alt, info_fp_alt=info_fp_alt, fut_fp_alt=fut_fp_alt))
     return out
 
 
@@ -209,6 +215,29 @@ def coverage_diagnostics(trs, raw):
     return res
 
 
+def loso_scales(trs, raw):
+    """POST HOC (flagged): leave-one-seed-out scale of H_R per family, c = median over the OTHER seeds' snapshots of
+    (R_true - R(phi*)) / (1/2 e^T H e), e = psi_hat - psi* (a DEV-style calibration of the quadratic map against
+    simulated truth; the designer could run it on generator vehicles). Returns {(fam, seed): c}."""
+    pairs = {}
+    for tr in trs:
+        if tr["view"] == "deployed" and tr["arm"] == "protocol_ls":
+            continue
+        r = json.load(open(os.path.join(raw, f'run_{tr["fam"]}_s{tr["seed"]}_{tr["arm"]}.json')))
+        ps = np.asarray(r["psi_star"])
+        for k, s_ in enumerate(tr["snaps"]):
+            e = s_.psi - ps
+            q = 0.5 * float(e @ tr["H"] @ e)
+            R = float(tr["regret"][k] - tr["regret_phistar"])
+            if np.isfinite(R) and R < 100 and q > 1e-6:
+                pairs.setdefault(tr["fam"], []).append((tr["seed"], max(R, 0.0) / q))
+    out = {}
+    for tr in trs:
+        other = [c for sd, c in pairs.get(tr["fam"], []) if sd != tr["seed"]]
+        out[(tr["fam"], tr["seed"])] = float(np.median(other)) if other else 1.0
+    return out
+
+
 def load_oracle(raw):
     out = {}
     for f in glob.glob(os.path.join(raw, "oracle_*.json")):
@@ -222,9 +251,11 @@ def load_oracle(raw):
 def write_csv(path, rows):
     if not rows:
         return
-    keys = list(rows[0].keys())
+    keys = []
+    for r in rows:
+        keys += [k for k in r if k not in keys]
     with open(path, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=keys)
+        w = csv.DictWriter(f, fieldnames=keys, restval="")
         w.writeheader()
         for r in rows:
             w.writerow({k: (round(v, 5) if isinstance(v, float) else v) for k, v in r.items()})
@@ -288,12 +319,32 @@ def main(argv=None):
         if tr["fam"] in hrs:
             tr["H"] = HR.H_psi(hrs[tr["fam"]])
     oracle = load_oracle(a.raw)
+    # secondary reference (flagged post hoc): readiness is REACHED somewhere for this vehicle x arena = prior regret
+    # <= eps, or any recorded run (either arm/view) has true regret <= eps at some primitive within T_max, or the
+    # oracle grid does. infeasible_alt = not reached.
+    reached = {}
+    for tr in trs:
+        key = (tr["fam"], tr["seed"])
+        m = tr["t"] <= tr["budget"] + 1e-9
+        reached[key] = reached.get(key, False) or bool(np.nanmin(tr["regret"][m]) <= EPS) or tr["regret_prior"] <= EPS
+    for key, o in oracle.items():
+        o["infeasible_alt"] = not (reached.get(key, False) or (not o["infeasible"]))
+    for key in reached:
+        if key not in oracle:
+            oracle[key] = dict(infeasible=None, infeasible_alt=not reached[key])
     rows = []
+    scales = loso_scales(trs, a.raw)
     for tr in trs:
         vk = f'{tr["arm"]}:{tr["view"]}'
         for v in MAIN_VARIANTS:
             o = apply_rule(tr, RU.StopConfig.variant(v, eps=EPS, T_max=tr["budget"]))
             o.update(variant=v, view_key=vk, infeasible_true=oracle.get((tr["fam"], tr["seed"]), {}).get("infeasible"))
+            rows.append(o)
+        c = scales.get((tr["fam"], tr["seed"]), 1.0)
+        for v in ("fim_expected", "fim_q", "sandwich_bias_q", "fim", "sandwich_bias"):
+            o = apply_rule(dict(tr, H=c * tr["H"]), RU.StopConfig.variant(v, eps=EPS, T_max=tr["budget"]))
+            o.update(variant=v + "_losocal", view_key=vk, H_scale=c,
+                     infeasible_true=oracle.get((tr["fam"], tr["seed"]), {}).get("infeasible"))
             rows.append(o)
         ef = os.path.join(a.raw, f'ext_{tr["fam"]}_s{tr["seed"]}_{tr["arm"]}_{tr["view"]}.json')
         if os.path.exists(ef):

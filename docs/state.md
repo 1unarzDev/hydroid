@@ -1,6 +1,6 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-01 21:40 CST, loop iteration 21 (orchestrator).
+**Last updated:** 2026-12-01 22:55 CST, loop iteration 23 (orchestrator).
 **Phase:** G1/G2 exploratory phase; F1b is the gate truth (D0034). Paper centre shifting to C3 + C1 + C4 (D0041).
 **Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $29.84 spent; wave plan + rules in plan.md §6.
 **Cluster:** DOWN since 01:27Z (no completions in any project); health-1 cancelled; no hydroid jobs queued; burn $0.
@@ -40,8 +40,8 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 - c4-stop → C4-STOP: stopping rule + verdicts; local calibration on F1b (FIM vs block sandwich vs + bias allowance).
 - q1b → Q1-F1B: suite membership + oracle floor on F1b with aligned vehicles (hash b8d2f124c9c31274); cluster wave 1
   ($1.2) approved but gated on cluster health; local fallback.
-- cfd → CFD-LEAN: SUBOFF coarse/medium local (coarse drag −2.1 %); fine mesh needs cluster (cfdval-1 staged, $0.05);
-  vehicle waves need per-wave go (cap $9.7).
+- cfd → CFD-LEAN: SUBOFF validation PASSES on medium mesh (drag −4.0 %; drift Y′ −1…−12 %, N′ +1…+10 %; mesh trend
+  toward EFD); REMUS medium matrix running locally; vehicle wave (~50 jobs, cap $1.0) GO, gated on cluster health.
 - paper-a DONE: papers/framework_v0 (7 pp, compiles; 69 claims traced; \todo: C4, Q2 F1b, CFD, P3-T3, Q5, core-TTR).
 - cluster-infra: idle (launcher done; --mem-gb flag still missing).
 - Staged for the cluster: Q2 F1b (tunef1b-2 ~$1.0 + 1-arena report incl. ceiling_ttr ~$0.9; design/HANDOFF.txt UPDATE

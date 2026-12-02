@@ -516,6 +516,9 @@ def freeze_f1b(res, out):
     doc = defaultdict(lambda: defaultdict(dict))
     for (fam, t, rec), g in sorted(cost.items()):
         mean = {hh: float(np.mean(list(v.values()))) for hh, v in g.items() if len(v) == 2}
+        if not mean:
+            print("incomplete", rec, fam, t)
+            continue
         best = min(mean, key=mean.get)
         H1, H2 = sorted({hh[0] for hh in g}), sorted({hh[1] for hh in g})
         edge = [nm for nm, val, ax in (("effort", best[0], H1), ("dist_gain", best[1], H2)) if val in (ax[0], ax[-1])]

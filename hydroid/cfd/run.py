@@ -6,7 +6,7 @@ error, so forces cannot be extracted with it.)
     ensure_foam()                         # native: install if simpleFoam is missing; returns install seconds
     sh(cdir, "blockMesh", docker=True)    # one OpenFOAM command in the case directory, log to cdir/log.<app>
     mesh(cdir, nproc)                     # blockMesh, surfaceFeatureExtract, snappyHexMesh -overwrite, checkMesh
-    solve(cdir, nproc)                    # (decomposePar), simpleFoam / SRFSimpleFoam
+    solve(cdir, nproc)                    # (decomposePar), simpleFoam in chunks until forces converge
 """
 from __future__ import annotations
 
@@ -61,6 +61,7 @@ def mesh(cdir, docker=False):
     t["blockMesh"] = sh(cdir, "blockMesh", docker)
     t["feat"] = sh(cdir, "surfaceFeatureExtract", docker)
     t["snappy"] = sh(cdir, "snappyHexMesh -overwrite", docker)
+    t["topoSet"] = sh(cdir, "topoSet -constant", docker)      # cellZone "all" for the MRF (rotating-arm) cases
     t["check"] = sh(cdir, "checkMesh -constant", docker)
     txt = open(os.path.join(cdir, "log.checkMesh")).read()
     m = re.search(r"cells:\s+(\d+)", txt)
@@ -82,8 +83,9 @@ def solve(cdir, nproc=1, docker=False, app=None, timeout=None, chunk=200, max_it
     change by < tol (post.converged) or max_iter. Returns (seconds, convergence info)."""
     import json
     from . import post
-    app = app or ("SRFSimpleFoam" if json.load(open(os.path.join(cdir, "flowinfo.json")))["cond"]["kind"] == "srf"
-                  else "simpleFoam")
+    app = app or "simpleFoam"
+    if os.path.exists(os.path.join(cdir, "system", "setExprFieldsDict")):
+        sh(cdir, "setExprFields", docker)           # optional field initialisation
     if nproc > 1:
         sh(cdir, "decomposePar -force", docker)
     dt, end, k, info = 0.0, 0, 0, None

@@ -318,7 +318,8 @@ def eval_seedtruth(cell, out, log, v0, TT0, task, tname, rs, recipe, chunk, info
     for s in cell["seeds"]:
         v, TT, models = seed_models(fam, s, dirs)
         tp = TT.params(task)
-        names = {"nomodel": ["nomodel"], "mpc_true": ["mpc_true"]}.get(recipe) or list(models)
+        names = {"nomodel": ["nomodel"], "mpc_true": ["mpc_true"]}.get(recipe) or \
+            [m for m in (cell.get("models") or list(models)) if m in models]
         names = [m for m in names if (m, s) not in done]
         if not names:
             continue
