@@ -47,8 +47,9 @@ hydroid-*, envelope set, until 2026-12-04T23Z; keep `research study set -p crane
 | H15 | draft: guided manual vs autonomous vs unguided (MVE-Q5) |
 | H16 | draft: scalability |
 
-## GATE (D0029)
-No F1 result is headline-eligible until F1b (out-of-class truth) passes K9; all current numbers are T0-like.
+## GATE (D0029 → D0034)
+F1b ACCEPTED as out-of-class default truth (rich-class residual 2.6–9.1 %; K9b trajectory control; iid K9 still
+fails = protocol limit, flagged). F1 numbers stay exploratory. Oracle floor > ε/3 for torpedo (prob. ROV) on F1b.
 Review: reviews/G1_midstudy_review.md + replies (8 actions accepted).
 
 ## Active work

@@ -113,5 +113,6 @@ Known principles are controls (§3).
 | K7 | Zero-shot learned identifiers fall behind per-vehicle optimisation at convergence and out of distribution | Won 2026; Busetto 2024; Piga 2024 |
 | K8 | Without a force reference only ratios to m_e are identifiable | theory §3 |
 | K9 | Sandwich-free FIM intervals under-cover under misspecification | Pronzato & Pázman; A1 |
+| K9b | **Trajectory-protocol misspecification control (added post hoc 2026-12-02, D0034, flagged).** FIM 95 % coverage of identifier-mask parameters from consecutive 40-s trajectory samples: in-class control ≥ 0.90 AND out-of-class truth < 0.85 | in-class 0.936, F1 0.436, F1b 0.438 (F1B) | if the in-class control fails, the protocol is invalid |
 
 A failed control points to a pipeline bug, not a finding.

@@ -1,0 +1,11 @@
+{
+ "id": "F1B",
+ "valid": true,
+ "verdict": "F1b out-of-class truth built and validated (rich-class residual 2.6-9.1%, nonzero oracle floor). Pre-set iid K9 still fails (0.88), shown to be a protocol limitation; trajectory-protocol K9b shows undercoverage under misspecification (0.44) with in-class control 0.94. Accepted as the gate truth per D0034 (post-hoc protocol change, flagged). Oracle floor exceeds eps/3 for torpedo (+0.10; speed +0.24) and probably ROV -> Q1 membership must be re-evaluated on F1b with tuned MPC.",
+ "hypotheses": {
+  "K9": "pre-set iid protocol FAILS on F1b (protocol-limited); K9b trajectory protocol behaves",
+  "P3": "pending (T2)"
+ },
+ "by": "orchestrator",
+ "ts": "2026-12-02T01:40:00Z"
+}

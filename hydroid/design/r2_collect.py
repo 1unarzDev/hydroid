@@ -244,6 +244,8 @@ def analyze(exp):
                         curves.append(dict(fam=fam, arena=an, metric=metric, arm=arm, eps=e, t=float(t),
                                            frac_ready=float(np.mean(Ts <= t))))
             # paired ratios and headroom vs the best tuned baseline (by mean regret at 900 s / regret area)
+            pres = [a for a in BASE if any((a, s) in val for s in seeds)]
+            seeds = [s for s in seeds if all((a, s) in val for a in pres)]      # common seeds of present baselines
             area = {}
             for arm in arms:
                 for s in seeds:
@@ -257,7 +259,7 @@ def analyze(exp):
                 means = {a: np.mean([_step_at(val[(a, s)][0], val[(a, s)][1], t) for s in seeds]) for a in base}
                 bb = min(means, key=means.get)
                 for o in ("c2", "c2_bias", "oracle", "ceiling"):
-                    ss = [s for s in seeds if (o, s) in val]
+                    ss = [s for s in seeds if (o, s) in val and (bb, s) in val]
                     if not ss:
                         continue
                     xb = np.array([_step_at(val[(bb, s)][0], val[(bb, s)][1], t) for s in ss])
@@ -269,7 +271,7 @@ def analyze(exp):
             ab = {a: np.mean([area[(a, s)] for s in seeds]) for a in base}
             bba = min(ab, key=ab.get)
             for o in ("c2", "c2_bias", "oracle", "ceiling"):
-                ss = [s for s in seeds if (o, s) in area]
+                ss = [s for s in seeds if (o, s) in area and (bba, s) in area]
                 if not ss:
                     continue
                 xb = np.array([area[(bba, s)] for s in ss])
@@ -357,17 +359,30 @@ def seeds_analysis(exp, metric="primary", c2_choice=None):
             fam_num_h, fam_den_h, fam_num_c, fam_den_c = defaultdict(list), defaultdict(list), defaultdict(list), \
                 defaultdict(list)
             for an in ARENAS:
-                seeds = sorted({k[3] for k in ttr if k[0] == fam and k[1] == an})
-                have = lambda a: seeds and all((fam, an, a, s) in ttr for s in seeds)
+                avail = defaultdict(set)
+                for k in ttr:
+                    if k[0] == fam and k[1] == an:
+                        avail[k[2]].add(k[3])
+                fixed0 = [a for a in FIXED if avail[a]]
+                base0 = [a for a in BASE if avail[a]]
+                if not fixed0:
+                    continue
+                # common seed set: every seed on which all present baseline arms (and the compared arms) ran
+                seeds = sorted(set.intersection(*[avail[a] for a in base0]) &
+                               set.intersection(*[avail[a] for a in ("ceiling", "c2", "c2_bias") if avail[a]]))
+                if not seeds:
+                    continue
+                have = lambda a: bool(seeds) and all((fam, an, a, s) in ttr for s in seeds)
                 arr = lambda a: np.array([ttr[(fam, an, a, s)][e] for s in seeds])
                 key = lambda a: (np.mean(np.minimum(arr(a), B_T)), np.mean([fin[(fam, an, a, s)][B_T] for s in seeds]))
-                fixed = [a for a in FIXED if have(a)]
-                base = [a for a in BASE if have(a)]
+                fixed = [a for a in fixed0 if have(a)]
+                base = [a for a in base0 if have(a)]
                 if not fixed:
                     continue
                 bf = min(fixed, key=key)
                 bb = min(base, key=key)
                 row = dict(fam=fam, arena=an, metric=metric, eps=e, n=len(seeds), best_fixed=bf,
+                           fixed_arms_present="|".join(fixed), base_arms_present="|".join(base),
                            T_best_fixed=float(np.mean(np.minimum(arr(bf), B_T))),
                            ready_best_fixed=float(np.mean(np.isfinite(arr(bf)))))
                 for o in ("ceiling", "oracle"):
@@ -403,16 +418,16 @@ def seeds_analysis(exp, metric="primary", c2_choice=None):
                         r, lo, hi = _paired_ratio(arr(num_a), arr(den_a))
                         rows_a.append(dict(fam=fam, arena=an, metric=metric, eps=e, ablation=lab, ratio=r, lo=lo,
                                            hi=hi, n=len(seeds)))
-            ss = sorted(fam_num_h)
-            if ss and all(len(fam_num_h[s]) == len(ARENAS) for s in ss):
+            ss = sorted(s_ for s_ in fam_num_h if len(fam_num_h[s_]) == len(ARENAS))
+            if ss:
                 num = [np.mean(np.minimum(fam_num_h[s], B_T)) for s in ss]
                 den = [np.mean(np.minimum(fam_den_h[s], B_T)) for s in ss]
                 r, lo, hi = _paired_ratio(num, den)
                 rows_h.append(dict(fam=fam, arena="ALL", metric=metric, eps=e, n=len(ss), best_fixed="per-arena",
                                    headroom_ceiling=r, headroom_ceiling_lo=lo, headroom_ceiling_hi=hi))
                 verdict.setdefault(fam, {})[f"P1_headroom_eps{e}"] = (r, lo, hi)
-            ss = sorted(fam_num_c)
-            if ss and all(len(fam_num_c[s]) == len(ARENAS) for s in ss):
+            ss = sorted(s_ for s_ in fam_num_c if len(fam_num_c[s_]) == len(ARENAS))
+            if ss:
                 num = [np.mean(np.minimum(fam_num_c[s], B_T)) for s in ss]
                 den = [np.mean(np.minimum(fam_den_c[s], B_T)) for s in ss]
                 r, lo, hi = _paired_ratio(num, den)

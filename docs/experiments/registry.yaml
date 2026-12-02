@@ -266,7 +266,7 @@ experiments:
     p_changes_plan: 0.7
     importance: 5
     depends_on: [DIAG-0]
-    status: running
+    status: done
   - id: EST-CORE
     hypotheses: [H4, H15]
     decision_it_changes: "one core for any data: design arms, log pathway and manual pathway share one estimator (OE default, prior, EIV, lag, per-thruster gains); sandwich covariance"
@@ -275,4 +275,13 @@ experiments:
     p_changes_plan: 0.3
     importance: 5
     depends_on: [EST-OE, Q2-R2]
+    status: running
+  - id: Q1-F1B
+    hypotheses: [P4]
+    decision_it_changes: suite membership and oracle-floor flags on the out-of-class truth (tuned MPC incl. mpc_true reference), which define the Q2 confirmatory cells
+    level: F2
+    est_cost: {usd: 1.5}
+    p_changes_plan: 0.6
+    importance: 5
+    depends_on: [F1B, MVE-Q1b]
     status: running

@@ -1,7 +1,7 @@
 {
  "experiment": "F1B",
  "truth_tier": "F1b",
- "git_sha": "5ad3c79c140ad9016f37a32e71318456571cc673",
+ "git_sha": "1bbf0dd705e5149364362f3822a33c4d886715d5",
  "dirty": true,
  "code": [
   "hydroid/truth/f1b.py",
@@ -149,8 +149,8 @@
    1001
   ]
  },
- "cost_usd": 0.0,
+ "cost_usd": 0.49,
  "compute": "local CPU, nice -n 15, <= 2 processes",
  "label": "exploratory",
- "ts": "2026-12-01T18:55:59-0600"
+ "ts": "2026-12-01T19:01:42-0600"
 }
