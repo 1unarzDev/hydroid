@@ -146,8 +146,7 @@ def _f1b_models(fam, dirs=10, gen=False):
         v = P.FAMILIES[fam]()
         prior = prior_params(v)
     TT = TR.factory("F1b", v)
-    p_star, _ = TT.fit_oracle(n=20000, cls="rich")
-    p_mask, _ = TT.fit_oracle(n=20000, cls="mask")
+    p_star, p_mask = _cached_fits(TT, f"base{'gen' if gen else ''}_{fam}")
     rng = np.random.default_rng(7)
     models = {"oracle": p_star, "oracle_mask": p_mask, "prior": prior}
     vr = F.rich_view(v)
@@ -228,6 +227,49 @@ def tune_grid(v, recipe, runner, tp, mp_star, task, tname, grid, n):
 FAM_ID = {"rov": 1, "cat": 2, "torpedo": 3}
 
 
+def _chunk_accel(TT, size=2000):
+    """Evaluate TT.batch_accel in chunks of ``size`` samples (instance-level wrapper; identical per-sample numerics).
+    The one-shot 20000-sample x64 vmap peaked at ~4.5 GB RSS on the GEN-V1 vehicles (local earlyoom kills)."""
+    import numpy as np
+    if getattr(TT, "_q1_chunked", False):
+        return
+    orig = TT.batch_accel
+
+    def chunked(X, a, cur=(0.0, 0.0), tp=None):
+        X, a = np.asarray(X), np.asarray(a)
+        if len(X) <= size:
+            return orig(X, a, cur, tp)
+        outs = []
+        for i in range(0, len(X), size):
+            Xi, ai = X[i:i + size], a[i:i + size]
+            pad = size - len(Xi)
+            if pad:                       # fixed shape -> one compilation
+                Xi = np.concatenate([Xi, np.repeat(Xi[-1:], pad, 0)])
+                ai = np.concatenate([ai, np.repeat(ai[-1:], pad, 0)])
+            outs.append(orig(Xi, ai, cur, tp)[:size - pad])
+        return np.concatenate(outs)
+    TT.batch_accel = chunked
+    TT._q1_chunked = True
+
+
+def _cached_fits(TT, key):
+    """(M*_rich, oracle_mask) of a truth object; optional on-disk cache in $HYDROID_Q1_FITCACHE (local runs: the
+    F1b sample generation peaks at several GB, so fits are precomputed once and loaded by the episode jobs)."""
+    import pickle
+    cdir = os.environ.get("HYDROID_Q1_FITCACHE")
+    cpath = os.path.join(cdir, f"fit_{key}.pkl") if cdir else None
+    if cpath and os.path.exists(cpath):
+        return pickle.load(open(cpath, "rb"))
+    _chunk_accel(TT)
+    p_star, _ = TT.fit_oracle(n=20000, cls="rich")
+    p_mask, _ = TT.fit_oracle(n=20000, cls="mask")
+    if cpath:
+        os.makedirs(cdir, exist_ok=True)
+        pickle.dump((p_star, p_mask), open(cpath + ".tmp", "wb"))
+        os.replace(cpath + ".tmp", cpath)
+    return p_star, p_mask
+
+
 def seed_models(fam, seed, dirs=5):
     """Per-seed truth of the design module (HANDOFF UPDATE 2): genprior.draw_truth(fam, rng([seed, FAM_ID, 13]))
     under F1b; M* / oracle_mask fitted on that truth; perturbations around that M* (rng 7); prior = prior chain."""
@@ -241,19 +283,7 @@ def seed_models(fam, seed, dirs=5):
     from hydroid.design import genprior as G
     v = G.draw_truth(fam, np.random.default_rng([int(seed), FAM_ID[fam], 13]))
     TT = TR.factory("F1b", v)
-    cdir = os.environ.get("HYDROID_Q1_FITCACHE")      # optional on-disk cache of the per-seed oracle fits (local runs)
-    cpath = os.path.join(cdir, f"fit_{fam}_{int(seed)}.pkl") if cdir else None
-    if cpath and os.path.exists(cpath):
-        import pickle
-        p_star, p_mask = pickle.load(open(cpath, "rb"))
-    else:
-        p_star, _ = TT.fit_oracle(n=20000, cls="rich")
-        p_mask, _ = TT.fit_oracle(n=20000, cls="mask")
-        if cpath:
-            import pickle
-            os.makedirs(cdir, exist_ok=True)
-            pickle.dump((p_star, p_mask), open(cpath + ".tmp", "wb"))
-            os.replace(cpath + ".tmp", cpath)
+    p_star, p_mask = _cached_fits(TT, f"seed_{fam}_{int(seed)}")
     pv, _ = G.prior_vehicle(fam)
     rng = np.random.default_rng(7)
     models = {"oracle": p_star, "oracle_mask": p_mask,
