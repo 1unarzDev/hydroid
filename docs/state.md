@@ -1,6 +1,6 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-01 19:15 CST, loop iteration 13 (orchestrator). Cluster: $10.37/30, burn $5.9/h → pacing.
+**Last updated:** 2026-12-01 ~19:45 CST, loop iteration 14 (orchestrator). Cluster: ~$11/30.
 **Phase:** loop started (D0016). G0 passed with fixes; G1 foundations + MVE in progress. All tracks build in parallel (D0015); local runs: INFRA-F1-3DOF → DIAG-0 → Q0 → {Q1,Q3,Q5} → Q2.
 **Budget:** $30 rented compute, owner D0027: burn within ~3 days on many parallel boxes (project **crane**, campaigns
 hydroid-*, envelope set, until 2026-12-04T23Z; keep `research study set -p crane --by` IN THE PAST per wave or deadline_trim rents only ~1 box). Compute never limits scope (D0002). Local: ≤ 2–4 procs, MemAvailable > 2 GB.
@@ -91,7 +91,7 @@ per-vehicle controller bandwidth (class-keyed gains confound); WS-ros skeleton; 
 - Expect a costed budget raise (~$100–150 total) after the CFD pilot and MVE-1r measure costs.
 
 ## Last 3 iterations
-1. 2026-12-01 16:20 iter 7: GEN-V1 (D0025), EST-MINE (D0026) recorded; MVE-2-PRIOR and EST-OE launched.
-2. 2026-12-01 16:45 iter 8–9: owner D0027 (burn $30 in 3 days; project crane); MVE-Q1 partial freeze (D0028); cluster canary passed; Q1b + CORE-CARD launched.
-3. 2026-12-01 17:25 iter 10–11: CORE-CARD done; independent G1 critique → D0029 (F1b gate, Q1b amended pre-results, H_R from lqr/mpc, C6→TTR); F1B launched.
+1. 2026-12-01 16:45 iter 8–9: owner D0027 (burn $30 in 3 days; project crane); MVE-Q1 partial freeze (D0028); cluster canary passed; Q1b + CORE-CARD launched.
+2. 2026-12-01 17:25 iter 10–11: CORE-CARD done; independent G1 critique → D0029 (F1b gate, Q1b amended pre-results, H_R from lqr/mpc, C6→TTR); F1B launched.
+3. 2026-12-01 ~19:45 iter 12–14: EST-OE (D0032), MVE-2 (D0031), Q1b (D0033: suite cat/torpedo, ROV out, P2b FAIL), F1B accepted as gate truth (D0034, K9b post hoc); Q1-F1B, EST-CORE, T2-TIER launched; spend paced.
 - Note: decisions D0019–D0022 ts fields are estimated (~1 h late); true times 14:50–15:32 CST.

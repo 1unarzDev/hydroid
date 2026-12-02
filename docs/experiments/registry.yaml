@@ -285,3 +285,12 @@ experiments:
     importance: 5
     depends_on: [F1B, MVE-Q1b]
     status: running
+  - id: T2-TIER
+    hypotheses: [P3, P2b]
+    decision_it_changes: whether rankings/verdicts survive a structurally independent simulator (P3); costed CFD plan for damping anchors
+    level: T2
+    est_cost: {usd: 1}
+    p_changes_plan: 0.6
+    importance: 5
+    depends_on: [F1B]
+    status: running
