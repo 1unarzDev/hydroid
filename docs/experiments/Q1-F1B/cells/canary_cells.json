@@ -1,0 +1,1 @@
+[{"truth": "F1b", "kind": "eval", "family": "torpedo", "task": "speed", "recipe": "nomodel", "hyper": [5.32, 26.1], "seeds": [100, 101], "tag": "canary_f1b"}]

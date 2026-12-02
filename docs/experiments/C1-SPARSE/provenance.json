@@ -1,0 +1,31 @@
+{
+ "experiment": "C1-SPARSE",
+ "worker": "theory-c1",
+ "date": "2026-12-01/02",
+ "git_sha": "fff83be6463b6f7ca5576f5f31769ea61a82afb7",
+ "git_dirty": true,
+ "code": [
+  "hydroid/theory/{moments,certify,surge1d,sparse1d,planar3,planar3_sparse,cluster_runner}.py",
+  "docs/experiments/C1-SPARSE/scripts/*.py",
+  "docs/theory.md \u00a72-\u00a73 edits (MVE-Q3, D0023)"
+ ],
+ "seeds": {
+  "lag_1dof": "default_rng([20261203, int(100*Pi1), int(10*ta)])",
+  "h1b_traj": "default_rng([20261204, cell])",
+  "energy_bound": "default_rng(0)",
+  "cert_1dof_checks": "MVE-Q3 stored trajectories (seeds in MVE-Q3/provenance.json)"
+ },
+ "local": {
+  "wall_seconds_logged": 12343,
+  "cpu_hours_est": 6.86,
+  "usd": 0.0
+ },
+ "cluster": {
+  "campaign": "hydroid-c1-dense3-1",
+  "profile": "cpu_x --rented-only",
+  "jobs": 7,
+  "status_file": "/home/lunarz/.cache/marine-runs/2026-12/hydroid/cluster/hydroid-c1-dense3-1/results/_status.json",
+  "usd": "see final report (research eta / collect)"
+ },
+ "dirty_note": "other workers' uncommitted edits present; nothing committed by this worker"
+}

@@ -336,6 +336,7 @@ def analyze(exp):
     print("summary", len(summ), "paired", len(paired), "ttr", len(ttr), "curves", len(curves), "headroom", len(head))
 
 
+MIN_N = 5
 FIXED = ["protocol", "protocol_ls", "multisine", "random", "ljung_D", "ljung_HR"]   # non-adaptive (fixed before wet)
 H12_ARMS = ["c2_bias_Hlqr", "c2_bias_Hmpc"]
 B_T = 900.0
@@ -404,61 +405,57 @@ def seeds_analysis(exp, metric="primary", c2_choice=None):
                 for k in ttr:
                     if k[0] == fam and k[1] == an:
                         avail[k[2]].add(k[3])
-                fixed0 = [a for a in FIXED if avail[a]]
-                base0 = [a for a in BASE if avail[a]]
-                if not fixed0:
-                    continue
-                # common seed set: every seed on which all present baseline arms (and the compared arms) ran
-                seeds = sorted(set.intersection(*[avail[a] for a in base0]) &
-                               set.intersection(*[avail[a] for a in ("ceiling", "c2", "c2_bias") if avail[a]]))
-                if not seeds:
-                    continue
-                have = lambda a: bool(seeds) and all((fam, an, a, s) in ttr for s in seeds)
-                arr = lambda a: np.array([ttr[(fam, an, a, s)][e] for s in seeds])
-                key = lambda a: (np.mean(np.minimum(arr(a), B_T)), np.mean([fin[(fam, an, a, s)][B_T] for s in seeds]))
-                fixed = [a for a in fixed0 if have(a)]
-                base = [a for a in base0 if have(a)]
+                vec = lambda a, ss: np.array([ttr[(fam, an, a, s_)][e] for s_ in ss])
+                # candidates: arms with >= MIN_N seeds; best = lowest restricted-mean TTR on its own seeds (ties: mean
+                # regret at 900 s); the paired comparison then uses the seeds both arms ran (cancelled jobs vary)
+                key = lambda a: (np.mean(np.minimum(vec(a, sorted(avail[a])), B_T)),
+                                 np.mean([fin[(fam, an, a, s_)][B_T] for s_ in avail[a]]))
+                fixed = [a for a in FIXED if len(avail[a]) >= MIN_N]
+                base = [a for a in BASE if len(avail[a]) >= MIN_N]
                 if not fixed:
                     continue
-                bf = min(fixed, key=key)
-                bb = min(base, key=key)
-                row = dict(fam=fam, arena=an, metric=metric, eps=e, n=len(seeds), best_fixed=bf,
+                bf, bb = min(fixed, key=key), min(base, key=key)
+                pair = lambda a, b: sorted(avail[a] & avail[b])
+                row = dict(fam=fam, arena=an, metric=metric, eps=e, best_fixed=bf, n_best_fixed=len(avail[bf]),
                            fixed_arms_present="|".join(fixed), base_arms_present="|".join(base),
-                           T_best_fixed=float(np.mean(np.minimum(arr(bf), B_T))),
-                           ready_best_fixed=float(np.mean(np.isfinite(arr(bf)))))
+                           T_best_fixed=float(np.mean(np.minimum(vec(bf, sorted(avail[bf])), B_T))),
+                           ready_best_fixed=float(np.mean(np.isfinite(vec(bf, sorted(avail[bf]))))))
                 for o in ("ceiling", "oracle"):
-                    if have(o):
-                        r, lo, hi = _paired_ratio(arr(bf), arr(o))
-                        row.update({f"T_{o}": float(np.mean(np.minimum(arr(o), B_T))),
-                                    f"ready_{o}": float(np.mean(np.isfinite(arr(o)))),
+                    ss = pair(bf, o)
+                    if len(ss) >= MIN_N:
+                        r, lo, hi = _paired_ratio(vec(bf, ss), vec(o, ss))
+                        row.update({f"n_{o}": len(ss), f"T_{o}": float(np.mean(np.minimum(vec(o, ss), B_T))),
+                                    f"ready_{o}": float(np.mean(np.isfinite(vec(o, ss)))),
                                     f"headroom_{o}": r, f"headroom_{o}_lo": lo, f"headroom_{o}_hi": hi})
                         if o == "ceiling":
-                            for i, s in enumerate(seeds):
-                                fam_num_h[s].append(arr(bf)[i])
-                                fam_den_h[s].append(arr(o)[i])
+                            for s_, x, y in zip(ss, vec(bf, ss), vec(o, ss)):
+                                fam_num_h[s_].append(x)
+                                fam_den_h[s_].append(y)
                 rows_h.append(row)
                 for o in ("c2", "c2_bias") + tuple(H12_ARMS):
-                    if not have(o):
+                    ss = pair(bb, o)
+                    if len(ss) < MIN_N:
                         continue
-                    r, lo, hi = _paired_ratio(arr(bb), arr(o))
-                    rows_c.append(dict(fam=fam, arena=an, metric=metric, eps=e, n=len(seeds), best_base=bb, vs=o,
-                                       c2_primary=(o == c2a), T_base=float(np.mean(np.minimum(arr(bb), B_T))),
-                                       T_vs=float(np.mean(np.minimum(arr(o), B_T))),
-                                       ready_base=float(np.mean(np.isfinite(arr(bb)))),
-                                       ready_vs=float(np.mean(np.isfinite(arr(o)))), ratio=r, lo=lo, hi=hi))
+                    r, lo, hi = _paired_ratio(vec(bb, ss), vec(o, ss))
+                    rows_c.append(dict(fam=fam, arena=an, metric=metric, eps=e, n=len(ss), best_base=bb, vs=o,
+                                       c2_primary=(o == c2a), T_base=float(np.mean(np.minimum(vec(bb, ss), B_T))),
+                                       T_vs=float(np.mean(np.minimum(vec(o, ss), B_T))),
+                                       ready_base=float(np.mean(np.isfinite(vec(bb, ss)))),
+                                       ready_vs=float(np.mean(np.isfinite(vec(o, ss)))), ratio=r, lo=lo, hi=hi))
                     if o == c2a:
-                        for i, s in enumerate(seeds):
-                            fam_num_c[s].append(arr(bb)[i])
-                            fam_den_c[s].append(arr(o)[i])
-                # ablations: bias term (c2_bias vs c2) and H12 (Hlqr vs Hmpc, per recipe regret below)
+                        for s_, x, y in zip(ss, vec(bb, ss), vec(o, ss)):
+                            fam_num_c[s_].append(x)
+                            fam_den_c[s_].append(y)
                 for num_a, den_a, lab in (("c2", "c2_bias", "bias: TTR(c2 no bias)/TTR(c2_bias)"),
                                           ("c2_bias_Hmpc", "c2_bias_Hlqr", "H12: TTR(H_mpc)/TTR(H_lqr)"),
                                           ("c2_bias", "c2_bias_Hlqr", "H12: TTR(H_mean)/TTR(H_lqr)"),
                                           ("c2_bias", "c2_bias_Hmpc", "H12: TTR(H_mean)/TTR(H_mpc)")):
-                    if have(num_a) and have(den_a):
-                        r, lo, hi = _paired_ratio(arr(num_a), arr(den_a))
+                    ss = pair(num_a, den_a)
+                    if len(ss) >= 3:
+                        r, lo, hi = _paired_ratio(vec(num_a, ss), vec(den_a, ss))
+                        f9 = lambda a: float(np.mean([fin[(fam, an, a, s_)][B_T] for s_ in ss]))
                         rows_a.append(dict(fam=fam, arena=an, metric=metric, eps=e, ablation=lab, ratio=r, lo=lo,
-                                           hi=hi, n=len(seeds)))
+                                           hi=hi, n=len(ss), regret900_num=f9(num_a), regret900_den=f9(den_a)))
             ss = sorted(s_ for s_ in fam_num_h if len(fam_num_h[s_]) == len(ARENAS))
             if ss:
                 num = [np.mean(np.minimum(fam_num_h[s], B_T)) for s in ss]

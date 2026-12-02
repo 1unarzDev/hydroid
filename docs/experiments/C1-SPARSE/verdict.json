@@ -1,0 +1,16 @@
+{
+ "experiment": "C1-SPARSE",
+ "proposed_by": "theory-c1",
+ "date": "2026-12-02",
+ "task1_sparse_order3_3dof": "DONE but NOT arena-aware: sparse (local) and dense (cluster) order-3 certified Xuu bounds 0.40-0.44 at Lx 1 and 6 m vs 3.1/1.1 achieved; dense cat Lx=1 cell missing (job cancelled)",
+ "task2_lag": "DONE 1-DOF (model+relaxation+sim+optimiser): gain floor 0.200 -> 0.224 (ta 0.1) / 0.26 (ta 0.3); 0 violations; 3-DOF builder supports lag, not solved",
+ "task3_certificate": "DONE: 1-DOF order 3 certified on 99/99 cells (exact rational dual, PSD by construction), cert/numeric 0.99986-1.0, 0/1784 stored trajectories exceed; order 4 certified at 3 cells (+1 lag cell)",
+ "task4_H1b": "Pi regression wins: Spearman vs achieved 0.85 (LOO) vs 0.60 sparse / 0.67 dense certified bound; geometry AUC 0.89 vs 0.83; bound zero false-infeasible, 0 violations, tightness ~0.2-0.28. H1b NOT supported at accessible orders.",
+ "task5_labels": "design-c2 optimiser not used (primitive-library design space with resets and its own parameterisation; integration not done); labels from own SLSQP optimiser -> R6 circularity remains, flagged",
+ "validity_incident": "variable-bound bug (|tau|<=1 vs 2.83) made an invalid 3-DOF bound (1.23 > 1.14 achieved); found, fixed, empirical-moment unit test added; pre-fix probe logs kept in raw/invalid_before_fix",
+ "missing": "dense order-3 cat Lx=1 (Xuu, Yvv, Xu, Nrr) cancelled; dense cat Lx=6 Nrr/Xu done; sparse probe cat Lx=1 Xu not logged",
+ "status_proposal": {
+  "1dof_bound": "[checked, certified] order 3 (and order 4 at 3 cells)",
+  "3dof_bound": "valid (certified), [approx, loose], arena-blind at order 3"
+ }
+}

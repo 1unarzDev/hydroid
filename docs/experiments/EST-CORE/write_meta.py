@@ -88,8 +88,9 @@ def main():
                         "seeds 17/18 too -> pt_core (in) and rov-F1b coverage are optimisation failures, not covariance "
                         "failures. Fix in est.core: multi-start (EE, prior mean, nominal card) chosen by the noise-aware "
                         "-2 log L (oe_nll) + fit_quality flags; verified on F1b rov sd 17 (nominal start chosen, meas noise "
-                        "0.0104 -> 0.0019). Coverage with multi-start = cov-3 (8 seeds/tier/vehicle), pending at write "
-                        "time: CAMP=hydroid-estcore-cov-3 TAG=multistart analyze.py, then write_meta.py",
+                        "0.0104 -> 0.0019). Coverage with multi-start NOT measured: cov-3 was cancelled in full by the "
+                        "orchestrator (budget, 2026-12-01 ~20:10 CST) before any job ran; cells kept in "
+                        "cells_cov3_multistart.json for a later wave",
         bootstrap="block-weighted bootstrap refits keep the fitted noise model frozen -> narrower than FIM (median sd "
                   "ratio 0.86 in, 0.76 F1b) and under-covers; not the default",
         default_cov="est.core.DEFAULT_COV = 'sandwich' (block 10 s, HC1, input model conditioned, centred scores)")
