@@ -49,6 +49,16 @@ def _tier(c):
     return resolve_truth("gen", c.get("truth"))[1]
 
 
+def _estimator_ctx(c):
+    """{"estimator": "core"}: run every arm on the shared est.core estimator (hydroid.est.design_adapter, D0037;
+    equivalent to the design estimator to < 1e-8); default: the design package's own estimator."""
+    import contextlib
+    if c.get("estimator") == "core":
+        from ..est.design_adapter import patched_design
+        return patched_design()
+    return contextlib.nullcontext()
+
+
 def run_hyper(c, out):
     from ..bench import q1 as Q1
     from .. import control as C, fit as F, planar as P, tasks as T
@@ -103,7 +113,8 @@ def run_tune(c, out):
         for s in c["dev_seeds"]:
             cell = R.Cell(c["fam"], an, s, source="gen", truth=c.get("truth"))
             arm = BL.make_arm(c["arm"], cell.truth, cell.card, c["h"])
-            log, phis, dec = R.run_arm(cell, arm)
+            with _estimator_ctx(c):
+                log, phis, dec = R.run_arm(cell, arm)
             ks = R.on_grid(log, np.array([600.0, 900.0]))
             reg = R.regret_q1(cell, [phis[k] for k in ks], tasks=c.get("tasks"))
             rows.append(dict(arena=an, seed=s, n_prims=len(log) - 1, t_end=log[-1]["t"],
@@ -134,10 +145,12 @@ def run_report(c, out):
     f = os.path.join(out, f"arm_{tag}_{name}.json")
     t0 = time.time()
     arm = BL.make_arm(name, cell.truth, cell.card, h)
-    log, phis, dec = R.run_arm(cell, arm)
+    with _estimator_ctx(c):
+        log, phis, dec = R.run_arm(cell, arm)
     kg = R.on_grid(log, R.GRID)
     reg = R.regret_q1(cell, phis, tasks=c.get("tasks"))
     res = dict(fam=c["fam"], arena=c["arena"], seed=c["seed"], arm=name, h=h, truth=_tier(c) or "F1",
+               estimator=c.get("estimator", "design"),
                hyper_source=next(iter(cell._reval.values())).hyper_source, log=log,
                grid=[dict(t=float(t), k=int(k), **{m: log[k][m] for m in ("logdet", "a_hr", "perr", "hr_err")})
                      for t, k in zip(R.GRID, kg)],

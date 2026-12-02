@@ -296,3 +296,13 @@ def test_h12_arms_use_single_recipe_HR(gen_cell):
     assert np.allclose(card.H_R, 0.5 * (card.H_by_recipe["lqr"] + card.H_by_recipe["mpc"]))   # shared card untouched
     log, phis, _ = R.run_arm(gen_cell, b, 150.0)
     assert len(log) > 1 and np.all(np.isfinite(phis[-1]))
+
+
+def test_runner_estimator_core_switch():
+    from hydroid.design import cluster_runner as CR
+    import contextlib
+    assert isinstance(CR._estimator_ctx({}), contextlib.nullcontext)
+    with CR._estimator_ctx({"estimator": "core"}):
+        from hydroid.design import model as M2
+        assert M2.LagProfilePosterior.__name__ == "_CoreLag"
+    assert M.LagProfilePosterior.__name__ == "LagProfilePosterior"

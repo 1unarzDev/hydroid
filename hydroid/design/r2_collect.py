@@ -139,7 +139,7 @@ def load_suite(path):
 
 
 def cells_report(exp, out, seeds=REPORT_SEEDS, arms=None, truth="gen", fams=None, arenas=None, suite=None,
-                 all_tasks=False):
+                 all_tasks=False, estimator=None):
     """One job per (family, arena, seed, arm); the first arm of each (family, arena, seed) also writes the prior."""
     arms = arms or (TUNED + UNTUNED)
     tp = os.path.join(exp, "tuning.json")
@@ -164,6 +164,8 @@ def cells_report(exp, out, seeds=REPORT_SEEDS, arms=None, truth="gen", fams=None
                         c["suite"] = su[fam]
                     if all_tasks:
                         c["tasks"] = "all"
+                    if estimator:
+                        c["estimator"] = estimator
                     cells.append(c)
     json.dump(cells, open(out, "w"), indent=1)
     return len(cells)
@@ -578,6 +580,7 @@ def main():
     ap.add_argument("--fams", nargs="+")
     ap.add_argument("--suite")
     ap.add_argument("--arenas", nargs="+")
+    ap.add_argument("--estimator", choices=["core"])
     ap.add_argument("--seeds", nargs="+", type=int)
     ap.add_argument("--all-tasks", action="store_true")
     a = ap.parse_args()
@@ -591,7 +594,7 @@ def main():
         tuning(a.campaign, a.exp, a.suite)
     elif a.mode == "cells-report":
         print(cells_report(a.exp, a.out, seeds=a.seeds or REPORT_SEEDS, arms=a.arms, truth=a.truth, fams=a.fams,
-                           arenas=a.arenas, suite=a.suite, all_tasks=a.all_tasks))
+                           arenas=a.arenas, suite=a.suite, all_tasks=a.all_tasks, estimator=a.estimator))
     elif a.mode == "report":
         report(a.campaign, a.exp)    # comma-separated campaigns
     elif a.mode == "finalize":
