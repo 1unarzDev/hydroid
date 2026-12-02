@@ -106,6 +106,18 @@ def run_card(c, out):
     return dict(tr_lqr=float(np.trace(np.asarray(res["H_lqr"]))), tr_mpc=float(np.trace(np.asarray(res["H_mpc"]))))
 
 
+def _tasks(c):
+    """Cell "tasks": None | "all" | list of task names (JSON list -> tuple, hashable for the RegretEval cache)."""
+    t = c.get("tasks")
+    return tuple(t) if isinstance(t, list) else t
+
+
+def _recipes(c):
+    """Cell "recipes": None (frozen primary lqr+mpc) or a list, e.g. ["lqr"] (Q2-F1B: LQR-only suite, D0045)."""
+    r = c.get("recipes")
+    return tuple(r) if r else None
+
+
 def run_tune(c, out):
     from . import run as R, baselines as BL
     rows = []
@@ -116,7 +128,7 @@ def run_tune(c, out):
             with _estimator_ctx(c):
                 log, phis, dec = R.run_arm(cell, arm)
             ks = R.on_grid(log, np.array([600.0, 900.0]))
-            reg = R.regret_q1(cell, [phis[k] for k in ks], tasks=c.get("tasks"))
+            reg = R.regret_q1(cell, [phis[k] for k in ks], tasks=_tasks(c), recipes=_recipes(c))
             rows.append(dict(arena=an, seed=s, n_prims=len(log) - 1, t_end=log[-1]["t"],
                              incidents=log[-1]["incidents"], **{f"{r}_{t}": float(reg[r][i])
                                                                 for r in reg if r.startswith(("lqr", "mpc", "primary"))
@@ -135,7 +147,7 @@ def run_report(c, out):
     tag = f'{c["fam"]}_{c["arena"]}_s{c["seed"]}'
     if c.get("with_prior"):
         pfile = os.path.join(out, f"prior_{tag}.json")
-        reg = R.regret_q1(cell, [cell.card.mu0, cell.phi_star])
+        reg = R.regret_q1(cell, [cell.card.mu0, cell.phi_star], recipes=_recipes(c))
         m0 = R._prior_metrics(cell)
         json.dump(_jsonable(dict(prior={r: float(reg[r][0]) for r in reg}, phi_star_mask={r: float(reg[r][1]) for r in reg},
                                  prior_metrics=dict(zip(("logdet", "a_hr", "perr", "hr_err"), m0)),
@@ -148,7 +160,7 @@ def run_report(c, out):
     with _estimator_ctx(c):
         log, phis, dec = R.run_arm(cell, arm)
     kg = R.on_grid(log, R.GRID)
-    reg = R.regret_q1(cell, phis, tasks=c.get("tasks"))
+    reg = R.regret_q1(cell, phis, tasks=_tasks(c), recipes=_recipes(c))
     res = dict(fam=c["fam"], arena=c["arena"], seed=c["seed"], arm=name, h=h, truth=_tier(c) or "F1",
                estimator=c.get("estimator", "design"),
                hyper_source=next(iter(cell._reval.values())).hyper_source, log=log,
