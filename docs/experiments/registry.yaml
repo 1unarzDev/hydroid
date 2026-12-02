@@ -509,7 +509,7 @@ experiments:
     p_changes_plan: 0.5
     importance: 5
     depends_on: []
-    status: running
+    status: done  # D0080
   - id: F1B-ADMIT
     hypotheses: [P4]
     decision_it_changes: "owner #4: K9b on fresh F1b (700-719) + sequential eight-task floor admission (720-759)"

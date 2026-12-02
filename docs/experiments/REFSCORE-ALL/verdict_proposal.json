@@ -1,0 +1,17 @@
+{
+ "experiment": "REFSCORE-ALL",
+ "proposed_verdict": "valid",
+ "valid": true,
+ "invariants_passed": true,
+ "summary": {
+  "a_projected_Mstar": "Changes the eps-0.1 story: P1 headroom disappears on F1b 0-19 (1.43 [1.18,1.83] -> 1.05 [0.94,1.18]) and 200-219 (1.33 -> 1.05, both arms >= 90 % censored), shrinks on R1a (1.87 -> 1.11 [1.02,1.27] at 900 s; 2.28 -> 1.18 [1.03,1.42] at 1800 s). At eps 0.2 headroom appears or grows (0-19: 1.09 -> 1.61 [1.29,2.15]; R1a 1800 s: 1.38 -> 2.37 [1.43,4.58]). Plateau unchanged (900->3600 s +0.1 % [-3.2, +3.6]). Lost readiness at eps 0.2 unchanged (R1a ceiling 14/18 -> 13/17); at eps 0.1 too few crossers (13/14 -> 4/5). C2/C2b direction unchanged at eps 0.2 except F1b 0-19 C2 (0.59 -> 0.92 [0.79,1.08]); eps-0.1 C2/C2b cells become not identifiable. CORE-TTR: EE's lower final regret loses significance (ls/ee 1.27 -> 1.07 [0.99,1.16]).",
+  "b_true_dynamics_mpc": "Degenerate: LQR(M*) costs 45-105x the true-dynamics MPC cost (median regret 92-103 step, 48-52 eight on F1b; 76-78 T3 step). Recipe gap LQR(M*) vs MPC(M*) 24-44x; recipe-matched model floor MPC(M*) vs mpc_true 0.9-1.5. No LQR arm is ever within eps 0.2: every TTR / readiness / drift conclusion is not identifiable; plateau holds (-0.2 % [-1.1, +0.7])."
+ },
+ "lqr_true_linearization": "not built (pre-registered decision: needs augmented state + true feedforward/allocation, i.e. a new recipe with its own recipe gap)",
+ "proposed_decisions": [
+  "State the reference with P1. Under the projected-M* reference (the projection the arms get) headroom is ~1.05 (n.s.) at eps 0.1 on the Q2 sets and 1.1-1.2 on R1a; at eps 0.2 it is 1.6-2.4 and significant on 3/4 primary cells. Present eps 0.2 as the reference-robust headroom cell.",
+  "Plateau and 'protocol_ls never stays control-ready at eps 0.1' are reference-robust; keep as headline.",
+  "Lost readiness: cite eps 0.2 (R1a ceiling 14/18 raw, 13/17 projected) as the robust number; 13/14 at eps 0.1 depends on the raw reference.",
+  "Do not use mpc_true as a regret reference for LQR arms; report it once as the absolute floor (recipe gap ~24-44x, recipe-matched model-form floor ~1x)."
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "experiment": "REFSCORE-ALL",
+ "worker": "refscore-all",
+ "date": "2026-12-02",
+ "git_sha": "a5480daeb01496c5d0556cec59ead7ec6b386fa1",
+ "git_dirty": true,
+ "plan_sha256": "3c74e2620b1eda7349b96238ca417409cc5bcb0fe68c821d444ffc4704b1b7be",
+ "plan_commit": "a6c4ce1",
+ "truth_tier": {
+  "F1b sets": "F1b",
+  "T3 sets": "F1b:crossflow=0 on T3 draws (factory:hydroid.truth.t3_rov:draw)"
+ },
+ "vehicle_set_hash": {
+  "F1b (GEN-V1 aligned)": "b8d2f124c9c31274",
+  "T3": "t3_rov draws (no set hash recorded upstream)"
+ },
+ "seeds": {
+  "F1b_0-19": [
+   0,
+   19
+  ],
+  "F1b_200-219": [
+   200,
+   219
+  ],
+  "R1a": [
+   500,
+   519
+  ],
+  "CORE-TTR": [
+   600,
+   619
+  ],
+  "T3_400-419": [
+   400,
+   419
+  ],
+  "T3_440-459": [
+   440,
+   459
+  ],
+  "pilot (DEV)": [
+   1000
+  ]
+ },
+ "code": {
+  "runner": "hydroid/design/refall_runner.py (new)",
+  "hyper": "hydroid/design/refall_q1f1b_hyper.json (copy of Q1-F1B recipe_hyper.json)",
+  "scripts": [
+   "analyze.py",
+   "extract.py",
+   "gather.py",
+   "provenance.py"
+  ]
+ },
+ "cluster": {
+  "campaign": "hydroid-refall-1",
+  "jobs": 141,
+  "status": {
+   "done": 141,
+   "failed": 0,
+   "dead": 0,
+   "cancelled": 0,
+   "leased": 0,
+   "queued": 0
+  },
+  "job_hours": 54.28,
+  "n_metrics": 141
+ },
+ "cost": {
+  "cap_usd": 0.6,
+  "estimate_usd": "job-h x $0.0024/core-h + box fixed; see REPORT",
+  "ledger_project_crane_before_usd": 46.42
+ },
+ "inputs_sha256_16": {
+  "Q2-F1B/results_regret.csv": "82d34939fc817b79",
+  "Q2-F1B/c2b/results_regret.csv": "aef19ceb47e25866",
+  "P3-T3/exploratory/results_regret.csv": "d23fe1afc1ec5826",
+  "REV-LOCAL/raw/refs.jsonl": "af15a5020e749d6d",
+  "Q1-F1B/recipe_hyper.json": "784a1db0d019e769",
+  "REFSCORE-ALL/raw/stored_runs.json": "0b6bf8cfa7669256",
+  "REFSCORE-ALL/raw/core_stored.json": "5b438c7a9685b9e3",
+  "REFSCORE-ALL/raw/coreeval_cells.json": "82d1a52eda4120fc",
+  "REFSCORE-ALL/raw/cells_refall1.json": "5350de3a9fbb9f59"
+ },
+ "reused": "REV-LOCAL refs.jsonl J_raw / J_san for seeds 0-19, 200-219 (same procedure, already reported)",
+ "cost_usd": 0.3
+}

@@ -1,0 +1,9 @@
+{
+ "experiment": "REFSCORE-ALL",
+ "decision": "D0080",
+ "verdict": {
+  "robust_all_refs": "plateau (protocol_ls flat 900->3600 s) and protocol_ls never ready at end",
+  "projected_Mstar": "eps0.1 headroom gone on Q2 sets (1.05); eps0.2 headroom holds and grows (1.6-2.4); drift at eps0.2 holds (13/17), eps0.1 drift too few crossers; EE>LS gain not significant",
+  "mpc_true": "unusable for LQR arms (24-44x recipe gap); recipe-matched model-form floor ~1"
+ }
+}
