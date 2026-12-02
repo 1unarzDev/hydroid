@@ -220,14 +220,19 @@ def draw_defects(v, rng, enable=True):
 
 
 def simulate(v, profile="manual", richness="med", seed=0, T=600.0, skill="intermediate", defects=True,
-             closed_share=None, truth_params=None, disturbance=0.03):
+             closed_share=None, truth_params=None, disturbance=0.03, truth=None, deadband=None):
     """Returns (VehicleLog, truth). ``defects``: True (draw from DEFECT_MODEL), False, or a dict like draw_defects.
-    ``closed_share`` (manual only): fraction of time with assisted heading hold (default U(0.2, 0.6))."""
+    ``closed_share`` (manual only): fraction of time with assisted heading hold (default U(0.2, 0.6)).
+    ``truth`` (EST-CORE): a hydroid.truth Truth object (e.g. factory("F1b", v)) whose step_np replaces the planar
+    integrator (its own thrust law: no deadband / voltage law; hidden states carried); ``deadband`` overrides the
+    family deadband of the planar integrator."""
     rng = np.random.default_rng(seed)
     p = {k: np.array(val, dtype=float, copy=True) for k, val in (truth_params or v.params).items()}
     Minv = np.linalg.inv(p["M"])
     n = v.n_act
-    db = DEADBAND.get(v.name, 0.07)
+    db = DEADBAND.get(v.name, 0.07) if deadband is None else float(deadband)
+    if truth is not None:
+        db = 0.0
     dfx = defects if isinstance(defects, dict) else draw_defects(v, rng, bool(defects))
     nC = int(T / DT_C)
     delay_sub = int(round(v.delay_s / DT))
@@ -269,6 +274,8 @@ def simulate(v, profile="manual", richness="med", seed=0, T=600.0, skill="interm
     rec = {k: [] for k in ("tc", "cmd", "pilot", "closed", "fb_share", "volt", "disarmed")}
     sub = {k: [] for k in ("t", "x", "a", "nudot", "ext")}
     volt = V_NOM - rng.uniform(0, 0.5)
+    tp_truth = truth.params() if truth is not None else None
+    h9 = np.zeros(3)
     for kc in range(nC):
         t = kc * DT_C
         # ---- controller / driver
@@ -326,10 +333,19 @@ def simulate(v, profile="manual", richness="med", seed=0, T=600.0, skill="interm
                 tth = 0.0
             load = np.abs(tau_act(v, p, x[3:6], a, V_NOM, db)).sum() / 100.0
             volt_now = max(V_NOM - 0.5 - dfx["drain"] * ts / 60.0 - dfx["sag"] * load, 10.0)
-            nudot = _deriv(v, p, Minv, x, a, volt_now, db, ext)[3:]
+            if truth is None:
+                nudot = _deriv(v, p, Minv, x, a, volt_now, db, ext)[3:]
+            else:
+                nudot = np.full(3, np.nan)                          # not recorded for Truth objects
             sub["t"].append(ts); sub["x"].append(x.copy()); sub["a"].append(a.copy()); sub["nudot"].append(nudot)
             sub["ext"].append(ext)
-            x, a = rk4_lag_np(v, p, Minv, x, a, applied, DT, volt_now, db, ext)
+            if truth is None:
+                x, a = rk4_lag_np(v, p, Minv, x, a, applied, DT, volt_now, db, ext)
+            else:
+                X9 = np.concatenate([x, h9]) if kc or j else x
+                X9, a = truth.step_np(X9, a, applied, np.zeros(2), DT, ext, tp=tp_truth)
+                x, h9 = X9[:6].astype(float), X9[6:].astype(float)
+                a = np.asarray(a, float)
             volt = volt_now
         if not np.all(np.isfinite(x)) or np.abs(x[3:]).max() > 20:
             raise FloatingPointError(f"truth diverged at t={t:.1f}")

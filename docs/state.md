@@ -1,6 +1,6 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-01 ~19:45 CST, loop iteration 14 (orchestrator). Cluster: ~$11/30.
+**Last updated:** 2026-12-01 19:36 CST, loop iteration 15 (orchestrator). Cluster: $21.05/30, burn $12.45/h → hard caps (D0035).
 **Phase:** loop started (D0016). G0 passed with fixes; G1 foundations + MVE in progress. All tracks build in parallel (D0015); local runs: INFRA-F1-3DOF → DIAG-0 → Q0 → {Q1,Q3,Q5} → Q2.
 **Budget:** $30 rented compute, owner D0027: burn within ~3 days on many parallel boxes (project **crane**, campaigns
 hydroid-*, envelope set, until 2026-12-04T23Z; keep `research study set -p crane --by` IN THE PAST per wave or deadline_trim rents only ~1 box). Compute never limits scope (D0002). Local: ≤ 2–4 procs, MemAvailable > 2 GB.

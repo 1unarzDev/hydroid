@@ -79,8 +79,13 @@ def _threads():
 _CACHE = {}
 
 
-def vehicle_and_models(fam, stress, dirs=10):
-    """(truth vehicle, truth params prepped, M* prepped, ordered dict name -> model params). Deterministic."""
+def vehicle_and_models(fam, stress, dirs=10, truth="F1"):
+    """(truth vehicle, truth params prepped, M* prepped, ordered dict name -> model params). Deterministic.
+    truth="F1b" (Q1-F1B, D0034): returns (v, None, M*, models, T) with T = hydroid.truth.factory("F1b", v); the
+    truth params are task dependent (T.params(task)); M* / oracle_mask are fitted on F1b samples; no "truth" model
+    (F1b is outside the model class)."""
+    if truth == "F1b":
+        return _f1b_models(fam, dirs)
     key = (fam, stress)
     if key in _CACHE:
         return _CACHE[key]
@@ -108,6 +113,61 @@ def vehicle_and_models(fam, stress, dirs=10):
     return out
 
 
+def _f1b_models(fam, dirs=10):
+    key = ("F1b", fam)
+    if key in _CACHE:
+        return _CACHE[key]
+    import numpy as np
+    from hydroid import control as C
+    from hydroid import fit as F
+    from hydroid import planar as P
+    from hydroid import truth as TR
+    from hydroid.bench.q1 import LEVELS, prior_params
+    v = P.FAMILIES[fam]()
+    TT = TR.factory("F1b", v)
+    p_star, _ = TT.fit_oracle(n=20000, cls="rich")
+    p_mask, _ = TT.fit_oracle(n=20000, cls="mask")
+    rng = np.random.default_rng(7)
+    models = {"oracle": p_star, "oracle_mask": p_mask, "prior": prior_params(v)}
+    vr = F.rich_view(v)
+    for L in LEVELS:
+        for d in range(dirs):
+            models[f"pert{int(L * 100)}_{d}"] = F.perturb_direction(vr, p_star, L, rng)
+    out = (v, None, C.prep_model(v, p_star), models, TT)
+    _CACHE[key] = out
+    return out
+
+
+class EpRunner:
+    """hydroid.bench.q1.Runner on an arbitrary noisy episode function (F1b truth)."""
+
+    def __init__(self, ep, chunk):
+        import jax
+        self.chunk = chunk
+        self.f = jax.jit(jax.vmap(lambda tp, mp, g, ref, cur, x0, nz: ep(tp, mp, g, ref, cur, x0, nz),
+                                  in_axes=(None, 0, 0, None, 0, None, 0)))
+        self.n_eval = 0
+
+    def __call__(self, tp, items, task):
+        import jax.numpy as jnp
+        import numpy as np
+        from hydroid.bench.q1 import stack
+        out_c, out_b = [], []
+        ref, x0 = jnp.asarray(task["ref"]), jnp.asarray(task["x0"])
+        for i in range(0, len(items), self.chunk):
+            part = items[i:i + self.chunk]
+            pad = self.chunk - len(part)
+            part = part + [part[-1]] * pad
+            c, b = self.f(tp, stack([it[0] for it in part]), stack([it[1] for it in part]), ref,
+                          jnp.asarray(np.stack([it[2]["cur"] for it in part])), x0,
+                          jnp.asarray(np.stack([it[2]["noise"] for it in part])))
+            c, b = np.asarray(c), np.asarray(b)
+            out_c.append(c[:len(c) - pad])
+            out_b.append(b[:len(b) - pad])
+        self.n_eval += len(items)
+        return np.concatenate(out_c), np.concatenate(out_b)
+
+
 def _done(path, keyf):
     if not os.path.exists(path):
         return set()
@@ -131,14 +191,15 @@ def tune_grid(v, recipe, runner, tp, mp_star, task, tname, grid, n):
     from hydroid.bench.q1 import TUNE_SEEDS
     variants = [T.variant(task, s) for s in TUNE_SEEDS]
     items = []
+    rs = "mpc" if recipe == "mpc_true" else recipe
     for hh in grid:
-        mp, g = C.recipe_setup(v, mp_star, task, tname, recipe, hh)
+        mp, g = C.recipe_setup(v, mp_star, task, tname, rs, hh)
         items += [(mp, g, var) for var in variants]
     costs, bad = runner(tp, items, task)
     mean = np.where(bad, np.inf, costs).reshape(len(grid), len(variants)).mean(1)
     k = int(np.argmin(mean))
     ia, ib = divmod(k, n)
-    edge = [nm for nm, i in ((C.HYPER[recipe][0][0], ia), (C.HYPER[recipe][1][0], ib)) if i in (0, n - 1)]
+    edge = [nm for nm, i in ((C.HYPER[rs][0][0], ia), (C.HYPER[rs][1][0], ib)) if i in (0, n - 1)]
     return grid[k], dict(budget_truth_evals=len(items), best_cost=float(mean[k]), edge=edge,
                          grid_lo=list(map(float, grid[0])), grid_hi=list(map(float, grid[-1])))
 
@@ -149,10 +210,18 @@ def run_part(cell, out, log):
     from hydroid import tasks as T
     from hydroid.bench.q1 import Runner, TUNE_SEEDS
     fam, tname, recipe, stress = cell["family"], cell["task"], cell["recipe"], int(cell.get("stress", 0))
-    v, tp, mp_star, models = vehicle_and_models(fam, stress)
-    task = T.tasks_for(v)[tname]
-    chunk = int(cell.get("chunk", 10 if recipe == "mpc" else 100))  # MPC chunk 25 peaked at ~6 GB RSS (local); 10: ~0.8 GB
-    runner = Runner(v, recipe, chunk)
+    truth = cell.get("truth", "F1")
+    rs = "mpc" if recipe == "mpc_true" else recipe      # recipe whose gains/hyperparameters the controller uses
+    chunk = int(cell.get("chunk", 10 if rs == "mpc" else 100))  # MPC chunk 25 peaked at ~6 GB RSS (local); 10: ~0.8 GB
+    if truth == "F1b":
+        v, _, mp_star, models, TT = vehicle_and_models(fam, stress, truth="F1b")
+        task = T.tasks_for(v)[tname]
+        tp = TT.params(task)
+        runner = EpRunner(TT.make_episode(recipe, noisy=True), chunk)
+    else:
+        v, tp, mp_star, models = vehicle_and_models(fam, stress)
+        task = T.tasks_for(v)[tname]
+        runner = Runner(v, recipe, chunk)
     tag = cell.get("tag") or f"{cell['kind']}_{fam}_{tname}_{recipe}_s{stress}"
     info = dict(cell=cell, tag=tag)
     t0 = time.time()
@@ -162,7 +231,7 @@ def run_part(cell, out, log):
             grid = {10000 + k: tuple(map(float, pt)) for k, pt in enumerate(cell["points"])}
             idx = sorted(grid)
         else:
-            grid = C.hyper_grid(recipe, n)
+            grid = C.hyper_grid(rs, n)
             idx = cell.get("idx") or list(range(len(grid)))
         seeds = cell.get("seeds") or list(TUNE_SEEDS)
         path = os.path.join(out, tag + ".csv")
@@ -172,10 +241,10 @@ def run_part(cell, out, log):
             part = todo[j:j + chunk]
             items = []
             for i, s in part:
-                mp, g = C.recipe_setup(v, mp_star, task, tname, recipe, grid[i])
+                mp, g = C.recipe_setup(v, mp_star, task, tname, rs, grid[i])
                 items.append((mp, g, T.variant(task, s)))
             c, b = runner(tp, items, task)
-            _append(path, [dict(family=fam, task=tname, recipe=recipe, stress=stress, grid=n, gidx=i,
+            _append(path, [dict(truth=truth, family=fam, task=tname, recipe=recipe, stress=stress, grid=n, gidx=i,
                                 h1=float(grid[i][0]), h2=float(grid[i][1]), seed=s, cost=float(cc), nonfinite=bool(bb))
                            for (i, s), cc, bb in zip(part, c, b)])
             log(f"{tag}: {j + len(part)}/{len(todo)} {time.time() - t0:.0f}s")
@@ -184,7 +253,24 @@ def run_part(cell, out, log):
     # eval
     h = cell["hyper"]
     label_sfx = ""
-    if h in ("inline", "wide"):
+    if h == "adapt":
+        # Q1-F1B: tune with M* on the truth (tune seeds) on the protocol grid (n = grid); if the optimum is on an
+        # edge, also tune on the grid widened one decade past both ends (n = grid_wide) and keep the best of both.
+        n = int(cell.get("grid", 10))
+        ht, tinfo = tune_grid(v, recipe, runner, tp, mp_star, task, tname, C.hyper_grid(rs, n), n)
+        info["inline_tune"] = dict(h=list(map(float, ht)), **tinfo, widened=False)
+        if tinfo["edge"]:
+            (_, a0, a1), (_, b0, b1) = C.HYPER[rs]
+            nw = int(cell.get("grid_wide", 16))
+            gw = [(a, b) for a in np.geomspace(a0 / 10, a1 * 10, nw) for b in np.geomspace(b0 / 10, b1 * 10, nw)]
+            hw, tw = tune_grid(v, recipe, runner, tp, mp_star, task, tname, gw, nw)
+            info["inline_tune_wide"] = dict(h=list(map(float, hw)), **tw)
+            if tw["best_cost"] <= tinfo["best_cost"]:
+                ht = hw
+            info["inline_tune"].update(h=list(map(float, ht)), widened=True, edge_after=tw["edge"],
+                                       budget_total=tinfo["budget_truth_evals"] + tw["budget_truth_evals"])
+        h = [float(ht[0]), float(ht[1])]
+    elif h in ("inline", "wide"):
         # inline: tune with M* on (this tier's) truth, tune seeds only. "wide" = grid widened by one decade beyond
         # each end of control.HYPER (orchestrator 2026-12-01: step beyond edge optima), n = 16 per axis.
         if h == "wide":
@@ -219,6 +305,8 @@ def run_part(cell, out, log):
         label = recipe + label_sfx
     if recipe == "nomodel":
         names = ["nomodel"]
+    if recipe == "mpc_true":
+        names = ["mpc_true"]          # MPC on the true F1b dynamics: the model argument is ignored
     seeds = cell.get("seeds") or list(range(100, 120))   # D0029: eval seeds 100-119
     path = os.path.join(out, tag + ".csv")
     done = _done(path, lambda r: (r["model"], int(r["seed"])))
@@ -231,11 +319,11 @@ def run_part(cell, out, log):
         items = []
         for m, s in part:
             if m not in prepped:
-                mp = None if m == "nomodel" else C.prep_model(v, models[m])
-                prepped[m] = C.recipe_setup(v, mp, task, tname, recipe, hm.get(m, h))
+                mp = None if m == "nomodel" else (mp_star if m == "mpc_true" else C.prep_model(v, models[m]))
+                prepped[m] = C.recipe_setup(v, mp, task, tname, rs, hm.get(m, h))
             items.append((*prepped[m], variants[s]))
         c, b = runner(tp, items, task)
-        _append(path, [dict(family=fam, task=tname, env=task["env"], recipe=label, stress=stress, model=m, seed=s,
+        _append(path, [dict(truth=truth, family=fam, task=tname, env=task["env"], recipe=label, stress=stress, model=m, seed=s,
                             cost=float(cc), nonfinite=bool(bb), h1=float(hm.get(m, h)[0]), h2=float(hm.get(m, h)[1]))
                        for (m, s), cc, bb in zip(part, c, b)])
         log(f"{tag}: {j + len(part)}/{len(todo)} {time.time() - t1:.0f}s")

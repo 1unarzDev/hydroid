@@ -1,0 +1,128 @@
+T2-TIER part B: costed CFD pilot plan for RANS damping anchors (T3 tier). NO SPENDING DONE. 2026-12-01.
+Author: worker "t2-tier". Status: plan only; every per-case number below is an ESTIMATE to be replaced by the canary.
+
+0. Why this, why now
+   P2b failed (MVE-Q1b): verdicts and recipe rankings move when truth yaw/surge damping is scaled x3, so the
+   headline needs a damping source that is neither our Fossen card nor our HydroTruth strip model. The T2 pilot
+   (this folder, REPORT in the worker reply) shows Stonefish does NOT provide a credible damping/inertia anchor:
+   it uses an isotropic added mass, has no Munk moment and no body lift, uses per-face Newtonian drag, and its
+   default skin-friction term is dimensionally inconsistent (rho*Cf*S*v). Its REMUS surge drag is 2.4-5.6x
+   Prestero and its yaw damping 0.1-0.3x. So T2 is useful as a structural stress test, and RANS (T3) is the
+   realism anchor. Decision this plan changes: which truth tier carries the C1-C4 headline (goal.md §6, P3).
+
+1. Solver set-up (common to all cases)
+   * OpenFOAM v2406+ (opencfd/openfoam-default docker image), incompressible steady RANS: simpleFoam, k-omega SST,
+     second-order linearUpwind for U, GAMG pressure. Bluff ROV frame: pseudo-transient LTS (pimpleFoam with
+     localEuler) plus 3 URANS cross-checks.
+   * Pool Reynolds numbers (Re_L ~ 0.3-3e6) sit in the transition range: a gamma-Re_theta (kOmegaSSTLM)
+     sensitivity case per vehicle is part of the validation gate (sim_architecture §3 "CFD validation gate").
+   * Straight / oblique flow: body fixed, inflow at drift angle beta. Rotating-arm equivalents: single rotating
+     frame (SRFSimpleFoam), or MRF zone covering the domain, for r' = rL/U at beta = 0 and combined (beta, r').
+     A pure-rotation SRF case (U = 0) is used for the ROV (yaw in place).
+   * Symmetry: bodies of revolution and the cruciform-fin hull are mirror-symmetric about the x-y plane in pure
+     sway/yaw -> half domain. BlueROV2 and catamaran: full domain.
+   * Catamaran: double-body (waterplane = symmetry plane) valid at Fn = U/sqrt(gL) = 0.18 (0.6 m/s, L = 1.1 m);
+     two interFoam (VOF, LTS) checks at Fn 0.18 and 0.45 to bound the free-surface error.
+   * QA (automated, per run): watertight STL, y+ range (resolved: y+ < 1; wall functions: 30-100), residuals
+     < 1e-5 and force history flat over the last 20 % of iterations (< 0.5 % drift), mass balance.
+   * Outputs per case: integrated X, Y, N (and K, M for the record), 3 force histories, a mid-plane slice;
+     about 2 MB per case. Fields are not shipped.
+
+2. Cost model (core-hours)
+   core-h(case) = cells x iterations x t_ci / 3600, t_ci ~ 3e-6 core-s per cell-iteration for simpleFoam/SST/GAMG on
+   current x86 (literature and OpenFOAM benchmark range 1.5-6e-6; MEASURE in the canary). Warm-starting a sweep
+   from the neighbouring angle saves ~40 % iterations (applied below). Meshing (snappyHexMesh) ~10 % extra.
+   Price: $2.4 per 1000 core-h (CLUSTER_GUIDE). Box overhead multiplier 2.1x = 1.67 (boot + image pull ~10 min per
+   box, serial meshing phases, idle tail at ~60 % utilisation) x 1.25 (diverged/restarted runs). Fixed ~$0.05/box.
+
+3. Vehicles, meshes, cases (3 anchors + 1 validation hull mandatory; Delft 372 optional)
+   V1  SUBOFF AFF-1 bare hull (VALIDATION only; Roddy 1990 DTRC/SHD-1298-08 captive + rotating-arm data;
+       Liu & Huang 1998 surface pressure). Half domain, resolved wall, 4 M cells at model Re 1.2e7, 2.5 M at
+       pool Re 1.5e6.
+         - GCI study: 3 meshes (ratio sqrt2: 1.4 / 4 / 11 M) x 2 conditions (beta 0, 12 deg)   ~ 85 core-h
+         - drift sweep beta = 0..18 deg step 2 (10 cases, warm-started, ~10 core-h each)          ~100 core-h
+         - rotating arm r' = 0.1, 0.2, 0.3, 0.45 (4 cases, ~13 core-h)                              ~ 52 core-h
+         - transition sensitivity: SST vs kOmegaSSTLM at pool Re, 3 conditions                       ~ 45 core-h
+         V1 subtotal ~ 280 core-h. Validation targets: axial drag within 3-5 % (expected 2-4 %); Y, N vs beta
+         within 5-10 % up to 12 deg, 10-20 % at 14-18 deg; Y_r, N_r within 10-20 %. Fail -> fix set-up, no anchors.
+   V2  REMUS-100-like Myring hull + cruciform fins (Prestero 2001 geometry, same as T2 mesh). Half domain,
+       resolved, 2.5 M cells, ~8 core-h per case.
+         - straight ahead U = 0.5, 1.0, 2.0 m/s (Re 0.7-2.7e6)                               3 cases
+         - drift beta = 2, 4, 8, 12, 16, 20 deg at 1.0 m/s                                   6 cases
+         - rotating arm r' = 0.1, 0.2, 0.3, 0.4, 0.5 at 1.0 m/s                              5 cases
+         - combined (beta, r') = (4, +-0.2), (8, +-0.3)                                      4 cases
+         - rudder deflection 10, 20 deg at 1.0 m/s (anchors the fin gain Gd)                 2 cases
+         - mesh check 3 meshes x 2 conditions                                               ~50 core-h
+         V2 subtotal 20 x 8 + 50 ~ 210 core-h. Validation target: Jagadeesh, Murali & Idichandy (2009) Ocean Eng
+         36:113 towing-tank Myring-hull drift coefficients at Re ~1e6 [verify table values]; expected 10-20 %.
+   V3  BlueROV2 Heavy frame (public Blue Robotics CAD, simplified: tubes, panels with real cut-outs, 8 T200
+       shrouds, foam; licence of the CAD to check before use). Full domain, wall functions, 6 M cells.
+         lean plan (LTS pseudo-steady ~30 core-h/case; 3 URANS checks ~100 core-h each):
+         - surge +U and -U at 0.25, 0.5, 1.0 m/s                                             6 cases
+         - sway at 0.25, 0.5 m/s                                                              2 cases
+         - oblique 15, 30, 45, 60 deg at 0.5 m/s                                              4 cases
+         - yaw in place (SRF, U = 0) r = 0.25, 0.5, 1.0 rad/s                                 3 cases
+         - combined surge 0.5 m/s + r = 0.5 rad/s, sway 0.25 + r 0.5                          2 cases
+         - URANS cross-checks (surge 0.5, oblique 45, yaw 0.5)                                3 x 100
+         - mesh check (3 / 6 / 12 M at surge 0.5)                                            ~150 core-h
+         V3 subtotal 17 x 30 + 300 + 150 ~ 960 core-h (full URANS on every case: ~1,900 core-h).
+         Validation target: published BlueROV2 damping (von Benzon 2022 JMSE 10:1898; Wu 2018 thesis) differ by
+         ~6x between them in surge, so they bound but do not validate; use the public BlueROV2 trajectory
+         datasets (T4-data) as the check (prediction error). Expected RANS error on a bluff frame 15-30 %
+         (outside the 5-20 % band: report V3 as "anchor with wide error bar").
+   V4  Catamaran demihull pair (owner RoboBoat geometry: 1.287 m STL, hulls at y = +-0.33 m, draft 0.13 m).
+       Double-body, full width, wall functions, 3 M cells, ~8 core-h per case.
+         - straight U = 0.3, 0.6, 1.2 m/s                                                    3 cases
+         - drift 4, 8, 12, 20, 30 deg at 0.6 m/s                                              5 cases
+         - rotating arm r' = 0.1, 0.2, 0.3, 0.5 at 0.6 m/s                                   4 cases
+         - combined                                                                           3 cases
+         - VOF checks (interFoam LTS, 5 M cells) at Fn 0.18 and 0.45                      2 x 150 core-h
+         - mesh check                                                                       ~50 core-h
+         V4 subtotal 15 x 8 + 300 + 50 ~ 470 core-h. Validation target: the owner boat's identified sway/yaw damping
+         (fit_cal.json, real water, cluster-robust sd 1-2 %) -> a REAL-data check, 5-15 % expected at low Fn.
+   V5  (optional) Delft 372 catamaran static drift (free surface; public benchmark data, Fn 0.3-0.5) to validate
+       the VOF set-up: 4 drift cases x ~200 core-h = 800 core-h.
+
+4. Totals and dollars
+                      core-h (lean)   core-h (full)
+   V1 SUBOFF                 280            280
+   V2 REMUS-like             210            210
+   V3 BlueROV2               960          1,900
+   V4 catamaran              470            470
+   V5 Delft 372 (opt.)         0            800
+   sum                     1,920          3,660
+   compute $ (x $2.4/1000)  $4.6           $8.8
+   with 2.1x box overhead   $9.7          $18.5     (+ ~$0.5 fixed box starts)
+   Wall clock: lean ~12 h on 4 x 64-core boxes at 60 % utilisation; full ~24 h.
+   This fits inside the sim_architecture §5 line "L3 anchors ~ $15" for the lean plan; the full plan needs a
+   small raise (costed request after the canary measures t_ci).
+   Phase 2 (after the gate passes): nonparametric force-field truth (CORL-AUV style) needs ~30 cases per vehicle
+   (beta x r' grid at 2 Re) -> about +100 core-h per hull-like vehicle, +900 for the ROV frame; held-out
+   HydroGen geometries for the T3 test-only set (>= 30 % unusual) at ~250 core-h each.
+
+5. Order of work and gates (each gate blocks the next step)
+   G0 canary (1 box, <= $0.05): V1 SUBOFF beta = 0 at 1.4 M cells -> measured t_ci, iterations to convergence,
+      peak RAM; re-cost this table.
+   G1 V1 validation (GCI + drift + rotating arm) vs Roddy 1990 within the targets above.
+   G2 V2 + V4 anchor sweeps (hull-like, cheap). G3 V3 lean plan. G4 (optional) V5, URANS on V3.
+   Each wave names its hypothesis (P3 / P2b repair) and starts with a priority-0 canary in the same campaign.
+
+6. Which P2b-sensitive terms each case anchors (P2b stressed yaw x3 and surge x3)
+   straight ahead, 2-3 speeds (all V)      -> SURGE damping X_u, X_u|u| (Re dependence separates linear/quadratic);
+                                              ROV +-U -> fore/aft asymmetry (not in the card)
+   drift sweep (V1, V2, V4; oblique V3)    -> sway damping Y_v, Y_v|v|; Munk + body lift N_v / N_uv (torpedo heading
+                                              stability); surge at incidence X_vv (cross-coupling)
+   rotating arm / SRF (all V)              -> YAW damping N_r, N_r|r| (the term P2b found under-predicted); Y_r
+   combined (beta, r')                     -> cross terms |v|r, |r|v, X_vr (the "coupling: assumed" entries in
+                                              planar.py cards)
+   rudder deflection (V2)                  -> fin gain Y_uudr, N_uudr (sets torpedo heading authority)
+   VOF checks (V4)                         -> bounds the double-body error for ASV sway/yaw
+   Task sensitivity (MVE-Q1b suite): torpedo speed <- X_u|u|; torpedo heading <- N_r, N_v, N_uudr; cat station/step/
+   eight <- Y_v, N_r and cross terms; ROV (dropped from the suite) <- all three diagonal terms.
+
+7. How the anchors enter (no circularity)
+   * T3 truth = RANS force field F(u, v, r) interpolated in (beta, r', Re) + Capytaine added mass (not a Fossen
+     card); never used to train the identifier priors (chain separation, goal.md §6).
+   * Split once into correction set and test-only set before any use; the test-only set carries the P3 headline.
+   * Expected value: one validated hull anchor fixes the L0 -> L3 map over a region of HydroGen space; P3 asks
+     tau(T1, T3) >= 0.6 on the frozen MVE-Q1b suite.

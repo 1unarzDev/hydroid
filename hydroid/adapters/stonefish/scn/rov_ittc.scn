@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<scenario>
+ <environment><ned latitude="0.0" longitude="0.0"/><ocean><water density="1000.0" jerlov="0.2"/><waves height="0.0"/></ocean></environment>
+ <materials><material name="Neutral" density="1000.0" restitution="0.5"/><friction_table><friction material1="Neutral" material2="Neutral" static="0.5" dynamic="0.2"/></friction_table></materials>
+ <looks><look name="gray" gray="0.5" roughness="0.5"/></looks>
+ <dynamic name="Vehicle" type="compound" physics="submerged">
+   <external_part name="PanelS" type="box" physics="submerged" buoyant="true">
+    <dimensions xyz="0.457 0.012 0.127"/><origin xyz="0 0 0" rpy="0 0 0"/><material name="Neutral"/><mass value="0.6"/><hydrodynamics viscous_drag="0.0011431760426360395 0.0011431760426360395 0.0011431760426360395"/><look name="gray"/>
+    <compound_transform xyz="0.0 0.163 0.0" rpy="0 0 0"/>
+   </external_part>
+   <external_part name="PanelP" type="box" physics="submerged" buoyant="true">
+    <dimensions xyz="0.457 0.012 0.127"/><origin xyz="0 0 0" rpy="0 0 0"/><material name="Neutral"/><mass value="0.6"/><hydrodynamics viscous_drag="0.0011431760426360395 0.0011431760426360395 0.0011431760426360395"/><look name="gray"/>
+    <compound_transform xyz="0.0 -0.163 0.0" rpy="0 0 0"/>
+   </external_part>
+   <external_part name="MainTube" type="cylinder" physics="submerged" buoyant="true">
+    <dimensions radius="0.057 " height="0.3"/><origin xyz="0 0 0" rpy="0 0 0"/><material name="Neutral"/><mass value="2.6"/><hydrodynamics viscous_drag="0.0011431760426360395 0.0011431760426360395 0.0011431760426360395"/><look name="gray"/>
+    <compound_transform xyz="0.03 0.0 -0.06" rpy="0 1.5707963267948966 0"/>
+   </external_part>
+   <external_part name="BattTube" type="cylinder" physics="submerged" buoyant="true">
+    <dimensions radius="0.0445 " height="0.3"/><origin xyz="0 0 0" rpy="0 0 0"/><material name="Neutral"/><mass value="1.7"/><hydrodynamics viscous_drag="0.0011431760426360395 0.0011431760426360395 0.0011431760426360395"/><look name="gray"/>
+    <compound_transform xyz="-0.02 0.0 0.07" rpy="0 1.5707963267948966 0"/>
+   </external_part>
+   <external_part name="FoamS" type="box" physics="submerged" buoyant="true">
+    <dimensions xyz="0.4 0.09 0.06"/><origin xyz="0 0 0" rpy="0 0 0"/><material name="Neutral"/><mass value="0.25"/><hydrodynamics viscous_drag="0.0011431760426360395 0.0011431760426360395 0.0011431760426360395"/><look name="gray"/>
+    <compound_transform xyz="0.0 0.105 -0.1" rpy="0 0 0"/>
+   </external_part>
+   <external_part name="FoamP" type="box" physics="submerged" buoyant="true">
+    <dimensions xyz="0.4 0.09 0.06"/><origin xyz="0 0 0" rpy="0 0 0"/><material name="Neutral"/><mass value="0.25"/><hydrodynamics viscous_drag="0.0011431760426360395 0.0011431760426360395 0.0011431760426360395"/><look name="gray"/>
+    <compound_transform xyz="0.0 -0.105 -0.1" rpy="0 0 0"/>
+   </external_part>
+   <external_part name="T200h0" type="cylinder" physics="submerged" buoyant="true">
+    <dimensions radius="0.05 " height="0.113"/><origin xyz="0 0 0" rpy="0 0 0"/><material name="Neutral"/><mass value="0.344"/><hydrodynamics viscous_drag="0.0011431760426360395 0.0011431760426360395 0.0011431760426360395"/><look name="gray"/>
+    <compound_transform xyz="0.1342 0.098 0.0" rpy="0 1.5707963267948966 -0.7330455353692382"/>
+   </external_part>
+   <external_part name="T200h1" type="cylinder" physics="submerged" buoyant="true">
+    <dimensions radius="0.05 " height="0.113"/><origin xyz="0 0 0" rpy="0 0 0"/><material name="Neutral"/><mass value="0.344"/><hydrodynamics viscous_drag="0.0011431760426360395 0.0011431760426360395 0.0011431760426360395"/><look name="gray"/>
+    <compound_transform xyz="0.1342 -0.0973 0.0" rpy="0 1.5707963267948966 0.7330455353692382"/>
+   </external_part>
+   <external_part name="T200h2" type="cylinder" physics="submerged" buoyant="true">
+    <dimensions radius="0.05 " height="0.113"/><origin xyz="0 0 0" rpy="0 0 0"/><material name="Neutral"/><mass value="0.344"/><hydrodynamics viscous_drag="0.0011431760426360395 0.0011431760426360395 0.0011431760426360395"/><look name="gray"/>
+    <compound_transform xyz="-0.1534 0.0969 0.0" rpy="0 1.5707963267948966 -2.303841862164135"/>
+   </external_part>
+   <external_part name="T200h3" type="cylinder" physics="submerged" buoyant="true">
+    <dimensions radius="0.05 " height="0.113"/><origin xyz="0 0 0" rpy="0 0 0"/><material name="Neutral"/><mass value="0.344"/><hydrodynamics viscous_drag="0.0011431760426360395 0.0011431760426360395 0.0011431760426360395"/><look name="gray"/>
+    <compound_transform xyz="-0.1534 -0.0963 0.0" rpy="0 1.5707963267948966 2.303841862164135"/>
+   </external_part>
+   <external_part name="T200v0" type="cylinder" physics="submerged" buoyant="true">
+    <dimensions radius="0.05 " height="0.113"/><origin xyz="0 0 0" rpy="0 0 0"/><material name="Neutral"/><mass value="0.344"/><hydrodynamics viscous_drag="0.0011431760426360395 0.0011431760426360395 0.0011431760426360395"/><look name="gray"/>
+    <compound_transform xyz="0.12 0.22 0.0" rpy="0 0 0"/>
+   </external_part>
+   <external_part name="T200v1" type="cylinder" physics="submerged" buoyant="true">
+    <dimensions radius="0.05 " height="0.113"/><origin xyz="0 0 0" rpy="0 0 0"/><material name="Neutral"/><mass value="0.344"/><hydrodynamics viscous_drag="0.0011431760426360395 0.0011431760426360395 0.0011431760426360395"/><look name="gray"/>
+    <compound_transform xyz="0.12 -0.22 0.0" rpy="0 0 0"/>
+   </external_part>
+   <external_part name="T200v2" type="cylinder" physics="submerged" buoyant="true">
+    <dimensions radius="0.05 " height="0.113"/><origin xyz="0 0 0" rpy="0 0 0"/><material name="Neutral"/><mass value="0.344"/><hydrodynamics viscous_drag="0.0011431760426360395 0.0011431760426360395 0.0011431760426360395"/><look name="gray"/>
+    <compound_transform xyz="-0.12 0.22 0.0" rpy="0 0 0"/>
+   </external_part>
+   <external_part name="T200v3" type="cylinder" physics="submerged" buoyant="true">
+    <dimensions radius="0.05 " height="0.113"/><origin xyz="0 0 0" rpy="0 0 0"/><material name="Neutral"/><mass value="0.344"/><hydrodynamics viscous_drag="0.0011431760426360395 0.0011431760426360395 0.0011431760426360395"/><look name="gray"/>
+    <compound_transform xyz="-0.12 -0.22 0.0" rpy="0 0 0"/>
+   </external_part>
+   <internal_part name="Ballast" type="box" physics="submerged" buoyant="true">
+    <dimensions xyz="0.3 0.25 0.03"/><origin xyz="0 0 0" rpy="0 0 0"/><material name="Neutral"/><mass value="4.913"/><look name="gray"/>
+    <compound_transform xyz="0.0 0.0 0.11" rpy="0 0 0"/>
+   </internal_part>
+  <world_transform xyz="0.0 0.0 5.0" rpy="0.0 0.0 0.0"/>
+  <actuator name="T0" type="thruster">
+   <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
+   <propeller diameter="0.1" right="true"><mesh filename="cube.obj" scale="1.0"/><material name="Neutral"/><look name="gray"/></propeller>
+   <rotor_dynamics type="first_order"><time_constant value="0.05"/></rotor_dynamics>
+   <thrust_model type="quadratic"><thrust_coeff forward="30.4" reverse="23.8"/></thrust_model>
+   <origin xyz="0.1342 0.098 0.0" rpy="0.0 0.0 -0.7330455353692382"/>
+  </actuator>
+  <actuator name="T1" type="thruster">
+   <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
+   <propeller diameter="0.1" right="true"><mesh filename="cube.obj" scale="1.0"/><material name="Neutral"/><look name="gray"/></propeller>
+   <rotor_dynamics type="first_order"><time_constant value="0.05"/></rotor_dynamics>
+   <thrust_model type="quadratic"><thrust_coeff forward="30.4" reverse="23.8"/></thrust_model>
+   <origin xyz="0.1342 -0.0973 0.0" rpy="0.0 0.0 0.7330455353692382"/>
+  </actuator>
+  <actuator name="T2" type="thruster">
+   <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
+   <propeller diameter="0.1" right="true"><mesh filename="cube.obj" scale="1.0"/><material name="Neutral"/><look name="gray"/></propeller>
+   <rotor_dynamics type="first_order"><time_constant value="0.05"/></rotor_dynamics>
+   <thrust_model type="quadratic"><thrust_coeff forward="30.4" reverse="23.8"/></thrust_model>
+   <origin xyz="-0.1534 0.0969 0.0" rpy="0.0 0.0 -2.303841862164135"/>
+  </actuator>
+  <actuator name="T3" type="thruster">
+   <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
+   <propeller diameter="0.1" right="true"><mesh filename="cube.obj" scale="1.0"/><material name="Neutral"/><look name="gray"/></propeller>
+   <rotor_dynamics type="first_order"><time_constant value="0.05"/></rotor_dynamics>
+   <thrust_model type="quadratic"><thrust_coeff forward="30.4" reverse="23.8"/></thrust_model>
+   <origin xyz="-0.1534 -0.0963 0.0" rpy="0.0 0.0 2.303841862164135"/>
+  </actuator>
+ </dynamic>
+</scenario>

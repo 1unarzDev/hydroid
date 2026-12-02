@@ -147,7 +147,7 @@ def evaluate(J, nf, env, stress, primary=PRIMARY, nm_rec="nomodel"):
     primary / nm_rec: the recipes the rule uses (default: frozen lqr, mpc and the frozen no-model arm; the
     widened-grid sensitivity passes ("lqr_wide", "mpc") and "nomodel_wide")."""
     PRIMARY = primary
-    cells = sorted({k[1:4] for k in J if k[0] == stress and not k[3].startswith("nomodel")})
+    cells = sorted({k[1:4] for k in J if k[0] == stress and not k[3].startswith("nomodel") and k[3] != "mpc_true"})
     dvec = {}
     reg, regd = [], {}
     for fam, t, r in cells:
@@ -400,5 +400,147 @@ def rule(res, outdir):
     print("missing arms:", len(missing), "nonfinite ref:", nfo)
 
 
+def rule_f1b(res, outdir, f1_suite=None):
+    """Q1-F1B (D0034): the frozen rule (D0028 + D0029) on the F1b truth, plus the oracle floor against MPC on the
+    true F1b dynamics ("mpc_true", tuned): a task is floor-limited (excluded from TTR claims) if the regret of
+    MPC(M*_rich) vs mpc_true exceeds eps/3; the identifier-class oracle's regret vs mpc_true and vs M* are reported."""
+    J, nf, env, hyper = load_eval(res)
+    os.makedirs(outdir, exist_ok=True)
+    reg, nm, suite, regd, nmd = evaluate(J, nf, env, 0)
+    floor = {}
+    for (fam, t) in sorted(env):
+        kt = (0, fam, t, "mpc_true", "mpc_true")
+        if kt not in J:
+            continue
+        x = {}
+        for m in ("oracle", "oracle_mask", "prior"):
+            k = (0, fam, t, "mpc", m)
+            if k in J:
+                d, n = paired(J, k, kt)
+                mu, lo, hi = tci(d)
+                x[m] = dict(regret=max(mu, 0.0), mean=mu, ci=[lo, hi], n=n)
+        x["J_mpc_true"] = float(np.mean(list(J[kt].values())))
+        x["floor_limited"] = bool(x.get("oracle", {}).get("regret", np.inf) > EPS / 3)
+        floor[f"{fam}/{t}"] = x
+        reg.append(dict(stress=0, family=fam, task=t, env=env[(fam, t)], recipe="mpc", model="oracle_vs_mpc_true",
+                        n_seeds=x["oracle"]["n"], J_model=np.nan, J_oracle=x["J_mpc_true"],
+                        regret=x["oracle"]["regret"], mean_rel_diff=x["oracle"]["mean"], ci_lo=x["oracle"]["ci"][0],
+                        ci_hi=x["oracle"]["ci"][1], nonfinite_eps=nf[kt]))
+    for fam, s_ in suite.items():
+        s_["floor_limited_mpc_true"] = [t for t in s_["in_envelope"] + s_["extrapolation"]
+                                        if floor.get(f"{fam}/{t}", {}).get("floor_limited")]
+        s_["ttr_tasks"] = [t for t in s_["ttr_tasks"] if t not in s_["floor_limited_mpc_true"]]
+        s_["family_kept_for_ttr"] = bool(s_["ttr_tasks"])
+        for t, d in s_["detail"].items():
+            d["oracle_floor_vs_mpc_true"] = floor.get(f"{fam}/{t}")
+    wcsv(os.path.join(outdir, "regret_table.csv"), reg)
+    wcsv(os.path.join(outdir, "nomodel_vs_oracle.csv"), nm)
+    groups = defaultdict(list)
+    for (f, t, r, m), x in regd.items():
+        if m == "oracle":
+            continue
+        groups[(f, t, r, m.split("_")[0] if m.startswith("pert") else m)].append(x["regret"])
+    curves = []
+    for (f, t, r, g), v in sorted(groups.items()):
+        row = dict(family=f, task=t, env=env[(f, t)], recipe=r, model_group=g, n_models=len(v))
+        for e in (0.05, 0.1, 0.2, 0.3):
+            row[f"ready_frac_eps{e}"] = float(np.mean(np.array(v) <= e))
+        curves.append(row)
+    wcsv(os.path.join(outdir, "readiness_curves.csv"), curves)
+    arms = [x for k, x in regd.items() if k[3] != "oracle"]
+    clip = dict(frac_arms_mean_negative_clipped=float(np.mean([x["mean"] < 0 for x in arms])),
+                frac_paired_seed_diffs_negative=float(np.mean([x["frac_seed_neg"] for x in arms])), n_arms=len(arms))
+    clip_by_recipe = {r: float(np.mean([x["mean"] < 0 for k, x in regd.items() if k[2] == r and k[3] != "oracle"]))
+                      for r in sorted({k[2] for k in regd})}
+    changes = {}
+    if f1_suite and os.path.exists(f1_suite):
+        f1 = json.load(open(f1_suite))["suite_summary"]
+        for fam, s_ in suite.items():
+            a, b = set(f1[fam]["in_envelope"]), set(s_["in_envelope"])
+            ae, be = set(f1[fam]["extrapolation"]), set(s_["extrapolation"])
+            changes[fam] = dict(F1_in=sorted(a), F1b_in=sorted(b), added=sorted(b - a), removed=sorted(a - b),
+                                F1_ex=sorted(ae), F1b_ex=sorted(be), F1_ttr=f1[fam].get("ttr_tasks"),
+                                F1b_ttr=s_["ttr_tasks"])
+    exp_missing = []
+    for (f, t) in env:
+        for r in ("ctpid", "lqr", "mpc"):
+            for m in ["oracle", "oracle_mask", "prior"] + [f"pert{L}_{d}" for L in (25, 50, 100) for d in range(10)]:
+                if len(J.get((0, f, t, r, m), {})) < 20:
+                    exp_missing.append(f"{f}/{t}/{r}/{m}")
+        for r, m in (("nomodel", "nomodel"), ("mpc_true", "mpc_true")):
+            if len(J.get((0, f, t, r, m), {})) < 20:
+                exp_missing.append(f"{f}/{t}/{r}/{m}")
+    out = dict(truth="F1b", decision="D0034", rule=json.load(open(FROZEN_PATH))["suite_rule"],
+               amendment="D0029: seeds 100-119; Holm over task x primary recipe per family (alpha_FW 0.05) on both "
+                         "conditions (in-envelope / extrapolation sets separately); oracle floor: floor-limited if "
+                         "MPC(M*_rich) regret vs MPC on the true F1b dynamics (mpc_true, tuned) > eps/3 (excluded "
+                         "from TTR claims); identifier-class (oracle_mask) regret vs M* also reported",
+               eps=EPS, primary=list(PRIMARY), n_eval_seeds=20,
+               suite_summary={f: dict(in_envelope=s_["in_envelope"], extrapolation=s_["extrapolation"],
+                                      ttr_tasks=s_["ttr_tasks"], floor_limited=s_["floor_limited_mpc_true"],
+                                      family_kept_for_ttr=s_["family_kept_for_ttr"],
+                                      in_envelope_uncorrected=s_["in_envelope_uncorrected"])
+                              for f, s_ in suite.items()},
+               oracle_floor=floor, membership_vs_F1=changes, clipping=clip, clipping_by_recipe=clip_by_recipe,
+               missing_arms=exp_missing, suite=suite,
+               hyperparameters={"/".join(map(str, k)): v for k, v in sorted(hyper.items())})
+    json.dump(out, open(os.path.join(outdir, "suite_result.json"), "w"), indent=1, default=float)
+    for f, s_ in suite.items():
+        print(f"== {f}: in={s_['in_envelope']} ex={s_['extrapolation']} ttr={s_['ttr_tasks']} "
+              f"floor={s_['floor_limited_mpc_true']} unc={s_['in_envelope_uncorrected']}")
+        for t, d in s_["detail"].items():
+            g = d["nomodel_gap"]
+            line = f"  {t:9s} {d['env']} NM {g['mean']:.3f} [{g['lo']:.3f},{g['hi']:.3f}] vs {g['best']}" if g else t
+            for r, x in d["recipes"].items():
+                if x:
+                    line += (f" | {r} prior {x['prior_mean_two_sided']:.3f} [{x['prior_ci'][0]:.3f},"
+                             f"{x['prior_ci'][1]:.3f}] pH {x['p_prior_holm']:.2g} om {x['oracle_mask_regret']:.3f}")
+            fl = d.get("oracle_floor_vs_mpc_true")
+            if fl:
+                line += (f" | M*vsTrue {fl['oracle']['mean']:.3f} [{fl['oracle']['ci'][0]:.3f},{fl['oracle']['ci'][1]:.3f}]"
+                         f" mask {fl.get('oracle_mask', {}).get('mean', np.nan):.3f}")
+            print(line, "QUAL" if d["qualifies"] else "")
+    print("clip", clip, "missing", len(exp_missing))
+    print("changes", json.dumps(changes))
+
+
+def freeze_f1b(res, out):
+    """Q1-F1B wave A -> frozen MPC / mpc_true hyperparameters (grid 10 x 10 x tune seeds + any edge extensions)."""
+    rows = rows_of(res, "tune_*.csv")
+    cost = defaultdict(lambda: defaultdict(dict))
+    for r in rows:
+        k = (r["family"], r["task"], r["recipe"])
+        cost[k][(float(r["h1"]), float(r["h2"]))][int(r["seed"])] = \
+            float(r["cost"]) if r["nonfinite"] == "False" else np.inf
+    doc = defaultdict(lambda: defaultdict(dict))
+    for (fam, t, rec), g in sorted(cost.items()):
+        mean = {hh: float(np.mean(list(v.values()))) for hh, v in g.items() if len(v) == 2}
+        best = min(mean, key=mean.get)
+        H1, H2 = sorted({hh[0] for hh in g}), sorted({hh[1] for hh in g})
+        edge = [nm for nm, val, ax in (("effort", best[0], H1), ("dist_gain", best[1], H2)) if val in (ax[0], ax[-1])]
+        doc[rec][fam][t] = dict(h=list(best), best_cost=mean[best], budget_truth_evals=sum(map(len, g.values())),
+                                n_points=len(g), complete=len(mean) >= 100, edge=edge,
+                                saturated_dist_gain=bool("dist_gain" in edge and best[1] >= 3.0),
+                                range_effort=[H1[0], H1[-1]], range_dist_gain=[H2[0], H2[-1]],
+                                grid_cost={f"{a:.6g},{b:.6g}": m for (a, b), m in sorted(mean.items())})
+    full = dict(status="FROZEN by worker q1b (Q1-F1B) before the F1b evaluation wave",
+                truth="F1b", protocol="M*_rich(F1b) controlling F1b (mpc) / true-dynamics MPC (mpc_true), tune seeds "
+                "1000/1001, control.HYPER['mpc'] log grid 10x10 (200 truth evals); edge optima extended >= 1 decade",
+                **{k: v for k, v in doc.items()})
+    json.dump(full, open(out, "w"), indent=1)
+    for rec, d in doc.items():
+        for fam, dd in d.items():
+            for t, x in dd.items():
+                print(rec, fam, t, np.round(x["h"], 4).tolist(), x["edge"], x["budget_truth_evals"], x["complete"])
+
+
+FROZEN_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "docs", "experiments", "MVE-Q1", "frozen_tasks.json")
+
+
 if __name__ == "__main__":
-    {"freeze": freeze, "rule": rule}[sys.argv[1]](sys.argv[2], sys.argv[3])
+    if sys.argv[1] == "freeze_f1b":
+        freeze_f1b(sys.argv[2], sys.argv[3])
+    elif sys.argv[1] == "rule_f1b":
+        rule_f1b(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else None)
+    else:
+        {"freeze": freeze, "rule": rule}[sys.argv[1]](sys.argv[2], sys.argv[3])

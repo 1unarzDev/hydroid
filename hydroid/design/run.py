@@ -237,15 +237,16 @@ def model_params(cell, phi):
     return M.sanitize(cell.card, M.assemble(cell.truth, cell.card, phi))
 
 
-def regret_q1(cell, phis, recipes=None, n_var=3):
-    """MVE-Q1 frozen relative regret for a list of phi (dict recipe -> array, 'primary' = mean of lqr, mpc)."""
+def regret_q1(cell, phis, recipes=None, n_var=3, tasks=None):
+    """MVE-Q1 frozen relative regret for a list of phi (dict recipe -> array, 'primary' = mean of lqr, mpc).
+    tasks="all": every task of the vehicle (per-task values under "<recipe>@<task>")."""
     from . import q1regret as Q
-    key = ("q1", n_var)
+    key = ("q1", n_var) if tasks is None else ("q1", n_var, tasks)
     if not hasattr(cell, "_reval"):
         cell._reval = {}
     if key not in cell._reval:
         cell._reval[key] = Q.RegretEval(cell.fam, cell.truth, cell.p_rich, n_var=n_var,
-                                        truth_obj=getattr(cell, "T_eval", None))
+                                        truth_obj=getattr(cell, "T_eval", None), tasks=tasks)
     ev = cell._reval[key]
     return ev.regret([model_params(cell, ph) for ph in phis], recipes)
 
@@ -333,8 +334,14 @@ def write_csv(path, rows):
     if not rows:
         return
     keys = list(rows[0].keys())
+    seen = set(keys)
+    for r in rows:                      # union of keys (per-task regret columns differ between families)
+        for k in r:
+            if k not in seen:
+                keys.append(k)
+                seen.add(k)
     with open(path, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=keys)
+        w = csv.DictWriter(f, fieldnames=keys, restval="")
         w.writeheader()
         for r in rows:
             w.writerow(r)

@@ -1,0 +1,10 @@
+19:26:44 torpedo: oracles 10s; M* diag F1b [38.07 66.01  8.33] T2 [16.64 66.01  8.33]
+19:26:49 torpedo speed F1b ctpid: h=[7.5659, 0.1] edge=[False, False] tune 3s eval 1s
+19:26:54 torpedo speed F1b lqr: h=[0.01, 177.8279] edge=[False, False] tune 4s eval 1s
+19:26:57 torpedo speed F1b nomodel: h=[3.5777, 21.3997] edge=[False, False] tune 3s eval 0s
+19:29:34 torpedo speed T2 ctpid: h=[1.7889, 0.1] edge=[False, False] tune 77s eval 80s
+19:31:51 torpedo speed T2 lqr: h=[100.0, 177.8279] edge=[True, False] tune 66s eval 71s
+19:33:04 torpedo speed T2 nomodel: h=[0.1, 21.3997] edge=[True, False] tune 65s eval 7s
+19:33:07 torpedo heading F1b ctpid: h=[7.5659, 0.001] edge=[False, True] tune 3s eval 1s
+19:33:11 torpedo heading F1b lqr: h=[0.01, 177.8279] edge=[False, False] tune 3s eval 1s
+19:33:14 torpedo heading F1b nomodel: h=[128.0, 21.3997] edge=[True, False] tune 3s eval 0s

@@ -989,6 +989,32 @@ def oe_bootstrap(res, n_boot=40, block_s=10.0, maxit=8, rng=None, kind="bayes"):
                                 mean_iters=float(np.mean(its)), wall_s=time.time() - t0)
 
 
+def oe_nll(res):
+    """-2 log-likelihood (up to a constant) of an OE fit with its own re-estimated noise model: r^T r + 2 sum over
+    residual rows of log sigma_row. Comparable across starts (the plain cost r^T r is not: a fit in a wrong basin
+    inflates its noise model and lowers r^T r)."""
+    prob = res["prob"]
+    nz = prob.nz
+    nm = prob.M.reshape(-1, 4).sum(0)
+    npair, nkp, nf = len(prob.pairs), len(prob.kpairs), len(prob.kfirst)
+    ld = (nm * np.log(nz.meas)).sum() + npair * np.log(nz.cont).sum() + nkp * np.log(nz.sw).sum() \
+        + nf * np.log(nz.sstat).sum()
+    return float(res["cost"] + 2.0 * ld)
+
+
+def fit_quality(res, nominal=None):
+    """Red flags of an OE fit: signed coordinates at their boundary (phi = 0) and measurement-noise inflation over
+    the nominal sensor noise (a wrong basin shows both)."""
+    pm = res["prob"].pm
+    phi = res["phi"]
+    sg = pm.sg
+    scale = np.maximum(np.abs(phi).max(), 1e-9)
+    at_b = [res["names"][i] for i in range(len(phi)) if sg[i] != 0 and abs(phi[i]) < 1e-4 * scale]
+    nom = (nominal or OE.Noise()).meas
+    infl = (np.asarray(res["noise"].meas) / nom).tolist()
+    return dict(at_sign_boundary=at_b, meas_noise_inflation=infl, flag=bool(at_b) or max(infl[:3]) > 3.0)
+
+
 def _identifiability_from_info(F, names):
     """est.reparam.identifiability on R with R^T R = F (same normalised singular values as the full regressor)."""
     from .reparam import identifiability
@@ -1015,6 +1041,8 @@ class EstimateResult:
     method: str
     pathway: str
     anchored: dict = None                # anchored (design) coordinates: names, mean, covs
+    quality: dict = field(default_factory=dict)      # OE red flags (fit_quality)
+    starts: dict = field(default_factory=dict)       # OE multi-start record
     input: dict = field(default_factory=dict)
     raw: dict = field(default_factory=dict)
 
@@ -1043,6 +1071,19 @@ def _jsonable(d):
         else:
             out[k] = v
     return out
+
+
+def _nominal_phi(struct):
+    """Template vehicle's nominal coefficients in the structure's scale-free coordinates (None if unavailable)."""
+    v = struct.vehicle
+    if v is None or struct.actuator_model == "wrench":
+        return None
+    try:
+        rows, phi, _ = AD.scale_free(v, None, struct.actuator_model)
+        m = dict(zip([f"{DOFS[d]}:{f}" for d in range(3) for f in rows[d]], phi))
+        return np.array([m.get(n, 0.0) for n in struct.coord_names])
+    except Exception:                                         # noqa: BLE001
+        return None
 
 
 def _card_from_sf(struct, names, mean, cov, estimator, anchors, rep_summary, pathway, sigma=None, n=0):
@@ -1085,7 +1126,7 @@ def estimate(data, structure: CoreStructure, prior: GaussianPrior = None, method
 
 def _estimate_log(log, struct, prior, method, anchors, qualify, dt_ee=0.02, sg_win=11, weights="qualified",
                   mask=None, seg_s=1.0, dt_oe=0.025, block_s=10.0, n_boot=0, boot_maxit=8, boot_kind="bayes",
-                  cov=None, rng=None, pathway="log", oe_kw=None, noise=None, mask_init=True):
+                  cov=None, rng=None, pathway="log", oe_kw=None, noise=None, mask_init=True, starts="auto"):
     from .qualify import qualify as qualify_fn
     t_start = time.time()
     if struct.coords != "scale_free":
@@ -1144,7 +1185,35 @@ def _estimate_log(log, struct, prior, method, anchors, qualify, dt_ee=0.02, sg_w
         if list(prior.names) != list(names):
             raise ValueError("prior names must equal structure.coord_names")
         pri = prior.oe_rows()
-    res = OE.fit_oe(d, o, ee["phi"], seg_s=seg_s, noise=nz, mask=m_oe, est_input=est_input, prior=pri, **kw)
+    # multi-start (the OE criterion has wrong basins, e.g. rov quadratic surge damping -> 0 with inflated noise):
+    # EE initialisation, the prior mean, the template vehicle's nominal coefficients (the card the user knows) and
+    # any user starts; selection by the noise-aware -2 log-likelihood (oe_nll)
+    cand = [("ee", ee["phi"])]
+    if starts == "auto" or (isinstance(starts, (list, tuple)) and "prior" in starts):
+        if prior is not None:
+            cand.append(("prior", prior.mean))
+    if starts == "auto" or (isinstance(starts, (list, tuple)) and "nominal" in starts):
+        ph_nom = _nominal_phi(struct)
+        if ph_nom is not None:
+            cand.append(("nominal", ph_nom))
+    if isinstance(starts, (list, tuple)):
+        cand += [(f"user{i}", np.asarray(s_, float)) for i, s_ in enumerate(starts) if not isinstance(s_, str)]
+    if starts in ("ee", None):
+        cand = cand[:1]
+    fits = []
+    for lab, ph0 in cand:
+        nz_ = OE.Noise(nz.meas.copy(), nz.cont.copy(), nz.rho.copy(), nz.sw.copy())
+        try:
+            r_ = OE.fit_oe(d, o, ph0, seg_s=seg_s, noise=nz_, mask=m_oe, est_input=est_input, prior=pri, **kw)
+        except Exception as ex:                               # noqa: BLE001
+            if lab == "ee" and len(cand) == 1:
+                raise
+            fits.append((lab, None, np.inf, repr(ex)))
+            continue
+        fits.append((lab, r_, oe_nll(r_), None))
+    best = min(fits, key=lambda f: f[2])
+    res = best[1]
+    start_info = dict(chosen=best[0], nll={f[0]: f[2] for f in fits}, errors={f[0]: f[3] for f in fits if f[3]})
     covs = {"fim": res["cov"]}
     cs, _, sinfo = oe_sandwich(res, block_s, variants=True)
     covs["sandwich"] = cs
@@ -1166,5 +1235,6 @@ def _estimate_log(log, struct, prior, method, anchors, qualify, dt_ee=0.02, sg_w
                                                  "continuity noise", **res["noise"].as_dict()),
                           qualification=qsum, identifiability=_identifiability_from_info(F_phi, names), card=card,
                           method="oe", pathway=pathway, input=dict(res["input"], ee_lag_scan_s=feats["lag"]),
+                          quality=fit_quality(res), starts=start_info,
                           raw=dict(res=res, data=d, ee=ee, feats=feats, rep=rep, sandwich=sinfo, bootstrap=binfo,
                                    draws=None if not n_boot else draws, wall_s=time.time() - t_start))

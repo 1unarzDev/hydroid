@@ -41,12 +41,15 @@ def _truth_tag(truth):
     return None if truth in (None, "gen", "F1") else truth
 
 
-def cells_hyper(out, truth=None, grid_n=6):
-    """MVE-Q1 recipe-hyperparameter cells (fam x frozen suite task x primary recipe), optionally on a truth tier."""
+def cells_hyper(out, truth=None, grid_n=6, all_tasks=False):
+    """MVE-Q1 recipe-hyperparameter cells (fam x frozen suite task x primary recipe), optionally on a truth tier;
+    ``all_tasks``: every task of the vehicle (suite-independent)."""
     from . import q1regret as Q
+    from . import genprior as G
+    from .. import tasks as T
     cells = []
     for fam in FAMS:
-        for task in Q.suite(fam):
+        for task in (list(T.tasks_for(G.truth_base(fam))) if all_tasks else Q.suite(fam)):
             for r in Q.PRIMARY:
                 c = dict(mode="hyper", fam=fam, task=task, recipe=r, grid_n=grid_n)
                 if _truth_tag(truth):
@@ -71,28 +74,47 @@ def hyper(campaign, truth=None):
     return out
 
 
-def cells_tune(out, truth=None):
+def cells_tune(out, truth=None, arms=None, all_tasks=False):
     from . import baselines as BL
     cells = []
     for fam in FAMS:
-        for arm in TUNED:
+        for arm in (arms or TUNED):
             grid = BL.FIN_MULTISINE if (arm == "multisine" and fam == "torpedo") else BL.HYPER_GRIDS[arm]
             for i, h in enumerate(grid):
                 c = dict(mode="tune", fam=fam, arm=arm, h_index=i, h=h, dev_seeds=DEV_SEEDS,
                          arenas=["pool18x12", "basin40x25"])
                 if _truth_tag(truth):
                     c["truth"] = truth
+                if all_tasks:
+                    c["tasks"] = "all"
                 cells.append(c)
     json.dump(cells, open(out, "w"), indent=1)
     return len(cells)
 
 
-def tuning(campaign, exp):
+def _suite_objective(rows, tasks):
+    """Tuning objective re-aggregated on a suite from per-task regrets ("<recipe>@<task>_<t>", signed, capped)."""
+    vals = []
+    for r in rows:
+        prim = [np.mean([np.mean([max(r[f"{rc}@{k}_{t}"], 0.0) for k in tasks]) for rc in ("lqr", "mpc")])
+                for t in (600, 900)]
+        vals.append(np.log1p(0.5 * (prim[0] + prim[1])))
+    return float(np.mean(vals))
+
+
+def tuning(campaign, exp, suite=None):
+    """Best config per (family, arm). ``suite``: JSON file {fam: [tasks]} (e.g. Q1-F1B suite_result) to re-aggregate
+    suite-independent (tasks="all") tune runs on that suite."""
+    su = None
+    if suite:
+        su = json.load(open(suite))
+        su = su.get("suites", su)
     ev = defaultdict(list)
     for f in _artifacts(campaign, "tune.json"):
         d = json.load(open(f))
         c = d["cell"]
-        ev[(c["fam"], c["arm"])].append(dict(h_index=c["h_index"], h=c["h"], objective=d["objective"],
+        obj = d["objective"] if su is None else _suite_objective(d["rows"], su[c["fam"]])
+        ev[(c["fam"], c["arm"])].append(dict(h_index=c["h_index"], h=c["h"], objective=obj,
                                             rows=d["rows"]))
     out = {}
     for (fam, arm), lst in sorted(ev.items()):
@@ -499,29 +521,62 @@ def diagnostics(exp):
     return out
 
 
+def finalize(exp, campaigns, cost_usd=None, notes=None):
+    """provenance.json + diagnostics.json for an aggregated Q2-R2 report directory."""
+    from . import genprior as G, run as R, q1regret as Q
+    import jax
+    repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    sha, dirty = _git(repo)
+    tj = json.load(open(os.path.join(exp, "tuning.json")))
+    prov = dict(
+        experiment="Q2-R2", label="exploratory; F1 truth = T0-like per D0029 (not headline-eligible)",
+        git_sha=sha, dirty_hydroid=dirty, campaigns=campaigns.split(","),
+        truth_tier="F1 generator truth chain (GEN-V1 named vehicles + per-seed perturbation, dissipativity guard); "
+                   "identifier prior from the independent PRIOR chain (weighed M_RB, DEV300-calibrated sd)",
+        vehicle_set_hash=R.vehicle_hash([G.truth_base(f) for f in FAMS]), families=FAMS, arenas=ARENAS,
+        reported_seeds=REPORT_SEEDS, dev_seeds_tuning=DEV_SEEDS, tuning_arenas=["pool18x12", "basin40x25"],
+        tuning_budget={f: {a: dict(n_configs=v["n_configs"], n_dev_runs=v["n_dev_runs"], best=v["best"],
+                                   best_objective=v["best_objective"]) for a, v in d.items()} for f, d in tj.items()},
+        budget_s=R.BUDGET, L_dec_s=R.L_DEC, eps_frozen=Q.eps(), eps_set=list(EPS_SET), recipes=list(Q.PRIMARY),
+        H_R="mean(H_lqr, H_mpc) from wave hydroid-q2r2-card-1 (H12 arms: single-recipe H_R)",
+        regret="frozen MVE-Q1 relative regret, primary = mean(lqr, mpc), 3 paired variants, cap 1e3, at every "
+               "primitive completion; TTR = first completion with regret <= eps (restricted at 900 s)",
+        cost_usd=cost_usd, jax=jax.__version__, numpy=np.__version__, notes=notes or [])
+    json.dump(prov, open(os.path.join(exp, "provenance.json"), "w"), indent=1, default=str)
+    diag = diagnostics(exp)
+    json.dump(diag, open(os.path.join(exp, "diagnostics.json"), "w"), indent=1, default=str)
+    return prov, diag
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["cells-hyper", "hyper", "cells-tune", "tuning", "cells-report", "report",
-                                     "analyze"])
+                                     "analyze", "finalize"])
+    ap.add_argument("--cost", type=float)
     ap.add_argument("--out")
     ap.add_argument("--exp", default=os.path.expanduser("~/hydroid/docs/experiments/Q2-R2"))
     ap.add_argument("--campaign")
     ap.add_argument("--arms", nargs="+")
     ap.add_argument("--truth", default="gen")
     ap.add_argument("--fams", nargs="+")
+    ap.add_argument("--suite")
+    ap.add_argument("--all-tasks", action="store_true")
     a = ap.parse_args()
     if a.mode == "cells-hyper":
-        print(cells_hyper(a.out, a.truth))
+        print(cells_hyper(a.out, a.truth, all_tasks=a.all_tasks))
     elif a.mode == "hyper":
         hyper(a.campaign, a.truth)
     elif a.mode == "cells-tune":
-        print(cells_tune(a.out, a.truth))
+        print(cells_tune(a.out, a.truth, arms=a.arms, all_tasks=a.all_tasks))
     elif a.mode == "tuning":
-        tuning(a.campaign, a.exp)
+        tuning(a.campaign, a.exp, a.suite)
     elif a.mode == "cells-report":
         print(cells_report(a.exp, a.out, arms=a.arms, truth=a.truth, fams=a.fams))
     elif a.mode == "report":
         report(a.campaign, a.exp)    # comma-separated campaigns
+    elif a.mode == "finalize":
+        prov, diag = finalize(a.exp, a.campaign, a.cost)
+        print(json.dumps(diag, default=str)[:3000])
     else:
         analyze(a.exp)
         for m in ("primary", "lqr", "mpc"):

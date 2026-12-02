@@ -66,12 +66,16 @@ def load_hyper(path=HYPER_PATH):
 class RegretEval:
     """Batched relative regret of many models for one truth vehicle (vmapped over models x variants)."""
 
-    def __init__(self, fam, truth_v, p_star, recipes=PRIMARY, n_var=2, hyper=None, chunk=8, truth_obj=None):
+    def __init__(self, fam, truth_v, p_star, recipes=PRIMARY, n_var=2, hyper=None, chunk=8, truth_obj=None,
+                 tasks=None):
         """``truth_obj``: a hydroid.truth.Truth (e.g. F1b) whose episodes replace the planar truth's; ``truth_v``
         stays the vehicle card that defines the tasks, the model assembly and the recipe setup."""
         self.fam, self.v, self.recipes, self.chunk = fam, truth_v, tuple(recipes), chunk
         self.T = truth_obj
-        self.tasks = {k: t for k, t in T.tasks_for(truth_v).items() if k in suite(fam)}
+        # tasks: None = the frozen suite of the family; "all" = every task of the vehicle (suite-independent runs whose
+        # per-task regrets are re-aggregated once a tier's suite is known, e.g. Q1-F1B)
+        keep = (lambda k: True) if tasks == "all" else (lambda k: k in (tasks or suite(fam)))
+        self.tasks = {k: t for k, t in T.tasks_for(truth_v).items() if keep(k)}
         self.vars = {k: [T.variant(t, s) for s in range(n_var)] for k, t in self.tasks.items()}
         if hyper is None:
             hp = hyper_path(None if truth_obj is None else truth_obj.tier)
@@ -137,6 +141,8 @@ class RegretEval:
             out[r] = np.mean(np.maximum(rel, 0.0), 0)
             out[f"{r}_signed"] = np.mean(rel, 0)
             out[f"{r}_clipfrac"] = np.mean(rel < 0, 0)
+            for k, rk in zip(self.tasks, rel):
+                out[f"{r}@{k}"] = rk                         # per-task clipped-below-cap relative change (signed)
         for suf in ("", "_signed", "_clipfrac"):
             out["primary" + suf] = np.mean([out[r + suf] for r in recipes], 0)
         return out

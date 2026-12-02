@@ -105,10 +105,10 @@ def run_tune(c, out):
             arm = BL.make_arm(c["arm"], cell.truth, cell.card, c["h"])
             log, phis, dec = R.run_arm(cell, arm)
             ks = R.on_grid(log, np.array([600.0, 900.0]))
-            reg = R.regret_q1(cell, [phis[k] for k in ks])
+            reg = R.regret_q1(cell, [phis[k] for k in ks], tasks=c.get("tasks"))
             rows.append(dict(arena=an, seed=s, n_prims=len(log) - 1, t_end=log[-1]["t"],
                              incidents=log[-1]["incidents"], **{f"{r}_{t}": float(reg[r][i])
-                                                                for r in ("lqr", "mpc", "primary")
+                                                                for r in reg if r.startswith(("lqr", "mpc", "primary"))
                                                                 for i, t in enumerate((600, 900))}))
     obj = float(np.mean([np.log1p(0.5 * (r["primary_600"] + r["primary_900"])) for r in rows]))
     json.dump(_jsonable(dict(cell=c, rows=rows, objective=obj, truth=_tier(c) or "F1")), open(os.path.join(out, "tune.json"), "w"), indent=1)
@@ -135,9 +135,9 @@ def run_report(c, out):
     arm = BL.make_arm(name, cell.truth, cell.card, h)
     log, phis, dec = R.run_arm(cell, arm)
     kg = R.on_grid(log, R.GRID)
-    reg = R.regret_q1(cell, phis)
+    reg = R.regret_q1(cell, phis, tasks=c.get("tasks"))
     res = dict(fam=c["fam"], arena=c["arena"], seed=c["seed"], arm=name, h=h, truth=_tier(c) or "F1",
-               hyper_source=cell._reval[("q1", 3)].hyper_source, log=log,
+               hyper_source=next(iter(cell._reval.values())).hyper_source, log=log,
                grid=[dict(t=float(t), k=int(k), **{m: log[k][m] for m in ("logdet", "a_hr", "perr", "hr_err")})
                      for t, k in zip(R.GRID, kg)],
                regret=[dict(t=float(log[k]["t"]), k=k, **{r: float(reg[r][k]) for r in reg}) for k in range(len(log))],

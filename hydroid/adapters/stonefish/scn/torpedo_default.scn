@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<scenario>
+ <environment><ned latitude="0.0" longitude="0.0"/><ocean><water density="1030.0" jerlov="0.2"/><waves height="0.0"/></ocean></environment>
+ <materials><material name="Neutral" density="1000.0" restitution="0.5"/><friction_table><friction material1="Neutral" material2="Neutral" static="0.5" dynamic="0.2"/></friction_table></materials>
+ <looks><look name="gray" gray="0.5" roughness="0.5"/></looks>
+ <dynamic name="Vehicle" type="model" physics="submerged" buoyant="true">
+  <physical><mesh filename="remus_hull.obj" scale="1.0"/><origin xyz="0 0 0" rpy="0 0 0"/></physical>
+  <material name="Neutral"/><mass value="30.51"/><inertia xyz="0.177 3.45 3.45"/><look name="gray"/>
+  <world_transform xyz="0.0 0.0 5.0" rpy="0.0 0.0 0.0"/>
+  <actuator name="Prop" type="thruster">
+   <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
+   <propeller diameter="0.1" right="true"><mesh filename="cube.obj" scale="1.0"/><material name="Neutral"/><look name="gray"/></propeller>
+   <rotor_dynamics type="first_order"><time_constant value="0.3"/></rotor_dynamics>
+   <thrust_model type="quadratic"><thrust_coeff forward="10.0" reverse="5.0"/></thrust_model>
+   <origin xyz="-0.7580759216687815 0.0 0.0" rpy="0.0 0.0 0.0"/>
+  </actuator>
+  <actuator name="RudderU" type="rudder">
+   <specs lift_coeff="1.8459" drag_coeff="0.1" max_angle="0.35" area="0.006651" stall_angle="0.45" max_angular_rate="3.5" inverted="false"/>
+   <visual><mesh filename="cube.obj" scale="1.0"/><material name="Neutral"/><look name="gray"/><origin xyz="0 0 0" rpy="0 0 0"/></visual>
+   <origin xyz="-0.638 0.0 0.12" rpy="0.0 0.0 0.0"/>
+  </actuator>
+  <actuator name="RudderL" type="rudder">
+   <specs lift_coeff="1.8459" drag_coeff="0.1" max_angle="0.35" area="0.006651" stall_angle="0.45" max_angular_rate="3.5" inverted="false"/>
+   <visual><mesh filename="cube.obj" scale="1.0"/><material name="Neutral"/><look name="gray"/><origin xyz="0 0 0" rpy="0 0 0"/></visual>
+   <origin xyz="-0.638 0.0 -0.12" rpy="0.0 0.0 0.0"/>
+  </actuator>
+ </dynamic>
+</scenario>
