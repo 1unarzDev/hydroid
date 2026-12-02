@@ -216,27 +216,27 @@ File: l3backend-xetex.def 2022-02-07 L3 backend support: XeTeX
 ) (main.aux)
 \openout1 = `main.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 20.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 21.
 LaTeX Font Info:    Trying to load font information for TS1+cmr on input line 2
-0.
+1.
  (ts1cmr.fd
 File: ts1cmr.fd 2019/12/16 v2.5j Standard LaTeX font definitions
 )
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
 
 -- Lines per column: 56 (exact).
 
@@ -248,35 +248,34 @@ LaTeX Warning: No \author given.
 
 LaTeX Warning: No \author given.
 
-LaTeX Font Info:    Trying to load font information for U+msa on input line 66.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 34.
 
 (umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 66.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 34.
 
  (umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-LaTeX Font Info:    Trying to load font information for T1+phv on input line 69
+LaTeX Font Info:    Trying to load font information for T1+phv on input line 72
 .
  (t1phv.fd
 File: t1phv.fd 2020/03/25 scalable font definitions for T1/phv.
-) [1
-
-
-]
-Underfull \hbox (badness 2042) in paragraph at lines 110--116
-[]\T1/ptm/b/n/10 Design over mea-sures and es-ti-ma-tion. \T1/ptm/m/n/10 The ce
-r-tifi-
+)
+Underfull \hbox (badness 4779) in paragraph at lines 73--77
+[]\T1/ptm/b/n/10 Structure and con-straints, judged by con-trol
  []
 
-[2] [3]
+[1
+
+
+] [2] [3]
 File: fig_km.pdf Graphic file (type pdf)
 <use fig_km.pdf>
 File: fig_drift.pdf Graphic file (type pdf)
 <use fig_drift.pdf>
- [4] [5] [6] [7] [8] (main.bbl
+ [4] [5] [6] [7] [8] (main.bbl [9]
 Underfull \hbox (badness 5217) in paragraph at lines 97--99
 []\T1/ptm/m/n/8 R. Mor-gan, R. Dad-son, and C. Bar-balata, ``Uncertainty-aware
  []
@@ -293,7 +292,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 158--160
 ng,''
  []
 
-[9])
+)
 
 ** Conference Paper **
 Before submitting the final camera ready copy, remember to:
@@ -305,11 +304,9 @@ Before submitting the final camera ready copy, remember to:
  uses only Type 1 fonts and that every step in the generation
  process uses the appropriate paper size.
 
-[10
-
-] (main.aux)
+[10] (main.aux)
 
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
  )
-Output written on main.xdv (10 pages, 91884 bytes).
+Output written on main.xdv (10 pages, 97516 bytes).
