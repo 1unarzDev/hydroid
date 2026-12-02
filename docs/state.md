@@ -27,7 +27,7 @@ hydroid-*, envelope set, until 2026-12-04T23Z; keep `research study set -p crane
 | P0 | sanity only |
 | P2 | NOT met ×3 (GEN-V0/V0b/L2); re-scoped to measured coefficients (D0022) |
 | P2b | FAILED (D0033): 75 % verdicts unchanged, τ 0.30 → damping realism matters (CFD/T2 priority) |
-| P3 | draft: T1 ranks agree with Stonefish/CFD-field truth |
+| P3 | FAILED on Stonefish pilot (D0038; Stonefish structurally crude → stress tier); CFD = realism anchor |
 | H1 | split (D0023): 1-DOF predictive part FAILED → certificate only; Π rule predicts in 1-DOF |
 | H1a | 1-DOF valid + tight (median gap 1.51), not rounding-certified; 3-DOF loose |
 | H1b | untested: coupled multi-DOF prediction (C1-SPARSE) |
@@ -87,6 +87,8 @@ per-vehicle controller bandwidth (class-keyed gains confound); WS-ros skeleton; 
   #186/#188 likely from over-packing (F1b jobs ~2.3 GB).
 
 ## Blockers / owner decisions pending
+- BUDGET REQUEST (D0038) sent to owner: ~$40 more (CFD lean $10, F1b confirmatory Q2 on DEV300 $15, P3 pipelines +
+  MuJoCo T2b $4, C1 high-order $3, Q1/Q5 $4, reserve $4). Crane envelope ~$6 left.
 - Owner question (non-blocking): catamaran draft/section shape, and was identified sway added mass a22 = 15.09
   prior-dominated (prior 15.0)? Until answered, the catamaran is not a T4 anchor.
 - Decided (D0011–D0013): sim + published data only (no own corpus); no LLM component; proceed to MVEs.

@@ -25,5 +25,15 @@
  },
  "local_limits": "nice 15, <=2 python procs, containers --cpus=1 --memory=1g (build: --cpuset-cpus=0,1 --memory=3g)",
  "cost_usd": 0.0,
- "tests": "tests/test_t2_stonefish.py (4 pass)"
+ "tests": "tests/test_t2_stonefish.py (4 pass)",
+ "truth_tier": "T2 Stonefish 1.6.0 (+F1b comparison)",
+ "vehicle_set_hash": "BlueROV2 Heavy + REMUS 100 (public geometry)",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "git_sha": "working tree"
 }

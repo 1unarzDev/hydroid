@@ -293,4 +293,13 @@ experiments:
     p_changes_plan: 0.6
     importance: 5
     depends_on: [F1B]
-    status: running
+    status: done
+  - id: CFD-LEAN
+    hypotheses: [P2, P2b, P3]
+    decision_it_changes: "realism anchor for yaw/surge/sway damping and cross-coupling (P2b-sensitive terms); decides whether claims are unqualified"
+    level: T3
+    est_cost: {usd: 9.7, cluster_core_hours: 1920}
+    p_changes_plan: 0.6
+    importance: 5
+    depends_on: [T2-TIER]
+    status: proposed

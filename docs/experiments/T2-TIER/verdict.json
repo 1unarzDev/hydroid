@@ -1,0 +1,11 @@
+{
+ "id": "T2-TIER",
+ "valid": true,
+ "verdict": "Stonefish T2 adapter works headless; P3 FAILS on all 3 piloted cells (tau <0.6; verdict agreement 0.55-0.85). Stonefish has documented structural deficits (isotropic added mass, no body lift/Munk, odd skin friction, 3.5-4x ROV inertia) so it is not a realism anchor, but the failure is reported, not discounted: conclusions are sensitive to simulator structure. Realism anchors move to T3 RANS (costed $9.7 lean) + T4; MuJoCo T2b candidate.",
+ "hypotheses": {
+  "P3": "FAILED on Stonefish pilot (fixed-model rankings; pipelines not yet run)"
+ },
+ "by": "orchestrator",
+ "ts": "2026-12-02T02:30:00Z",
+ "exploratory": true
+}

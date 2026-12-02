@@ -67,7 +67,7 @@ def tune_cells():
             k = _k(fam, t, SPLIT_TRUE)
             for j in range(k):
                 cells.append(dict(truth="F1b", kind="tune", family=fam, task=t, recipe="mpc_true", grid=10,
-                                  points=pts[j::k], seeds=TUNE, chunk=7, tag=f"tune_{fam}_{t}_mpctrue_p{j}"))
+                                  points=pts[j::k], seeds=TUNE, chunk=1, tag=f"tune_{fam}_{t}_mpctrue_p{j}"))
     return cells
 
 
@@ -90,7 +90,7 @@ def eval_cells(hyp, skip_true=False, only_true=False, only=None):
                 for j in range(k):
                     sd = SEEDS[j::k]
                     cells.append(dict(truth="F1b", kind="eval", family=fam, task=t, recipe="mpc_true", hyper=h,
-                                      seeds=sd, chunk=min(len(sd), 10), tag=f"eval_{fam}_{t}_mpctrue_s{j}"))
+                                      seeds=sd, chunk=1, tag=f"eval_{fam}_{t}_mpctrue_s{j}"))
     return cells
 
 
