@@ -1,9 +1,9 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-01 22:55 CST, loop iteration 23 (orchestrator).
+**Last updated:** 2026-12-01 23:12 CST, loop iteration 24 (orchestrator).
 **Phase:** G1/G2 exploratory phase; F1b is the gate truth (D0034). Paper centre shifting to C3 + C1 + C4 (D0041).
 **Budget:** crane envelope $60 (owner D0042 +$20, D0043 +$10); $29.84 spent; wave plan + rules in plan.md §6.
-**Cluster:** DOWN since 01:27Z (no completions in any project); health-1 cancelled; no hydroid jobs queued; burn $0.
+**Cluster:** RECOVERED ~05:09Z (completions resumed). Running: hydroid-q1f1b-eval-1 (44 leased), hydroid-cfdveh-1 (51 queued).
 Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 latest). Claims: claims.yaml.
 
 ## Environment
@@ -47,6 +47,8 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 - Staged for the cluster: Q2 F1b (tunef1b-2 ~$1.0 + 1-arena report incl. ceiling_ttr ~$0.9; design/HANDOFF.txt UPDATE
   2); EST-CORE multi-start coverage (cells_cov3_multistart.json, ~$0.7).
 
+- On Q1-F1B suite_result.json: launch fresh worker for Q2 F1b (design/HANDOFF.txt UPDATE 2; waves tunef1b-2 + report, cap $1.9).
+
 ## Next (in order, when the cluster is healthy; plan.md §6)
 1. Health canary → 2. Q1-F1B (wave 1) → 3. Q2 F1b (wave 2) → 4. CFD validation + vehicles (wave 3) →
 5. CORE-TTR (wave 10, D0044: C3 objective-level test) → C4 calibration if needed → 6. multi-start coverage → 7. MVE-Q5 → 8. P3 on CFD truth → 9. MuJoCo T2b.
@@ -59,7 +61,6 @@ Locally meanwhile: C4-STOP; Q1-F1B fallback; CFD coarse/medium; then a paper-(a)
 - C2 vehicles (GEN-V1 named) ≠ Q1 planar cards: aligned for F1b runs (D0041).
 
 ## Blockers / owner items
-- CLUSTER DOWN (cluster-wide; possibly artifact-upload fault — session "fix-artifact-upload-loss"); owner informed.
 - Owner question (non-blocking): catamaran draft/sections; was identified a22 = 15.09 prior-dominated (prior 15.0)?
 - Venues and authorship deferred to G4.
 

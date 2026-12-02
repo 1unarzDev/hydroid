@@ -29,8 +29,19 @@ def main(argv=None):
     base = os.path.join(S.ROOT, a.campaign)
     jp = os.path.join(base, "jobs.json")
     J = json.load(open(jp))
+    cells = json.load(open(a.cells))
     for j in J["jobs"]:
-        j["needs"]["mem_gb"] = a.mem_gb if not j["job_id"].endswith(".canary") else 1.0
+        if j["job_id"].endswith(".canary"):
+            j["needs"]["mem_gb"] = 1.0
+            continue
+        k = int(j["job_id"].rsplit(".", 1)[1])
+        j["needs"]["mem_gb"] = float(cells[k].get("mem_gb", a.mem_gb))
+        if "est" in cells[k]:
+            j["est_seconds"] = int(cells[k]["est"])
+        if j["est_seconds"] >= 7200:          # guard: jobs of 2+ compute-hours declare their outputs and stop rule
+            j["expect"] = {"owner": "hydroid-cfd", "metrics": ["cfd_ok", "X", "Y", "N", "n_iter"],
+                           "artifacts": [f"result_{k:04d}.json"],
+                           "stop": "force window means change < 0.2 % (post.converged) or 3000 SIMPLE iterations"}
     json.dump(J, open(jp, "w"), indent=1)
     print(f"{len(J['jobs'])} jobs, needs.mem_gb={a.mem_gb} -> {jp}")
     if not a.go:

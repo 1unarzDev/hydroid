@@ -33,7 +33,7 @@ def main(argv=None):
     os.makedirs(root, exist_ok=True)
     cond = cell.get("cond") or K.matrix(cell["body"])[int(cell["idx"])]
     t1 = time.time()
-    res = K.run_case(cell["body"], cell["level"], cond, root, nproc=nproc, docker=False)
+    res = K.run_case(cell["body"], cell["level"], cond, root, nproc=nproc, docker=False, n_iter=cell.get("n_iter"))
     res.update(job=a.job, cell=cell, install_s=t_inst, wall_s=time.time() - t0, mesh_s=time.time() - t1 - res["solve_s"])
     json.dump(res, open(os.path.join(a.out, f"result_{a.job:04d}.json"), "w"), indent=1, default=float)
     f = res.get("forces", {})
