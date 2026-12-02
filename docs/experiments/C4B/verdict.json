@@ -1,0 +1,10 @@
+{
+ "id": "C4B",
+ "valid": true,
+ "verdict": "Validation-based stopping NOT supported: frozen rule never stops on fresh seeds because an absolute validated-cost bound cannot certify relative regret without the vehicle-specific reference cost; trend-only stopping is always false. Best-validated card reduces drift on most seeds (median better in both arms, 15-16/20) but misses the pre-registered mean criterion.",
+ "hypotheses": {
+  "H6": "not supported (validation variant)"
+ },
+ "by": "orchestrator",
+ "ts": "2026-12-02T12:50:00Z"
+}

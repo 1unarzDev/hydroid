@@ -28,7 +28,7 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 | H3 | KILLED (C2 D0047, C2b D0049 on fresh seeds); C2 reported as negative result with headroom finding |
 | H4 | exploratory support: qualification helps; autopilot-only logs insufficient (D0026) |
 | H5 | exploratory support (run-to-run spread ≫ CI; K9 on out-of-class tiers) |
-| H6 | NOT supported for parameter-UQ stopping (D0050); C4b validation-based stopping in dev |
+| H6 | NOT supported: parameter-UQ (D0050) and validation-based (D0054; reference cost unobservable in pool) |
 | H7 | KILLED (D0031) |
 | H8 | partial: downstream disagreement detector AUROC 0.86; fallback = Pcal (D0031) |
 | H9 | prediction-based adequacy NOT met (8/20); but 2 terms remove 7.5× control floor with 0.6 % prediction gain (D0053) |
@@ -38,7 +38,9 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 
 ## Active work (workers: docs/agents.md)
 - C4-STOP DONE (D0050): parameter-UQ stopping fails on F1b (FIM false stops; sandwich never stops); envelope verdict OK.
-- c4b → C4B: validation-based stopping (DEV, then fresh seeds 300–319; cap $1.5).
+- C4B DONE (D0054): validation stopping never stops (absolute bound can't certify relative regret); best-card
+  median better 15–16/20 but mean criterion missed.
+- struct-sel → STRUCT-SEL: control-validated vs prediction-based structure selection on T3 seeds 420–439 (cap $0.5).
 - P3-T3 DONE (D0052): ROV no TTR task on CFD truth (identifier floor fails; missing u·v lift). P3 not met.
 - STRUCT-T3 DONE (D0053): +Y_uv,N_ur fixes T3 ROV floor (7.5 → −0.11); prediction test misses it (0.6 % gain).
   KEY FINDING: control-relevant structure invisible to prediction criteria. Next STRUCT-SEL (control-validated selection).

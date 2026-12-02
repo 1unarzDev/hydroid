@@ -1,0 +1,96 @@
+{
+ "n_runs": 40,
+ "regret_finite": true,
+ "incidents_boundary": 0,
+ "n_prims": {
+  "protocol_ls": [
+   17,
+   18
+  ],
+  "c2": [
+   35
+  ]
+ },
+ "validated_cost": {
+  "protocol_ls": {
+   "spearman_V_regret": 0.6086184177556621,
+   "V_star_median": 2.5604442358016968,
+   "V_star_range": [
+    1.715514063835144,
+    4.208460330963135
+   ],
+   "bound_used": 0.8418861031532288
+  },
+  "c2": {
+   "spearman_V_regret": 0.41440381379145735,
+   "V_star_median": 2.5604442358016968,
+   "V_star_range": [
+    1.715514063835144,
+    4.208460330963135
+   ],
+   "bound_used": 0.8418861031532288
+  }
+ },
+ "dev_tuning": {
+  "best": {
+   "every": 3,
+   "m": 3,
+   "delta": 0.05,
+   "frac": 0.33,
+   "tasks": [
+    "step"
+   ],
+   "bound": 1.6837722063064575,
+   "margin": 0.5,
+   "loss": 2.070665516901262,
+   "n_suff": 0,
+   "n_fs": 0,
+   "ready": 0.125,
+   "t_used": 894.7081838740772,
+   "lovo_bounds": {
+    "1000": 1.6837722063064575,
+    "1001": 1.6837722063064575,
+    "1002": 3.6399717330932617
+   }
+  },
+  "n_feasible": 312,
+  "n_configs": 324,
+  "reference": {
+   "budget_latest": 2.102292079208299,
+   "oracle_best_card_any_time": 0.17079572255412737
+  },
+  "note": "bound = min validated cost of any NOT-ready DEV card (all realisations); LOVO margin; the bound binds on DEV (0 stops for every feasible config), m and delta never matter; the DEV objective was changed once before freezing (added mean log(1+regret) term) because readiness at eps 0.1 is rare on DEV"
+ },
+ "V_star_cross_vehicle": "M* validated cost (step, first 1/3) ranges 1.7-4.2 across the 20 fresh vehicles vs frozen bound*(1-margin) = 0.84: an absolute cost bound cannot resolve 10 % relative regret across vehicles",
+ "plateau_only_all_realisations": {
+  "protocol_ls|validation_plateau_only": {
+   "n": 160,
+   "fs_rate_of_stops": [
+    0.9444444444444444,
+    0.7424220019799247,
+    0.9901250641690756
+   ],
+   "frac_ready": 0.0625,
+   "n_sufficient": 18,
+   "water_s_mean": 890.4467572550078,
+   "note": "secondary: every recorded validation realisation (n_rep per run; not independent runs)"
+  },
+  "c2|validation_plateau_only": {
+   "n": 160,
+   "fs_rate_of_stops": [
+    1.0,
+    0.9764089765760101,
+    1.0
+   ],
+   "frac_ready": 0.0,
+   "n_sufficient": 159,
+   "water_s_mean": 458.86430050265443,
+   "note": "secondary: every recorded validation realisation (n_rep per run; not independent runs)"
+  }
+ },
+ "readiness_reachable": {
+  "protocol_ls": "3/20 runs have ANY card with true regret <= 0.10 within 900 s (median min 0.14)",
+  "c2": "0/20 (median min 0.28)"
+ },
+ "reruns": "4 confirmation cells rerun (conf-2) after a 45-min stall on one host; identical frozen cells, deterministic seeds"
+}

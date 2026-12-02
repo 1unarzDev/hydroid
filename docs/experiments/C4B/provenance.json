@@ -1,0 +1,112 @@
+{
+ "experiment": "C4B validation-based stopping (D0050)",
+ "worker": "c4b",
+ "git_sha_base": "9c1b6a0c03c7d2921b5cb3ecfd51e656d998e790",
+ "dirty": true,
+ "code": [
+  "hydroid/stop/validate.py (new)",
+  "hydroid/stop/calib.py (run_job also stores per-primitive models phis/shadow_phis)",
+  "hydroid/stop/cluster_runner.py (mode c4b)",
+  "tests/test_stop.py (+3 C4B tests; 11 pass)"
+ ],
+ "campaigns": {
+  "dev": [
+   "hydroid-c4b-dev-1 (tripped: negative rng seed in M* validation, my bug; cancelled, incident 195)",
+   "hydroid-c4b-dev-2 (6/6 done)"
+  ],
+  "confirmation": [
+   "hydroid-c4b-conf-1 (36/40 done; 4 cells stalled 45 min on one host, cancelled per stall rule)",
+   "hydroid-c4b-conf-2 (the same 4 frozen cells rerun, 4/4 done)"
+  ]
+ },
+ "push_shas": {
+  "hydroid-c4b-dev-1": "36c4e662fc0244daa31973368aa4ac8d753256f5",
+  "hydroid-c4b-dev-2": "eae0dc85ea52ff29e8156a2d2f482f91faa91700",
+  "hydroid-c4b-conf-1": "57088bbb411c7f40d87c343f0fc73f47147fe5a3",
+  "hydroid-c4b-conf-2": "26e7404faa1a01f550776207bd2cbed0ad4490fb"
+ },
+ "truth_tier": "F1b (truth.factory)",
+ "vehicles": "GEN-V1 aligned ROVs, per-seed genprior.draw_truth (rng [seed, 1, 13])",
+ "arena": "pool18x12",
+ "suite": [
+  "step",
+  "eight"
+ ],
+ "regret_recipe": "lqr",
+ "estimator": "est.core via patched_design; protocol_ls plain-LS deployed + shadow est.core",
+ "arms_h": {
+  "protocol_ls": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "c2": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  }
+ },
+ "dev_seeds": [
+  1000,
+  1001,
+  1002
+ ],
+ "confirmation_seeds": [
+  300,
+  301,
+  302,
+  303,
+  304,
+  305,
+  306,
+  307,
+  308,
+  309,
+  310,
+  311,
+  312,
+  313,
+  314,
+  315,
+  316,
+  317,
+  318,
+  319
+ ],
+ "n_rep_validation": 8,
+ "plan_frozen": "analysis_plan_c4b.json + tuning_c4b.json + validate.py sha256 in plan_freeze.sha256, written before any seed 300-319 run; hashes re-verified before analysis (OK)",
+ "raw_data": "~/.cache/marine-runs/2026-12/hydroid/cluster/hydroid-c4b-{dev-2,conf-1,conf-2}/results/*/artifacts (run_*.json, snaps_*.npz, val_*.npz)",
+ "fim_expected_H": "docs/experiments/C4-STOP/hr_suite.json (rov, step+eight, lqr), analyze.apply_rule unchanged",
+ "cost": {
+  "job_hours_completed": 7.6,
+  "job_hours_incl_stalled_and_tripped_est": 11,
+  "cost_usd_est": "~0.2 (< $0.5 cap; rented CPU boxes, fixed box costs dominate)"
+ },
+ "commands": [
+  "python -m hydroid.stop.validate cells/submit/tune/plan/analyze (see module docstring)"
+ ],
+ "cost_usd": 0.2,
+ "vehicle_set_hash": "b8d2f124c9c31274",
+ "seeds": [
+  300,
+  301,
+  302,
+  303,
+  304,
+  305,
+  306,
+  307,
+  308,
+  309,
+  310,
+  311,
+  312,
+  313,
+  314,
+  315,
+  316,
+  317,
+  318,
+  319
+ ],
+ "git_sha": "313efa5+dirty"
+}

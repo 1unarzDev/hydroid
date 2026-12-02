@@ -347,7 +347,7 @@ experiments:
     p_changes_plan: 0.6
     importance: 5
     depends_on: [C4-STOP, C2B]
-    status: running
+    status: done
   - id: STRUCT-T3
     hypotheses: [H9, H14]
     decision_it_changes: "whether adding the u*v sway-lift terms to the identifier class restores readiness on CFD-anchored ROV (structure as binding constraint) and whether the adequacy test detects the omission"
@@ -365,4 +365,4 @@ experiments:
     p_changes_plan: 0.6
     importance: 5
     depends_on: [STRUCT-T3, C4B]
-    status: proposed
+    status: running

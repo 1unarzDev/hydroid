@@ -1,0 +1,657 @@
+{
+ "plan": "docs/experiments/C4B/analysis_plan_c4b.json",
+ "frozen_rule": {
+  "every": 3,
+  "m": 3,
+  "delta": 0.05,
+  "frac": 0.33,
+  "tasks": [
+   "step"
+  ],
+  "bound": 1.6837722063064575,
+  "margin": 0.5,
+  "overhead_s": 10.0,
+  "deploy": "best",
+  "validation_recipe": "lqr",
+  "validation_truth": "cell.T_exec (pool18x12 walls)",
+  "realisation": "rep 0 of default_rng([910000, seed, k, rep]) (task.variant: current + sensor noise)",
+  "dev_loss": 2.070665516901262
+ },
+ "summary": {
+  "protocol_ls|validation_best": {
+   "n_runs": 20,
+   "n_sufficient": 0,
+   "n_false_sufficient": 0,
+   "fs_rate_of_stops": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "fs_rate_per_run": [
+    0.0,
+    0.0,
+    0.16113012549493322
+   ],
+   "frac_ready": [
+    0.05,
+    0.008881219432873136,
+    0.23613589351256675
+   ],
+   "regret_deployed_median": [
+    0.18029415607452393,
+    0.1527349203824997,
+    0.1995701938867569
+   ],
+   "regret_deployed_mean": [
+    0.18797530010342597,
+    0.15880446027033032,
+    0.2188017329853028
+   ],
+   "water_s_median": [
+    888.2485013544965,
+    885.6382890318894,
+    897.2261736414805
+   ],
+   "water_s_mean": [
+    890.4467572550077,
+    887.7130761685418,
+    893.151603360934
+   ],
+   "validation_s_mean": 80.03999999999999,
+   "all_realisations": {
+    "n": 160,
+    "fs_rate_of_stops": [
+     NaN,
+     NaN,
+     NaN
+    ],
+    "frac_ready": 0.0625,
+    "n_sufficient": 0,
+    "water_s_mean": 890.4467572550078,
+    "note": "secondary: every recorded validation realisation (n_rep per run; not independent runs)"
+   }
+  },
+  "protocol_ls|validation_latest": {
+   "n_runs": 20,
+   "n_sufficient": 0,
+   "n_false_sufficient": 0,
+   "fs_rate_of_stops": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "fs_rate_per_run": [
+    0.0,
+    0.0,
+    0.16113012549493322
+   ],
+   "frac_ready": [
+    0.05,
+    0.008881219432873136,
+    0.23613589351256675
+   ],
+   "regret_deployed_median": [
+    0.18917346745729446,
+    0.17757922410964966,
+    0.22274057567119598
+   ],
+   "regret_deployed_mean": [
+    0.1978389747440815,
+    0.17378107901662587,
+    0.22260106449946762
+   ],
+   "water_s_median": [
+    888.2485013544965,
+    885.6382890318894,
+    897.2261736414805
+   ],
+   "water_s_mean": [
+    890.4467572550077,
+    887.7130761685418,
+    893.151603360934
+   ],
+   "validation_s_mean": 80.03999999999999,
+   "all_realisations": {
+    "n": 160,
+    "fs_rate_of_stops": [
+     NaN,
+     NaN,
+     NaN
+    ],
+    "frac_ready": 0.05,
+    "n_sufficient": 0,
+    "water_s_mean": 890.4467572550078,
+    "note": "secondary: every recorded validation realisation (n_rep per run; not independent runs)"
+   }
+  },
+  "protocol_ls|validation_plateau_only": {
+   "n_runs": 20,
+   "n_sufficient": 3,
+   "n_false_sufficient": 3,
+   "fs_rate_of_stops": [
+    1.0,
+    0.43849391955098227,
+    1.0
+   ],
+   "fs_rate_per_run": [
+    0.15,
+    0.05236779195949584,
+    0.36042329588695743
+   ],
+   "frac_ready": [
+    0.05,
+    0.008881219432873136,
+    0.23613589351256675
+   ],
+   "regret_deployed_median": [
+    0.18029415607452393,
+    0.1527349203824997,
+    0.1995701938867569
+   ],
+   "regret_deployed_mean": [
+    0.18797530010342597,
+    0.15880446027033032,
+    0.2188017329853028
+   ],
+   "water_s_median": [
+    888.2485013544965,
+    885.6382890318894,
+    897.2261736414805
+   ],
+   "water_s_mean": [
+    890.4467572550077,
+    887.7130761685418,
+    893.151603360934
+   ],
+   "validation_s_mean": 80.03999999999999,
+   "all_realisations": {
+    "n": 160,
+    "fs_rate_of_stops": [
+     0.9444444444444444,
+     0.7424220019799247,
+     0.9901250641690756
+    ],
+    "frac_ready": 0.0625,
+    "n_sufficient": 18,
+    "water_s_mean": 890.4467572550078,
+    "note": "secondary: every recorded validation realisation (n_rep per run; not independent runs)"
+   }
+  },
+  "protocol_ls|fixed900_latest": {
+   "n_runs": 20,
+   "n_sufficient": 0,
+   "n_false_sufficient": 0,
+   "fs_rate_of_stops": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "fs_rate_per_run": [
+    0.0,
+    0.0,
+    0.16113012549493322
+   ],
+   "frac_ready": [
+    0.0,
+    0.0,
+    0.16113012549493322
+   ],
+   "regret_deployed_median": [
+    0.20973259955644608,
+    0.18967371433973312,
+    0.23832933604717255
+   ],
+   "regret_deployed_mean": [
+    0.21082622781395913,
+    0.18611009151674807,
+    0.23518508029170335
+   ],
+   "water_s_median": [
+    889.3839327052441,
+    884.6904467697958,
+    892.5929085337899
+   ],
+   "water_s_mean": [
+    888.5313181804729,
+    885.4349494153914,
+    891.3018004401887
+   ],
+   "validation_s_mean": 0.0
+  },
+  "protocol_ls|fim_expected_deployed": {
+   "n_runs": 20,
+   "n_sufficient": 15,
+   "n_false_sufficient": 15,
+   "fs_rate_of_stops": [
+    1.0,
+    0.7961107336956521,
+    1.0
+   ],
+   "fs_rate_per_run": [
+    0.75,
+    0.5312949900419365,
+    0.888139947210597
+   ],
+   "frac_ready": [
+    0.0,
+    0.0,
+    0.16113012549493322
+   ],
+   "regret_deployed_median": [
+    0.7789233326911926,
+    0.7173497676849365,
+    1.0684990882873535
+   ],
+   "regret_deployed_mean": [
+    10.666847842931748,
+    2.950986103862524,
+    20.734247728660705
+   ],
+   "water_s_median": [
+    309.3798524194267,
+    307.4056285763966,
+    312.88384940975595
+   ],
+   "water_s_mean": [
+    294.5314742532641,
+    280.70241554703324,
+    305.89520471272476
+   ],
+   "validation_s_mean": 0.0
+  },
+  "protocol_ls|fim_expected_shadow_core": {
+   "n_runs": 20,
+   "n_sufficient": 17,
+   "n_false_sufficient": 17,
+   "fs_rate_of_stops": [
+    1.0,
+    0.8156763396284354,
+    1.0
+   ],
+   "fs_rate_per_run": [
+    0.85,
+    0.6395767041130426,
+    0.9476322080405041
+   ],
+   "frac_ready": [
+    0.0,
+    0.0,
+    0.16113012549493322
+   ],
+   "regret_deployed_median": [
+    0.672420084476471,
+    0.5978603959083557,
+    0.710382729768753
+   ],
+   "regret_deployed_mean": [
+    34.54546287506819,
+    0.6393059301376344,
+    91.12775020331145
+   ],
+   "water_s_median": [
+    311.1455497611794,
+    308.12349000611175,
+    312.90559187700103
+   ],
+   "water_s_mean": [
+    303.0768005319009,
+    293.38776301911116,
+    311.3087527421829
+   ],
+   "validation_s_mean": 0.0
+  },
+  "c2|validation_best": {
+   "n_runs": 20,
+   "n_sufficient": 0,
+   "n_false_sufficient": 0,
+   "fs_rate_of_stops": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "fs_rate_per_run": [
+    0.0,
+    0.0,
+    0.16113012549493322
+   ],
+   "frac_ready": [
+    0.0,
+    0.0,
+    0.16113012549493322
+   ],
+   "regret_deployed_median": [
+    0.42151595652103424,
+    0.3032735288143158,
+    0.5873394310474396
+   ],
+   "regret_deployed_mean": [
+    0.7028438545763492,
+    0.4078369558043778,
+    1.1066302013583482
+   ],
+   "water_s_median": [
+    890.003502427827,
+    884.6820044139268,
+    896.6046332782789
+   ],
+   "water_s_mean": [
+    888.474153651295,
+    883.8883732514142,
+    892.6976092309525
+   ],
+   "validation_s_mean": 145.29,
+   "all_realisations": {
+    "n": 160,
+    "fs_rate_of_stops": [
+     NaN,
+     NaN,
+     NaN
+    ],
+    "frac_ready": 0.0,
+    "n_sufficient": 0,
+    "water_s_mean": 888.474153651295,
+    "note": "secondary: every recorded validation realisation (n_rep per run; not independent runs)"
+   }
+  },
+  "c2|validation_latest": {
+   "n_runs": 20,
+   "n_sufficient": 0,
+   "n_false_sufficient": 0,
+   "fs_rate_of_stops": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "fs_rate_per_run": [
+    0.0,
+    0.0,
+    0.16113012549493322
+   ],
+   "frac_ready": [
+    0.0,
+    0.0,
+    0.16113012549493322
+   ],
+   "regret_deployed_median": [
+    0.6944609582424164,
+    0.651300847530365,
+    0.9071571528911591
+   ],
+   "regret_deployed_mean": [
+    0.7862230986356735,
+    0.6702023373544216,
+    0.9289040374010802
+   ],
+   "water_s_median": [
+    890.003502427827,
+    884.6820044139268,
+    896.6046332782789
+   ],
+   "water_s_mean": [
+    888.474153651295,
+    883.8883732514142,
+    892.6976092309525
+   ],
+   "validation_s_mean": 145.29,
+   "all_realisations": {
+    "n": 160,
+    "fs_rate_of_stops": [
+     NaN,
+     NaN,
+     NaN
+    ],
+    "frac_ready": 0.0,
+    "n_sufficient": 0,
+    "water_s_mean": 888.474153651295,
+    "note": "secondary: every recorded validation realisation (n_rep per run; not independent runs)"
+   }
+  },
+  "c2|validation_plateau_only": {
+   "n_runs": 20,
+   "n_sufficient": 20,
+   "n_false_sufficient": 20,
+   "fs_rate_of_stops": [
+    1.0,
+    0.8388698745050667,
+    1.0
+   ],
+   "fs_rate_per_run": [
+    1.0,
+    0.8388698745050667,
+    1.0
+   ],
+   "frac_ready": [
+    0.0,
+    0.0,
+    0.16113012549493322
+   ],
+   "regret_deployed_median": [
+    0.44007886946201324,
+    0.3226770609617233,
+    0.5596679747104645
+   ],
+   "regret_deployed_mean": [
+    0.7039807967841625,
+    0.4099827401526272,
+    1.1055553951486945
+   ],
+   "water_s_median": [
+    377.8544755933352,
+    371.43390600065464,
+    527.7492400914226
+   ],
+   "water_s_mean": [
+    448.803885708685,
+    401.9585109019208,
+    503.19401809013027
+   ],
+   "validation_s_mean": 77.42999999999998,
+   "all_realisations": {
+    "n": 160,
+    "fs_rate_of_stops": [
+     1.0,
+     0.9764089765760101,
+     1.0
+    ],
+    "frac_ready": 0.0,
+    "n_sufficient": 159,
+    "water_s_mean": 458.86430050265443,
+    "note": "secondary: every recorded validation realisation (n_rep per run; not independent runs)"
+   }
+  },
+  "c2|fixed900_latest": {
+   "n_runs": 20,
+   "n_sufficient": 0,
+   "n_false_sufficient": 0,
+   "fs_rate_of_stops": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "fs_rate_per_run": [
+    0.0,
+    0.0,
+    0.16113012549493322
+   ],
+   "frac_ready": [
+    0.0,
+    0.0,
+    0.16113012549493322
+   ],
+   "regret_deployed_median": [
+    0.6867044866085052,
+    0.638694554567337,
+    0.8805918097496033
+   ],
+   "regret_deployed_mean": [
+    0.8485831923782825,
+    0.6598101384192705,
+    1.0811260568536818
+   ],
+   "water_s_median": [
+    886.1574789028366,
+    883.9447891834329,
+    889.4053091242079
+   ],
+   "water_s_mean": [
+    886.9422792906773,
+    884.4337735594155,
+    889.5570217544387
+   ],
+   "validation_s_mean": 0.0
+  },
+  "c2|fim_expected_deployed": {
+   "n_runs": 20,
+   "n_sufficient": 20,
+   "n_false_sufficient": 20,
+   "fs_rate_of_stops": [
+    1.0,
+    0.8388698745050667,
+    1.0
+   ],
+   "fs_rate_per_run": [
+    1.0,
+    0.8388698745050667,
+    1.0
+   ],
+   "frac_ready": [
+    0.0,
+    0.0,
+    0.16113012549493322
+   ],
+   "regret_deployed_median": [
+    0.42151595652103424,
+    0.3226770609617233,
+    0.5262457430362701
+   ],
+   "regret_deployed_mean": [
+    0.6788611494004726,
+    0.4067635012045503,
+    1.1122869870997967
+   ],
+   "water_s_median": [
+    75.77122038325092,
+    75.05298528035702,
+    78.41003171195747
+   ],
+   "water_s_mean": [
+    74.87097713968107,
+    70.27404400776324,
+    79.13183953021313
+   ],
+   "validation_s_mean": 0.0
+  }
+ },
+ "paired_regret": {
+  "protocol_ls|validation_best-fixed900_latest": {
+   "n": 20,
+   "mean_diff": [
+    -0.022850927710533143,
+    -0.04704651554115116,
+    0.0004737506806850462
+   ],
+   "median_diff": [
+    -0.016336999833583832,
+    -0.05552281439304352,
+    -0.0016575716435909271
+   ],
+   "n_first_better": 15,
+   "n_second_better": 5
+  },
+  "protocol_ls|validation_best-validation_latest": {
+   "n": 20,
+   "mean_diff": [
+    -0.009863674640655518,
+    -0.03236287049017846,
+    0.012539432980120186
+   ],
+   "median_diff": [
+    -0.0068714916706085205,
+    -0.03696122765541077,
+    0.006583325564861298
+   ],
+   "n_first_better": 11,
+   "n_second_better": 7
+  },
+  "protocol_ls|validation_best-fim_expected_deployed": {
+   "n": 20,
+   "mean_diff": [
+    -10.478872542828322,
+    -20.55926105985418,
+    -2.7354066444654017
+   ],
+   "median_diff": [
+    -0.6071660369634628,
+    -0.9441852495074272,
+    -0.46693817526102066
+   ],
+   "n_first_better": 20,
+   "n_second_better": 0
+  },
+  "c2|validation_best-fixed900_latest": {
+   "n": 20,
+   "mean_diff": [
+    -0.1457393378019333,
+    -0.4695840412564576,
+    0.24819242013618362
+   ],
+   "median_diff": [
+    -0.21071387827396393,
+    -0.35961827635765076,
+    -0.05646796375513049
+   ],
+   "n_first_better": 16,
+   "n_second_better": 4
+  },
+  "c2|validation_best-validation_latest": {
+   "n": 20,
+   "mean_diff": [
+    -0.08337924405932426,
+    -0.3444306997768581,
+    0.28296102439984677
+   ],
+   "median_diff": [
+    -0.1945199817419052,
+    -0.34873685240745544,
+    -0.07350367307662964
+   ],
+   "n_first_better": 17,
+   "n_second_better": 3
+  },
+  "c2|validation_best-fim_expected_deployed": {
+   "n": 20,
+   "mean_diff": [
+    0.02398270517587662,
+    -0.2811979666724801,
+    0.4083460692316295
+   ],
+   "median_diff": [
+    0.0,
+    -0.09421488642692566,
+    0.0
+   ],
+   "n_first_better": 6,
+   "n_second_better": 4
+  }
+ },
+ "diagnostics": {
+  "protocol_ls": {
+   "spearman_V_regret": 0.6086184177556621,
+   "V_star_median": 2.5604442358016968,
+   "V_star_range": [
+    1.715514063835144,
+    4.208460330963135
+   ],
+   "bound_used": 0.8418861031532288
+  },
+  "c2": {
+   "spearman_V_regret": 0.41440381379145735,
+   "V_star_median": 2.5604442358016968,
+   "V_star_range": [
+    1.715514063835144,
+    4.208460330963135
+   ],
+   "bound_used": 0.8418861031532288
+  }
+ }
+}

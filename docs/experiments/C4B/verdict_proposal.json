@@ -1,0 +1,496 @@
+{
+ "experiment": "C4B",
+ "label": "confirmatory, fresh seeds 300-319, rule frozen on DEV 1000-1002 (analysis_plan_c4b.json)",
+ "frozen_rule": {
+  "every": 3,
+  "m": 3,
+  "delta": 0.05,
+  "frac": 0.33,
+  "tasks": [
+   "step"
+  ],
+  "bound": 1.6837722063064575,
+  "margin": 0.5,
+  "overhead_s": 10.0,
+  "deploy": "best",
+  "validation_recipe": "lqr",
+  "validation_truth": "cell.T_exec (pool18x12 walls)",
+  "realisation": "rep 0 of default_rng([910000, seed, k, rep]) (task.variant: current + sensor noise)",
+  "dev_loss": 2.070665516901262
+ },
+ "results": {
+  "protocol_ls": {
+   "validation_best": {
+    "n_sufficient": 0,
+    "n_false_sufficient": 0,
+    "fs_per_stop": [
+     NaN,
+     NaN,
+     NaN
+    ],
+    "fs_per_run": [
+     0.0,
+     0.0,
+     0.161
+    ],
+    "frac_ready": [
+     0.05,
+     0.009,
+     0.236
+    ],
+    "regret_deployed_median": [
+     0.18,
+     0.153,
+     0.2
+    ],
+    "regret_deployed_mean": [
+     0.188,
+     0.159,
+     0.219
+    ],
+    "water_s_mean": [
+     890.447,
+     887.713,
+     893.152
+    ]
+   },
+   "validation_latest": {
+    "n_sufficient": 0,
+    "n_false_sufficient": 0,
+    "fs_per_stop": [
+     NaN,
+     NaN,
+     NaN
+    ],
+    "fs_per_run": [
+     0.0,
+     0.0,
+     0.161
+    ],
+    "frac_ready": [
+     0.05,
+     0.009,
+     0.236
+    ],
+    "regret_deployed_median": [
+     0.189,
+     0.178,
+     0.223
+    ],
+    "regret_deployed_mean": [
+     0.198,
+     0.174,
+     0.223
+    ],
+    "water_s_mean": [
+     890.447,
+     887.713,
+     893.152
+    ]
+   },
+   "validation_plateau_only": {
+    "n_sufficient": 3,
+    "n_false_sufficient": 3,
+    "fs_per_stop": [
+     1.0,
+     0.438,
+     1.0
+    ],
+    "fs_per_run": [
+     0.15,
+     0.052,
+     0.36
+    ],
+    "frac_ready": [
+     0.05,
+     0.009,
+     0.236
+    ],
+    "regret_deployed_median": [
+     0.18,
+     0.153,
+     0.2
+    ],
+    "regret_deployed_mean": [
+     0.188,
+     0.159,
+     0.219
+    ],
+    "water_s_mean": [
+     890.447,
+     887.713,
+     893.152
+    ]
+   },
+   "fixed900_latest": {
+    "n_sufficient": 0,
+    "n_false_sufficient": 0,
+    "fs_per_stop": [
+     NaN,
+     NaN,
+     NaN
+    ],
+    "fs_per_run": [
+     0.0,
+     0.0,
+     0.161
+    ],
+    "frac_ready": [
+     0.0,
+     0.0,
+     0.161
+    ],
+    "regret_deployed_median": [
+     0.21,
+     0.19,
+     0.238
+    ],
+    "regret_deployed_mean": [
+     0.211,
+     0.186,
+     0.235
+    ],
+    "water_s_mean": [
+     888.531,
+     885.435,
+     891.302
+    ]
+   },
+   "fim_expected_deployed": {
+    "n_sufficient": 15,
+    "n_false_sufficient": 15,
+    "fs_per_stop": [
+     1.0,
+     0.796,
+     1.0
+    ],
+    "fs_per_run": [
+     0.75,
+     0.531,
+     0.888
+    ],
+    "frac_ready": [
+     0.0,
+     0.0,
+     0.161
+    ],
+    "regret_deployed_median": [
+     0.779,
+     0.717,
+     1.068
+    ],
+    "regret_deployed_mean": [
+     10.667,
+     2.951,
+     20.734
+    ],
+    "water_s_mean": [
+     294.531,
+     280.702,
+     305.895
+    ]
+   },
+   "fim_expected_shadow_core": {
+    "n_sufficient": 17,
+    "n_false_sufficient": 17,
+    "fs_per_stop": [
+     1.0,
+     0.816,
+     1.0
+    ],
+    "fs_per_run": [
+     0.85,
+     0.64,
+     0.948
+    ],
+    "frac_ready": [
+     0.0,
+     0.0,
+     0.161
+    ],
+    "regret_deployed_median": [
+     0.672,
+     0.598,
+     0.71
+    ],
+    "regret_deployed_mean": [
+     34.545,
+     0.639,
+     91.128
+    ],
+    "water_s_mean": [
+     303.077,
+     293.388,
+     311.309
+    ]
+   }
+  },
+  "c2": {
+   "validation_best": {
+    "n_sufficient": 0,
+    "n_false_sufficient": 0,
+    "fs_per_stop": [
+     NaN,
+     NaN,
+     NaN
+    ],
+    "fs_per_run": [
+     0.0,
+     0.0,
+     0.161
+    ],
+    "frac_ready": [
+     0.0,
+     0.0,
+     0.161
+    ],
+    "regret_deployed_median": [
+     0.422,
+     0.303,
+     0.587
+    ],
+    "regret_deployed_mean": [
+     0.703,
+     0.408,
+     1.107
+    ],
+    "water_s_mean": [
+     888.474,
+     883.888,
+     892.698
+    ]
+   },
+   "validation_latest": {
+    "n_sufficient": 0,
+    "n_false_sufficient": 0,
+    "fs_per_stop": [
+     NaN,
+     NaN,
+     NaN
+    ],
+    "fs_per_run": [
+     0.0,
+     0.0,
+     0.161
+    ],
+    "frac_ready": [
+     0.0,
+     0.0,
+     0.161
+    ],
+    "regret_deployed_median": [
+     0.694,
+     0.651,
+     0.907
+    ],
+    "regret_deployed_mean": [
+     0.786,
+     0.67,
+     0.929
+    ],
+    "water_s_mean": [
+     888.474,
+     883.888,
+     892.698
+    ]
+   },
+   "validation_plateau_only": {
+    "n_sufficient": 20,
+    "n_false_sufficient": 20,
+    "fs_per_stop": [
+     1.0,
+     0.839,
+     1.0
+    ],
+    "fs_per_run": [
+     1.0,
+     0.839,
+     1.0
+    ],
+    "frac_ready": [
+     0.0,
+     0.0,
+     0.161
+    ],
+    "regret_deployed_median": [
+     0.44,
+     0.323,
+     0.56
+    ],
+    "regret_deployed_mean": [
+     0.704,
+     0.41,
+     1.106
+    ],
+    "water_s_mean": [
+     448.804,
+     401.959,
+     503.194
+    ]
+   },
+   "fixed900_latest": {
+    "n_sufficient": 0,
+    "n_false_sufficient": 0,
+    "fs_per_stop": [
+     NaN,
+     NaN,
+     NaN
+    ],
+    "fs_per_run": [
+     0.0,
+     0.0,
+     0.161
+    ],
+    "frac_ready": [
+     0.0,
+     0.0,
+     0.161
+    ],
+    "regret_deployed_median": [
+     0.687,
+     0.639,
+     0.881
+    ],
+    "regret_deployed_mean": [
+     0.849,
+     0.66,
+     1.081
+    ],
+    "water_s_mean": [
+     886.942,
+     884.434,
+     889.557
+    ]
+   },
+   "fim_expected_deployed": {
+    "n_sufficient": 20,
+    "n_false_sufficient": 20,
+    "fs_per_stop": [
+     1.0,
+     0.839,
+     1.0
+    ],
+    "fs_per_run": [
+     1.0,
+     0.839,
+     1.0
+    ],
+    "frac_ready": [
+     0.0,
+     0.0,
+     0.161
+    ],
+    "regret_deployed_median": [
+     0.422,
+     0.323,
+     0.526
+    ],
+    "regret_deployed_mean": [
+     0.679,
+     0.407,
+     1.112
+    ],
+    "water_s_mean": [
+     74.871,
+     70.274,
+     79.132
+    ]
+   }
+  }
+ },
+ "stopping_verdict": {
+  "value": "NOT SUPPORTED as a stopping rule: 0 sufficient stops in 40 runs (both arms < 5 stops; pre-registered)",
+  "false_sufficient": "0/0 stops; per run 0/20 [0, 0.16] per arm",
+  "reading": "safe but inert: the DEV-calibrated absolute bound (0.84) lies below every vehicle's M* validated cost (1.7-4.2); the model-free trend alone (plateau-only) stops falsely 3/3 (protocol_ls) and 20/20 (c2), like FIM-expected (15/15, 20/20). Without J(K(M*)) a short pool validation cannot certify eps = 0.10 relative regret."
+ },
+ "best_card_effect": {
+  "definition": "paired seed bootstrap (4000) of true regret of the deployed card; negative = best-validated better",
+  "protocol_ls|validation_best-fixed900_latest": {
+   "mean": [
+    -0.023,
+    -0.047,
+    0.0
+   ],
+   "median": [
+    -0.016,
+    -0.056,
+    -0.002
+   ],
+   "seeds_best_better": 15,
+   "seeds_other_better": 5
+  },
+  "protocol_ls|validation_best-validation_latest": {
+   "mean": [
+    -0.01,
+    -0.032,
+    0.013
+   ],
+   "median": [
+    -0.007,
+    -0.037,
+    0.007
+   ],
+   "seeds_best_better": 11,
+   "seeds_other_better": 7
+  },
+  "protocol_ls|validation_best-fim_expected_deployed": {
+   "mean": [
+    -10.479,
+    -20.559,
+    -2.735
+   ],
+   "median": [
+    -0.607,
+    -0.944,
+    -0.467
+   ],
+   "seeds_best_better": 20,
+   "seeds_other_better": 0
+  },
+  "c2|validation_best-fixed900_latest": {
+   "mean": [
+    -0.146,
+    -0.47,
+    0.248
+   ],
+   "median": [
+    -0.211,
+    -0.36,
+    -0.056
+   ],
+   "seeds_best_better": 16,
+   "seeds_other_better": 4
+  },
+  "c2|validation_best-validation_latest": {
+   "mean": [
+    -0.083,
+    -0.344,
+    0.283
+   ],
+   "median": [
+    -0.195,
+    -0.349,
+    -0.074
+   ],
+   "seeds_best_better": 17,
+   "seeds_other_better": 3
+  },
+  "c2|validation_best-fim_expected_deployed": {
+   "mean": [
+    0.024,
+    -0.281,
+    0.408
+   ],
+   "median": [
+    0.0,
+    -0.094,
+    0.0
+   ],
+   "seeds_best_better": 6,
+   "seeds_other_better": 4
+  },
+  "preregistered_verdict": "NOT SUPPORTED on the pre-registered mean criterion (protocol_ls upper CI +0.0005, c2 upper CI +0.25); medians favour best-validated in both arms with CIs below 0 (secondary)",
+  "reading": "best-validated beats the 900-s latest card on 15/20 (protocol_ls) and 16/20 (c2) seeds; c2 median regret 0.42 vs 0.69, protocol_ls 0.18 vs 0.21; two c2 seeds (307, 309) drive the mean: the step-only validation chose cards whose regret is dominated by the eight task (eight 4.2 and 6.3 vs step 0.85 and 0.66). vs FIM-expected: protocol_ls far better (FIM stops at ~300 s on blown-up cards); c2 equal median (0.42) but FIM uses 75 s of water vs ~890 s."
+ },
+ "cost_usd_est": 0.2
+}

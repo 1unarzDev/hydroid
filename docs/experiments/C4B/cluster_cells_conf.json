@@ -1,0 +1,742 @@
+[
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 300,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 300,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 301,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 301,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 302,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 302,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 303,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 303,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 304,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 304,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 305,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 305,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 306,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 306,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 307,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 307,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 308,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 308,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 309,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 309,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 310,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 310,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 311,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 311,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 312,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 312,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 313,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 313,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 314,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 314,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 315,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 315,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 316,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 316,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 317,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 317,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 318,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 318,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 319,
+  "arm": "protocol_ls",
+  "h": {
+   "amp_scale": 0.6,
+   "t_on": 3.0,
+   "rotations": true
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ },
+ {
+  "mode": "c4b",
+  "fam": "rov",
+  "seed": 319,
+  "arm": "c2",
+  "h": {
+   "lag_rel": 0.0,
+   "lookahead": 0
+  },
+  "tasks": [
+   "step",
+   "eight"
+  ],
+  "recipes": [
+   "lqr"
+  ],
+  "n_rep": 8
+ }
+]
