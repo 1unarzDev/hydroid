@@ -1,0 +1,26 @@
+{
+ "experiment": "STRUCT-T3 (follow-up of P3-T3, D0052)",
+ "written": "2026-12-02, before any STRUCT-T3 run (no augmented-class fit, no adequacy run has been made)",
+ "truth": "T3 ROV, identical to P3-T3 (hydroid.truth.t3_rov.draw, F1b:crossflow=0), seeds 400-419",
+ "classes": {
+  "base": "identifier mask of the GEN ROV card: X {u, u|u|, vr}; Y {v, v|v|, ur}; N {r, r|r|, uv} (+ diagonal M_A, thruster gains). N_uv is ALREADY a free coefficient of the base class, so it is not an augmentation.",
+  "augmented": "base + Y_uv + N_ur (exactly two terms). Y_uv: the u*v sway lift (CFD -32 +- 11; seed-400 rich M* -22.9, absent from the class). N_ur: the single other term the seed-400 diagnosis points to (rich M* N_ur -2.14, absent from the class; the base fit compensates through Y_ur -4.6 vs M* -11.6). No other terms are tried."
+ },
+ "part1_floor": {
+  "what": "frozen Q1 floor check: identifier-class (augmented) oracle fit (n=20000, Truth.fit_oracle, bollard anchor) vs M*_rich (refit, same n), LQR and MPC, step and eight, Q1-F1B frozen hyperparameters, paired variant = seed; base-class floor taken from P3-T3 (hydroid-p3t3q1-1) and recomputed in the same jobs as a reproducibility check",
+  "statistic": "NaN-aware floor: a non-finite episode is a failed controller (floor-limited); finite-seed mean relative cost increase vs M* with t-interval, number of non-finite seeds",
+  "reading": "if the augmented-class LQR floor on step is <= eps/3 = 0.033 (point, with 0 non-finite seeds) structure is the binding constraint on T3; eight and MPC reported alongside; if step stays > eps/3 the two terms are not enough (reported as such, no further terms searched)"
+ },
+ "part2_adequacy": {
+  "data": "T3 seed s: the frozen protocol_ls arm (Q2-F1B DEV-best config amp_scale 0.6, t_on 3.0, rotations True; same library/arena pool18x12/budget 900 s/rng as the report cells) executed on the T3 truth; every executed primitive is logged (noise-free states -> pose with noise 0.002 m / 0.003 rad, gyro with 0.005 rad/s noise, commands); primitives are concatenated on one 0.025 s grid separated by 4 s unusable gaps (weights 0, no pose), so OE segments never cross a reset",
+  "estimator": "est.oe.fit_oe on the first 70 % of the data (time order), init = GEN prior card in identifier coordinates (mine.oracle_phi), spec deadband 0 / voltage exponent 0 (as est.core_runner.f1b_logsim_truth); nested fits warm-started as in est.oe_runner.cell_p23; calibration split = last 30 %, frozen-parameter smoothers with the base fit's noise model",
+  "tests": {
+   "power": "adequacy.predictive_test(base, augmented) flags (alpha 0.05) -> base flagged inadequate",
+   "false_alarm": "adequacy.predictive_test(augmented, augmented + class_extras('linquad')) flags -> false alarm on the augmented class",
+   "reference": "adequacy.predictive_test(base, base + linquad) (the EST-OE form) reported alongside"
+  },
+  "reading": "rates over the 20 seeds with Wilson 95 % CIs; H9 bar (hypotheses.md): power >= 0.8 at false alarm <= 0.1. A false alarm on the augmented class is ambiguous between test error and remaining real inadequacy (T3 has further out-of-class effects: memory, thruster interaction, advance ratio), so the augmented-vs-linquad flag rate is reported as 'flag rate on the augmented class', not claimed as a pure false-alarm rate."
+ },
+ "part3": "bench.q1b_analyze.evaluate: non-finite paired costs make the model's regret +inf (floor-limited); identical results when every cost is finite (Q1-F1B / MVE-Q1b tables have nonfinite_eps 0 for all non-perturbation models)",
+ "budget": "one cluster wave after a one-line estimate to the orchestrator; cap $0.3"
+}
