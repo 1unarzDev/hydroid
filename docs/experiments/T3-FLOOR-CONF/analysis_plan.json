@@ -1,0 +1,69 @@
+{
+ "experiment": "T3-FLOOR-CONF (owner priority 2, OWNER_PRIORITIES_2026-12-02 item 2): make the post-hoc AUDIT headline confirmatory -- identifier class + prior-informed constraints ('identifier+P') vs M* noise-free floors on FRESH T3 vehicles",
+ "written": "2026-12-02, before any non-DEV run",
+ "owner": "worker t3conf; compute = hydroid.design.structsel.run_audit UNCHANGED (cell kind 'audit'), floors = structsel.analyze_audit UNCHANGED; hydroid/design/t3floor.py only builds cells and adds the bootstrap below",
+ "posthoc_source": "P3-T3 REPORT, AUDIT (D0057; audit_sanitize.json; seeds 400-419, not pre-registered): base identifier class, step LQR, raw 7.50 (10 diverge) -> _san -0.225 [-0.32, -0.14] (t-CI), 0 diverge; step MPC _san 3.43 [1.77, 5.09]",
+ "claim_tested": "the bounded fit beats M*: floor(identifier+P vs M*) < 0, separately for step/LQR and step/MPC",
+ "decision_changed": "Whether the paper's T3 headline 'identifier+P beats M* on step' is confirmatory or stays post hoc / exploratory.",
+ "truth": "T3 ROV: run.Cell('rov', p3t3.ARENA, seed, source=t3_rov.SOURCE, truth=t3_rov.TRUTH); T_eval = cell.T_eval",
+ "seeds": [
+  480,
+  481,
+  482,
+  483,
+  484,
+  485,
+  486,
+  487,
+  488,
+  489,
+  490,
+  491,
+  492,
+  493,
+  494,
+  495,
+  496,
+  497,
+  498,
+  499
+ ],
+ "seeds_fresh": "480-499 not used by any registered experiment",
+ "definitions_copied_from_AUDIT": {
+  "M_star": "M* = cell.p_rich, raw, in every row (rich class, unchanged) -- 'oracle' model",
+  "identifier_class_oracle": "oracle_mask = cell.p_star (best-in-class identifier-mask fit to the truth, noise-free: no estimation noise)",
+  "projection_proj": "_proj: shared-gain projection: C = M^-1 Theta, kf/kr = per-thruster means over M_dd, back to planning params with the GEN prior kf as scale (structsel.project_shared -> structsel.card_params, no clamp)",
+  "identifier_plus_P": "oracle_mask_san = _proj + design.model.sanitize (M_dd >= 0.5 M_RB, diagonal damping dissipative (<= 0.1 x nominal where nominal < 0), kr >= 0.2 kr_card) -- the prior-informed constraints",
+  "eval": "bench.q1_cell.eval_seedtruth: paired variant = seed (T.variant(task, seed): current + sensor noise), noisy episode, hyperparameters p3t3.Q1_HYPER[task][recipe] (Q1-F1B frozen; step lqr [12.9155, 1.29155], step mpc [278.256, 16.8702]); chunk 3 (lqr) / 1 (mpc)",
+  "floor_per_seed": "d_s = (J(model, s) - J(M*, s)) / mean_s' J(M*, s') (normaliser = mean M* cost over all seeds of the task/recipe), exactly structsel.analyze_audit per_seed",
+  "floor": "mean_s d_s over the 20 seeds",
+  "nonfinite": "a non-finite / diverged episode is flagged by analyze_audit (n_nonfinite); here such a seed enters as d_s = +inf"
+ },
+ "also_computed_not_tested": "run_audit unchanged also evaluates eight task, raw / _proj variants and the augmented class; reported as secondary descriptives only",
+ "statistics": {
+  "ci": "seed bootstrap of mean d_s: resample the 20 per-seed d_s with replacement (normaliser fixed as in analyze_audit), B = 10000, numpy default_rng(7), 95 % percentile interval",
+  "nonfinite_handling": "if any seed is +inf the mean is +inf, the upper bound is +inf (cannot confirm); lower bound = bootstrap lower bound over the finite seeds",
+  "sensitivity_not_for_verdict": [
+   "analyze_audit t-CI (finite seeds)",
+   "ratio bootstrap resampling the normaliser",
+   "median and count of seeds with d_s < 0"
+  ],
+  "multiplicity": "two pre-registered tests (step/LQR, step/MPC), each at 95 %, each with its own verdict; no claim is made from their conjunction"
+ },
+ "decision_rule": "per task/recipe: CONFIRMED if bootstrap CI upper bound < 0; NOT CONFIRMED if CI lower bound > 0; INCONCLUSIVE otherwise",
+ "invariants": [
+  "20/20 seeds present for each tested row",
+  "M* cost finite on every seed",
+  "per-seed floors reproduce analyze_audit per_seed exactly"
+ ],
+ "cluster": {
+  "project": "crane",
+  "campaign": "hydroid-t3floor-1",
+  "runner": "hydroid.design.structsel (cells kind 'audit')",
+  "jobs": "20 + canary",
+  "needs.mem_gb": 3.0,
+  "cap_usd": 1.0,
+  "stall_rule": "cancel after 30 min with no completions"
+ },
+ "deviations_policy": "any deviation reported in the REPORT with reason; verdict uses only the rule above"
+}

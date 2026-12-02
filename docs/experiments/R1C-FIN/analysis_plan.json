@@ -1,0 +1,95 @@
+{
+ "experiment": "R1C-FIN (owner priority 1, OWNER_PRIORITIES_2026-12-02 item 1): finish R1c -- u*v-exciting manoeuvres at the tuned protocol's pool time, LS (+ wide-prior EE) fits of base vs augmented class with prior-informed constraints, structure selection by held-out prediction vs validation flight, on FRESH T3 vehicles",
+ "written": "2026-12-02, before any non-DEV run (DEV seed 1000 used only for code check and timing; no setting below tuned on it)",
+ "owner": "worker t3conf; code hydroid/design/r1cfin.py (new module; no existing module edited)",
+ "questions": {
+  "Q1": "Does the augmented class (base + Y_uv + N_ur) become control-ready when fitted by LS with prior-informed constraints on u*v-exciting data at 900 s pool time? Measured: P(ready at eps 0.1 and 0.2) at the end of the budget, and final regret.",
+  "Q2": "Does validation pick it? Measured: per selector, the rate at which the augmented class is selected, and the paired regret of the selected card minus the oracle (true-regret-best) class."
+ },
+ "decision_changed": "Paper R1c paragraph / T3 model-form claim: whether the augmented class is ready with matched pool time and whether in-pool validation selects it (the open question the paper rests on).",
+ "truth": "T3 ROV: run.Cell('rov', 'pool18x12', seed, source=hydroid.truth.t3_rov.SOURCE, truth=T3.TRUTH), identical construction to REV-WAVES R1b/R1c and T3-LS",
+ "seeds": [
+  460,
+  461,
+  462,
+  463,
+  464,
+  465,
+  466,
+  467,
+  468,
+  469,
+  470,
+  471,
+  472,
+  473,
+  474,
+  475,
+  476,
+  477,
+  478,
+  479
+ ],
+ "seeds_fresh": "460-479 not used by any registered experiment (T3 used 400-459)",
+ "dev_seed_for_code_check_only": 1000,
+ "data": {
+  "primary_design": "uv: frozen protocol_ls arm (Q2-F1B DEV-best h = {amp_scale 0.6, t_on 3.0, rotations True}) + uv True, primitives.UV_DIRS True (REV-WAVES R1c X+Y / X-Y steps, 35 %, 3 s), run.run_arm unchanged",
+  "budget_s": 900,
+  "pool_time": "900-s water budget = the tuned protocol_ls's pool time (T3-LS seeds 440-459: protocol_ls 900 s water 880-908 s, uv 885-906 s; ~17 primitives each); the uv design costs no extra pool time. Validation flights (selector b) are charged separately and reported.",
+  "reference_design": "protocol_ls at 900 s on the same seeds (same estimators/classes/selectors), SECONDARY: paired uv - protocol_ls comparison only"
+ },
+ "estimators": {
+  "ls": "PRIMARY. Plain LS = model.PlainLSPosterior arithmetic (no prior; 1e-6 ridge in prior-sd units on base and the two extras; constant per-axis weights; no EIV; nominal lag), the protocol_ls arm's own estimator; bollard pulls as direct kr observations",
+  "ee_wide": "SECONDARY. Shared EE estimator (model.LagProfilePosterior credited by C2Planner.credit: prior MAP on base, EIV, effective-variance + lag weights, lag profile) with the extra-term prior WIDENED so it is not pinned: Y_uv ~ N(0, 100^2), N_ur ~ N(0, 10^2) (card sdE 0.0198 / 0.154 pinned Y_uv near 0 in T3-LS). Declared before any run.",
+  "oe": "NOT used (T3-LS: LS beats OE on 20/20)"
+ },
+ "classes": {
+  "base": "identifier class of the card (GEN ROV mask)",
+  "aug": "base + Y_uv + N_ur (p3t3.AUG_TERMS), fitted jointly with the base parameters from the same normal equations (card extra set {(1,uv),(2,ur)})"
+ },
+ "prior_informed_constraints": "controller card = model.assemble(truth anchors, card, phi) then model.sanitize(card, .) (M_dd >= 0.5 M_RB, diagonal damping <= 0.1 x nominal (dissipative), kr >= 0.2 card kr); the two aug terms are written into Theta and not clamped. Identical to T3-LS.",
+ "implementation": "every executed primitive / bollard pull is credited to a fresh increment posterior per estimator; fits on any subset = sum of increments (posteriors additive in F_raw, g, FAE, FEE, gE; F = PSD projection of the sum). Diagnostic: all-data LS base mean must equal the arm's own PlainLS mean.",
+ "regret": "EVALUATION ONLY (never used by a selector): q1regret.RegretEval('rov', truth, M*_rich, LQR, tasks step + eight, n_var 3, truth_obj T_eval), mean of clipped per-task relative regret (CAP 1e3) -- the STRUCT-SEL / R1c / T3-LS recipe. At every 60-s water-time checkpoint and at the end of the budget (last completion).",
+ "selectors": {
+  "a": "held-out prediction loss: train = bollard pulls + primitives completed by 0.7 x final water time; test = the remaining primitives. Each class fitted (same estimator) on train; loss = sum w r^2 / sum w over test Case-P rows (sim.rows, nominal lag, eiv False; model.row_weights), r = b - A phi - E_aug e. Pick argmin; deploy that class fitted on ALL data.",
+  "b": "PRIMARY validation flight: stop.validate.Validator closed-loop LQR flights (frozen regret hyperparameters) of the all-data base and aug cards on the POOL truth (cell.T_exec, pool walls), fixed validation manoeuvre set = tasks step + eight x 3 realisations val_seeds(seed, 0, 3) (same realisations for every class: paired), full task length, MEASURED cost (stage cost on logged navigation state + effort). Score = mean over the two tasks of log(mean over realisations of mean measured stage cost). Pick argmin. Uses no truth model parameters.",
+  "b2": "secondary: STRUCT-SEL primary validation (step, first 33 %, realisation 0) on the same flights",
+  "oracle": "per seed, the class with lower TRUE final regret (reference only)"
+ },
+ "primary_metrics": {
+  "P_ready_end": "fraction of the 20 seeds whose END-OF-BUDGET regret <= eps, eps in {0.1, 0.2}; Wilson 95 % CI",
+  "final_regret": "mean final regret, seed-bootstrap 95 % percentile CI (B 10000, rng seed 7)",
+  "selection_rate": "per selector, fraction of seeds selecting aug; Wilson 95 % CI",
+  "selected_minus_oracle": "paired (selected card final regret - oracle-class final regret), seed bootstrap mean CI",
+  "b_minus_a": "paired (b-selected - a-selected) final regret, seed bootstrap"
+ },
+ "decision_rule": {
+  "primary_cell": "design uv, estimator ls, end of 900-s budget, n = 20",
+  "Q1": "READY if P(ready at eps 0.2) >= 0.70 (STRUCT-SEL bar); PARTIAL if 0.25 <= P(ready eps 0.2) < 0.70 OR the bootstrap CI upper bound of mean final regret <= 0.20; NOT READY otherwise. P(ready eps 0.1) and final regret reported alongside. Same rule reported for ee_wide (secondary).",
+  "Q2": "for selector b (primary; a and b2 reported with the same rule): PICKS AUG if the Wilson lower bound of the aug selection rate > 0.5; DOES NOT PICK AUG if the Wilson upper bound < 0.5; INCONCLUSIVE otherwise. Reading pre-declared: if the oracle picks aug on < 50 % of seeds, 'does not pick' is read together with oracle agreement and selected - oracle regret (a correct rejection is not a failure of validation).",
+  "combined": "'the augmented class becomes ready and validation picks it' iff Q1 READY and Q2(b) PICKS AUG"
+ },
+ "secondary": [
+  "ready at any 60-s checkpoint",
+  "per-task final regret",
+  "fitted Y_uv / N_ur (CFD -32 +- 11 for Y_uv) and ee_wide shrinkage |e| vs SD_WIDE",
+  "uv - protocol_ls paired final regret per estimator x class",
+  "validation water time per seed"
+ ],
+ "invariants": [
+  "all 40 cells finite regret (non-finite -> run invalid)",
+  "own LS mean diff < 1e-6 relative",
+  "water time of uv within the 900-s budget",
+  "no selector reads truth parameters or true regret"
+ ],
+ "cluster": {
+  "project": "crane",
+  "campaign": "hydroid-r1cfin-1",
+  "runner": "hydroid.design.r1cfin",
+  "cells": "20 seeds x {uv, protocol_ls} = 40 jobs + canary",
+  "needs.mem_gb": 2.0,
+  "cap_usd": 1.0,
+  "stall_rule": "cancel after 30 min with no completions"
+ },
+ "deviations_policy": "any deviation is reported in the REPORT with reason; no re-analysis with a different rule is used for the verdict"
+}
