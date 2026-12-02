@@ -282,6 +282,9 @@ def make_arm(name, truth_v, card, h=None):
                          lookahead=h.get("lookahead", 0))
     if name == "c2_bias":
         return C2Planner("c2_bias", bias_w=h.get("bias_w", 1.0), lookahead=h.get("lookahead", 0))
+    if name in ("c2_bias_Hlqr", "c2_bias_Hmpc"):      # H12 ablation: c2_bias (its tuned h) with one recipe's H_R
+        return C2Planner(name, bias_w=h.get("bias_w", 1.0), lookahead=h.get("lookahead", 0),
+                         hr="lqr" if name.endswith("lqr") else "mpc")
     if name == "oracle":
         return oracle(truth_v, card)
     if name == "ceiling":

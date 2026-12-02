@@ -93,5 +93,14 @@
  "n_targets_finite": 3298,
  "quick": false,
  "card_hash_check": "every design regenerated from (family, seed) matched the DEV300 card hash",
- "runtime_s": 1357.3421063423157
+ "runtime_s": 1357.3421063423157,
+ "downstream": {
+  "seed_guard": "hydroid.learn.data.check_seed in dev_item on the box; card hash verified per vehicle; submit.py held-out guard passed without --allow-heldout",
+  "n_vehicles": 285,
+  "n_error_rows": 61,
+  "error_kind": "hydroid.design Posterior._psd LinAlgError (eigh non-convergence) on 15 ROVs, all priors",
+  "n_vehicles_hr_finite": 211,
+  "hr_nonfinite_note": "design.model.compute_HR returns non-finite H_R for most sway-underactuated monohulls; perrP used as the prior-independent metric",
+  "learned_predictions": "out-of-fold only (cv5 fold / lofo held-out family), from cache.npz"
+ }
 }

@@ -26,6 +26,9 @@ SEEDS = list(range(100, 120))   # D0029 amendment: eval seeds 100-119 (0-4 were 
 MCHUNK = {"eight": 2}   # boxes ran ~2.5x slower than the local pilot (wave A)
 
 
+SKIP, ONLY = set(), set()
+
+
 def frozen():
     return json.load(open(FROZEN))
 
@@ -58,6 +61,9 @@ def eval_cells(mpc_hyper, mchunk):
             parts = []
             for t in ts:
                 for r in ("ctpid", "lqr", "nomodel"):
+                    # diagnostic: same recipe tuned on the grid widened by one decade at both ends (label <r>_wide)
+                    parts.append(dict(kind="eval", family=fam, task=t, recipe=r, stress=stress, hyper="wide",
+                                      grid_wide=16, models="all", seeds=SEEDS, tag=f"eval_{fam}_{t}_{r}wide_s{stress}"))
                     h = "inline" if stress else [fz[fam]["frozen_hyperparameters"][t][r][k] for k in
                                                  sorted(fz[fam]["frozen_hyperparameters"][t][r],
                                                         key=lambda k: ["bandwidth", "R_scale", "integral",
@@ -68,8 +74,11 @@ def eval_cells(mpc_hyper, mchunk):
                 parts += [dict(kind="eval", family=fam, task=t, recipe=r, stress=0, hyper="per_model", grid=10,
                                models="all", seeds=SEEDS, tag=f"eval_{fam}_{t}_{r}retune_s0")
                           for t in ts for r in ("lqr", "ctpid")]
-            cells.append(dict(parts=parts, tag=f"fast_{fam}_s{stress}"))
+            if not ONLY:
+                cells.append(dict(parts=parts, tag=f"fast_{fam}_s{stress}"))
             for t in ts:
+                if (stress, fam, t) in SKIP or (ONLY and (stress, fam, t) not in ONLY):
+                    continue
                 h = mpc_hyper[f"s{stress}"][fam][t]["h"]
                 mc = MCHUNK.get(t, mchunk) if fam != "torpedo" else 9
                 for j in range(0, len(MODELS), mc):
@@ -87,7 +96,13 @@ def main():
     ap.add_argument("--split", type=int, default=4)
     ap.add_argument("--mpc-hyper")
     ap.add_argument("--mchunk", type=int, default=3)
+    ap.add_argument("--skip", default="", help="MPC cells to leave out, e.g. 1/rov/eight,1/torpedo/heading")
+    ap.add_argument("--only", default="", help="only these MPC cells (and no cheap-recipe jobs)")
     a = ap.parse_args()
+    for src, dst in ((a.skip, SKIP), (a.only, ONLY)):
+        for x in filter(None, src.split(",")):
+            s_, f_, t_ = x.split("/")
+            dst.add((int(s_), f_, t_))
     cells = tune_cells(a.split) if a.wave == "tune" else eval_cells(json.load(open(a.mpc_hyper)), a.mchunk)
     json.dump(cells, open(a.out, "w"), indent=1)
     print(len(cells), "cells")

@@ -27,7 +27,7 @@
   "cv_fold_seed": 0,
   "model_seeds": "ensemble PRNGKey(k), GP restarts rng(0)"
  },
- "cost_usd": 0.0,
+ "cost_usd": 0.05,
  "compute": "local CPU, nice 15, OMP_NUM_THREADS=4, JAX cpu",
  "truth_tier": "T1-gen: HydroGen truth chain L0/L1 + truth perturbation layer (planar export); prior = independent PRIOR chain (L0); NOT an independent physical truth",
  "vehicle_set_hash": "1abe469eb4c8a7ba",
@@ -47,5 +47,37 @@
   ],
   "tau_corr": 0.5,
   "bollard_sd": 0.05
- }
+ },
+ "cost_note": "local CPU $0; cluster step 5 (hydroid-learn-downstream-3): 8.3 core-h ~ $0.02 at $2.4/1000 core-h plus box overhead, est <= $0.05 (campaigns -1/-2 failed/cancelled early, negligible)",
+ "downstream": {
+  "campaign": "hydroid-learn-downstream-3",
+  "runner": "hydroid.learn.downstream",
+  "jobs": 150,
+  "vehicles_per_job": 2,
+  "cells": "~/.cache/marine-runs/2026-12/hydroid/mve2_downstream_cells.json",
+  "core_h": 8.29,
+  "max_rss_mb": 2056,
+  "priors": [
+   "physics",
+   "learned_cv5 (H_gp_cal)",
+   "learned_lofo (H_gp_cal)",
+   "pcal_cv5",
+   "pcal_lofo"
+  ],
+  "design_arms": [
+   "protocol",
+   "c2"
+  ],
+  "budget_s": 360,
+  "arena": [
+   18,
+   12
+  ],
+  "push_commit": "see ~/.cache/marine-runs/2026-12/hydroid/cluster/hydroid-learn-downstream-3/push/COMMIT",
+  "failed_campaigns": {
+   "hydroid-learn-downstream-1": "canary read list-type cells; OOM; uncaught design LinAlgError",
+   "hydroid-learn-downstream-2": "cancelled (launcher thread bug fixed in submit.py)"
+  }
+ },
+ "git_sha_now": "2fdc5c1efc58259621b1d43b3faff34f32868399"
 }

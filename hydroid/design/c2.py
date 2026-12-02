@@ -34,8 +34,9 @@ class C2Planner:
     adaptive = True
 
     def __init__(self, name="c2", crit="A_HR", use_prior=True, lag_aware=True, lookahead=0, topk=6,
-                 plan_truth=None, bias_w=0.0, ridge=1e-3, lag_rel=None):
+                 plan_truth=None, bias_w=0.0, ridge=1e-3, lag_rel=None, hr=None):
         self.name, self.crit, self.use_prior, self.lag_aware = name, crit, use_prior, lag_aware
+        self.hr = hr                           # None: card.H_R (mean of lqr, mpc); "lqr" / "mpc": that recipe's H_R (H12)
         self.bias_w, self.ridge = bias_w, ridge
         self.lag_rel = M.REL_SD["LAG"] if lag_rel is None else lag_rel
         self.lookahead, self.topk = lookahead, topk
@@ -54,7 +55,22 @@ class C2Planner:
             lag_rel = self.lag_rel if (self.lag_aware and self.lag_rel > 0) else None
         return I.predict(lib, card, p, lag_rel=lag_rel, v_anchor=ctx.get("v_anchor"), latency=ctx["latency"])
 
+    def _hr_card(self, card):
+        """Shallow card copy whose H_R is the single-recipe H_R (card.H_by_recipe, wave hydroid-q2r2-card-1)."""
+        if self.hr is None:
+            return card
+        import copy
+        c = copy.copy(card)
+        c.H_R = np.asarray(card.H_by_recipe[self.hr])
+        return c
+
     def choose(self, ctx, remaining):
+        if self.hr is not None:
+            out = self._choose(dict(ctx, card=self._hr_card(ctx["card"])), remaining)
+            return out
+        return self._choose(ctx, remaining)
+
+    def _choose(self, ctx, remaining):
         post = ctx["post"]
         pred = self._pred(ctx, post)
         ctx["last_pred"] = pred

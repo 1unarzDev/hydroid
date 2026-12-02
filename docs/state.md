@@ -36,8 +36,8 @@ hydroid-*, envelope set, until 2026-12-04T23Z; keep `research study set -p crane
 | H4 | exploratory (EST-MINE): qualification helps; mining = efficiency only; autopilot logs insufficient |
 | H5 | draft: parameter vs model-form attribution |
 | H6 | draft: anytime-valid stopping on UNSEEN/T2/T4 |
-| H7 | draft: learned-prior gain tracks C1 deficit (MVE-2-PRIOR) |
-| H8 | draft: fallback on unseen families (two margins) |
+| H7 | seed KILLED (D0031): gain anticorrelates with arena deficit |
+| H8 | partial (D0031): downstream disagreement AUROC 0.86; fallback target = Pcal |
 | H9 | draft: structure-adequacy test |
 | H10 | draft: targeted recharacterization |
 | H11 | draft: CFD-informed design value per CPU-h |
@@ -57,7 +57,7 @@ Workers (roster docs/agents.md; reports saved by orchestrator to experiments/<ID
 - theory-c1 → C1-SPARSE (order ≥ 3 3-DOF via sparsity, lag, interval certificate, H1b underactuated test).
 - design-c2b (fresh, from design/HANDOFF.txt) → Q2-R2: ceil-2 (361 jobs) + tune-2 (181) running; report wave next.
   Interim (do not quote): bias term flipped C2 worst→best on ROV pilot; ROV ready by 900 s; torpedo likely envelope verdict.
-- learn-c6 → MVE-2-PRIOR (learned vs physics prior on DEV300, leave-one-family-out; H7 deficit link; H8 OOD).
+- MVE-2-PRIOR DONE (D0031): learned helps in-family, hurts out-of-family downstream; Pcal is strong baseline.
 - Launcher thread-oversubscription fixed (D0030; affinity pinning, numba workqueue, preflight log); canary-3 9/9;
   tripped batches #176–#183 being resubmitted under new names. cluster launcher VERIFIED (hydroid/cluster/RECIPE.txt; canary-1 ran on a free worker). All workers told to move grids there.
 - q1b → MVE-Q1b on cluster (MPC tuning wave, 20-seed eval wave, frozen suite rule, P2b stress on qualifying cells).

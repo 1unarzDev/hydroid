@@ -53,12 +53,33 @@ def _card_artifacts():
     return {}
 
 
+def parse_truth(spec):
+    """Truth key "F1" | "F1b" | "F1b:wall=0,memory=2.0" -> (tier, knobs)."""
+    tier, _, rest = str(spec).partition(":")
+    knobs = {}
+    for kv in filter(None, rest.split(",")):
+        k, v = kv.split("=")
+        knobs[k.strip()] = float(v)
+    return tier, knobs
+
+
+def resolve_truth(source, truth):
+    """Back-compatible cell keys: a "truth" value that is a source name (gen / nominal / factory:...) is a source;
+    a tier name (F1, F1b[:knobs]) selects hydroid.truth.factory on top of the generator draw (source gen)."""
+    if truth is not None and str(truth).split(":")[0] in ("F1", "F1b"):
+        return ("gen" if source in (None, "nominal", "gen") else source), str(truth)
+    if truth is not None:
+        return truth, None
+    return source, None
+
+
 class Cell:
     """Vehicle family x arena x seed: card (with H_R), library, truth, pseudo-true phi*, prior prediction."""
     _cards, _libs = {}, {}
 
-    def __init__(self, fam, arena_name, seed, recipe="lqr", source="nominal"):
+    def __init__(self, fam, arena_name, seed, recipe="lqr", source="nominal", truth=None):
         BL, I, M, PR, S, C, F, P, T = _imports()
+        source, truth = resolve_truth(source, truth)
         card_src = "gen" if source.startswith("factory:") else source
         key = (fam, recipe, card_src)
         if key not in Cell._cards:
@@ -72,6 +93,7 @@ class Cell:
             art = _card_artifacts().get(fam) if card_src == "gen" else None
             if art is not None:       # precomputed H_R (lqr + mpc, wave hydroid-q2r2-card) and P_task
                 card.H_R = 0.5 * (np.asarray(art["H_lqr"]) + np.asarray(art["H_mpc"]))
+                card.H_by_recipe = {r: np.asarray(art[f"H_{r}"]) for r in ("lqr", "mpc")}
                 card.P_task = np.asarray(art["P_task"])
                 card.hr_info = dict(recipe="mean(lqr, mpc)", **{k: art[k] for k in ("hr_info_lqr", "hr_info_mpc")})
             else:
@@ -96,8 +118,22 @@ class Cell:
             self.truth = G.draw_truth(fam, np.random.default_rng([seed, FAM_ID[fam], 13]))
         else:
             self.truth = M.draw_truth(fam, np.random.default_rng([seed, FAM_ID[fam], 11]))
-        self.p_rich, _ = F.fit_oracle(self.truth, anchor="bollard", cls="rich")      # M* of the regret (rich class)
-        p_star, _ = F.fit_oracle(self.truth, anchor="bollard")
+        # truth tier (hydroid.truth.factory): the drawn vehicle stays the template (anchors, assembly, oracle planning
+        # model); execution, M* and the closed-loop regret use the tier's Truth object. Two objects: T_exec has the
+        # walls of the CHARACTERIZATION arena (primitives), T_eval the walls of the vehicle's own task arena (the frozen
+        # MVE-Q1 control tasks are defined there). truth None = the legacy planar path (bit-identical).
+        self.truth_tier = truth
+        self.T_exec = self.T_eval = None
+        if truth is not None:
+            tier, knobs = parse_truth(truth)
+            from .. import truth as TR
+            self.T_exec = TR.factory(tier, self.truth, pool=ARENAS[arena_name], **knobs)
+            self.T_eval = TR.factory(tier, self.truth, **knobs)
+            self.p_rich, _ = self.T_eval.fit_oracle(anchor="bollard", cls="rich")
+            p_star, _ = self.T_eval.fit_oracle(anchor="bollard")
+        else:
+            self.p_rich, _ = F.fit_oracle(self.truth, anchor="bollard", cls="rich")      # M* of the regret (rich class)
+            p_star, _ = F.fit_oracle(self.truth, anchor="bollard")
         self.p_star = p_star
         self.phi_star = M.phi_of(self.truth, p_star, card.names, card.free)
         self.w_params = I.plan_params(card)          # linearisation point of the estimator's weights (prior mean)
@@ -169,7 +205,10 @@ def do_step(cell, ctx, pr, rng, post=None):
         return I.bollard_cost(card), None
     Lx, Ly = lib.arena[0] / 2 - card.half_len, lib.arena[1] / 2 - card.half_len
     st = pr.extra.get("start", np.zeros(2))
-    ex = S.execute(truth, pr.cmds, pr.psi0, rng, start_sd=PR.START_SD, start=st)
+    if cell.T_exec is not None:
+        ex = cell.T_exec.execute(pr.cmds, pr.psi0, rng, start_sd=PR.START_SD, start=st)
+    else:
+        ex = S.execute(truth, pr.cmds, pr.psi0, rng, start_sd=PR.START_SD, start=st)
     xs = ex["xs"]
     over = max(np.max(np.abs(xs[:, 0])) - Lx, np.max(np.abs(xs[:, 1])) - Ly)
     arm_credit(dict(ctx, post=post), pr.cmds, ex)
@@ -205,7 +244,8 @@ def regret_q1(cell, phis, recipes=None, n_var=3):
     if not hasattr(cell, "_reval"):
         cell._reval = {}
     if key not in cell._reval:
-        cell._reval[key] = Q.RegretEval(cell.fam, cell.truth, cell.p_rich, n_var=n_var)
+        cell._reval[key] = Q.RegretEval(cell.fam, cell.truth, cell.p_rich, n_var=n_var,
+                                        truth_obj=getattr(cell, "T_eval", None))
     ev = cell._reval[key]
     return ev.regret([model_params(cell, ph) for ph in phis], recipes)
 

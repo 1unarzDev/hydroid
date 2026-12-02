@@ -1,0 +1,12 @@
+{
+ "id": "MVE-2-PRIOR",
+ "valid": true,
+ "verdict": "In-family learned (hybrid GP) prior beats physics and recalibrated priors (dNLL -0.53 vs Pcal); out-of-family it is ~Pcal at the prior level and WORSENS downstream estimates (perrP +0.41..+0.56). H7 seed killed (gain anti-correlated with arena deficit). H8: family-identity OOD trivial; downstream ensemble disagreement predicts 'learned worse' (AUROC 0.86 protocol, 0.64 C2); fallback target = Pcal. Generator-circular; needs T2/T4 and UNUSUAL split.",
+ "hypotheses": {
+  "H7": "seed NOT supported (wrong sign)",
+  "H8": "partial: downstream disagreement detector promising, family-OOD trivial"
+ },
+ "by": "orchestrator",
+ "ts": "2026-12-02T00:40:00Z",
+ "exploratory": true
+}

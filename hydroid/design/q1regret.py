@@ -48,6 +48,14 @@ def eps():
     return float(frozen()["eps"])
 
 
+def hyper_path(tier=None):
+    """Recipe hyperparameters per truth tier: F1 (default) q2r2_recipe_hyper.json; other tiers
+    q2r2_recipe_hyper_<tier>.json (the MVE-Q1 rule re-applied with M* controlling THAT truth)."""
+    if tier in (None, "F1"):
+        return HYPER_PATH
+    return HYPER_PATH.replace(".json", f"_{tier}.json")
+
+
 def load_hyper(path=HYPER_PATH):
     if os.path.exists(path):
         with open(path) as f:
@@ -58,11 +66,20 @@ def load_hyper(path=HYPER_PATH):
 class RegretEval:
     """Batched relative regret of many models for one truth vehicle (vmapped over models x variants)."""
 
-    def __init__(self, fam, truth_v, p_star, recipes=PRIMARY, n_var=2, hyper=None, chunk=8):
+    def __init__(self, fam, truth_v, p_star, recipes=PRIMARY, n_var=2, hyper=None, chunk=8, truth_obj=None):
+        """``truth_obj``: a hydroid.truth.Truth (e.g. F1b) whose episodes replace the planar truth's; ``truth_v``
+        stays the vehicle card that defines the tasks, the model assembly and the recipe setup."""
         self.fam, self.v, self.recipes, self.chunk = fam, truth_v, tuple(recipes), chunk
+        self.T = truth_obj
         self.tasks = {k: t for k, t in T.tasks_for(truth_v).items() if k in suite(fam)}
         self.vars = {k: [T.variant(t, s) for s in range(n_var)] for k, t in self.tasks.items()}
-        self.hyper = load_hyper() if hyper is None else hyper
+        if hyper is None:
+            hp = hyper_path(None if truth_obj is None else truth_obj.tier)
+            self.hyper_source = os.path.basename(hp) if os.path.exists(hp) else os.path.basename(HYPER_PATH)
+            hyper = load_hyper(hp if os.path.exists(hp) else HYPER_PATH)
+        else:
+            self.hyper_source = "given"
+        self.hyper = hyper
         self.tp = P.to_jax(truth_v.params)
         self._f = {}
         self.J_star = {r: {k: self._J([p_star], r, k)[0] for k in self.tasks} for r in self.recipes}
@@ -72,7 +89,8 @@ class RegretEval:
 
     def _fn(self, recipe):
         if recipe not in self._f:
-            ep = C.make_episode(self.v, recipe, noisy=True)
+            ep = C.make_episode(self.v, recipe, noisy=True) if self.T is None else \
+                self.T.make_episode(recipe, noisy=True)
             self._f[recipe] = jax.jit(jax.vmap(lambda tp, mp, g, ref, cur, x0, nz: ep(tp, mp, g, ref, cur, x0, nz),
                                                in_axes=(None, 0, 0, None, 0, None, 0)))
         return self._f[recipe]
@@ -94,7 +112,8 @@ class RegretEval:
             pad = self.chunk - len(part)
             part = part + [part[-1]] * pad
             st = lambda xs: jax.tree_util.tree_map(lambda *a: jnp.stack([jnp.asarray(x) for x in a]), *xs)
-            c, b = f(self.tp, st([it[0] for it in part]), st([it[1] for it in part]), ref,
+            tp = self.tp if self.T is None else self.T.params(task)
+            c, b = f(tp, st([it[0] for it in part]), st([it[1] for it in part]), ref,
                      jnp.asarray(np.stack([it[2]["cur"] for it in part])), x0,
                      jnp.asarray(np.stack([it[2]["noise"] for it in part])))
             c = np.where(np.asarray(b), np.inf, np.asarray(c))

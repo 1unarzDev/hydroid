@@ -256,3 +256,28 @@ def test_plain_ls_arm_and_truth_factory(gen_cell):
     assert len(log) > 1 and np.all(np.isfinite(phis[-1]))
     c2 = R.Cell("rov", "pool18x12", 0, source="factory:hydroid.design.genprior:draw_truth")
     assert np.allclose(c2.truth.params["Theta"], gen_cell.truth.params["Theta"])
+
+
+def test_truth_key_F1_matches_legacy_and_F1b_runs(gen_cell):
+    """Every runner takes the truth key: factory("F1") reproduces the legacy planar generator path (execution and
+    frozen regret); "F1b" runs the same arm and regret on the out-of-class truth."""
+    from hydroid.design import cluster_runner as CR
+    assert R.resolve_truth("gen", "gen") == ("gen", None)
+    assert R.resolve_truth("gen", "F1b:wall=0") == ("gen", "F1b:wall=0")
+    assert R.parse_truth("F1b:wall=0,memory=2") == ("F1b", {"wall": 0.0, "memory": 2.0})
+    c1 = R.Cell("rov", "pool18x12", 0, source="gen", truth="F1")
+    assert c1.T_exec is not None and c1.T_eval.tier == "F1"
+    pr = next(p for p in gen_cell.lib.prims if not p.bollard)
+    e0 = S.execute(gen_cell.truth, pr.cmds, pr.psi0, np.random.default_rng(3))
+    e1 = c1.T_exec.execute(pr.cmds, pr.psi0, np.random.default_rng(3))
+    assert np.allclose(e0["xs"], e1["xs"], atol=1e-4) and np.allclose(e0["nudot"], e1["nudot"], atol=1e-3)
+    r0 = R.regret_q1(gen_cell, [gen_cell.card.mu0], n_var=1)["primary"][0]
+    r1 = R.regret_q1(c1, [c1.card.mu0], n_var=1)["primary"][0]
+    assert np.isclose(r0, r1, rtol=1e-3, atol=1e-4)
+    cb = R.Cell("rov", "pool18x12", 0, source="gen", truth="F1b")
+    assert cb.T_exec.tier == "F1b" and not np.allclose(cb.p_rich["M"], c1.p_rich["M"])
+    arm = BL.make_arm("protocol", cb.truth, cb.card, None)
+    log, phis, _ = R.run_arm(cb, arm, 120.0)
+    reg = R.regret_q1(cb, [phis[0], phis[-1]], n_var=1)
+    assert np.all(np.isfinite(reg["primary"]))
+    assert CR._tier({"truth": "gen"}) is None and CR._tier({"truth": "F1b"}) == "F1b" and CR._tier({}) is None

@@ -72,37 +72,45 @@ def freeze(res, out):
     import hashlib
     rows = rows_of(res, "tune_*.csv")
     cost = defaultdict(lambda: defaultdict(dict))
-    meta = {}
+    ngrid = {}
     for r in rows:
         k = (int(r["stress"]), r["family"], r["task"])
         c = float(r["cost"]) if r["nonfinite"] == "False" else np.inf
-        cost[k][int(r["gidx"])][int(r["seed"])] = c
-        meta[(k, int(r["gidx"]))] = (float(r["h1"]), float(r["h2"]), int(r["grid"]))
+        cost[k][(float(r["h1"]), float(r["h2"]))][int(r["seed"])] = c
+        if int(r["gidx"]) < 10000:
+            ngrid[k] = int(r["grid"])
     fz = json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "docs", "experiments", "MVE-Q1",
                                      "frozen_tasks.json")))
     hyp = {"s0": defaultdict(dict), "s1": defaultdict(dict)}
     for k, g in sorted(cost.items()):
         s, fam, t = k
-        n = meta[(k, next(iter(g)))][2]
-        complete = len(g) == n * n and all(len(v) == 2 for v in g.values())
-        mean = {i: np.mean(list(v.values())) for i, v in g.items()}
+        n = ngrid[k]
+        mean = {hh: float(np.mean(list(v.values()))) for hh, v in g.items()}
+        n_ext = len(g) - n * n
+        complete = len(g) >= n * n and all(len(v) == 2 for v in g.values())
         best = min(mean, key=mean.get)
-        ia, ib = divmod(best, n)
-        edge = [nm for nm, i in (("effort", ia), ("dist_gain", ib)) if i in (0, n - 1)]
-        h1, h2, _ = meta[(k, best)]
-        hyp[f"s{s}"][fam][t] = dict(h=[h1, h2], best_cost=float(mean[best]), budget_truth_evals=sum(map(len, g.values())),
-                                    grid=n, complete=complete, edge=edge,
-                                    grid_cost={str(i): float(m) for i, m in sorted(mean.items())})
+        H1 = sorted({hh[0] for hh in g})
+        H2 = sorted({hh[1] for hh in g})
+        edge = [nm for nm, val, ax in (("effort", best[0], H1), ("dist_gain", best[1], H2)) if val in (ax[0], ax[-1])]
+        note = None
+        if "dist_gain" in edge and best[1] >= 3.0:
+            note = "dist_gain >= 3.33 saturates the observer gain (gam = min(0.3 h2, 1)); the upper edge is structural"
+        hyp[f"s{s}"][fam][t] = dict(h=list(best), best_cost=mean[best], budget_truth_evals=sum(map(len, g.values())),
+                                    grid=n, extension_points=n_ext, complete=complete, edge=edge, edge_note=note,
+                                    range_effort=[H1[0], H1[-1]], range_dist_gain=[H2[0], H2[-1]],
+                                    grid_cost={f"{a:.6g},{b:.6g}": m for (a, b), m in sorted(mean.items())})
     for t, rec in fz["families"]["torpedo"]["frozen_hyperparameters"].items():
         if "mpc" in rec:
             hyp["s0"]["torpedo"][t] = dict(h=[rec["mpc"]["effort"], rec["mpc"]["dist_gain"]],
                                            source="MVE-Q1 frozen_tasks.json (grid 5, 50 truth evals)",
-                                           budget_truth_evals=50, grid=5)
-    doc = dict(status="FROZEN by worker q1b before the evaluation wave (hydroid-q1b-eval-1)",
+                                           budget_truth_evals=50, grid=5,
+                                           edge=["dist_gain"] if rec["mpc"]["dist_gain"] <= 0.003 else [])
+    doc = dict(status="FROZEN by worker q1b before the evaluation wave (hydroid-q1b-eval-*)",
                protocol="M* (rich oracle) controlling the truth, tune seeds 1000/1001 only, log grid control.HYPER['mpc'] "
                         "(effort 1e-2..1e3, dist_gain 3e-3..3); rov/cat grid 10x10 (200 truth evals = ctpid/lqr/nomodel "
                         "budget); torpedo base = MVE-Q1 frozen values; s1 = P2b-stressed truth (yaw x3, surge x3), "
-                        "torpedo retuned with its frozen protocol (grid 5)",
+                        "torpedo retuned with its frozen protocol (grid 5). Edge optima extended by >= 1 decade "
+                        "(orchestrator 2026-12-01) with extra points (extension_points).",
                s0=hyp["s0"], s1=hyp["s1"])
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     json.dump(doc, open(out, "w"), indent=1)
@@ -110,7 +118,7 @@ def freeze(res, out):
         for fam, d in doc[s].items():
             for t, x in d.items():
                 print(s, fam, t, np.round(x["h"], 4).tolist(), x.get("edge"), x.get("budget_truth_evals"),
-                      x.get("complete", ""))
+                      x.get("extension_points", ""), x.get("complete", ""))
     print("sha256", hashlib.sha256(open(out, "rb").read()).hexdigest()[:16])
 
 
@@ -134,9 +142,12 @@ def paired(J, km, kb):
     return (a - b) / b.mean(), len(s)
 
 
-def evaluate(J, nf, env, stress):
-    """Per-cell tables for one truth tier. Returns (regret rows, nomodel rows, suite dict, summaries)."""
-    cells = sorted({k[1:4] for k in J if k[0] == stress and k[3] != "nomodel"})
+def evaluate(J, nf, env, stress, primary=PRIMARY, nm_rec="nomodel"):
+    """Per-cell tables for one truth tier. Returns (regret rows, nomodel rows, suite dict, summaries).
+    primary / nm_rec: the recipes the rule uses (default: frozen lqr, mpc and the frozen no-model arm; the
+    widened-grid sensitivity passes ("lqr_wide", "mpc") and "nomodel_wide")."""
+    PRIMARY = primary
+    cells = sorted({k[1:4] for k in J if k[0] == stress and not k[3].startswith("nomodel")})
     dvec = {}
     reg, regd = [], {}
     for fam, t, r in cells:
@@ -167,7 +178,7 @@ def evaluate(J, nf, env, stress):
     # no-model gap vs best primary oracle
     nm, nmd = [], {}
     for fam, t in sorted({(c[0], c[1]) for c in cells}):
-        kn = (stress, fam, t, "nomodel", "nomodel")
+        kn = (stress, fam, t, nm_rec, "nomodel")
         prim = [r for r in PRIMARY if (stress, fam, t, r, "oracle") in J]
         if kn not in J or not prim:
             continue
@@ -176,11 +187,11 @@ def evaluate(J, nf, env, stress):
         m, lo, hi = tci(g)
         pg = p_above(g, EPS)
         each = {}
-        for r in ("ctpid", "lqr", "mpc"):
+        for r in ("ctpid", "lqr", "mpc", "ctpid_wide", "lqr_wide"):
             if (stress, fam, t, r, "oracle") in J:
                 each[r] = tci(paired(J, kn, (stress, fam, t, r, "oracle"))[0])
         nmd[(fam, t)] = dict(best=b, mean=m, lo=lo, hi=hi, n=n, p=pg)
-        nm.append(dict(stress=stress, family=fam, task=t, env=env[(fam, t)], best_primary_oracle=b,
+        nm.append(dict(nomodel_arm=nm_rec, stress=stress, family=fam, task=t, env=env[(fam, t)], best_primary_oracle=b,
                        J_best_oracle=float(np.mean(list(J[(stress, fam, t, b, "oracle")].values()))),
                        J_nomodel=float(np.mean(list(J[kn].values()))), rel_gap=m, ci_lo=lo, ci_hi=hi, n_seeds=n,
                        gap_lo95_gt_eps=bool(lo > EPS), within_eps_point=bool(m <= EPS),
@@ -302,8 +313,16 @@ def rule(res, outdir):
     reg0, nm0, suite0, regd0, nmd0 = evaluate(J, nf, env, 0)
     reg1, nm1, suite1, regd1, nmd1 = evaluate(J, nf, env, 1)
     wcsv(os.path.join(outdir, "regret_table.csv"), reg0 + reg1)
-    wcsv(os.path.join(outdir, "nomodel_vs_oracle.csv"), nm0 + nm1)
     stress = p2b(J, regd0, regd1, suite0, suite1)
+    # sensitivity: widened tuning grids for lqr and the no-model arm (orchestrator 2026-12-01: edge optima)
+    _, nmw0, suitew0, _, _ = evaluate(J, nf, env, 0, ("lqr_wide", "mpc"), "nomodel_wide")
+    _, nmw1, suitew1, _, _ = evaluate(J, nf, env, 1, ("lqr_wide", "mpc"), "nomodel_wide")
+    wide = dict(base={f: dict(in_envelope=s["in_envelope"], extrapolation=s["extrapolation"], ttr=s["ttr_tasks"])
+                      for f, s in suitew0.items()},
+                stressed={f: dict(in_envelope=s["in_envelope"], extrapolation=s["extrapolation"])
+                          for f, s in suitew1.items()},
+                detail_base=suitew0)
+    wcsv(os.path.join(outdir, "nomodel_vs_oracle.csv"), nm0 + nm1 + nmw0 + nmw1)
     curves = []
     groups = defaultdict(list)
     for (f, t, r, m), x in regd0.items():
@@ -329,7 +348,7 @@ def rule(res, outdir):
                suite_summary={f: dict(in_envelope=s["in_envelope"], extrapolation=s["extrapolation"],
                                       ttr_tasks=s["ttr_tasks"], family_kept=s["family_kept"],
                                       in_envelope_uncorrected=s["in_envelope_uncorrected"]) for f, s in suite0.items()},
-               p2b=stress, retune_secondary=retune,
+               p2b=stress, retune_secondary=retune, wide_grid_sensitivity=wide,
                stressed_suite_summary={f: dict(in_envelope=s["in_envelope"], extrapolation=s["extrapolation"])
                                        for f, s in suite1.items()},
                hyperparameters={"/".join(map(str, k)): v for k, v in sorted(hyper.items())})
@@ -343,11 +362,12 @@ def rule(res, outdir):
     exp_keys = []
     for s in (0, 1):
         for (f, t) in env:
-            for r in ("ctpid", "lqr", "mpc") + (("lqr_retune", "ctpid_retune") if s == 0 else ()):
+            for r in ("ctpid", "lqr", "mpc", "ctpid_wide", "lqr_wide") + (("lqr_retune", "ctpid_retune") if s == 0 else ()):
                 for m in ["truth", "oracle", "oracle_mask", "prior"] + [f"pert{L}_{d}" for L in (25, 50, 100)
                                                                        for d in range(10)]:
                     exp_keys.append((s, f, t, r, m))
             exp_keys.append((s, f, t, "nomodel", "nomodel"))
+            exp_keys.append((s, f, t, "nomodel_wide", "nomodel"))
     missing = [k for k in exp_keys if len(J.get(k, {})) < 20]
     o_vs_t = {f"{k[1]}/{k[2]}/{k[3]}/s{k[0]}": round(tci(paired(J, (*k[:4], "truth"), (*k[:4], "oracle"))[0])[0], 6)
               for k in J if k[4] == "oracle" and (*k[:4], "truth") in J}

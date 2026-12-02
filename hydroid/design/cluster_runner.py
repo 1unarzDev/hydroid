@@ -3,6 +3,8 @@
   python -m hydroid.design.cluster_runner --job J --cells cells.json --out DIR
 
 Cell modes:
+  Every mode takes an optional "truth" key: a hydroid.truth.factory tier ("F1", "F1b", "F1b:wall=0,...") or the
+  legacy source name "gen" (default, planar generator truth). The same cells with truth="F1b" re-run a wave on F1b.
   hyper  : {"mode":"hyper","fam","task","recipe","grid_n"}  MVE-Q1 recipe-hyperparameter tuning (bench.q1.tune) on
            the generator truth chain of the named vehicle with M*_rich, tuning variants 1000/1001.
   tune   : {"mode":"tune","fam","arm","h_index","h","dev_seeds","arenas"}  one design-arm hyperparameter config on the
@@ -41,17 +43,37 @@ def _jsonable(x):
     return x
 
 
+def _tier(c):
+    """Truth tier of a cell (hydroid.truth.factory key) or None for the legacy planar generator truth."""
+    from .run import resolve_truth
+    return resolve_truth("gen", c.get("truth"))[1]
+
+
 def run_hyper(c, out):
     from ..bench import q1 as Q1
     from .. import control as C, fit as F, planar as P, tasks as T
     from . import genprior as G
     v = G.truth_base(c["fam"])
-    p_star, _ = F.fit_oracle(v, anchor="bollard", cls="rich")
     task = T.tasks_for(v)[c["task"]]
     runner = Q1.Runner(v, c["recipe"], 8)
-    h, info = Q1.tune(v, c["recipe"], runner, P.to_jax(v.params), C.prep_model(v, p_star), task, c["task"],
+    tier = _tier(c)
+    if tier is None:
+        p_star, _ = F.fit_oracle(v, anchor="bollard", cls="rich")
+        tp = P.to_jax(v.params)
+    else:                       # the same Q1 rule on another truth tier: M*_rich of THAT truth controls it
+        import jax
+        from . import run as R
+        from .. import truth as TR
+        name, knobs = R.parse_truth(tier)
+        Tr = TR.factory(name, v, **knobs)
+        p_star, _ = Tr.fit_oracle(anchor="bollard", cls="rich")
+        tp = Tr.params(task)
+        ep = Tr.make_episode(c["recipe"], noisy=True)
+        runner.f = jax.jit(jax.vmap(lambda tp_, mp, g, ref, cur, x0, nz: ep(tp_, mp, g, ref, cur, x0, nz),
+                                    in_axes=(None, 0, 0, None, 0, None, 0)))
+    h, info = Q1.tune(v, c["recipe"], runner, tp, C.prep_model(v, p_star), task, c["task"],
                       int(c.get("grid_n", 6)))
-    res = dict(cell=c, h=[float(x) for x in h], info=info)
+    res = dict(cell=c, h=[float(x) for x in h], info=info, truth=tier or "F1")
     json.dump(_jsonable(res), open(os.path.join(out, "hyper.json"), "w"), indent=1)
     return dict(best_cost=info["best_cost"], n_evals=info["budget_truth_evals"], edge=float(len(info["edge"])))
 
@@ -79,7 +101,7 @@ def run_tune(c, out):
     rows = []
     for an in c["arenas"]:
         for s in c["dev_seeds"]:
-            cell = R.Cell(c["fam"], an, s, source="gen")
+            cell = R.Cell(c["fam"], an, s, source="gen", truth=c.get("truth"))
             arm = BL.make_arm(c["arm"], cell.truth, cell.card, c["h"])
             log, phis, dec = R.run_arm(cell, arm)
             ks = R.on_grid(log, np.array([600.0, 900.0]))
@@ -89,7 +111,7 @@ def run_tune(c, out):
                                                                 for r in ("lqr", "mpc", "primary")
                                                                 for i, t in enumerate((600, 900))}))
     obj = float(np.mean([np.log1p(0.5 * (r["primary_600"] + r["primary_900"])) for r in rows]))
-    json.dump(_jsonable(dict(cell=c, rows=rows, objective=obj)), open(os.path.join(out, "tune.json"), "w"), indent=1)
+    json.dump(_jsonable(dict(cell=c, rows=rows, objective=obj, truth=_tier(c) or "F1")), open(os.path.join(out, "tune.json"), "w"), indent=1)
     return dict(objective=obj, incidents=float(sum(r["incidents"] for r in rows)))
 
 
@@ -97,7 +119,7 @@ def run_report(c, out):
     """One (family, arena, seed, arm) per cell; regret (frozen Q1, lqr + mpc, clipped/signed/clip fraction) at EVERY
     primitive completion (TTR resolution = per primitive) plus t = 0; info proxies on the 60 s grid."""
     from . import run as R, baselines as BL
-    cell = R.Cell(c["fam"], c["arena"], c["seed"], source=c.get("truth", "gen"))
+    cell = R.Cell(c["fam"], c["arena"], c["seed"], source="gen", truth=c.get("truth"))
     tag = f'{c["fam"]}_{c["arena"]}_s{c["seed"]}'
     if c.get("with_prior"):
         pfile = os.path.join(out, f"prior_{tag}.json")
@@ -105,7 +127,8 @@ def run_report(c, out):
         m0 = R._prior_metrics(cell)
         json.dump(_jsonable(dict(prior={r: float(reg[r][0]) for r in reg}, phi_star_mask={r: float(reg[r][1]) for r in reg},
                                  prior_metrics=dict(zip(("logdet", "a_hr", "perr", "hr_err"), m0)),
-                                 guard=getattr(cell.truth, "guard", []))), open(pfile, "w"), indent=1)
+                                 guard=getattr(cell.truth, "guard", []), truth=_tier(c) or "F1")),
+                  open(pfile, "w"), indent=1)
     name, h = c["arm"], c.get("h")
     f = os.path.join(out, f"arm_{tag}_{name}.json")
     t0 = time.time()
@@ -113,7 +136,8 @@ def run_report(c, out):
     log, phis, dec = R.run_arm(cell, arm)
     kg = R.on_grid(log, R.GRID)
     reg = R.regret_q1(cell, phis)
-    res = dict(fam=c["fam"], arena=c["arena"], seed=c["seed"], arm=name, h=h, truth=c.get("truth", "gen"), log=log,
+    res = dict(fam=c["fam"], arena=c["arena"], seed=c["seed"], arm=name, h=h, truth=_tier(c) or "F1",
+               hyper_source=cell._reval[("q1", 3)].hyper_source, log=log,
                grid=[dict(t=float(t), k=int(k), **{m: log[k][m] for m in ("logdet", "a_hr", "perr", "hr_err")})
                      for t, k in zip(R.GRID, kg)],
                regret=[dict(t=float(log[k]["t"]), k=k, **{r: float(reg[r][k]) for r in reg}) for k in range(len(log))],

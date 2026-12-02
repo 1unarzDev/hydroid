@@ -1,0 +1,45 @@
+{
+ "memlog": [
+  {
+   "tag": "start",
+   "kB": 2865092,
+   "waited_s": 0
+  },
+  {
+   "tag": "p5d1 load circle",
+   "kB": 2860396,
+   "waited_s": 0
+  },
+  {
+   "tag": "p5d1 load serpentine",
+   "kB": 2642036,
+   "waited_s": 0
+  },
+  {
+   "tag": "p5d1 load random",
+   "kB": 2633476,
+   "waited_s": 0
+  },
+  {
+   "tag": "p5d1 circle->serpentine",
+   "kB": 2580252,
+   "waited_s": 0
+  },
+  {
+   "tag": "p5d1 serpentine->circle",
+   "kB": 2220700,
+   "waited_s": 30
+  },
+  {
+   "tag": "p5d1 circle->random",
+   "kB": 2245404,
+   "waited_s": 0
+  },
+  {
+   "tag": "p5d1 serpentine->random",
+   "kB": 3348592,
+   "waited_s": 120
+  }
+ ],
+ "seconds": 907.6116774082184
+}

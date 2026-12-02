@@ -1,5 +1,7 @@
 """Q2-R2: build cluster wave cells and aggregate cluster artifacts into docs/experiments/Q2-R2.
 
+  F1b re-run (after truth-f1b's K9 acceptance): the identical waves with --truth F1b and --exp .../Q2-R2/F1b:
+  python -m hydroid.design.r2_collect cells-hyper  --truth F1b --out /tmp/q2r2/hyper_f1b.json   (then: hyper --campaign)
   python -m hydroid.design.r2_collect cells-tune   --out /tmp/q2r2/tune_cells.json
   python -m hydroid.design.r2_collect tuning       --campaign hydroid-q2r2-tune-1 --exp docs/experiments/Q2-R2
   python -m hydroid.design.r2_collect cells-report --exp docs/experiments/Q2-R2 --out /tmp/q2r2/report_cells.json
@@ -20,7 +22,9 @@ ROOT = os.path.expanduser("~/.cache/marine-runs/2026-12/hydroid/cluster")
 FAMS = ["rov", "cat", "torpedo"]
 ARENAS = ["pool18x12", "pool25x12", "basin40x25"]
 TUNED = ["protocol", "protocol_ls", "multisine", "random", "ljung_D", "ljung_HR", "rhD", "rhD_HR", "c2", "c2_bias"]
+H12_TUNED_FROM = {"c2_bias_Hlqr": "c2_bias", "c2_bias_Hmpc": "c2_bias"}    # H12 arms reuse c2_bias's tuned h
 UNTUNED = ["oracle", "ceiling"]
+EXTRA = list(H12_TUNED_FROM)
 BASE = ["protocol", "protocol_ls", "multisine", "random", "ljung_D", "ljung_HR", "rhD", "rhD_HR"]
 EPS_SET = (0.05, 0.1, 0.2, 0.3)
 DEV_SEEDS = [1000, 1001, 1002]
@@ -32,15 +36,53 @@ def _artifacts(campaign, name):
     return sorted(glob.glob(os.path.join(ROOT, campaign, "results", "*", "artifacts", name)))
 
 
-def cells_tune(out):
+def _truth_tag(truth):
+    """Cell truth key for a tier (None / "gen" / "F1" = legacy planar generator truth, cells unchanged)."""
+    return None if truth in (None, "gen", "F1") else truth
+
+
+def cells_hyper(out, truth=None, grid_n=6):
+    """MVE-Q1 recipe-hyperparameter cells (fam x frozen suite task x primary recipe), optionally on a truth tier."""
+    from . import q1regret as Q
+    cells = []
+    for fam in FAMS:
+        for task in Q.suite(fam):
+            for r in Q.PRIMARY:
+                c = dict(mode="hyper", fam=fam, task=task, recipe=r, grid_n=grid_n)
+                if _truth_tag(truth):
+                    c["truth"] = truth
+                cells.append(c)
+    json.dump(cells, open(out, "w"), indent=1)
+    return len(cells)
+
+
+def hyper(campaign, truth=None):
+    """Aggregate a hyper wave into the package file the runners load (q1regret.hyper_path(tier))."""
+    from . import q1regret as Q
+    out = {}
+    for f in _artifacts(campaign, "hyper.json"):
+        d = json.load(open(f))
+        c = d["cell"]
+        out.setdefault(c["fam"], {}).setdefault(c["task"], {})[c["recipe"]] = d["h"]
+    tier = (_truth_tag(truth) or "F1").split(":")[0]
+    path = Q.hyper_path(tier)
+    json.dump(out, open(path, "w"), indent=1)
+    print(path, {f: sorted(v) for f, v in out.items()})
+    return out
+
+
+def cells_tune(out, truth=None):
     from . import baselines as BL
     cells = []
     for fam in FAMS:
         for arm in TUNED:
             grid = BL.FIN_MULTISINE if (arm == "multisine" and fam == "torpedo") else BL.HYPER_GRIDS[arm]
             for i, h in enumerate(grid):
-                cells.append(dict(mode="tune", fam=fam, arm=arm, h_index=i, h=h, dev_seeds=DEV_SEEDS,
-                                  arenas=["pool18x12", "basin40x25"]))
+                c = dict(mode="tune", fam=fam, arm=arm, h_index=i, h=h, dev_seeds=DEV_SEEDS,
+                         arenas=["pool18x12", "basin40x25"])
+                if _truth_tag(truth):
+                    c["truth"] = truth
+                cells.append(c)
     json.dump(cells, open(out, "w"), indent=1)
     return len(cells)
 
@@ -70,13 +112,14 @@ def cells_report(exp, out, seeds=REPORT_SEEDS, arms=None, truth="gen"):
     """One job per (family, arena, seed, arm); the first arm of each (family, arena, seed) also writes the prior."""
     arms = arms or (TUNED + UNTUNED)
     tp = os.path.join(exp, "tuning.json")
-    tj = json.load(open(tp)) if any(a in TUNED for a in arms) else {}
+    tj = json.load(open(tp)) if any(H12_TUNED_FROM.get(a, a) in TUNED for a in arms) else {}
     cells = []
     for fam in FAMS:
         for an in ARENAS:
             for s in seeds:
                 for i, a in enumerate(arms):
-                    h = tj[fam][a]["best"] if a in TUNED else None
+                    src = H12_TUNED_FROM.get(a, a)
+                    h = tj[fam][src]["best"] if src in TUNED else None
                     cells.append(dict(mode="report", fam=fam, arena=an, seed=s, arm=a, h=h, truth=truth,
                                       with_prior=(i == 0)))
     json.dump(cells, open(out, "w"), indent=1)
@@ -149,7 +192,7 @@ def analyze(exp):
         runs[k].sort(key=lambda r: r["t"])
     pri = {(r["fam"], r["arena"], int(r["seed"])): r for r in prior}
     cells = sorted({(k[0], k[1]) for k in runs})
-    arms = [a for a in TUNED + UNTUNED if any(k[2] == a for k in runs)]
+    arms = [a for a in TUNED + UNTUNED + EXTRA if any(k[2] == a for k in runs)]
     T_FIX = (150.0, 300.0, 450.0, 600.0, 750.0, 900.0)
     T_CURVE = np.arange(0.0, 900.0 + 1e-9, 30.0)
     summ, paired, ttr, curves, head = [], [], [], [], []
@@ -246,17 +289,157 @@ def analyze(exp):
     print("summary", len(summ), "paired", len(paired), "ttr", len(ttr), "curves", len(curves), "headroom", len(head))
 
 
+FIXED = ["protocol", "protocol_ls", "multisine", "random", "ljung_D", "ljung_HR"]   # non-adaptive (fixed before wet)
+H12_ARMS = ["c2_bias_Hlqr", "c2_bias_Hmpc"]
+B_T = 900.0
+
+
+def _ttr_table(exp, metric="primary"):
+    """{(fam, arena, arm, seed): {eps: TTR (inf if not ready by the budget)}} from results_regret.csv."""
+    from . import analyze as A
+    regs = A.load(os.path.join(exp, "results_regret.csv"))
+    runs = defaultdict(list)
+    for r in regs:
+        runs[(r["fam"], r["arena"], r["arm"], int(r["seed"]))].append((float(r["t"]), float(r[metric])))
+    out, final = {}, {}
+    for k, rr in runs.items():
+        rr.sort()
+        t = np.array([x[0] for x in rr])
+        v = np.array([x[1] for x in rr])
+        d = {}
+        for e in EPS_SET:
+            ok = np.flatnonzero((v <= e) & (t <= B_T + 1e-9))
+            d[e] = float(t[ok[0]]) if len(ok) else np.inf
+        out[k] = d
+        final[k] = {tt: float(_step_at(t, v, tt)) for tt in REG_T}
+    return out, final
+
+
+def _paired_ratio(num, den, B=4000, seed=7):
+    """Ratio of means (restricted at the budget) with a seed-level (paired) bootstrap; num/den: (n,) arrays, the n
+    units being vehicle draws (seeds). Returns (ratio, lo, hi, p_ge) where p_ge = bootstrap P(ratio >= 1)."""
+    num, den = np.minimum(np.asarray(num, float), B_T), np.minimum(np.asarray(den, float), B_T)
+    num, den = np.maximum(num, 1.0), np.maximum(den, 1.0)         # TTR 0 (prior already ready) -> 1 s floor
+    rng = np.random.default_rng(seed)
+    n = len(num)
+    rs = []
+    for _ in range(B):
+        ii = rng.integers(0, n, n)
+        rs.append(num[ii].mean() / den[ii].mean())
+    rs = np.array(rs)
+    return float(num.mean() / den.mean()), float(np.percentile(rs, 2.5)), float(np.percentile(rs, 97.5))
+
+
+def seeds_analysis(exp, metric="primary", c2_choice=None):
+    """Pre-registered seeds (hypotheses.md P1; D0029 C2 kill test) and ablations, TTR restricted at 900 s.
+    P1 headroom = TTR(best fixed protocol) / TTR(regret ceiling); C2 = TTR(best non-oracle baseline) / TTR(C2).
+    Best arms are picked per (family, arena) on the point estimate (restricted-mean TTR, ties by regret at 900 s),
+    then held fixed inside the seed bootstrap. Family level: per seed, TTRs averaged over the 3 arenas (seed =
+    vehicle draw = the bootstrap unit)."""
+    ttr, fin = _ttr_table(exp, metric)
+    tj_path = os.path.join(exp, "tuning.json")
+    tj = json.load(open(tj_path)) if os.path.exists(tj_path) else {}
+    rows_h, rows_c, rows_a = [], [], []
+    verdict = {}
+    for fam in FAMS:
+        # C2 variant fixed per family BEFORE looking at reported seeds: lower DEV tuning objective of c2 / c2_bias
+        if c2_choice:
+            c2a = c2_choice
+        elif fam in tj and "c2" in tj[fam] and "c2_bias" in tj[fam]:
+            c2a = min(("c2", "c2_bias"), key=lambda a: tj[fam][a]["best_objective"])
+        else:
+            c2a = "c2_bias"
+        for e in EPS_SET:
+            fam_num_h, fam_den_h, fam_num_c, fam_den_c = defaultdict(list), defaultdict(list), defaultdict(list), \
+                defaultdict(list)
+            for an in ARENAS:
+                seeds = sorted({k[3] for k in ttr if k[0] == fam and k[1] == an})
+                have = lambda a: seeds and all((fam, an, a, s) in ttr for s in seeds)
+                arr = lambda a: np.array([ttr[(fam, an, a, s)][e] for s in seeds])
+                key = lambda a: (np.mean(np.minimum(arr(a), B_T)), np.mean([fin[(fam, an, a, s)][B_T] for s in seeds]))
+                fixed = [a for a in FIXED if have(a)]
+                base = [a for a in BASE if have(a)]
+                if not fixed:
+                    continue
+                bf = min(fixed, key=key)
+                bb = min(base, key=key)
+                row = dict(fam=fam, arena=an, metric=metric, eps=e, n=len(seeds), best_fixed=bf,
+                           T_best_fixed=float(np.mean(np.minimum(arr(bf), B_T))),
+                           ready_best_fixed=float(np.mean(np.isfinite(arr(bf)))))
+                for o in ("ceiling", "oracle"):
+                    if have(o):
+                        r, lo, hi = _paired_ratio(arr(bf), arr(o))
+                        row.update({f"T_{o}": float(np.mean(np.minimum(arr(o), B_T))),
+                                    f"ready_{o}": float(np.mean(np.isfinite(arr(o)))),
+                                    f"headroom_{o}": r, f"headroom_{o}_lo": lo, f"headroom_{o}_hi": hi})
+                        if o == "ceiling":
+                            for i, s in enumerate(seeds):
+                                fam_num_h[s].append(arr(bf)[i])
+                                fam_den_h[s].append(arr(o)[i])
+                rows_h.append(row)
+                for o in ("c2", "c2_bias") + tuple(H12_ARMS):
+                    if not have(o):
+                        continue
+                    r, lo, hi = _paired_ratio(arr(bb), arr(o))
+                    rows_c.append(dict(fam=fam, arena=an, metric=metric, eps=e, n=len(seeds), best_base=bb, vs=o,
+                                       c2_primary=(o == c2a), T_base=float(np.mean(np.minimum(arr(bb), B_T))),
+                                       T_vs=float(np.mean(np.minimum(arr(o), B_T))),
+                                       ready_base=float(np.mean(np.isfinite(arr(bb)))),
+                                       ready_vs=float(np.mean(np.isfinite(arr(o)))), ratio=r, lo=lo, hi=hi))
+                    if o == c2a:
+                        for i, s in enumerate(seeds):
+                            fam_num_c[s].append(arr(bb)[i])
+                            fam_den_c[s].append(arr(o)[i])
+                # ablations: bias term (c2_bias vs c2) and H12 (Hlqr vs Hmpc, per recipe regret below)
+                for num_a, den_a, lab in (("c2", "c2_bias", "bias: TTR(c2 no bias)/TTR(c2_bias)"),
+                                          ("c2_bias_Hmpc", "c2_bias_Hlqr", "H12: TTR(H_mpc)/TTR(H_lqr)"),
+                                          ("c2_bias", "c2_bias_Hlqr", "H12: TTR(H_mean)/TTR(H_lqr)"),
+                                          ("c2_bias", "c2_bias_Hmpc", "H12: TTR(H_mean)/TTR(H_mpc)")):
+                    if have(num_a) and have(den_a):
+                        r, lo, hi = _paired_ratio(arr(num_a), arr(den_a))
+                        rows_a.append(dict(fam=fam, arena=an, metric=metric, eps=e, ablation=lab, ratio=r, lo=lo,
+                                           hi=hi, n=len(seeds)))
+            ss = sorted(fam_num_h)
+            if ss and all(len(fam_num_h[s]) == len(ARENAS) for s in ss):
+                num = [np.mean(np.minimum(fam_num_h[s], B_T)) for s in ss]
+                den = [np.mean(np.minimum(fam_den_h[s], B_T)) for s in ss]
+                r, lo, hi = _paired_ratio(num, den)
+                rows_h.append(dict(fam=fam, arena="ALL", metric=metric, eps=e, n=len(ss), best_fixed="per-arena",
+                                   headroom_ceiling=r, headroom_ceiling_lo=lo, headroom_ceiling_hi=hi))
+                verdict.setdefault(fam, {})[f"P1_headroom_eps{e}"] = (r, lo, hi)
+            ss = sorted(fam_num_c)
+            if ss and all(len(fam_num_c[s]) == len(ARENAS) for s in ss):
+                num = [np.mean(np.minimum(fam_num_c[s], B_T)) for s in ss]
+                den = [np.mean(np.minimum(fam_den_c[s], B_T)) for s in ss]
+                r, lo, hi = _paired_ratio(num, den)
+                rows_c.append(dict(fam=fam, arena="ALL", metric=metric, eps=e, n=len(ss), best_base="per-arena",
+                                   vs=c2a, c2_primary=True, ratio=r, lo=lo, hi=hi))
+                verdict.setdefault(fam, {})[f"C2_vs_base_eps{e}"] = (r, lo, hi)
+        verdict.setdefault(fam, {})["c2_variant"] = c2a
+    from . import analyze as A
+    sfx = "" if metric == "primary" else f"_{metric}"
+    A.write_csv(os.path.join(exp, f"headroom_p1{sfx}.csv"), rows_h)
+    A.write_csv(os.path.join(exp, f"c2_vs_base{sfx}.csv"), rows_c)
+    A.write_csv(os.path.join(exp, f"ablations{sfx}.csv"), rows_a)
+    return verdict, rows_h, rows_c, rows_a
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["cells-tune", "tuning", "cells-report", "report", "analyze"])
+    ap.add_argument("mode", choices=["cells-hyper", "hyper", "cells-tune", "tuning", "cells-report", "report",
+                                     "analyze"])
     ap.add_argument("--out")
     ap.add_argument("--exp", default=os.path.expanduser("~/hydroid/docs/experiments/Q2-R2"))
     ap.add_argument("--campaign")
     ap.add_argument("--arms", nargs="+")
     ap.add_argument("--truth", default="gen")
     a = ap.parse_args()
-    if a.mode == "cells-tune":
-        print(cells_tune(a.out))
+    if a.mode == "cells-hyper":
+        print(cells_hyper(a.out, a.truth))
+    elif a.mode == "hyper":
+        hyper(a.campaign, a.truth)
+    elif a.mode == "cells-tune":
+        print(cells_tune(a.out, a.truth))
     elif a.mode == "tuning":
         tuning(a.campaign, a.exp)
     elif a.mode == "cells-report":
@@ -265,6 +448,9 @@ def main():
         report(a.campaign, a.exp)    # comma-separated campaigns
     else:
         analyze(a.exp)
+        for m in ("primary", "lqr", "mpc"):
+            v, *_ = seeds_analysis(a.exp, m)
+            print(m, json.dumps(v, default=float)[:2000])
 
 
 if __name__ == "__main__":

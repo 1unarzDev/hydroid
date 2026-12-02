@@ -123,6 +123,26 @@ def _append(path, rows):
         w.writerows(rows)
 
 
+def tune_grid(v, recipe, runner, tp, mp_star, task, tname, grid, n):
+    """hydroid.bench.q1.tune on an explicit n x n grid (row-major over h1, h2)."""
+    import numpy as np
+    from hydroid import control as C
+    from hydroid import tasks as T
+    from hydroid.bench.q1 import TUNE_SEEDS
+    variants = [T.variant(task, s) for s in TUNE_SEEDS]
+    items = []
+    for hh in grid:
+        mp, g = C.recipe_setup(v, mp_star, task, tname, recipe, hh)
+        items += [(mp, g, var) for var in variants]
+    costs, bad = runner(tp, items, task)
+    mean = np.where(bad, np.inf, costs).reshape(len(grid), len(variants)).mean(1)
+    k = int(np.argmin(mean))
+    ia, ib = divmod(k, n)
+    edge = [nm for nm, i in ((C.HYPER[recipe][0][0], ia), (C.HYPER[recipe][1][0], ib)) if i in (0, n - 1)]
+    return grid[k], dict(budget_truth_evals=len(items), best_cost=float(mean[k]), edge=edge,
+                         grid_lo=list(map(float, grid[0])), grid_hi=list(map(float, grid[-1])))
+
+
 def run_part(cell, out, log):
     import numpy as np
     from hydroid import control as C
@@ -138,8 +158,12 @@ def run_part(cell, out, log):
     t0 = time.time()
     if cell["kind"] == "tune":
         n = int(cell["grid"])
-        grid = C.hyper_grid(recipe, n)
-        idx = cell.get("idx") or list(range(len(grid)))
+        if cell.get("points"):          # explicit extension points beyond an edge optimum (gidx = 10000 + k)
+            grid = {10000 + k: tuple(map(float, pt)) for k, pt in enumerate(cell["points"])}
+            idx = sorted(grid)
+        else:
+            grid = C.hyper_grid(recipe, n)
+            idx = cell.get("idx") or list(range(len(grid)))
         seeds = cell.get("seeds") or list(TUNE_SEEDS)
         path = os.path.join(out, tag + ".csv")
         done = _done(path, lambda r: (int(r["gidx"]), int(r["seed"])))
@@ -159,13 +183,23 @@ def run_part(cell, out, log):
         return info
     # eval
     h = cell["hyper"]
-    if h == "inline":
-        from hydroid.bench.q1 import tune
-        n = int(cell.get("grid", 10))
-        ht, tinfo = tune(v, recipe, runner, tp, mp_star, task, tname, n)
+    label_sfx = ""
+    if h in ("inline", "wide"):
+        # inline: tune with M* on (this tier's) truth, tune seeds only. "wide" = grid widened by one decade beyond
+        # each end of control.HYPER (orchestrator 2026-12-01: step beyond edge optima), n = 16 per axis.
+        if h == "wide":
+            (_, a0, a1), (_, b0, b1) = C.HYPER[recipe]
+            nw = int(cell.get("grid_wide", 16))
+            grid = [(a, b) for a in np.geomspace(a0 / 10, a1 * 10, nw) for b in np.geomspace(b0 / 10, b1 * 10, nw)]
+            n = nw
+        else:
+            n = int(cell.get("grid", 10))
+            grid = C.hyper_grid(recipe, n)
+        ht, tinfo = tune_grid(v, recipe, runner, tp, mp_star, task, tname, grid, n)
+        info["inline_tune"] = dict(h=list(map(float, ht)), **tinfo, wall_s=time.time() - t0)
+        if h == "wide":
+            label_sfx = "_wide" if cell.get("label_wide", True) else ""
         h = [float(ht[0]), float(ht[1])]
-        info["inline_tune"] = dict(h=h, **{k: tinfo[k] for k in ("budget_truth_evals", "best_cost", "edge")},
-                                   wall_s=time.time() - t0)
     names = [m for m in models] if cell.get("models", "all") == "all" else list(cell["models"])
     hm = {}
     if h == "per_model":
@@ -182,7 +216,7 @@ def run_part(cell, out, log):
         label = recipe + "_retune"
     else:
         info["hyper"] = list(map(float, h))
-        label = recipe
+        label = recipe + label_sfx
     if recipe == "nomodel":
         names = ["nomodel"]
     seeds = cell.get("seeds") or list(range(100, 120))   # D0029: eval seeds 100-119
