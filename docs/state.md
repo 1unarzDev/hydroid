@@ -40,9 +40,9 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0043 l
 - c4-stop → C4-STOP: cluster wave hydroid-c4stop-1 GO (59 jobs, ≤ $1.0; ROV step/eight LQR + cat cells).
 - Q1-F1B DONE (D0045): frozen rule → TTR cells on F1b = ROV step + eight (LQR; eight marginal); cat/torpedo priors
   near-ready (no dynamic range); ROV model-form floor 80–140 % (H9/C9). Q2 F1b wave retargeted to ROV.
-- cfd → CFD-LEAN: SUBOFF validation PASSES on medium mesh (drag −4.0 %; drift Y′ −1…−12 %, N′ +1…+10 %; mesh trend
-  toward EFD); REMUS medium local (2 left); SUBOFF fine β=6° Y′ −10.7 %, N′ +3.2 %; cat medium 19/19 done; BlueROV2 frame
-  resubmitted as cfdrov-1 (cpu_x, 1200-it cap, tail mean; ≈ $0.5, GO). CFD spend so far ≈ $0.3.
+- cfd → CFD-LEAN: cfdrov-1 16/20; cfdrov-2 (2 stuck jobs, ≈$0.06) GO; ROV 2-grid GCI. Partial CFD/F1b ratios: REMUS yaw
+  0.27 of Prestero −94 (origin-offset issue), sway 0.47; cat sway at speed 5.8–6.4× (card lacks lift), surge 0.14;
+  ROV surge 0.24, yaw 0.70; PRIOR-chain REMUS yaw ≈ CFD (0.97).
 - paper-a DONE: papers/framework_v0 (7 pp, compiles; 69 claims traced; \todo: C4, Q2 F1b, CFD, P3-T3, Q5, core-TTR).
 - cluster-infra: idle (launcher done; --mem-gb flag still missing).
 - Staged for the cluster: Q2 F1b (tunef1b-2 ~$1.0 + 1-arena report incl. ceiling_ttr ~$0.9; design/HANDOFF.txt UPDATE

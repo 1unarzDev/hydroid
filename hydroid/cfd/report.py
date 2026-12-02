@@ -21,6 +21,12 @@ R_GRID = 2 ** 0.5
 DTRC_BH = {4: (4.49e-4, 9.96e-4), 6: (8.86e-4, 13.85e-4), 18: (73.55e-4, 29.86e-4)}
 # Liu & Huang (1998) DTRC towing-tank bare-hull resistance (as tabulated by Mushtaque et al. 2025 JEAS 72:151)
 EFD_DRAG = {3.05: 87.4}
+# expected RANS model-form error (relative, not in sd): hulls from the SUBOFF validation on the medium mesh (drag 4 %,
+# Y 1-12 %, N 1-10 % up to 18 deg; pool Re is lower and fully turbulent SST is assumed -> widened to 5-20 %);
+# open frame: cfd_plan.txt 15-30 % (no frame validation case).
+MODEL_FORM = {"torpedo": dict(X=0.10, Y=0.15, N=0.10, basis="SUBOFF validation, widened for pool Re"),
+              "cat": dict(X=0.20, Y=0.15, N=0.15, basis="SUBOFF validation + double-body (Fn 0.18) + no appendages"),
+              "rov": dict(X=0.30, Y=0.30, N=0.30, basis="cfd_plan.txt open-frame band 15-30 %; no validation case")}
 
 
 def load(dirs):
@@ -86,7 +92,9 @@ def mesh_study(results, body):
                          kind="two-grid")
             row[q] = dict(fine=f[0], medium=f[1], coarse=f[2], **g)
             scale = max(abs(f[1]), 1e-9)
-            if abs(f[1]) > 0.05 * max(abs(d["medium"]["forces"][z]) for z in ("X", "Y")) or q == "X":
+            Lr = d["medium"].get("L_ref", 1.0)
+            big = max(abs(d["medium"]["forces"]["X"]), abs(d["medium"]["forces"]["Y"]), abs(d["medium"]["forces"]["N"]) / Lr)
+            if abs(f[1]) / (Lr if q == "N" else 1.0) >= 0.2 * big:     # only rows that carry the condition
                 rel[q].append(g["U_medium"] / scale)
                 row[q]["U_rel"] = g["U_medium"] / scale
         rows.append(row)
@@ -193,8 +201,9 @@ def anchors_json(vehs, val, path):
         th = {row: {b: dict(value=val[0], sd=val[1]) for b, val in terms.items() if not b.startswith("_")}
               for row, terms in v["fit"].items()}
         rep = {row: sorted(set(A.BASES[v["family"]][row]) | _card_hydro_bases(v["family"], row)) for row in "XYN"}
+        mf = MODEL_FORM.get(v["family"])
         out["vehicles"][v["name"]] = dict(
-            family=v["family"], theta_hydro=th, replace_bases=rep, mesh_U_rel=v["mesh_U_rel"],
+            family=v["family"], theta_hydro=th, replace_bases=rep, mesh_U_rel=v["mesh_U_rel"], model_form_rel=mf,
             fit_rms_rel={row: v["fit"][row]["_rms_rel"] for row in "XYN"},
             force_table=[dict(u=s["u"], v=s["v"], r=s["r"], X=s["cfd"][0], Y=s["cfd"][1], N=s["cfd"][2], sd=s["sd"],
                               tag=s["tag"]) for s in v["states"]])

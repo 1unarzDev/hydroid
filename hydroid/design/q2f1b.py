@@ -231,10 +231,115 @@ def analyze(exp):
     return out
 
 
+def analyze_c2b(exp):
+    """analysis_plan_c2b.json: C2b vs protocol_ls (C2 rule), headroom share captured, P1 replication, references,
+    and the drift / re-exceedance evidence (C4) for every arm."""
+    import numpy as np
+    from collections import defaultdict
+    from . import analyze as A
+    runs = defaultdict(list)
+    for r in A.load(os.path.join(exp, "results_regret.csv")):
+        runs[(r["arm"], int(r["seed"]))].append((float(r["t"]), float(r["lqr"])))
+    for r in A.load(os.path.join(exp, "results_prior.csv")):
+        runs[("prior", int(r["seed"]))] = [(0.0, float(r["prior_lqr"]))]
+    for k in runs:
+        runs[k] = sorted(x for x in runs[k] if x[0] <= B + 1e-9)
+    arms = sorted({a for a, _ in runs})
+    seeds = {a: sorted(s for b, s in runs if b == a) for a in arms}
+    rm = lambda x: np.maximum(np.minimum(np.asarray(x, float), B), 1.0)
+
+    def ttr(a, s, e):
+        return next((t for t, v in runs[(a, s)] if v <= e), np.inf)
+
+    def at(a, s, t):
+        return [v for tt, v in runs[(a, s)] if tt <= t + 1e-9][-1]
+
+    out = dict(arms=arms, n_seeds={a: len(seeds[a]) for a in arms}, per_arm={}, km={}, comparisons={}, drift={})
+    for a in arms:
+        d = {}
+        for e in EPS:
+            T = np.array([ttr(a, s, e) for s in seeds[a]])
+            lo, hi = _boot(lambda ii: rm(T)[ii].mean(), len(T))
+            d[f"eps{e}"] = dict(rmst=float(rm(T).mean()), ci=[lo, hi], frac_ready=float(np.mean(np.isfinite(T))))
+            out["km"].setdefault(str(e), {})[a] = [float(np.mean(T <= t)) for t in np.arange(0, B + 1, 30.0)]
+        for t in (0.0, 300.0, 600.0, 900.0):
+            x = np.array([at(a, s, t) for s in seeds[a]])
+            lo, hi = _boot(lambda ii: x[ii].mean(), len(x))
+            d[f"regret{int(t)}"] = dict(mean=float(x.mean()), median=float(np.median(x)), ci=[lo, hi])
+        out["per_arm"][a] = d
+        if a == "prior":
+            continue
+        dr = {}
+        for e in EPS:
+            crossed, reex, dt = 0, 0, []
+            for s in seeds[a]:
+                rr = runs[(a, s)]
+                k = next((i for i, (t, v) in enumerate(rr) if v <= e), None)
+                if k is None:
+                    continue
+                crossed += 1
+                j = next((i for i in range(k + 1, len(rr)) if rr[i][1] > e), None)
+                if j is not None:
+                    reex += 1
+                    dt.append(rr[j][0] - rr[k][0])
+            n = len(seeds[a])
+            dr[str(e)] = dict(n_crossed=crossed, n_reexceed=reex, frac_reexceed_of_crossed=reex / crossed if crossed
+                              else None, frac_reexceed_all=reex / n, median_s_to_reexceed=float(np.median(dt))
+                              if dt else None)
+        out["drift"][a] = dr
+
+    def ratio(num, den, e):
+        ss = sorted(set(seeds[num]) & set(seeds[den]))
+        Tn, Td = rm([ttr(num, s, e) for s in ss]), rm([ttr(den, s, e) for s in ss])
+        lo, hi = _boot(lambda ii: Tn[ii].mean() / Td[ii].mean(), len(ss))
+        res = dict(num=num, den=den, n=len(ss), ratio=float(Tn.mean() / Td.mean()), ci=[lo, hi],
+                   censoring_dominated=bool(np.mean(Tn >= B) > 0.5 and np.mean(Td >= B) > 0.5),
+                   cens_frac=[float(np.mean(Tn >= B)), float(np.mean(Td >= B))])
+        for t in (300.0, 600.0, 900.0):
+            xn = np.array([at(num, s, t) for s in ss])
+            xd = np.array([at(den, s, t) for s in ss])
+            l2, h2 = _boot(lambda ii: (xn[ii].mean() + 1e-9) / (xd[ii].mean() + 1e-9), len(ss))
+            res[f"regret_ratio{int(t)}"] = dict(ratio=float((xn.mean() + 1e-9) / (xd.mean() + 1e-9)), ci=[l2, h2])
+        return res
+
+    def share(e):
+        ss = sorted(set(seeds["protocol_ls"]) & set(seeds["c2b"]) & set(seeds["ceiling_ttr"]))
+        P_, C_, O_ = (rm([ttr(a, s, e) for s in ss]) for a in ("protocol_ls", "c2b", "ceiling_ttr"))
+        f = lambda ii: (P_[ii].mean() - C_[ii].mean()) / (P_[ii].mean() - O_[ii].mean() + 1e-9)
+        lo, hi = _boot(f, len(ss))
+        return dict(share=float(f(np.arange(len(ss)))), ci=[lo, hi], n=len(ss),
+                    gap_s=float(P_.mean() - O_.mean()))
+
+    for e in EPS:
+        out["comparisons"][str(e)] = dict(
+            C2b_vs_protocol_ls=ratio("protocol_ls", "c2b", e), headroom_share=share(e),
+            c2b_over_ceiling=ratio("c2b", "ceiling_ttr", e), P1_replication=ratio("protocol_ls", "ceiling_ttr", e),
+            protocol_ls_vs_c2=ratio("protocol_ls", "c2", e), c2_over_c2b=ratio("c2", "c2b", e),
+            prior_vs_ceiling=ratio("prior", "ceiling_ttr", e))
+    c = out["comparisons"]["0.1"]
+    out["seeds"] = dict(
+        C2b=dict(threshold=1.2, value=c["C2b_vs_protocol_ls"]["ratio"], ci=c["C2b_vs_protocol_ls"]["ci"],
+                 passed=c["C2b_vs_protocol_ls"]["ratio"] >= 1.2, confirmed=c["C2b_vs_protocol_ls"]["ci"][0] >= 1.2,
+                 H3_kill_lt_1_1=c["C2b_vs_protocol_ls"]["ratio"] < 1.1),
+        P1_replication=dict(threshold=1.3, value=c["P1_replication"]["ratio"], ci=c["P1_replication"]["ci"],
+                            passed=c["P1_replication"]["ratio"] >= 1.3, confirmed=c["P1_replication"]["ci"][0] >= 1.3),
+        headroom_share=c["headroom_share"])
+    st = A.load(os.path.join(exp, "results_steps.csv"))
+    inc = defaultdict(float)
+    for r in st:
+        inc[(r["arm"], int(r["seed"]))] = max(inc[(r["arm"], int(r["seed"]))], float(r["incidents"]))
+    out["boundary_incidents_by_arm"] = {a: int(sum(v for (b, _), v in inc.items() if b == a)) for a in arms}
+    json.dump(out, open(os.path.join(exp, "analysis_c2b.json"), "w"), indent=1, default=float)
+    rows = [dict(arm=a, eps=e, t=float(t), frac_ready=out["km"][str(e)][a][i])
+            for e in EPS for a in arms for i, t in enumerate(np.arange(0, B + 1, 30.0))]
+    A.write_csv(os.path.join(exp, "readiness_curves.csv"), rows)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["cells-tune", "cells-report", "submit", "analyze", "cells-tune-c2b",
-                                     "cells-report-c2b"])
+                                     "cells-report-c2b", "analyze-c2b"])
     ap.add_argument("--tuning-c2b")
     ap.add_argument("--exp", default=os.path.expanduser("~/hydroid/docs/experiments/Q2-F1B"))
     ap.add_argument("--out")
@@ -256,6 +361,9 @@ def main():
         print(cells_tune_c2b(a.out))
     elif a.mode == "cells-report-c2b":
         print(cells_report_c2b(a.out, a.tuning, a.tuning_c2b))
+    elif a.mode == "analyze-c2b":
+        o = analyze_c2b(a.exp)
+        print(json.dumps(o["seeds"], indent=1, default=float))
     elif a.mode == "analyze":
         o = analyze(a.exp)
         print(json.dumps(o["seeds"], indent=1))
