@@ -37,3 +37,5 @@
 | MPC-WAVE | D0090 | MPC-objective clairvoyant ceiling infeasible (>7 h/job vs 240-min limit); DEV hint: estimated models far from MPC-ready (regret 4–12, n=1) → MPC-PLATEAU |
 | SOL-VGR2 | D0091 | sparse validation-gated retention: SUPPORTED (raw) −0.037 vs LS-latest, P(ready ε0.2) 0.80 vs 0.55, first ε0.1 readiness (0.10); but ≈ fixed post-bollard-card rule on this stream; not sig. vs same-clock under projected M* |
 | OE-ABL | D0093 | OE failure not explained by loss horizon, prior weight or delay/lag (each toggled, 12 F1b vehicles): OE 1.91–2.22 vs LS 0.20, never ready; T3 OE 1.23 vs LS 0.50 (20/20 worse) |
+| SOL-CLID | D0094 | PROVISIONAL: closed-loop-consistent ID ready ε0.1 40/40 vs 6/40 (F1b), 20/20 vs 0/20 (T3); audit pending |
+| SOL-VDES | D0094 | closed-loop-disagreement experiment selection: negative on DEV (+0.17), S2 closed |

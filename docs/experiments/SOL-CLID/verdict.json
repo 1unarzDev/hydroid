@@ -1,0 +1,10 @@
+{
+ "experiment": "SOL-CLID",
+ "decision": "D0094",
+ "status": "PROVISIONAL pending independent audit (CLID-AUDIT): leakage check, run-to-run variance (refit not bit-reproducible; variant E rerun max |d regret| 11), independent recompute",
+ "verdict": {
+  "pre_registered": "PASS: F1b 860-899 ready eps0.1 40/40 vs 6/40, final regret 0.070 vs 0.210 (40/40 better); projected ref 0.159 vs 0.253; T3 500-519 ready 20/20 vs 0/20 (0.118 vs 0.500)",
+  "weak_spot": "raw eps0.2 RMST not faster at matched water (0.94)",
+  "mechanism": "F1b: moves toward phi* (40/40); T3: effective model"
+ }
+}

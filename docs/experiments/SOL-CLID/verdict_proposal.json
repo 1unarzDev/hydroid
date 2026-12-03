@@ -1,0 +1,24 @@
+{
+ "id": "SOL-CLID",
+ "proposed_verdict": "PASS (pre-registered primary rule)",
+ "valid": true,
+ "primary": "F1b 860-899, raw ref, matched total water: P(ready eps0.1) 1.00 vs 0.15 (diff +0.85 [0.72, 0.95]); final regret 0.070 vs 0.210 (diff -0.140 [-0.161, -0.119], 40/40 seeds better)",
+ "secondary": {
+  "proj_matched_water": "PASS",
+  "raw_matched_data": "PASS",
+  "proj_matched_data": "PASS",
+  "t3_500_519": "PASS"
+ },
+ "phi_star": "F1b: CLID moves TOWARD phi* (closer than the projected LS card on 40/40 seeds; median perr 0.94 vs 1.33 raw-LS); T3: mixed (closer on 9/20 raw, 14/20 projected) -> on T3 it fits an effective model",
+ "caveats": [
+  "eps0.2 RMST at matched water is not faster on F1b (ratio 0.94 [0.84, 1.05]): the charged validation flights delay the first eps0.2 crossing; at eps0.1 CLID is 1.69x faster",
+  "DEV selection over 9 variants; confirmation on fresh seeds removes the selection bias for the frozen variant",
+  "refit not bit-reproducible across box CPUs (see diagnostics)",
+  "T3 scored on the step task only (REFSCORE/refall T3 suite); T3-LS used step+eight"
+ ],
+ "proposed_decisions": [
+  "Adopt CLID (frozen H) as the deployed card on top of LS for F1b/T3 pipelines; S3 confirmed",
+  "Replicate on GEN-X families once G0 qualifies cells; test CLID + VGR retention together",
+  "S2 (VDES) closed as negative on DEV"
+ ]
+}

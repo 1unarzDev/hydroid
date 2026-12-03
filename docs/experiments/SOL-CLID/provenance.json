@@ -1,0 +1,54 @@
+{
+ "id": "SOL-CLID",
+ "plan_commit": "23a4674",
+ "plan_sha256": "7a3101911323a3af2acb5915f9c3b2621e7a4f6f0c37c2ebfab737ab44ce6043",
+ "git_sha": "HEAD 23a4674 at confirm submit (+dirty: hydroid/est/sol_clid.py sha256 f02d304a..., sol_clid_analyze.py 978f62b4..., both uncommitted); DEV pushes from 276a450 +dirty",
+ "campaigns": {
+  "dev": [
+   "hydroid-solclid-dev-1",
+   "hydroid-solclid-dev-2"
+  ],
+  "confirm_f1b": "hydroid-solclid-conf-1",
+  "confirm_t3": "hydroid-solclid-t3-1",
+  "vdes_dev": "hydroid-solclid-vdesdev-1"
+ },
+ "truth_tier": {
+  "primary": "F1b (Cell('rov','pool18x12',seed,source='gen',truth='F1b'))",
+  "secondary": "T3 (source=truth.t3_rov.SOURCE, truth='F1b:crossflow=0')"
+ },
+ "vehicle_set": "genprior rov + per-seed draw_truth (F1b); t3_rov.draw (T3); seeds below",
+ "seeds": {
+  "dev": "800-819",
+  "confirm_f1b": "860-899",
+  "confirm_t3": "500-519"
+ },
+ "frozen_method": {
+  "lam_ls": 1.0,
+  "lam0": 0.01,
+  "wJ": 0.0,
+  "fly": "ls",
+  "every": 1,
+  "tasks": [
+   "step"
+  ],
+  "FRAC": 0.33,
+  "charge_per_flight_s": 17.4,
+  "NF": 8,
+  "MAXITER": 60,
+  "SCALE": 0.1
+ },
+ "job_hours": {
+  "dev": 14.26,
+  "vdes_dev": 1.44,
+  "confirm_f1b": 6.27,
+  "confirm_t3": 1.09,
+  "total": 23.06
+ },
+ "cost_usd": {
+  "compute_estimate": 0.06,
+  "note": "23.1 job-h at ~$2.4/1000 core-h plus per-box fixed shares (wide fan-out, est. $0.3-1.0 total); crane project spend rose $56.90 -> $59.37 over the whole window with other studies running, so $2.47 is a hard upper bound; under the $2.50 cap"
+ },
+ "date": "2026-12-02",
+ "worker": "sol-b",
+ "vehicle_set_hash": "see results"
+}

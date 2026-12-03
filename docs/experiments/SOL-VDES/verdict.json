@@ -1,0 +1,7 @@
+{
+ "experiment": "SOL-VDES",
+ "decision": "D0094",
+ "verdict": {
+  "dev": "NEGATIVE: VDES stream worse than protocol_ls (+0.170 raw), chases unresolvable structure disagreement; S2 closed in current form"
+ }
+}

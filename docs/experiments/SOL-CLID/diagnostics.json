@@ -1,0 +1,44 @@
+{
+ "id": "SOL-CLID",
+ "confirm_f1b": {
+  "n": 40,
+  "refits": 689,
+  "refits_fallback_to_start": 23,
+  "nonfinite_regrets": 0,
+  "affine_err_max": 0.0,
+  "wall_s_median": 454.03926491737366
+ },
+ "dev2_H": {
+  "n": 20,
+  "refits": 344,
+  "refits_fallback_to_start": 11,
+  "nonfinite_regrets": 0,
+  "affine_err_max": 0.0,
+  "wall_s_median": 476.238019824028
+ },
+ "confirm_t3": {
+  "n": 20,
+  "refits": 345,
+  "refits_fallback_to_start": 9,
+  "nonfinite_regrets": 0,
+  "affine_err_max": 0.0,
+  "wall_s_median": 206.4635125398636
+ },
+ "reproducibility": {
+  "E_replicate_dev1_vs_dev2_max_abs_regret": 11.000232696533203,
+  "median": 0.3932228088378906,
+  "ls_max_abs": 1.4528312683105469,
+  "note": "Streams are identical across boxes. LS differs only in a few early checkpoints (float32 JAX across box CPUs, as in OE-SS/CTRL-EST); its final-checkpoint difference is small. The CLID refit (non-convex, L-BFGS-B) amplifies such differences: one run per seed is stored and used.",
+  "ls_median_abs": 0.0001850128173828125,
+  "ls_final_checkpoint_max_abs": 3.7848949432373047e-06,
+  "ls_seeds_bit_exact": 8,
+  "streams_identical": true,
+  "streams_note": "same primitives on all seeds; times equal to <1e-6 s (float rounding)"
+ },
+ "deviations": [
+  "local pilots stopped under the orchestrator's local-load rule; all DEV and CONFIRM runs on the cluster",
+  "trajectory loss changed from squared to Cauchy (log1p) with SCALE 0.1 after the first local pilot showed the squared loss saturating at its cap (before any DEV wave)",
+  "model episode re-implemented (sol_clid.make_model_episode) with a gradient-safe allocation sqrt; value checked identical to control.make_episode (max |dx| = 0)",
+  "kind=t3 support added to sol_clid.run after the DEV-2 push and before the plan commit (f1b path unchanged)"
+ ]
+}

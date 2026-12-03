@@ -24,5 +24,8 @@
  "job_hours": 1.44,
  "cost_usd_estimate": "~0.01 compute (1.44 job-h) + box fixed share; within SOL-CLID total",
  "date": "2026-12-02",
- "worker": "sol-b"
+ "worker": "sol-b",
+ "cost_usd": 0.05,
+ "git_sha": "committed with D0094",
+ "vehicle_set_hash": "see results"
 }
