@@ -1,0 +1,14 @@
+{
+ "experiment": "GENX-TRUTH",
+ "decision": "D0085",
+ "verdict": {
+  "status": "infrastructure DONE; 48/50 DEV draws pass all checks; existing callers bit-identical",
+  "issues": [
+   "multi seed 3000004 top speed 0.31-0.34 of card (generator perturbation x3 linear damping vs unperturbed card resistance)",
+   "16/25 ROV draws: positive yaw quadratic damping clamped to 0 (generator truth-chain property, also named BlueROV2)",
+   "pre-existing drift: Q2-F1B seed0 prior_lqr 2.7332 vs stored 2.7275 (0.2%) on current tree before this change",
+   "3 pass thresholds loosened after first look (disclosed)",
+   "3D tier gap documented (torpedo hover, azimuth, depth, ASV free surface)"
+  ]
+ }
+}

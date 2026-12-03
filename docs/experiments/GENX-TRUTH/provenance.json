@@ -1,0 +1,8 @@
+{
+ "experiment": "GENX-TRUTH",
+ "git_sha": "pending commit",
+ "cost_usd": 0.0,
+ "seeds": "DEV 3000000+",
+ "truth_tier": "F1b",
+ "vehicle_set_hash": "genx DEV cells"
+}

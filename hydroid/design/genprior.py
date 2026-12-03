@@ -44,7 +44,11 @@ def truth_base(cls):
 
 def prior_vehicle(cls):
     """Prior-chain vehicle with the truth's weighed M_RB; added mass and coefficients from the prior chain."""
-    ex = _export(cls)
+    return prior_from_export(_export(cls))
+
+
+def prior_from_export(ex):
+    """prior_vehicle for any export_card result (named vehicle or generator draw)."""
     tv, pv = ex["vehicle"], copy.deepcopy(ex["prior_vehicle"])
     p = pv.params
     M_old = np.asarray(p["M"], float)
@@ -64,7 +68,12 @@ def shift_coriolis(Theta, M_old, M_new):
 
 
 def draw_truth(cls, rng):
-    v = truth_base(cls)
+    return perturb_truth(truth_base(cls), rng)
+
+
+def perturb_truth(v, rng):
+    """Per-seed unit-to-unit perturbation (TRUTH_SEED_SD) + dissipativity guard of a truth-chain vehicle, in place
+    (draw_truth applies it to the named vehicle; hydroid.gen.genx to a generator draw)."""
     p = {k: np.array(x, float, copy=True) for k, x in v.params.items()}
     f = lambda s: float(np.exp(s * np.clip(rng.normal(), -2, 2)))
     M_old = p["M"].copy()
@@ -188,8 +197,13 @@ def _dev_calibration(cls):
 
 def make_card(cls):
     """Card from the prior chain with DEV-calibrated sd."""
-    from . import model as M
     pv, half = prior_vehicle(cls)
+    return card_from_prior(pv, half, cls)
+
+
+def card_from_prior(pv, half, cls):
+    """make_card for a given prior-chain vehicle (sd calibration of controller class ``cls``: rov | cat | torpedo)."""
+    from . import model as M
     v = M.in_class(pv)
     names, known, free = M.names_of(v)
     mu0 = M.phi_of(v, v.params, names, free)

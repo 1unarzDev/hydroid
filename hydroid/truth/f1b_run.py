@@ -137,8 +137,8 @@ class TrajSampler:
         v = T.v
         self.sim = None
         Lx, Ly = T.tp_np["pool_half"]
-        from .f1b import GEOM
-        m = GEOM[T.info["family"]]["length"] / 2 + 0.5
+        from .f1b import geom_of
+        m = geom_of(v)["length"] / 2 + 0.5
         self.box = (Lx - m, Ly - m)
         tp = T.params()
         sub, dt = TK.SUB, TK.DT_C / TK.SUB

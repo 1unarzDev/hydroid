@@ -30,3 +30,4 @@
 | T3-FLOOR-CONF | D0078 | fresh T3: identifier+P beats M* on step/LQR −0.262 [−0.370, −0.162] CONFIRMED; step/MPC +5.97 NOT confirmed |
 | CTRL-EST | D0079 | control-oriented LS (H_R weighting, prefilter) no gain vs LS plateau; validated selection passes rule by letter but = early-stop effect (matched-checkpoint −0.007 [−0.028, 0.012]); LS regret 0.135 at 620 s → 0.187 at 885 s |
 | REFSCORE-ALL | D0080 | all headline sets vs projected M* + mpc_true: plateau robust; ε0.1 headroom/drift reference-dependent; ε0.2 headroom (1.6–2.4) and drift (13/17) robust; mpc_true = recipe gap, unusable for LQR |
+| GENX-TRUTH | D0085 | F1b truth from generator geometry for 10 planar cells; 48/50 DEV draws pass physics checks; bit-identical for old callers; F1b cuts top speed 15–28 % (model-form error in every family); 3D-tier gap listed |

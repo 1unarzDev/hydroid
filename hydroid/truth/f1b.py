@@ -103,6 +103,14 @@ def family_of(v):
     return "rov" if v.kind == "thr" else "torpedo"
 
 
+def geom_of(v):
+    """Per-vehicle F1b geometry: ``v.f1b_geom`` when the card carries one (generator draws, hydroid.gen.genx),
+    otherwise the fixed named-vehicle GEOM of its family (every earlier caller; unchanged). Same keys as GEOM; a
+    generator geometry may give ``D`` per thruster (array, one entry per planar B column)."""
+    g = getattr(v, "f1b_geom", None)
+    return g if g is not None else GEOM[family_of(v)]
+
+
 def _strip_calibration(theta):
     """(k, x_c, L, stations) so the midpoint strip reproduces Y_v|v|, N_r|r| exactly and N_v|v| via x_c."""
     from scipy.optimize import brentq
@@ -142,14 +150,15 @@ def _thruster_geometry(v, geom):
     else:                                                     # generic card: minimal-norm moment arm
         d = B[:2].T / np.maximum(np.linalg.norm(B[:2].T, axis=1, keepdims=True), 1e-12)
         pos = (B[2] / np.maximum(np.sum(d ** 2, 1), 1e-12))[:, None] * np.stack([d[:, 1], -d[:, 0]], 1)
-    D = geom["D"]
+    Dv = np.broadcast_to(np.asarray(geom["D"], float), (n,))     # per-thruster prop diameter (scalar: all equal)
     h = np.zeros((n, 2))
     G = np.zeros((n, n, 2))
     phic = np.deg2rad(12.0)
     for i in range(n):
         for si, sg in enumerate((1.0, -1.0)):
             e = -sg * d[i]                                    # jet direction for thrust sign sg
-            h[i, si] = min(_ray_in_hulls(pos[i] + 0.5 * D * e, e, geom["hulls"]) / max(geom["length"], 1e-3), 1.0)
+            h[i, si] = min(_ray_in_hulls(pos[i] + 0.5 * Dv[i] * e, e, geom["hulls"]) / max(geom["length"], 1e-3),
+                           1.0)
     for i in range(n):
         for j in range(n):
             if i == j:
@@ -160,7 +169,7 @@ def _thruster_geometry(v, geom):
                 s = np.linalg.norm(dv)
                 cosang = np.clip(dv @ e / max(s, 1e-9), -1, 1)
                 ang = np.arccos(cosang)
-                G[i, j, sj] = 0.75 ** ((s / D) ** (2 / 3)) * np.exp(-(ang / phic) ** 2)
+                G[i, j, sj] = 0.75 ** ((s / Dv[j]) ** (2 / 3)) * np.exp(-(ang / phic) ** 2)
     return pos, d, h, G
 
 
@@ -177,10 +186,13 @@ def _segments(v, geom):
 
 def build(v, knobs=None, pool=None, overrides=None):
     """Static flags + parameter pytree (numpy) for vehicle card v. ``knobs``: {name: multiplier}; missing -> 1
-    (default on). ``pool``: (L, W) arena for the walls (default v.arena). ``overrides``: replace DEFAULTS entries."""
+    (default on). ``pool``: (L, W) arena for the walls (default v.arena). ``overrides``: replace DEFAULTS entries.
+    Generator draws (hydroid.gen.genx) carry ``v.f1b_geom`` (own geometry, see geom_of) and ``v.f1b_defaults``
+    (per-draw physical values, e.g. V0 per thruster from its own propeller); cards without them are unchanged."""
     fam = family_of(v)
-    geom = GEOM[fam]
+    geom = geom_of(v)
     dfl = dict(DEFAULTS[fam])
+    dfl.update(getattr(v, "f1b_defaults", None) or {})
     dfl.update(overrides or {})
     kn = {k: 1.0 for k in KNOBS}
     kn.update(knobs or {})
@@ -206,8 +218,8 @@ def build(v, knobs=None, pool=None, overrides=None):
         pos, d, h, G = _thruster_geometry(v, geom)
         tp["thr_pos"], tp["thr_dir"], tp["coanda_h"], tp["jet_G"] = pos, d, h, G
         tp["thr_area"] = np.array(np.pi * geom["D"] ** 2 / 4)
-    flags["advance"] = kn["advance"] * (1.0 / dfl["V0"]) > 0
-    tp["adv_alpha"] = np.array(kn["advance"] * (1.0 - dfl["wake"]) / dfl["V0"])
+    flags["advance"] = bool(np.all(kn["advance"] * (1.0 / np.asarray(dfl["V0"], float)) > 0))
+    tp["adv_alpha"] = np.array(kn["advance"] * (1.0 - dfl["wake"]) / np.asarray(dfl["V0"], float))
     flags["xflow"] = v.kind == "thr" and kn["xflow"] * dfl["kx"] > 0
     tp["kx"] = np.array(kn["xflow"] * dfl["kx"])
     flags["jet"] = v.kind == "thr" and kn["jet"] * dfl["ktt"] > 0

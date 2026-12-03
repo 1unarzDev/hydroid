@@ -248,7 +248,7 @@ class Truth:
         nu, a, ph, _ = F.truth_samples(self.v, n, seed, envelope)
         rng = np.random.default_rng([int(seed), 4242])
         Lx, Ly = self.tp_np["pool_half"]
-        m = (B.GEOM[self.info["family"]]["length"] / 2 + 0.5) if margin is None else margin
+        m = (B.geom_of(self.v)["length"] / 2 + 0.5) if margin is None else margin
         pos = np.stack([rng.uniform(-Lx + m, Lx - m, n), rng.uniform(-Ly + m, Ly - m, n)], 1)
         psi = rng.uniform(0, 2 * np.pi, n)
         hp = self._hidden_pool()
