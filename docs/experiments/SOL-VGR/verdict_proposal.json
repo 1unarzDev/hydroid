@@ -1,0 +1,37 @@
+{
+ "experiment": "SOL-VGR",
+ "verdict_by_rule": {"S1": "NO_GAIN", "S5": "useful (ARTEFACT: 0/40 stops)", "retention_effect_vs_ii": false},
+ "proposed_verdict": "valid; S1 NOT SUPPORTED at matched water (charged validation); S5 NOT EXERCISED (never fired on DEV or CONFIRM)",
+ "primary_numbers_confirm_n40": {
+  "raw_final_regret": "vgr 0.207 [0.193, 0.221]; ls_full (i) 0.207 [0.194, 0.222]; ls_same_design (ii) 0.192 [0.180, 0.205]; oracle (iii) 0.178 [0.168, 0.188]",
+  "vgr_minus_i": "raw -0.001 [-0.017, 0.017]; proj +0.022 [+0.002, +0.043] (worse)",
+  "vgr_minus_ii": "raw +0.015 [+0.002, +0.029]; proj +0.035 [+0.018, +0.053] (retention worse than latest on the same data)",
+  "p_ready_eps0.1": "0.00 for every arm under raw and proj (ls_full crossed on 3/40 raw, never ready at end)",
+  "p_ready_eps0.2_raw": "vgr 0.45, ls_full 0.475, ls_same_design 0.625, oracle 0.775; vgr - i -0.025 [-0.25, 0.20]",
+  "p_ready_eps0.2_proj": "vgr 0.15, ls_full 0.10, ls_same_design 0.175, oracle 0.275",
+  "rmst_eps0.2_raw": "vgr 675 s vs ls_full 439 s (ratio i/vgr 0.65 [0.60, 0.71]): VGR is slower because the prior stays deployed until the first validation (~235 s) and validation water delays every later card",
+  "drift": "eps0.2 raw: 0 drifts for every arm (vgr 0/23 crossers, ls_full 0/37); eps0.1: ls_full 2/3, others 0/0",
+  "s5": "0/40 stops; stop time = budget exhaustion 699 s; 8 VGR checkpoints on every seed (design 421 s); regret at stop = full-budget regret"
+ },
+ "reasons": [
+  "Matched total water: 34.8 s of validation per checkpoint x 8 checkpoints = 278 s, so VGR's design stream ends before the second bollard pull (design ~421 s). The checkpoints LS does best at (mean raw regret 0.165 at k = 9-10) are never reached.",
+  "On DEV, VGR beat (i) (-0.027 [-0.046, -0.009]) so the kill rule said proceed, but that gain came from the shorter stream: (ii) LS-latest on the same data was 0.178 vs VGR 0.183. CONFIRM did not replicate even the truncation gain vs (i).",
+  "Fresh-realisation validation (2 x 7.4-s step prefixes) is noisy: retained != latest at the end on 37/40 seeds, and retention picks worse cards than latest (vs ii +0.015). Oracle retention on the same checkpoints would gain -0.029 [-0.040, -0.019], so the ceiling exists; the selector misses it.",
+  "S5 never fired: with k = 4 (DEV tie-break) and only 8 checkpoints the plateau count never reached k; DEV showed k <= 2 stops early with large regret loss (k=1: +2.1 regret)."
+ ],
+ "exploratory_findings_post_hoc": [
+  "Free-clock retention on the full 900-s stream (validation water not charged): 0.169 vs LS-latest 0.207, diff -0.039 [-0.058, -0.019], 31/40 better (oracle 0.145). The selector works when it sees the late checkpoints; the cost is the water.",
+  "Secondary fixed realisations (common random numbers): vgr - i raw -0.007 [-0.023, 0.010]; vgr - ii +0.009 [-0.005, 0.023]: still no gain.",
+  "Late rise is present but small on these seeds: LS mean raw regret 0.165 at k = 9-10 -> 0.207 at the end."
+ ],
+ "deviations": [
+  "Orchestrator commit ac4b3c3 swept in a pre-freeze draft analysis_plan.json (invalid JSON, same content); the freeze commit ec52c50 carries the fixed plan + sha alone. No DEV run existed before it.",
+  "decide() marks S5 'useful' because mean stop water (699 s) <= 720 s; there were 0 stops, so this is a rule artefact (water ran out, the rule did not stop).",
+  "Validation every checkpoint is fixed by the brief; spacing validations (e.g. only after the stream's informative segments) was not tunable."
+ ],
+ "proposed_decisions": [
+  "Do not claim S1 at matched water on F1b protocol_ls. Record: validation-gated retention costs more design data than it recovers.",
+  "If S1 is pursued, the next test is cheaper validation (validate only every m checkpoints, or reuse design segments as validation) so VGR reaches the post-bollard checkpoints; the free-clock -0.039 is the upper bound to chase. Needs a new pre-registration.",
+  "Do not use S5 with this checkpoint count; a plateau rule needs more checkpoints than the 8 the charged clock allows."
+ ]
+}

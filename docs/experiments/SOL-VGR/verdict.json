@@ -1,0 +1,10 @@
+{
+ "experiment": "SOL-VGR",
+ "decision": "D0089",
+ "verdict": {
+  "S1": "NOT supported at matched water: VGR 0.207 = LS-latest 0.207 (raw), worse projected (+0.022); validation water (278 s) truncates design data before the second bollard pull",
+  "S5": "never fired (0/40)",
+  "post_hoc": "selector works if validation free: -0.039 [-0.058,-0.019], 31/40; Spearman 0.83; oracle retention 0.178",
+  "eps0.1": "no arm ready at eps 0.1 under either reference (n=40)"
+ }
+}

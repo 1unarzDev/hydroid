@@ -33,3 +33,4 @@
 | GENX-TRUTH | D0085 | F1b truth from generator geometry for 10 planar cells; 48/50 DEV draws pass physics checks; bit-identical for old callers; F1b cuts top speed 15–28 % (model-form error in every family); 3D-tier gap listed |
 | GENX-TASKS | D0086 | capability-scaled generic tasks (speed/turn/eight/station/coupled) + underactuated LQR mode; rule v1 (card capabilities) qualifies cat speed + ROV turn/eight, torpedo none (card > truth → saturation) → rule v2: capabilities from short pool trials |
 | GENX-CFD | D0087 | new-shape CFD: none fully pass frozen rule; generator torpedo anchored only post hoc (rerun approved); monohull Y-sign failure (force table only); held-out sphere not anchored; double-body force bug found+fixed |
+| SOL-VGR | D0089 | validation-gated retention: no gain at matched water (0.207 vs 0.207; validation water cuts data before 2nd bollard); free-validation selector −0.039 (post hoc); plateau stop never fired |

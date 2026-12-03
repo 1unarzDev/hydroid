@@ -572,7 +572,7 @@ experiments:
     p_changes_plan: 0.6
     importance: 5
     depends_on: []
-    status: running
+    status: done  # D0089 negative at matched water
   - id: SOL-CLID
     hypotheses: [H9]
     decision_it_changes: "S3 closed-loop-consistent identification (+S2 VDES dev feasibility) vs LS-latest at matched water (dev 800-819, confirm 860-899, T3 500-519)"
