@@ -1,0 +1,75 @@
+{
+ "experiment": "GENX-G0",
+ "title": "GEN-X stage G0: qualification gate on fresh generator draws (task rule v2)",
+ "worker": "genx-g0",
+ "date": "2026-12-02",
+ "decisions": ["D0074", "D0081", "D0085", "D0086", "D0028", "D0029"],
+ "frozen_before": "any non-DEV (seed >= 10,000) run; DEV pilots on seeds 3,000,000+ only (timing and code checks, not analysed)",
+ "goal": "Find which core family x layout cells and generic tasks qualify for TTR claims under the frozen Q1 rule, so G1 (core replication) runs only on qualified cells.",
+ "truth_tier": "F1b (hydroid.gen.genx.draw(family, layout, seed), tier='F1b', default knobs, per-draw generator geometry, unit perturbation on)",
+ "cells": [
+  {"family": "rov", "layout": "vectored6"}, {"family": "rov", "layout": "heavy8"}, {"family": "rov", "layout": "eps6"},
+  {"family": "rov", "layout": "simple4"}, {"family": "rov", "layout": "red10"}, {"family": "torpedo", "layout": "stern"},
+  {"family": "mono", "layout": "twin"}, {"family": "mono", "layout": "diff_bow"}, {"family": "multi", "layout": "x4"},
+  {"family": "multi", "layout": "twin"}
+ ],
+ "draws": {
+  "rule": "8 draws per cell: genx.cell_seeds(family, layout, n=8, start=10000) (first seeds >= 10,000 that pass the generator filters and the planar export). G0 seed range 10,000-10,999 only; held-out families (sphere, glider, workclass) never touched.",
+  "exclusion_rule": "A draw failing the GENX-TRUTH top-speed check is excluded by rule BEFORE any task or controller run, and is NOT replaced: straight-line top speed (surge balance at v = r = 0 under the pinv pure-surge command, GENX-TRUTH post.ustraight) on F1 within 0.4-1.25 x the card resistance-curve U_max AND F1b/F1 straight-line ratio within 0.5-1.0 (GENX-TRUTH revised criterion, D0085). Implemented as hydroid.bench.genx_g0.top_speed_check. Exclusions are listed in results.",
+  "min_valid_draws": 4,
+  "insufficient": "a cell with fewer than 4 valid draws is reported 'insufficient' and does not qualify"
+ },
+ "task_rule": {
+  "version": "v2 (D0086)",
+  "implementation": "hydroid.tasks_generic.capability_trials + generic_tasks (rule_hash_v2 recorded per draw)",
+  "fractions": "unchanged from v1 (tasks_generic.CAPS: F_SPEED 0.8, F_LOW 0.3, F_ACC 0.5, F_YAW 0.6, F_CUR 0.5, F_DIST 0.05, DPSI 90 deg, holds max(5 s, 2 x manoeuvre)); no fraction is changed after G0 results",
+  "capabilities": "measured on the F1b truth in open water (wall images off, tether on) by fixed open-loop constant-command trials of 40 s (steady state = mean of last 5 s), commanded through the prior card's nominal actuator map (B / kf / kr / Gd, bounds): a_max = load-cell bollard surge force of the full pure-surge (LP) command at zero speed / weighed m_RB; V_max = steady surge speed of the straightest run (min |r| L + |v|) of full pure-surge thrust over a fixed two-stage yaw (x sway for thr_full) trim grid of +-1.0 x the max-yaw (max-sway) force direction; r_max(u) = steady turn rate interpolated at u over a throttle grid (12) x yaw-command levels (0.05-1.0, 7) per direction, max over levels, min over the two directions; alpha(u) = peak yaw acceleration of a full yaw-command step (3 s) from a steady straight run, interpolated at the switch-time speed, min over directions; V_omni (thr_full) = min over 16 body directions of the steady full-thrust translation speed (yaw-trimmed). Constants: tasks_generic.TRIAL. Water used per trial is reported.",
+  "applicability": {
+   "thr_full (rank B = 3: rov layouts, multi x4, any rank-3 mono)": ["gx_speed", "gx_turn", "gx_eight", "gx_station", "gx_coupled"],
+   "thr_under (rank B < 3: mono/multi differential thrust)": ["gx_speed", "gx_turn", "gx_eight", "gx_coupled"],
+   "fin (torpedo stern)": ["gx_speed", "gx_turn", "gx_eight", "gx_coupled"],
+   "class_assignment": "per draw by tasks_generic.actuation_class (rank of B), recorded"
+  },
+  "tracking": "thr_full: pose tracking; thr_under: speed + heading ('sh' mode); fin: speed + heading (fin layout)"
+ },
+ "models": {
+  "oracle": "M* = rich-class fit on 20,000 noise-free F1b samples (Truth.fit_oracle cls='rich')",
+  "oracle_mask": "identifier-class fit on the same samples (cls='mask', bollard anchor) -> the floor",
+  "phistar": "phi* = identifier-class fit projected on the prior card's free parameters, assembled and sanitized as design.run.model_params (SANITIZE='prior')",
+  "prior": "prior chain of the same design with the weighed M_RB (genprior.prior_from_export)"
+ },
+ "recipes": {
+  "primary": "lqr (control.lqr_thr / _lqr_thr_sh / lqr_fin)",
+  "secondary": "mpc (LM shooting MPC; supports all three classes incl. sh mode) on every cell x task",
+  "nomodel": "no-model PID tuned on the truth with the recipes' budget: thr_full ctpid structure on the no-model card (control.nomodel_thr); fin control.nomodel_fin; thr_under (sh) NEW control._nomodel_thr_sh = PI speed + PID heading in acceleration units scaled by s x M_RB, Theta = 0, pinv(B) allocation (declared baseline; no-model gap therefore exists for every class)",
+  "tuning": "per draw x task x recipe, hyperparameters tuned with M* (nomodel: on the truth) controlling the truth on tune variants 1000/1001, 10 x 10 control.HYPER grid; if the optimum is on an edge, also a 16 x 16 grid widened one decade past both ends, best of both kept (Q1-F1B 'adapt'); then frozen for every model",
+  "eval": "eval variants tasks.variant(task, s), s = 100..104 (current + sensor noise), same for every model; J_draw = mean over the 5 variants"
+ },
+ "qualification_rule": {
+  "source": "frozen Q1 rule (MVE-Q1 frozen_tasks.json D0028 + D0029 amendment; Q1-F1B application), unit = draw",
+  "eps": 0.1,
+  "per_draw_quantities": "d_m = (J_m - J_oracle) / J_oracle per draw (same recipe), m in {oracle_mask, phistar, prior}; g = (J_nomodel - J_oracle,b) / J_oracle,b with b = primary-or-secondary recipe (lqr, mpc) with the lowest cell-mean M* cost on the task",
+  "statistics": "mean and two-sided 95 % t-interval over the cell's valid draws (n <= 8)",
+  "prior_condition": "lo95(d_prior) >= 3 eps = 0.3",
+  "nomodel_condition": "lo95(g) > eps = 0.1",
+  "multiplicity": "Holm over task x recipe (lqr, mpc) within each cell, family-wise alpha 0.05, separately for each condition (p-values: t-test p for mean > threshold, q1b_analyze.p_above)",
+  "floor_condition": "oracle_mask regret = max(mean d_mask, 0) <= eps/3 = 0.0333 (point estimate, as frozen); its 95 % CI is reported; any non-finite oracle_mask episode -> floor = inf",
+  "qualifies": "task x recipe qualifies iff Holm prior AND Holm no-model AND floor; a cell qualifies iff >= 1 task qualifies with lqr (primary); tasks qualifying only with mpc are reported as secondary qualifications",
+  "uncorrected": "the uncorrected CI conditions are also reported",
+  "sh_mode_gap": "thr_under classes use the declared _nomodel_thr_sh baseline; if it diverges (non-finite) on a draw its cost is the episode's clipped cost (1e4 stage cap), counted and reported"
+ },
+ "reproducibility_guard": "torpedo heading LQR is float32-sensitive across machines (GENX-TASKS, D0086). Any task x recipe whose floor, lo95 prior or lo95 gap lies within 10 % of its threshold (|x - thr| <= 0.1 thr) is flagged 'marginal' (for every cell, not only torpedo); marginal qualifications are listed separately and G1 should treat them as provisional.",
+ "outputs": {
+  "results.json": "qualified/not-qualified matrix per cell x task x recipe with floor (+CI), phi* regret (+CI), prior regret (+CI), no-model gap (+CI), Holm p-values, marginal flags, per-draw values; exclusions; per-draw measured capabilities and trial water",
+  "G1_proposal": "list of qualified cells (cell x tasks) and a cost estimate for G1 = 20 draws x budgets {900, 1800, 3600} s x arms {LS, EE} per qualified cell, from G0-measured per-draw setup and per-model regret-eval job times plus the measured characterization-arm job time of REV-WAVES wave A (protocol_ls / c2b, 220 jobs, 40.0 job-h) scaled linearly in budget, at $2.4 / 1000 core-h + per-box fixed cost",
+  "provenance.json": "git_sha, cost_usd, seeds, truth_tier F1b, vehicle_set_hash (sha256 of the sorted (family, layout, seed, genx card hash) list)",
+  "diagnostics.json": "invariants: non-finite episodes, tune-edge hits after widening, trial settle/drift, r_max extrapolation flags, job failures",
+  "verdict_proposal.json": "proposed verdict"
+ },
+ "compute": {
+  "campaign": "hydroid-genx-g0-1 (cluster RECIPE.txt; canary first; needs.mem_gb declared; wide parallel chunking)",
+  "jobs": "LQR + nomodel: one job per draw (all tasks); MPC: one job per draw x task",
+  "stall_rule": "cancel after 30 min with no completions",
+  "cap_usd": 2.5
+ }
+}

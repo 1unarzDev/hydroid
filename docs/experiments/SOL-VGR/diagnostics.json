@@ -1,0 +1,28 @@
+{
+ "confirm": {
+  "seeds_expected": 40,
+  "seeds_found": 40,
+  "missing": [],
+  "nonfinite_regret_runs": 0,
+  "failed_val_flights": 0,
+  "capped_regret_entries": 0
+ },
+ "dev": {
+  "seeds_expected": 20,
+  "seeds_found": 20,
+  "missing": [],
+  "nonfinite_regret_runs": 0,
+  "failed_val_flights": 0,
+  "capped_regret_entries": 0
+ },
+ "invariants": {
+  "all_seeds_present": true,
+  "nonfinite_regret_runs": 0,
+  "failed_val_flights": 0,
+  "t0_identical_across_arms": true,
+  "capped_regret_entries": 0
+ },
+ "plan_sha_check": "sha256sum -c plan_frozen_confirm.sha256 passes on the frozen plan",
+ "stall_rule": "never triggered (both waves finished in ~11-14 min)",
+ "local_rule": "analysis peak RSS ~104 MB, < 3 min"
+}

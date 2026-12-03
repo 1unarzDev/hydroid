@@ -792,5 +792,22 @@
    }
   }
  },
- "heldout_guard": "sphere: no comparison with GEN truth/PRIOR computed, no fit of any model other than the anchor fit itself; seed 20000 geometry only"
+ "heldout_guard": "sphere: no comparison with GEN truth/PRIOR computed, no fit of any model other than the anchor fit itself; seed 20000 geometry only",
+ "D0087_rerun": {
+  "decision": "D0087",
+  "campaign": "hydroid-genxcfd-3",
+  "result": "FAIL under frozen rule",
+  "rerun_arm_rp02": {
+   "n_iter": 3000,
+   "X": -14.463,
+   "Y": 10.908,
+   "N": -25.869,
+   "Y_osc": 2.816,
+   "N_osc": 5.546,
+   "note": "reproduces wave-1 non-convergence (N half p2p 21 % > 2 %); different box/core count, same oscillation -> deterministic"
+  },
+  "fine_meshes": "cancelled after the arm rerun failed (cannot change the body-level iterative verdict); 3-grid GCI not obtained",
+  "cost_usd": 0.28,
+  "anchors_genx_updated": false
+ }
 }

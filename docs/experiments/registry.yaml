@@ -563,7 +563,7 @@ experiments:
     p_changes_plan: 0.5
     importance: 5
     depends_on: []
-    status: running
+    status: done  # D0087/D0088 none anchored
   - id: SOL-VGR
     hypotheses: [H9]
     decision_it_changes: "S1+S5: validation-gated card retention + relative plateau stopping vs LS-latest at matched water (F1b dev 800-819, confirm 820-859)"
