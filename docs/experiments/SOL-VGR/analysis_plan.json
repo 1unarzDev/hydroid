@@ -38,7 +38,7 @@
   "rmst": "first time on the total-water clock (floored 1 s, censored 900) at which the deployed card has regret <= eps; mean.",
   "drift_hysteresis": "REFSCORE-ALL definition: after the first crossing, deployed regret > 1.5 eps on >= 2 consecutive checkpoints; count n_drift / n_crossed.",
   "stop": "stop time (mean, median, CI), water saved, regret at stop minus vgr full-budget regret (CI), n stopped.",
-  "all metrics under both references (raw, proj) and eps 0.1 and 0.2; bootstrap 10,000 draws, rng 20261202."
+  "note": "all metrics under both references (raw, proj) and eps 0.1 and 0.2; bootstrap 10,000 draws, rng 20261202."
  },
  "confirm_decision": {
   "S1": "SUPPORTED if vgr - ls_full mean final regret CI upper < 0 under raw AND proj; PARTIAL if under one; WORSE if the raw CI lower > 0; else NO_GAIN. Retention effect: vgr - ls_same_design CI upper < 0 (raw), reported separately.",
