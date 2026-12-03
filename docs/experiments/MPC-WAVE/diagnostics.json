@@ -1,0 +1,14 @@
+{
+ "experiment": "MPC-WAVE",
+ "report_run": false,
+ "invariants": "not applicable (no report seeds run)",
+ "dev_protocol_ls": {
+  "incidents": 0,
+  "hyper_source": "given",
+  "nonfinite": 0,
+  "clipped_cap_events": 1
+ },
+ "failures": 0,
+ "cancelled": 6,
+ "notes": "all ceiling probes cancelled before completion on the orchestrator's decide-now instruction"
+}

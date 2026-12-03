@@ -536,7 +536,7 @@ experiments:
     p_changes_plan: 0.5
     importance: 5
     depends_on: []
-    status: running
+    status: done  # D0090 infeasible; replaced by MPC-PLATEAU
   - id: GENX-TRUTH
     hypotheses: [P2, H2]
     decision_it_changes: "F1b truth from generator geometry for 10 planar core cells; validated entry point"
@@ -581,4 +581,13 @@ experiments:
     p_changes_plan: 0.6
     importance: 5
     depends_on: []
+    status: running
+  - id: MPC-PLATEAU
+    hypotheses: [P1, H9]
+    decision_it_changes: "owner #6 rescoped: does the plateau/readiness picture hold when the controller is MPC (protocol_ls, MPC regret, 20 fresh seeds, 900/1800 s) + LQR-selected ceiling scored on MPC"
+    level: F2
+    est_cost: {usd: 1.0}
+    p_changes_plan: 0.4
+    importance: 4
+    depends_on: [MPC-WAVE]
     status: running

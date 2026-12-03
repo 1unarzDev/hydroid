@@ -1,0 +1,13 @@
+{
+ "experiment": "MPC-WAVE",
+ "proposed_verdict": "infeasible",
+ "valid": false,
+ "reason": "ceiling_ttr with an MPC selection objective does not fit the 240-min per-job limit at 900 s even with M=3 and chunk 1 (300-s probe already > 80-175 min); no >=10-seed design fits without changing the ceiling algorithm",
+ "answer_to_question": "not answered: no report-seed data",
+ "options_for_orchestrator": [
+  "checkpoint/resume inside RolloutCeilingTTR (per-decision state) so one ceiling run spans several 240-min jobs: ~10 seeds x >7-12 h = 75-120 job-h",
+  "truncated-lookahead MPC ceiling (rollout horizon H primitives, score at truncation): a different, weaker ceiling; needs its own DEV timing",
+  "hybrid: ceiling selects on LQR (existing, 9 min) and is scored on MPC regret: cheap, but answers a different question (MPC readiness of the LQR-optimal schedule)",
+  "budget 300 s with MPC objective: still > 80 min per job at chunk 1; feasible per job but not comparable to the 900-s LQR picture"
+ ]
+}

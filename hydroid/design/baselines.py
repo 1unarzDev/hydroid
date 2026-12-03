@@ -249,15 +249,16 @@ class RolloutCeilingTTR(RolloutCeiling):
     unready rollouts scored budget + their final regret (so they rank below every ready one and among themselves by
     regret). Rollouts stop at the first ready completion (that is all the score needs)."""
 
-    def __init__(self, truth_v, card, name="ceiling_ttr", M=5, eps=None, recipes=("lqr",)):
+    def __init__(self, truth_v, card, name="ceiling_ttr", M=5, eps=None, recipes=("lqr",), chunk=None):
         super().__init__(truth_v, card, name=name, M=M)
+        self.chunk = chunk          # MPC-WAVE: vmap chunk of the 1-variant objective (None = RegretEval default 8)
         from . import q1regret as Q
         self.eps = Q.eps() if eps is None else eps
         self.recipes = tuple(recipes)
 
     def _reg(self, cell, phi):
         from . import run as R
-        r = R.regret_q1(cell, [phi], recipes=self.recipes, n_var=1)
+        r = R.regret_q1(cell, [phi], recipes=self.recipes, n_var=1, chunk=self.chunk)
         return float(np.mean([r[x][0] for x in self.recipes]))
 
     def choose(self, ctx, remaining):

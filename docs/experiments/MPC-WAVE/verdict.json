@@ -1,0 +1,9 @@
+{
+ "experiment": "MPC-WAVE",
+ "decision": "D0090",
+ "verdict": {
+  "status": "INFEASIBLE as specified: MPC-objective clairvoyant ceiling >7-26 h per 900-s job vs 240-min limit; no report seeds run",
+  "dev_hint": "seed 1000: protocol_ls MPC regret 4-12 vs LQR 0.24 (n=1, not evidence)",
+  "replacement": "MPC-PLATEAU: protocol_ls under MPC scoring, 20 fresh seeds, 900/1800 s + LQR-selected ceiling scored on MPC (secondary)"
+ }
+}

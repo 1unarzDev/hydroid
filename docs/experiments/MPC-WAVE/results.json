@@ -1,0 +1,55 @@
+{
+ "experiment": "MPC-WAVE",
+ "status": "infeasible_as_specified",
+ "design_run": false,
+ "dev_seed": 1000,
+ "dev_protocol_ls_seed1000": {
+  "mpc_final_regret": 6.24,
+  "lqr_final_regret": 0.238,
+  "mpc_prior_regret": 1.75,
+  "lqr_prior_regret": 2.96,
+  "mpc_regret_trajectory_range": [
+   0.45,
+   1000.0
+  ],
+  "note": "DEV only, not analysed; LQR column reproduces the ~0.2 plateau; MPC regret of the estimated cards is 4-12 at most checkpoints (one transient 1e3 cap at 244 s)"
+ },
+ "timings": {
+  "protocol_ls_B900_M_na_chunk8 (dev-2.0003)": {
+   "status": "done",
+   "wall_min": 16.4,
+   "n_prims": 17,
+   "note": "LQR protocol_ls job on Q2-F1B averaged 2.6 min: MPC regret evaluation is ~6x slower"
+  },
+  "ceiling_ttr_M5_B300_chunk8 (dev-2.0000)": {
+   "status": "cancelled, unfinished",
+   "wall_min_lower_bound": 175
+  },
+  "ceiling_ttr_M5_B300_chunk1 (dev-3.0000)": {
+   "status": "cancelled, unfinished",
+   "wall_min_lower_bound": 80
+  },
+  "ceiling_ttr_M5_B900_chunk8 (dev-2.0001)": {
+   "status": "cancelled at ~90 min (projected >> 240)"
+  },
+  "ceiling_ttr_M3_B900_chunk8 (dev-2.0002)": {
+   "status": "cancelled at ~90 min"
+  },
+  "ceiling_ttr_M5_B900_chunk1 / M3_B900_chunk1 (dev-3.0001/2)": {
+   "status": "cancelled at ~80 min"
+  },
+  "reference_LQR_ceiling_B900_Q2F1B": {
+   "mean_min": 9.0,
+   "max_min": 14.4
+  }
+ },
+ "projection": {
+  "rule": "ceiling cost ~ budget^2 (REV-WAVES); 900 s = 9 x the 300-s job",
+  "ceiling_M5_B900_chunk8_h": ">26",
+  "ceiling_M5_B900_chunk1_h": ">12",
+  "ceiling_M3_B900_chunk1_h": ">7 (M scaling ~0.6)",
+  "per_job_limit_min": 240,
+  "min_design_10_seeds_job_h": ">75 (10 x >7 h ceiling + 10 x 0.27 h protocol_ls)",
+  "min_design_cost_usd": ">0.2 at $0.0024/core-h + box fixed; >1.9 at the past hydroid $0.025/job-h; cost is not the binding constraint, the 240-min job limit is (no mid-run checkpoint in the ceiling)"
+ }
+}

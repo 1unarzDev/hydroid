@@ -34,3 +34,4 @@
 | GENX-TASKS | D0086 | capability-scaled generic tasks (speed/turn/eight/station/coupled) + underactuated LQR mode; rule v1 (card capabilities) qualifies cat speed + ROV turn/eight, torpedo none (card > truth → saturation) → rule v2: capabilities from short pool trials |
 | GENX-CFD | D0087 | new-shape CFD: none fully pass frozen rule; generator torpedo anchored only post hoc (rerun approved); monohull Y-sign failure (force table only); held-out sphere not anchored; double-body force bug found+fixed |
 | SOL-VGR | D0089 | validation-gated retention: no gain at matched water (0.207 vs 0.207; validation water cuts data before 2nd bollard); free-validation selector −0.039 (post hoc); plateau stop never fired |
+| MPC-WAVE | D0090 | MPC-objective clairvoyant ceiling infeasible (>7 h/job vs 240-min limit); DEV hint: estimated models far from MPC-ready (regret 4–12, n=1) → MPC-PLATEAU |

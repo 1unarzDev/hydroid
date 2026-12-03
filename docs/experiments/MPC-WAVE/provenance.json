@@ -1,0 +1,31 @@
+{
+ "experiment": "MPC-WAVE",
+ "git_sha": "0bc47c2bc14d7b6ea224e3aa2977960eeb9daae7",
+ "git_dirty": true,
+ "truth_tier": "F1b",
+ "vehicle_set_hash": "b8d2f124c9c31274",
+ "seeds_report": [],
+ "seeds_dev": [
+  1000
+ ],
+ "campaigns": [
+  "hydroid-mpcwave-dev-1 (refused at submit: expect guard, nothing ran)",
+  "hydroid-mpcwave-dev-2",
+  "hydroid-mpcwave-dev-3"
+ ],
+ "recipe_hyper": "hydroid/design/mpcwave_recipe_hyper_F1b.json (Q1-F1B frozen M* MPC: rov step 278.26/16.87, eight 5.99/1.39; LQR as Q2-F1B)",
+ "code_changes": [
+  "run.regret_q1: hyper_override (cell attr) and opt-in chunk",
+  "cluster_runner.run_report: cell key recipe_hyper",
+  "baselines.RolloutCeilingTTR: opt-in chunk",
+  "new hydroid/design/mpcwave.py (cells/collect/analyze), new mpcwave_recipe_hyper_F1b.json"
+ ],
+ "shipped_tree_note": "working tree also carried another worker's uncommitted GEN-X refactors (genprior.py, truth/f1b.py, truth/core.py; behaviour-preserving for named vehicles)",
+ "analysis_plan": "analysis_plan.json drafted, NOT frozen or committed (no report run)",
+ "cost": {
+  "job_h_approx": 11,
+  "usd_approx": "0.03-0.3 (crane has no per-campaign cost; crane total $57.59 of $85 at stop)"
+ },
+ "cost_usd": 0.3,
+ "seeds": "DEV 1000 only"
+}

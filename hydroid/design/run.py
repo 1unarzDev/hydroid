@@ -251,18 +251,22 @@ def model_params(cell, phi):
     raise ValueError(SANITIZE)
 
 
-def regret_q1(cell, phis, recipes=None, n_var=3, tasks=None):
+def regret_q1(cell, phis, recipes=None, n_var=3, tasks=None, chunk=None):
     """MVE-Q1 frozen relative regret for a list of phi (dict recipe -> array, 'primary' = mean of lqr, mpc).
     tasks="all": every task of the vehicle (per-task values under "<recipe>@<task>")."""
     from . import q1regret as Q
     if tasks is None and getattr(cell, "suite", None):          # tier-specific suite (e.g. Q1-F1B) for this cell
         tasks = tuple(cell.suite)
     key = ("q1", n_var) if tasks is None else ("q1", n_var, tasks)
+    if chunk is not None:                 # MPC-WAVE: vmap chunk size (default 8 pads a 1-variant call 8x); opt-in
+        key = key + ("chunk", int(chunk))
     if not hasattr(cell, "_reval"):
         cell._reval = {}
     if key not in cell._reval:
         cell._reval[key] = Q.RegretEval(cell.fam, cell.truth, cell.p_rich, n_var=n_var,
-                                        truth_obj=getattr(cell, "T_eval", None), tasks=tasks)
+                                        truth_obj=getattr(cell, "T_eval", None), tasks=tasks,
+                                        hyper=getattr(cell, "hyper_override", None),
+                                        **({} if chunk is None else dict(chunk=int(chunk))))
     ev = cell._reval[key]
     return ev.regret([model_params(cell, ph) for ph in phis], recipes)
 
