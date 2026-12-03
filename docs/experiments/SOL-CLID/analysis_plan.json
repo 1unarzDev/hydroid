@@ -1,0 +1,135 @@
+{
+ "id": "SOL-CLID",
+ "status": "pre-registered before any confirmatory run (CONFIRM seeds never run)",
+ "hypothesis": "S3: closed-loop-consistent identification (CLID: refit the identifier class to minimise measured-vs-predicted closed-loop validation trajectories, regularised toward the LS card and the prior, inside the prior-informed constraint box) beats LS-latest on time-to-control-ready at MATCHED TOTAL POOL WATER (validation flights charged).",
+ "decision_changed": "Whether CLID replaces LS-latest as the deployed card of the characterization pipeline (S3) and goes to GEN-X replication.",
+ "code": {
+  "runner": "hydroid.est.sol_clid",
+  "analysis": "hydroid.est.sol_clid_analyze",
+  "sha256": {
+   "hydroid/est/sol_clid.py": "f02d304a723c3d22d1245db303ad288e09a13dcf8833b28b19cc77c61be2a4e1",
+   "hydroid/est/sol_clid_analyze.py": "978f62b43a341019e61961c6569c12ac534d56e7ba82688d1c4378eb381a06ec"
+  }
+ },
+ "frozen_method": {
+  "variant": "H (DEV-selected)",
+  "lam_ls": 1.0,
+  "lam0": 0.01,
+  "wJ": 0.0,
+  "fly": "ls (flight controller = LS card of the checkpoint)",
+  "every": 1,
+  "tasks": [
+   "step"
+  ],
+  "FRAC": 0.33,
+  "flight_s": 7.4,
+  "overhead_s": 10.0,
+  "charge_per_flight_s": 17.4,
+  "NF": 8,
+  "MAXITER": 60,
+  "SCALE": [
+   0.1,
+   0.1,
+   0.1,
+   0.1,
+   0.1,
+   0.1
+  ],
+  "loss": "mean over the last NF flights of mean_t,state log(1 + ((x_meas - x_pred)/SCALE)^2) + lam_ls*mean((psi-psi_ls)^2) + lam0*mean(psi^2); L-BFGS-B in psi = (phi-mu0)/sd0 with the sanitize clamps as box bounds; start = LS card projected; result not worse than start (else start)"
+ },
+ "dev": {
+  "seeds": "F1b 800-819",
+  "campaigns": [
+   "hydroid-solclid-dev-1 (variants A,B,C,D,E,F,G)",
+   "hydroid-solclid-dev-2 (H, I, E)"
+  ],
+  "selection_rule": "highest P(ready eps 0.1 by 900 s) at matched water under the raw reference, tie -> lowest mean final regret",
+  "selected": "H",
+  "dev_result_H_raw_matched_water": {
+   "final_regret_clid": 0.091,
+   "final_regret_ls": 0.211,
+   "diff_ci": [
+    -0.152,
+    -0.086
+   ],
+   "p_ready_eps0.1": [
+    1.0,
+    0.1
+   ],
+   "n_better": "20/20"
+  },
+  "dev_result_H_proj_matched_water": {
+   "final_regret_clid": 0.178,
+   "final_regret_ls": 0.259,
+   "p_ready_eps0.1": [
+    0.55,
+    0.0
+   ],
+   "p_ready_eps0.2": [
+    1.0,
+    0.55
+   ]
+  },
+  "note": "DEV tuning used 9 variants on the same 20 seeds; DEV effect sizes are optimistic (selection)."
+ },
+ "confirm": {
+  "primary_set": {
+   "truth": "F1b",
+   "seeds": "860-899 (40, fresh)",
+   "design": "protocol_ls (CORE-TTR stream, H_FROZEN)",
+   "suite": [
+    "step",
+    "eight"
+   ],
+   "campaign": "hydroid-solclid-conf-*"
+  },
+  "secondary_set": {
+   "truth": "T3 (truth.t3_rov SOURCE/TRUTH)",
+   "seeds": "500-519 (fresh for T3)",
+   "suite": [
+    "step"
+   ],
+   "run_only_if": "F1b verdict PASS and SOL-CLID spend < $2.0"
+  },
+  "arms": {
+   "ls": "plain LS latest (stream clock)",
+   "clid": "frozen H"
+  },
+  "clocks": {
+   "matched_water (PRIMARY)": "clid scored at stream time + 17.4 s x flights so far; ls at stream time; both up to B = 900 s",
+   "matched_data (secondary)": "both on stream time (validation water free)"
+  },
+  "references": {
+   "raw (PRIMARY)": "frozen Q1-F1B LQR regret vs LQR(M*_rich)",
+   "proj (secondary)": "REFSCORE-ALL (a): per-task (1+r)*J_raw/J_san - 1, J_san = LQR(sanitize(M*_rich))"
+  },
+  "metrics": [
+   "P(ready by 900 s) at eps 0.1 and 0.2",
+   "RMST of TTR censored at 900 s (eps 0.1, 0.2)",
+   "final regret (last checkpoint <= 900 s)",
+   "perr vs phi* (raw) and vs box-projected phi* at the final checkpoint; n seeds where clid is closer than ls"
+  ],
+  "statistics": "paired seed bootstrap, 4000 resamples, rng 7, 95 % percentile CIs",
+  "decision_rule_primary (F1b, raw, matched_water)": {
+   "PASS": "P(ready eps0.1) diff CI lower > 0 AND mean final-regret diff (clid - ls) < 0",
+   "NEGATIVE": "P(ready eps0.1) diff CI lower <= 0 AND final-regret diff CI upper >= 0",
+   "PARTIAL": "otherwise"
+  },
+  "secondary_reporting": "same rule under the projected reference and at matched data; eps 0.2; T3 set with the same rule (generalisation, not part of the F1b verdict)",
+  "phi_star_question": "CLID moves toward phi* if the median final perr diff (clid - ls) < 0 and clid is closer on > 50 % of seeds; otherwise toward an 'effective' model away from phi*",
+  "invariants": [
+   "all seeds complete with finite regrets",
+   "affine card->plant map error < 1e-8 (asserted)",
+   "stream (ts, prims) identical between arms by construction",
+   "report the fraction of refits that fell back to the start card"
+  ],
+  "known_limitation": "the refit is not bit-reproducible across box CPUs (float32 JAX + L-BFGS-B; DEV E variant replicate max |d regret| 11, median 0.39); results are as stored, one run per seed"
+ },
+ "kill_rule": "no DEV gain over LS-latest at matched water -> negative, stop (DEV gain observed, so confirmation proceeds)",
+ "cost_cap_usd": {
+  "total_SOL-CLID_and_SOL-VDES": 2.5,
+  "confirm": 1.5
+ },
+ "by": "worker sol-b",
+ "date": "2026-12-02"
+}
