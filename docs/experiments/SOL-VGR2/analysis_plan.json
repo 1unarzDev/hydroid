@@ -1,0 +1,31 @@
+{
+ "experiment": "SOL-VGR2 (SOLUTIONS.md S1b, D0089 follow-up to SOL-VGR), worker sol-a",
+ "written": "2026-12-02, after SOL-VGR (DEV 800-819 and CONFIRM 820-859 are known, including the per-checkpoint LS regret profile) and before any sparse-schedule analysis of DEV or any run on 940-979.",
+ "question": "With a sparse validation schedule that lets the design data reach the post-bollard checkpoints, does validation-gated retention beat LS-latest at matched total water, against (i) LS-latest with all 900 s as design data and (ii) LS-latest on the same clock?",
+ "code": "hydroid/est/sol_vgr2.py (offline policy / summarize / dev_select / decide) on the per-seed artifacts of the hydroid.est.sol_vgr runner (unchanged from SOL-VGR).",
+ "data": "as SOL-VGR: F1b, protocol_ls, plain LS, Case P, SANITIZE='prior', 900 s; true LQR regret on {step, eight} vs raw M* and projected M* (REFSCORE-ALL (a)); validation flights (stop.validate.Validator) of every checkpoint card, 3 realisations, fresh (primary) and fixed (secondary) schemes. DEV reuses the hydroid-solvgr-dev-1 artifacts; CONFIRM runs the same runner in campaign hydroid-solvgr2-1.",
+ "seeds": {"dev": [800, 820], "confirm": [940, 980]},
+ "fixed_from_SOL-VGR": "validation set L1 (step prefix 0.33, 2 realisations, 34.8 s per round incl. 10 s overhead per flight); scheme fresh; S5 not part of this test.",
+ "schedule_rule": "validate checkpoint k iff scheduled(k) or forced(k). forced(k): k is the stream's last checkpoint, or t_design(k+1) + (n_val_before_k + 1) * 34.8 > 900 (last chance; one-primitive lookahead into the fixed protocol_ls sequence, declared). k is reached iff t_design(k) + n_val_before_k * 34.8 <= 900; a validation at k also needs + 34.8 <= 900, otherwise k is not validated and the run ends at k.",
+ "schedule_menu (chosen on DEV only)": {
+  "every2": "k % 2 == 0",
+  "every3": "k % 3 == 0",
+  "every4": "k % 4 == 0",
+  "post_bp": "the first non-bollard checkpoint after each bollard pull",
+  "pre_bp": "the last checkpoint before each later bollard pull"
+ },
+ "dev_selection": "the schedule with the lowest mean final raw regret of VGR on DEV; ties within 0.002 -> fewer mean validations, then menu order. Nothing else is tuned.",
+ "arms": {
+  "vgr": "best-validating card so far; before the first validation, the latest card (C4B convention).",
+  "ls_full (i)": "LS-latest, all 900 s of water as design data.",
+  "ls_same_design (ii)": "LS-latest on VGR's clock (same design data, same validation water).",
+  "oracle (iii)": "truly best card among the checkpoints reached so far on VGR's clock (ceiling)."
+ },
+ "kill_rule": "If on DEV with the selected schedule mean(vgr - ls_same_design) final raw regret >= 0 (no gain over (ii)), report NEGATIVE and do not run CONFIRM.",
+ "frozen": {"schedule": null, "note": "filled from the DEV selection before CONFIRM is submitted; only permitted edit; its sha goes in plan_frozen_confirm.sha256."},
+ "metrics": "as SOL-VGR: final deployed regret (mean, paired seed bootstrap 95 % CI, 10,000 draws, rng 20261202), P(ready) at eps 0.1 and 0.2, RMST on the total-water clock, hysteresis drift count (REFSCORE-ALL definition), under raw and projected M*; plus mean validations, design time reached, retained != latest count.",
+ "confirm_decision": "S1b SUPPORTED if the raw CI upper of vgr - (ii) < 0 AND of vgr - (i) < 0; PARTIAL if one; WORSE if the raw CI lower of vgr - (ii) > 0; else NO_GAIN. Projected-M* results, P(ready), RMST, drift and the fixed-realisation scheme are reported as secondary.",
+ "invariants": ["all phase seeds present", "0 runs with non-finite regret", "failed validation flights counted"],
+ "compute": "cluster only (crane), campaign hydroid-solvgr2-1, one seed per job, needs.mem_gb 3, canary first, cancel after 30 min with no completions; cap $0.50. Local: offline analysis only (< 300 MB, < 3 min).",
+ "post_hoc_note": "Anything not listed here is reported as post hoc."
+}
