@@ -31,7 +31,7 @@
  },
  "dev_tuning": "dev_tune(): stage 1 picks L (scheme fresh) with the lowest mean final deployed raw regret of vgr (ties within 0.002 -> shorter set); stage 2 at that L picks (delta, k) minimising mean stop water s.t. mean(regret_stop - regret_vgr_full) <= 0.01 (raw) and P(ready eps 0.2, raw) at stop >= full-budget value - 0.05; ties -> larger k, then smaller delta; none feasible -> delta 0, k 4. Nothing else is tuned.",
  "kill_rule": "If on DEV with the selected settings vgr shows no gain over baseline (i) -- mean final raw regret not lower AND P(ready eps 0.2, raw) not higher -- report NEGATIVE and do not run CONFIRM.",
- "frozen": {"L": null, "delta": null, "k": null, "note": "filled from the DEV tuning output before CONFIRM is submitted; the fill is the only permitted edit and is recorded with its own sha in plan_frozen_confirm.sha256."},
+ "frozen": {"L": "L1", "delta": 0.0, "k": 4, "note": "filled from the DEV tuning output before CONFIRM is submitted; the fill is the only permitted edit and is recorded with its own sha in plan_frozen_confirm.sha256."},
  "metrics": {
   "final_regret": "deployed card's regret at the end of the budget (vgr_s5: at the stop; it stays deployed). Mean, paired seed bootstrap 95% CI.",
   "p_ready": "final regret <= eps, eps in {0.1, 0.2}.",
