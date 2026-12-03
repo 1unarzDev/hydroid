@@ -1,0 +1,187 @@
+"""From a fit to the numbers people act on: corrections and limits, each with an uncertainty.
+
+  decoupling C, C-   pre-mixer matrices (positive / negative effort) that make each body effort push only its axis:
+                     G C = diag(G) on the actuated axes, with G the effort->wrench gain (sign split). G comes from a
+                     body fit, or from a thrusters fit plus the vehicle's own per-thruster readback (the mixer's map
+                     effort -> thruster commands, observed; the identified thruster physics then give the wrench).
+                     Multiply into the vehicle's current matrix: C_new = C_current C (the data were taken through it).
+  trim effort        constant body effort that cancels the body bias b (what makes it creep with no command).
+  bias velocity      the steady body velocity b alone causes (what a velocity controller's feed-forward subtracts).
+  cg offset          lever-arm error in m (thrusters fits): the push line misses the CG by this much.
+  speed curves       steady speed vs effort per signed axis, plus top speed, t95 and acceleration limits.
+  vertical           net buoyancy (N, and grams of ballast/foam to fix it), static roll/pitch trim, hold effort.
+
+Uncertainties: the fit's posterior is sampled (``draws``) and every quantity recomputed; the report gives the median
+and a 90 % interval.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from ..model.actuators import AXES, PLANAR, VERTICAL, prop_shape
+from ..model.physical import G as GRAV
+
+AX = {a: i for i, a in enumerate(AXES)}
+
+
+def gain_from_readback(fit, ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
+    """Effort -> wrench gains (Gp, Gn) for a thrusters fit, through the vehicle's observed mixer: the modelled wrench
+    at the readback thruster commands, regressed on sign-split efforts using only samples where one axis dominates
+    (others under ``xtalk`` of it, e.g. a person's stick crosstalk) and the command has stayed within ``wobble`` for
+    ``settle_s`` (so the readback reflects it). A mixer is not linear across combined commands (saturation,
+    per-thruster forward/reverse split), so mixed manoeuvres and transitions are left out."""
+    if ds.body is None or ds.thr is None:
+        return None
+    ph = fit.physical()
+    e = np.nan_to_num(ds.body)
+    ok = np.all(np.isfinite(ds.body), axis=1) & np.all(np.isfinite(ds.thr), axis=1)
+    k = max(1, int(round(settle_s / ds.dt)))
+    lagged = np.vstack([np.repeat(e[:1], k, 0), e[:-k]])
+    steady = np.abs(e - lagged).max(axis=1) < wobble
+    mag = np.abs(e)
+    main = mag.max(axis=1)
+    dominant = (main > 0.15) & (np.sort(mag, axis=1)[:, -2] < xtalk * main)
+    m = ok & steady & dominant
+    if m.sum() < 30:
+        return None
+    W = np.array([ph.thr.wrench(x) for x in ds.thr[m]])
+    X = np.hstack([np.maximum(e[m], 0), np.minimum(e[m], 0)])
+    used = np.concatenate([np.any(mag[m] > 0.15, axis=0)] * 2)
+    sol, *_ = np.linalg.lstsq(X[:, used], W, rcond=None)
+    full = np.zeros((12, 6))
+    full[used] = sol
+    return full[:6].T.copy(), full[6:].T.copy()
+
+
+def decoupling(Gp, Gn, axes):
+    """C, C- (6x6, identity outside the actuated axes) with G C = diag(G) on ``axes``."""
+    idx = [AX[a] for a in axes]
+    out = []
+    for G in (Gp, Gn):
+        C = np.eye(6)
+        Gs = G[np.ix_(idx, idx)]
+        if np.linalg.cond(Gs) < 1e6:
+            C[np.ix_(idx, idx)] = np.linalg.solve(Gs, np.diag(np.diag(Gs)))
+        out.append(C)
+    return out
+
+
+def trim_effort(Gp, Gn, bias, axes):
+    """Body effort that cancels the bias on the actuated planar axes (sign-aware: one fixed-point pass)."""
+    idx = [AX[a] for a in axes if AX[a] in PLANAR]
+    b = np.zeros(6)
+    b[[0, 1, 5]] = bias
+    e = np.zeros(6)
+    for _ in range(3):
+        G = np.where(e >= 0, 1, 0)[None, :] * Gp + np.where(e < 0, 1, 0)[None, :] * Gn
+        Gs = G[np.ix_(idx, idx)]
+        if np.linalg.cond(Gs) > 1e6:
+            break
+        e[idx] = np.linalg.solve(Gs, -b[idx])
+    return np.clip(e, -1, 1)
+
+
+def steady_speed(lin, quad, force):
+    """Solve lin v + quad v|v| = force for v."""
+    f = np.asarray(force, float)
+    if quad <= 1e-9:
+        return f / max(lin, 1e-9)
+    return np.sign(f) * (-lin + np.sqrt(lin * lin + 4 * quad * np.abs(f))) / (2 * quad)
+
+
+def speed_curves(ph, Gp, Gn, axes, efforts=(0.2, 0.4, 0.6, 0.8, 1.0)):
+    """Per signed planar axis: steady speed at each effort (pure axis), top speed, t95 (rise to 95 % at 0.6 effort,
+    first order around the operating point) and the acceleration limit 3 v / t95 (the same definition as the astro
+    ladder)."""
+    out = {}
+    M = np.diag(ph.M)
+    for a in axes:
+        i = {'surge': 0, 'sway': 1, 'yaw': 2}.get(a)
+        if i is None:
+            continue
+        r = (0, 1, 5)[i]
+        for sgn, G in ((1, Gp), (-1, Gn)):
+            g = abs(G[r, r])
+            v = np.array([steady_speed(ph.lin[i], ph.quad[i], g * e) for e in efforts])
+            v06 = steady_speed(ph.lin[i], ph.quad[i], g * 0.6)
+            slope = ph.lin[i] + 2 * ph.quad[i] * abs(v06)
+            t95 = 3.0 * M[i] / max(slope, 1e-9)
+            vmax = float(v[-1])
+            out[f'{a}{"+" if sgn > 0 else "-"}'] = dict(effort=list(efforts), speed=v.tolist(), vmax=vmax,
+                                                       t95=float(t95), accel=float(3 * vmax / max(t95, 1e-9)))
+    return out
+
+
+def vertical(ph, spec, Gp=None):
+    v = ph.vertical
+    if v is None:
+        return {}
+    roll0, pitch0 = v.trim()
+    hold = None
+    if Gp is not None and abs(Gp[2, 2]) > 1e-6:
+        hold = float(-v.F_net / Gp[2, 2])
+    return dict(net_buoyancy_N=float(v.F_net), ballast_g=float(-v.F_net / GRAV * 1000.0),
+                roll0_deg=float(np.degrees(roll0)), pitch0_deg=float(np.degrees(pitch0)),
+                roll_moment_Nm=float(v.L_0), pitch_moment_Nm=float(v.M_0), hold_effort=hold)
+
+
+def derive(fit, ds=None):
+    """Point values (no uncertainty) of every correction."""
+    spec = fit.spec
+    ph = fit.physical()
+    axes = [a for a in spec.axes()]
+    if fit.actuator == 'body':
+        bg = fit.body_gain()
+        Gp, Gn, src = bg.Gp, bg.Gn, 'body fit'
+    else:
+        g = gain_from_readback(fit, ds) if ds is not None else None
+        if g is None:
+            from ..est.fit import nominal_body_gain
+            Gp, Gn = nominal_body_gain(spec, ph)
+            src = 'thrusters fit + nominal mixer (no body/readback pair in the log)'
+        else:
+            Gp, Gn = g
+            src = 'thrusters fit + observed mixer'
+    C, Cn = decoupling(Gp, Gn, [a for a in axes if a in ('surge', 'sway', 'yaw', 'heave')])
+    trim = trim_effort(Gp, Gn, ph.bias, axes)
+    bias_v = np.array([steady_speed(ph.lin[i], ph.quad[i], ph.bias[i]) for i in range(3)])
+    out = dict(gain_source=src, Gp=Gp, Gn=Gn, decoupling=C, decoupling_negative=Cn, trim_effort=trim,
+               bias_force=ph.bias, bias_velocity=bias_v, current=np.asarray(fit.current),
+               speed=speed_curves(ph, Gp, Gn, axes), delay=fit.delay, lag=fit.lag)
+    if fit.actuator == 'thrusters':
+        out['cg_offset'] = np.array([fit.sol.get('cgx'), fit.sol.get('cgy')])
+        out['thruster_gain'] = dict(zip(ph.thr.names, (ph.thr.kf / np.median(ph.thr.kf)).tolist()))
+    else:
+        # equivalent lever: yaw moment per unit surge force (N = dy * X for a push line offset dy)
+        out['cg_offset'] = np.array([np.nan, Gp[5, 0] / Gp[0, 0] if abs(Gp[0, 0]) > 1e-9 else np.nan])
+    out['vertical'] = vertical(ph, spec, Gp)
+    return out
+
+
+def with_uncertainty(fit, ds=None, draws=200, seed=0, keys=('trim_effort', 'bias_velocity', 'cg_offset',
+                                                               'bias_force')):
+    """Point values plus 90 % intervals of the listed vector quantities, by sampling the posterior."""
+    import copy
+    base = derive(fit, ds)
+    rng = np.random.default_rng(seed)
+    L = np.linalg.cholesky(fit.sol.cov + 1e-12 * np.eye(len(fit.sol.mean)))
+    samples = {k: [] for k in keys}
+    vert = []
+    for _ in range(draws):
+        f2 = copy.copy(fit)
+        f2.sol = copy.copy(fit.sol)
+        f2.sol.mean = fit.sol.mean + L @ rng.standard_normal(len(fit.sol.mean))
+        try:
+            d = derive(f2, ds)
+        except (np.linalg.LinAlgError, ValueError):
+            continue
+        for k in keys:
+            samples[k].append(np.asarray(d[k], float))
+        if d['vertical']:
+            vert.append([d['vertical']['net_buoyancy_N'], d['vertical']['roll0_deg'], d['vertical']['pitch0_deg']])
+    ci = {k: (np.percentile(v, 5, axis=0), np.percentile(v, 95, axis=0)) for k, v in samples.items() if v}
+    if vert:
+        vert = np.array(vert)
+        ci['vertical'] = (np.nanpercentile(vert, 5, axis=0), np.nanpercentile(vert, 95, axis=0))
+    base['ci90'] = ci
+    return base

@@ -86,6 +86,8 @@ class Mixer:
     k: np.ndarray
     C: np.ndarray = field(default=None)
     axes: tuple = PLANAR
+    Cn: np.ndarray = None          # decoupling for the negative part of the effort (None: same as C)
+    trim: np.ndarray = None        # constant effort added after decoupling (a bias correction)
 
     def __post_init__(self):
         # only axes the thrusters can actually push (a mixer that also tried to hold an unactuated axis at zero
@@ -106,7 +108,11 @@ class Mixer:
             self.C = np.eye(6)
 
     def __call__(self, e):
-        e = self.C @ np.asarray(e, dtype=float)
+        e = np.asarray(e, dtype=float)
+        Cn = self.C if self.Cn is None else self.Cn
+        e = self.C @ np.maximum(e, 0) + Cn @ np.minimum(e, 0)
+        if self.trim is not None:
+            e = e + self.trim
         w = np.array([e[i] for i in self.axes]) * self.full
         T = self.pinv @ w
         a = np.sign(T) * np.sqrt(np.abs(T) / self.k)

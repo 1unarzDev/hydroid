@@ -35,14 +35,16 @@ import subprocess
 import sys
 import time
 
-HYD = os.path.expanduser("~/hydroid")
+# the repo this file lives in (research/hydroid_research/cluster/submit.py), or $HYDROID_ROOT
+HYD = os.environ.get("HYDROID_ROOT") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+PACKAGES = {"hydroid": "hydroid", "hydroid_research": os.path.join("research", "hydroid_research")}
 ROOT = os.path.expanduser("~/.cache/marine-runs/2026-12/hydroid/cluster")
 RESEARCH = os.path.expanduser("~/research-cluster/bin/research")
 PROJECT = "crane"
 RESERVED = {"TEST": (5_000_000, 5_999_999), "UNSEEN": (7_000_000, 7_999_999)}
 # pinned to the local ~/.cache/hydroid-venv (py3.12) so box results match local pilots
 DEPS = ["numpy==2.5.5", "scipy==1.18.1", "jax[cpu]==0.12.1", "numba==0.68.1", "cvxpy==1.9.4", "clarabel==0.11.1",
-        "scs==3.3.2"]
+        "scs==3.3.2", "pyyaml==6.0.4"]
 CAPYTAINE = ["capytaine==3.1.0"]
 CANARY_RUNNER = "hydroid_research.cluster.canary_runner"
 
@@ -91,10 +93,14 @@ def build_push(campaign, cells_path, force=False):
         shutil.rmtree(push)
     os.makedirs(push)
     head = sh(["git", "-C", HYD, "rev-parse", "HEAD"]).stdout.strip()
-    diff = sh(["git", "-C", HYD, "diff", "HEAD", "--", "hydroid"]).stdout
-    status = sh(["git", "-C", HYD, "status", "--porcelain", "--", "hydroid"]).stdout
-    shutil.copytree(os.path.join(HYD, "hydroid"), os.path.join(push, "hydroid"),
-                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache"))
+    paths = list(PACKAGES.values()) + ["descriptions"]
+    diff = sh(["git", "-C", HYD, "diff", "HEAD", "--"] + paths).stdout
+    status = sh(["git", "-C", HYD, "status", "--porcelain", "--"] + paths).stdout
+    for name, rel in PACKAGES.items():         # both packages side by side at the root, so PYTHONPATH=$S finds them
+        shutil.copytree(os.path.join(HYD, rel), os.path.join(push, name),
+                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache"))
+    if os.path.isdir(os.path.join(HYD, "descriptions")):
+        shutil.copytree(os.path.join(HYD, "descriptions"), os.path.join(push, "descriptions"))
     shutil.copy(cells_path, os.path.join(push, "cells.json"))
     dirty_h = hashlib.sha1(diff.encode() + status.encode()).hexdigest()[:8] if status.strip() else ""
     with open(os.path.join(push, "COMMIT"), "w") as f:
@@ -187,9 +193,10 @@ def main(argv=None):
 
     if not re.fullmatch(r"hydroid-[a-z0-9][a-z0-9_.]*(-[a-z0-9_.]+)*-\d+", a.campaign):
         raise SystemExit("campaign must be named hydroid-<what>-<n> (lowercase), e.g. hydroid-c1sparse-1")
-    mod = a.runner.replace(".", "/")
-    if not a.runner.startswith("hydroid.") or not (os.path.exists(os.path.join(HYD, mod + ".py"))
-                                                   or os.path.exists(os.path.join(HYD, mod, "__main__.py"))):
+    top, _, rest = a.runner.partition(".")
+    mod = os.path.join(PACKAGES.get(top, top), rest.replace(".", "/"))
+    if top not in PACKAGES or not (os.path.exists(os.path.join(HYD, mod + ".py"))
+                                   or os.path.exists(os.path.join(HYD, mod, "__main__.py"))):
         raise SystemExit(f"runner {a.runner} not found under {HYD}")
     raw = json.load(open(a.cells))
     cells = raw.get("jobs") if isinstance(raw, dict) else raw

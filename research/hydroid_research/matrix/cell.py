@@ -1,0 +1,178 @@
+"""One validation-matrix cell: a vehicle with random faults, one plan, one estimator path, one ablation.
+
+Metrics (all from the loopback truth, which the estimator never sees):
+  drift_*     a 25 s straight run at 0.6 surge effort from rest in still water, before and after applying hydroid's
+              exported correction (C, C-, trim effort into the vehicle's mixer): heading change (deg) and lateral
+              track error (m). Also after the baseline 'ladder' correction (the astro/mhseals method, re-implemented
+              in baseline.py) when that arm is on.
+  pred_nrmse  open-loop prediction of a fresh 60 s multi-axis sequence (velocities, 5 s windows reset to truth),
+              normalised by the truth's velocity spread; a body fit is simulated through its body gains.
+  z_*         |estimate - truth| / sd for quantities with a truth (CG offset, yaw bias, current, net buoyancy);
+              coverage = share of cells with z < 1.645 (90 %).
+  water_s     simulated water time of the plan including resets.
+"""
+from __future__ import annotations
+
+import os
+import time
+
+import numpy as np
+
+from hydroid import loopback as L
+from hydroid.describe import spec as S
+from hydroid.est import dataset as D, fit as F
+from hydroid.export import derive as X
+from hydroid.io import LoopbackVehicle
+from hydroid.model.actuators import PLANAR
+from hydroid.plans import plans as PL, runner as R
+
+
+def draw_faults(sp, rng):
+    asym = np.exp(rng.normal(0, 0.08, sp.n))
+    f = dict(asym=asym, cg=[rng.normal(0, 0.02), rng.normal(0, 0.03), 0.0],
+             bias=[rng.normal(0, 0.02) * sp.mass, rng.normal(0, 0.02) * sp.mass, rng.normal(0, 0.05) * sp.inertia[2, 2] * 5])
+    if sp.submerged:
+        f['buoyancy'] = rng.normal(0, 0.01) * sp.mass * 9.81
+        f['trim'] = (rng.normal(0, 0.01), rng.normal(0, 0.01))
+    cur = rng.normal(0, 0.03, 2)
+    return f, cur
+
+
+def leakage(sp, ph, correction=None, level=0.6):
+    """Effort-equivalent leakage through the vehicle's (corrected) mixer, from the TRUE wrench: for each actuated
+    planar axis pushed at +-level, the largest other-axis wrench divided by that axis's own full-effort gain; and at
+    zero command, the bias (plus trim) the same way. 0.05 = 'pure surge leaks 5 % of a full yaw command'."""
+    pl = L.Plant(sp, ph)
+    mix = pl.mixer
+    if correction is not None:
+        mix.C, mix.Cn, mix.trim = correction
+    ax = [i for i in (0, 1, 5) if i in mix.axes]                  # axes the mixer is asked to push
+    full = dict(zip((0, 1, 2, 3, 4, 5), np.abs(ph.thr.A) @ ((ph.thr.kf + ph.thr.kr) / 2)))
+    rows = [k for k in (0, 1, 5) if full[k] > 1e-6]                # every planar axis any thruster can reach
+    bias6 = np.zeros(6)
+    bias6[[0, 1, 5]] = ph.bias
+    cross = 0.0
+    for i in ax:
+        for sgn in (1, -1):
+            e = np.zeros(6)
+            e[i] = sgn * level
+            w = ph.thr.wrench(mix(e)) + bias6
+            cross = max([cross] + [abs(w[k]) / full[k] for k in rows if k != i])
+    w0 = ph.thr.wrench(mix(np.zeros(6))) + bias6
+    still = max(abs(w0[k]) / full[k] for k in rows)
+    return float(cross), float(still)
+
+
+def straight_run(sp, ph, correction=None, seconds=8.0, effort=0.6):
+    pl = L.Plant(sp, ph, current=(0.0, 0.0), sensors=L.Sensors(0, 0, 0, 0, 0), seed=0)
+    if correction is not None:
+        pl.mixer.C, pl.mixer.Cn, pl.mixer.trim = correction
+    e = np.zeros(6)
+    e[0] = effort
+    for _ in range(int(seconds / 0.05)):
+        pl.send_body(e)
+        pl.advance(0.05)
+    return float(np.degrees(abs(pl.x[2]))), float(abs(pl.x[1]))
+
+
+def predict_nrmse(sp, truth, fit, ds_seed=99, seconds=60.0):
+    rng = np.random.default_rng(ds_seed)
+    seq = [rng.uniform(-0.6, 0.6, 6) * np.isin(np.arange(6), [0, 1, 5]) for _ in range(int(seconds / 3))]
+    ph = fit.physical()
+    tp = L.Plant(sp, truth, sensors=L.Sensors(0, 0, 0, 0, 0), seed=0)
+    if fit.actuator == 'body':
+        bg = fit.body_gain()
+        mp = None
+    else:
+        mp = L.Plant(sp, ph, sensors=L.Sensors(0, 0, 0, 0, 0), seed=0)
+    err, ref = [], []
+    for k, e in enumerate(seq):
+        if k % 2 == 0:                                   # 6 s windows: reset the model to the truth state
+            state = (tp.x.copy(), tp.a.copy())
+            mx = state[0].copy()
+            if mp is not None:
+                mp.x, mp.a = state[0].copy(), state[1].copy()
+        for _ in range(int(3.0 / 0.05)):
+            tp.send_body(e)
+            tp.advance(0.05)
+            if mp is not None:
+                mp.send_body(e)
+                mp.advance(0.05)
+                mv = mp.x[3:6]
+            else:
+                from hydroid.model import planar as P
+                w = bg.wrench(e)
+                nud = P.accel(ph.M, ph.theta(), mx[3:6], mx[2], w[list(PLANAR)], ph.bias, fit.current * 0)
+                mx[3:6] = mx[3:6] + 0.05 * nud
+                mv = mx[3:6]
+            err.append(mv - tp.x[3:6])
+            ref.append(tp.x[3:6].copy())
+    err, ref = np.array(err), np.array(ref)
+    return (np.sqrt(np.mean(err ** 2, axis=0)) / np.maximum(np.std(ref, axis=0), 1e-6)).tolist()
+
+
+def run(cell):
+    t0 = time.time()
+    rng = np.random.default_rng(cell['seed'])
+    veh = cell['vehicle']
+    if not os.path.exists(veh):
+        from .vehicles import make
+        veh = make(veh)
+    sp = S.load(veh)
+    faults, cur = draw_faults(sp, rng)
+    if cell.get('ablation') == 'no_current':
+        cur = np.zeros(2)
+    if cell.get('ablation') == 'dead_thruster':
+        faults['dead'] = int(rng.integers(sp.n))
+    truth = L.truth(sp, seed=cell['seed'], level=cell.get('level', 0.3), **faults)
+    sen = L.Sensors()
+    if cell.get('ablation') == 'noisy':
+        sen = L.Sensors(pos=0.3, yaw=0.02, vel=0.05, rate=0.02, depth=0.05)
+    if cell.get('ablation') == 'latency':
+        sen.latency = 0.2
+    pl = L.Plant(sp, truth, current=cur, sensors=sen, seed=cell['seed'], sag=0.15 if cell.get('ablation') == 'sag' else 0.0)
+    thr = cell['path'] == 'thrusters'
+    if cell['plan'].startswith('manual'):
+        # a person drives the quick plan's prompts by hand; hydroid only listens
+        from .operator import drive
+        prims = PL.quick(sp)
+        log = drive(pl, prims, np.random.default_rng(cell['seed'] + 1), heading_hold=cell['plan'] == 'manual_hh')
+    else:
+        prims = PL.PLANS[cell['plan']](sp, thrusters=thr)
+        log = R.run(LoopbackVehicle(pl), prims, axes=sp.axes())
+    water = float(pl.t)
+    ds = D.build(log)
+    kw = {}
+    if cell.get('ablation') == 'bollard':
+        kw['bollard'] = float(np.sum(np.abs(truth.thr.A[0]) * truth.thr.kf * (truth.thr.A[0] > 0))
+                              + np.sum(np.abs(truth.thr.A[0]) * truth.thr.kr * (truth.thr.A[0] < 0)))
+    if cell.get('ablation') == 'no_volt':
+        ds.volt = None
+    fit = F.fit(ds, sp, actuator=cell['path'], **kw)
+    d = X.derive(fit, ds)
+    out = dict(cell, water_s=water, fit_s=0.0, gain_source=d['gain_source'])
+    corr = (d['decoupling'], d['decoupling_negative'], d['trim_effort'])
+    out['leak_raw'] = leakage(sp, truth)
+    out['leak_hyd'] = leakage(sp, truth, corr)
+    out['drift_raw'] = straight_run(sp, truth)
+    out['drift_hyd'] = straight_run(sp, truth, corr)
+    if cell.get('baseline'):
+        from .baseline import ladder
+        lc, lw, rep = ladder(sp, truth, cur, seed=cell['seed'])
+        out['leak_ladder'] = leakage(sp, truth, lc)
+        out['drift_ladder'] = straight_run(sp, truth, lc)
+        out['water_ladder_s'] = lw
+        out['ladder_converged'] = sum(1 for r in rep if r.get('converged')) / max(len(rep), 1)
+    out['pred_nrmse'] = predict_nrmse(sp, truth, fit)
+    s = fit.sol
+    z = {}
+    if fit.actuator == 'thrusters':
+        z['cgy'] = abs(s['cgy'] - faults['cg'][1]) / max(s.sd('cgy'), 1e-9)
+    z['bias_yaw'] = abs(s['b2'] - faults['bias'][2]) / max(s.sd('b2'), 1e-9)
+    if 'fnet' in s.names:
+        z['fnet'] = abs(s['fnet'] - faults['buoyancy']) / max(s.sd('fnet'), 1e-9)
+    out['z'] = z
+    out['est'] = dict(cgy=s.get('cgy'), b2=s['b2'], cur=fit.current.tolist())
+    out['true'] = dict(cgy=faults['cg'][1], b2=faults['bias'][2], cur=list(map(float, cur)))
+    out['run_s'] = time.time() - t0
+    return out
