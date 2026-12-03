@@ -33,9 +33,13 @@ CONFIGS = {
 
 
 def make(name, root=None):
-    ref = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'descriptions', name)
-    if name not in CONFIGS and os.path.isdir(ref):
-        return os.path.abspath(ref)
+    if name not in CONFIGS:      # a reference description: repo layout (research/...) or a flat cluster push
+        here = os.path.dirname(os.path.abspath(__file__))
+        for up in (('..', '..', '..'), ('..', '..')):
+            ref = os.path.join(here, *up, 'descriptions', name)
+            if os.path.isdir(ref):
+                return os.path.abspath(ref)
+        raise KeyError(f'no vehicle {name!r}: not a reference description and not one of {", ".join(CONFIGS)}')
     c = CONFIGS[name]
     root = root or os.path.join(tempfile.gettempdir(), 'hydroid-matrix-vehicles', name)
     os.makedirs(root, exist_ok=True)
