@@ -22,7 +22,7 @@
   "oracle (iii)": "truly best card among the checkpoints reached so far on VGR's clock (ceiling)."
  },
  "kill_rule": "If on DEV with the selected schedule mean(vgr - ls_same_design) final raw regret >= 0 (no gain over (ii)), report NEGATIVE and do not run CONFIRM.",
- "frozen": {"schedule": null, "note": "filled from the DEV selection before CONFIRM is submitted; only permitted edit; its sha goes in plan_frozen_confirm.sha256."},
+ "frozen": {"schedule": "post_bp", "note": "filled from the DEV selection before CONFIRM is submitted; only permitted edit; its sha goes in plan_frozen_confirm.sha256."},
  "metrics": "as SOL-VGR: final deployed regret (mean, paired seed bootstrap 95 % CI, 10,000 draws, rng 20261202), P(ready) at eps 0.1 and 0.2, RMST on the total-water clock, hysteresis drift count (REFSCORE-ALL definition), under raw and projected M*; plus mean validations, design time reached, retained != latest count.",
  "confirm_decision": "S1b SUPPORTED if the raw CI upper of vgr - (ii) < 0 AND of vgr - (i) < 0; PARTIAL if one; WORSE if the raw CI lower of vgr - (ii) > 0; else NO_GAIN. Projected-M* results, P(ready), RMST, drift and the fixed-realisation scheme are reported as secondary.",
  "invariants": ["all phase seeds present", "0 runs with non-finite regret", "failed validation flights counted"],
