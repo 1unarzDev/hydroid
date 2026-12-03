@@ -1,0 +1,288 @@
+"""hydroid's command line. ``hydroid --help`` lists the commands (hydroid/commands.py is the registry)."""
+from __future__ import annotations
+
+import argparse
+import datetime
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+
+from . import commands as CMD
+from . import yamlio as Y
+
+
+class Fail(Exception):
+    pass
+
+
+# ---------------------------------------------------------------------------------------------- shared
+def vehicle(path):
+    from .describe import spec as S
+    path = os.environ.get('HYDROID_VEHICLE', '') if path in (None, '', 'auto') else path
+    if not path:
+        raise Fail('no vehicle: pass --vehicle DIR (a URDF + hydroid.yaml) or set HYDROID_VEHICLE')
+    try:
+        return S.load(path)
+    except (OSError, Y.ConfigError, ValueError) as e:
+        raise Fail(str(e)) from None
+
+
+def backend(spec, loopback, seed=0, observe=False):
+    if loopback:
+        from . import loopback as L
+        from .io import LoopbackVehicle
+        return LoopbackVehicle(L.faulty(spec, seed))
+    try:
+        from .ros.vehicle import RosVehicle
+        return RosVehicle(spec, observe=observe)
+    except ImportError:
+        raise Fail('ROS 2 is not sourced (rclpy missing): source your ROS setup, or add --loopback to try '
+                   'hydroid on a simulated copy of the vehicle') from None
+    except ValueError as e:
+        raise Fail(str(e)) from None
+
+
+def outdir(spec):
+    root = Path(os.path.expanduser(os.environ.get('HYDROID_DATA', '~/.local/share/hydroid')))
+    now = datetime.datetime.now()
+    d = root / f'{now:%Y-%m-%d}' / f'{spec.name}-{now:%H%M%S}'
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def words(card):
+    """The corrections in plain words (each with its 90 % interval when the card has one)."""
+    c, ci = card['corrections'], card.get('ci90', {})
+    out = []
+
+    def rng(key, i, scale=1.0, fmt='{:+.2f}'):
+        if key in ci:
+            lo, hi = ci[key]['lo'][i] * scale, ci[key]['hi'][i] * scale
+            return f' (90 %: {fmt.format(lo)} to {fmt.format(hi)})'
+        return ''
+    cg = c.get('cg_offset')
+    if cg is not None and cg[1] is not None and np.isfinite(cg[1]):
+        side = 'starboard' if cg[1] > 0 else 'port'
+        out.append(f'push line misses the CG by {abs(cg[1]) * 100:.1f} cm to {side}{rng("cg_offset", 1, 100, "{:+.1f}")} cm')
+    bv = c['bias_velocity']
+    out.append(f'with no command it creeps {bv[0]:+.3f} m/s surge, {bv[1]:+.3f} m/s sway, '
+               f'{np.degrees(bv[2]):+.1f} deg/s yaw (FRD)')
+    te = c['trim_effort']
+    out.append(f'trim effort that cancels it: surge {te[0]:+.1%}, sway {te[1]:+.1%}, yaw {te[5]:+.1%}'
+               f'{rng("trim_effort", 5, 100, "{:+.1f}")} % yaw')
+    for name, g in (c.get('thruster_gain_relative') or {}).items():
+        if abs(g - 1) > 0.07:
+            out.append(f'thruster {name} is {abs(g - 1):.0%} {"stronger" if g > 1 else "weaker"} than the median')
+    for k, s in sorted((c.get('speed') or {}).items()):
+        out.append(f'{k}: top speed {s["vmax"]:.2f}, reaches 95 % in {s["t95"]:.1f} s')
+    v = c.get('vertical') or {}
+    if v:
+        heavy = v['net_buoyancy_N'] > 0
+        out.append(f'net buoyancy {v["net_buoyancy_N"]:+.2f} N ({"sinks" if heavy else "floats up"}): '
+                   f'{"add" if heavy else "remove"} ~{abs(v["ballast_g"]):.0f} g of foam' if heavy else
+                   f'net buoyancy {v["net_buoyancy_N"]:+.2f} N (floats up): add ~{abs(v["ballast_g"]):.0f} g of ballast')
+        out.append(f'static trim roll {v["roll0_deg"]:+.1f} deg, pitch {v["pitch0_deg"]:+.1f} deg')
+    cur = card['fit']['current_world']
+    out.append(f'water current {np.hypot(*cur):.3f} m/s (not stored as a correction; it changes daily)')
+    return out
+
+
+def finish(log, spec, plan, d, actuator='auto', bollard=None, save_log=True):
+    from .est import dataset as D, fit as F
+    from .export import astro as XA, card as XC, derive as X
+    if save_log:
+        log.save(d / 'log.npz')
+    print(f'fitting ({actuator}) ...', flush=True)
+    ds = D.build(log)
+    f = F.fit(ds, spec, actuator=actuator, bollard=bollard or None)
+    der = X.with_uncertainty(f, ds, draws=100)
+    card = XC.build(f, der, plan=plan, log_path=str(d / 'log.npz'))
+    XC.write(card, d / 'card.yaml')
+    res = XA.result(der, spec, plan=plan)
+    rpath = XA.write(res, os.environ.get('ASTRO_DATA') or str(d))
+    print(f'{spec.name}: {plan} fitted on {f.actuator} commands ({f.n} samples)')
+    for w in words(card):
+        print('  ' + w)
+    for n in res['notes']:
+        print('  note: ' + n)
+    print(f'card:   {d / "card.yaml"}\nresult: {rpath}\nnext:   astro apply {rpath}')
+    return card
+
+
+# ---------------------------------------------------------------------------------------------- commands
+def cmd_check(a):
+    sp = vehicle(a.vehicle)
+    A = sp.allocation()
+    print(f'{sp.name}: {sp.hull}, {sp.mass:.2f} kg, {sp.n} thrusters, pushes {", ".join(sp.axes())}')
+    for t in sp.thrusters:
+        print(f'  {t.name:<10} at {np.round(t.pos, 3).tolist()} m (FRD from CG) pushing {np.round(t.dir, 2).tolist()} '
+              f'kf {t.kf:.1f} N kr {t.kr:.1f} N')
+    for j, touched in sp.coupled():
+        print(f'  {sp.thrusters[j].name} pushes {"+".join(touched)} together only: plans give it its own ladder')
+    io = sp.io
+    for k, why in (('command', 'to drive (hydroid drive/run)'), ('odom', 'always')):
+        print(f'  io.{k:<12} {io.get(k, "MISSING")}  ({why})')
+    for k, why in (('thrusters', 'per-thruster readback: exact commands, per-thruster gains, CG offset'),
+                   ('thrusters_out', 'per-thruster pulses'), ('observed', 'watch the team\'s own driving'),
+                   ('depth', 'vertical channel'), ('battery', 'voltage compensation')):
+        print(f'  io.{k:<12} {io.get(k, "-")}  (optional: {why})')
+    if a.topics:
+        veh = backend(sp, False, observe=True)
+        veh.sleep(5.0)
+        got = veh.sample()
+        for k in ('odom', 'thrusters', 'body', 'depth', 'battery', 'imu'):
+            print(f'  {k:<10} {"publishing" if k in got else "silent"}')
+        veh.close()
+    return 0
+
+
+def cmd_drive(a):
+    from .drive import screen
+    from .drive.session import Session
+    from .drive.state import DriveState
+    from .plans import plans as PL
+    sp = vehicle(a.vehicle)
+    veh = backend(sp, a.loopback, a.seed)
+    st = DriveState(sp.axes(), sp.n, tuple(t.name for t in sp.thrusters),
+                    can_thrusters=bool(sp.io.get('thrusters_out')) or a.loopback,
+                    guided=PL.PLANS[a.plan](sp))
+    sess = screen.run(Session(veh, sp, st))
+    return _after(sess.log(), sp, 'drive', veh)
+
+
+def cmd_watch(a):
+    from .drive import screen
+    from .drive.session import Session
+    from .drive.state import DriveState
+    if a.loopback:
+        raise Fail('watch needs someone driving the real vehicle; to try the screen use: hydroid drive --loopback')
+    sp = vehicle(a.vehicle)
+    if not (sp.io.get('thrusters') or sp.io.get('observed')):
+        raise Fail(f'{sp.source}: watch needs a command tap: io.thrusters (readback) or io.observed (teleop Twist)')
+    veh = backend(sp, False, observe=True)
+    sess = screen.run(Session(veh, sp, DriveState(sp.axes(), sp.n), observe=True))
+    return _after(sess.log(), sp, 'watch', veh)
+
+
+def _after(log, sp, plan, veh):
+    if hasattr(veh, 'close'):
+        veh.close()
+    if 'odom' not in log or len(log['odom'].t) < 200:
+        print('not enough data to fit (under 10 s of odometry); nothing written')
+        return 1
+    finish(log, sp, plan, outdir(sp))
+    return 0
+
+
+def cmd_run(a):
+    from .plans import plans as PL, runner as R
+    sp = vehicle(a.vehicle)
+    plan = a.words[-1]
+    veh = backend(sp, a.loopback, a.seed)
+    prims = PL.PLANS[plan](sp, thrusters=a.thrusters)
+    total = sum(p.duration for p in prims)
+    print(f'{sp.name}: {plan}, {len(prims)} manoeuvres, ~{total / 60:.0f} min plus returns; Ctrl-C stops the vehicle')
+
+    def seg(i, p):
+        print(f'  [{i + 1}/{len(prims)}] {p.label}', flush=True)
+    try:
+        log = R.run(veh, prims, meta=dict(plan=plan), axes=sp.axes(), on_segment=seg)
+    except KeyboardInterrupt:
+        print('stopped (the vehicle was sent neutral)')
+        return 130
+    finally:
+        if hasattr(veh, 'close'):
+            veh.close()
+    finish(log, sp, plan, outdir(sp), actuator='auto')
+    return 0
+
+
+def cmd_fit(a):
+    from .log import Log
+    sp = vehicle(a.vehicle)
+    log = Log.load(a.log)
+    finish(log, sp, log.meta.get('plan', 'fit'), Path(a.log).resolve().parent, actuator=a.actuator,
+           bollard=a.bollard, save_log=False)
+    return 0
+
+
+def cmd_card_show(a):
+    from .export import card as XC
+    c = XC.load(a.card)
+    print(f'{c["vehicle"]} ({c["date"]}, {c["plan"]}, fitted on {c["fit"]["actuator"]} commands)')
+    for w in words(c):
+        print('  ' + w)
+    return 0
+
+
+def cmd_export_astro(a):
+    from .export import astro as XA, card as XC
+    c = XC.load(a.card)
+    sp = vehicle(c['source'])
+    cur = curn = None
+    if a.current:
+        hw = Y.load(a.current)
+        cur, curn = hw.get('decoupling'), hw.get('decoupling_negative')
+    res = XA.result(XC.derived_from(c), sp, cur, curn, plan=c.get('plan') or 'card')
+    path = XA.write(res, os.environ.get('ASTRO_DATA') or str(Path(a.card).resolve().parent))
+    for n in res['notes']:
+        print('note: ' + n)
+    print(f'{path}\nnext: astro apply {path}')
+    return 0
+
+
+# ---------------------------------------------------------------------------------------------- parser
+def parser_for(c):
+    ap = argparse.ArgumentParser(prog=f'hydroid {c["name"]}', description=c['summary'])
+    for p in c.get('params', []):
+        n = p['name']
+        if p.get('type') == 'bool':
+            ap.add_argument(n, action='store_true', help=p['description'])
+            continue
+        kind = {'int': int, 'float': float}.get(p.get('type'), str)
+        if n.startswith('-'):
+            ap.add_argument(n, type=kind, default=p.get('default'), choices=p.get('choices'), help=p['description'])
+        else:
+            ap.add_argument(n, type=kind, help=p['description'])
+    return ap
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv or argv[0] in ('-h', '--help'):
+        print('hydroid: characterize a boat or sub and fix its drift\n')
+        for c in CMD.COMMANDS:
+            print(f'  hydroid {c["name"]:<16} {c["summary"]}')
+        print('\n  hydroid help --write | --check    regenerate / verify help.yaml')
+        return 0
+    if argv[0] == 'help':
+        target = Path(__file__).resolve().parents[1] / 'help.yaml'
+        text = CMD.help_yaml()
+        if '--write' in argv:
+            target.write_text(text)
+            print(f'wrote {target}')
+            return 0
+        if '--check' in argv:
+            ok = target.exists() and target.read_text() == text
+            print('help.yaml is current' if ok else 'help.yaml is stale: run hydroid help --write')
+            return 0 if ok else 1
+        return main([])
+    c, rest = CMD.find(argv)
+    if c is None:
+        print(f'hydroid: unknown command {" ".join(argv[:2])!r}; hydroid --help lists them', file=sys.stderr)
+        return 2
+    a = parser_for(c).parse_args(rest)
+    a.words = c.get('words') or c['name'].split()
+    mod, fn = c['handler'].split(':')
+    import importlib
+    try:
+        return getattr(importlib.import_module(mod), fn)(a) or 0
+    except Fail as e:
+        print(f'hydroid {c["name"]}: {e}', file=sys.stderr)
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

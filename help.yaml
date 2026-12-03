@@ -1,0 +1,117 @@
+# Commands this package provides, for astro's help browser and verbs (astro hydroid ...); generated from
+# hydroid/commands.py by `hydroid help --write` (do not edit by hand; `hydroid help --check` in the tests).
+package: hydroid
+summary: 'Characterize a boat or sub and fix its drift: drive or watch, fit with uncertainty, export.'
+commands:
+- name: hydroid check
+  run: ros2 run hydroid hydroid check
+  summary: 'Check a vehicle description: thrusters found, which axes it can push, and the topics it needs.'
+  notes: Run this first on a new vehicle. Nothing moves.
+  details: Loads URDF + hydroid.yaml strictly (unknown keys refused with file:line). With ROS sourced it also waits a few
+    seconds for each io topic and says which quantities a missing optional topic costs.
+  params:
+  - {name: --vehicle, type: path, default: auto, description: 'The vehicle folder (URDF + hydroid.yaml); auto uses $HYDROID_VEHICLE,
+      e.g. ~/boats/blastoise.', required: false}
+  - {name: --topics, type: bool, default: false, description: Also wait for each configured topic to publish (needs ROS sourced).,
+    required: false}
+  examples: [hydroid check --vehicle descriptions/omni_boat]
+- name: hydroid drive
+  run: ros2 run hydroid hydroid drive
+  summary: Drive the vehicle by hand with live speed, coverage and what to do next; quit to fit and export.
+  interactive: true
+  notes: Keys step each axis (w/s surge, a/d sway, q/e yaw, r/f heave); space stops. g runs the next guided manoeuvre by itself.
+  details: Publishes body effort on io.command (Twist, FLU) at 20 Hz; per-thruster mode needs io.thrusters_out. Records everything;
+    on quit fits a card and writes an astro result.
+  params:
+  - {name: --vehicle, type: path, default: auto, description: 'The vehicle folder (URDF + hydroid.yaml); auto uses $HYDROID_VEHICLE,
+      e.g. ~/boats/blastoise.', required: false}
+  - {name: --loopback, type: bool, default: false, description: 'Run against a simulated copy of the vehicle instead of the
+      real one, to try things out.', required: false}
+  - {name: --seed, type: int, default: 0, description: 'Loopback only: which random faults the simulated vehicle gets, e.g.
+      3.', required: false}
+  - name: --plan
+    type: str
+    default: quick
+    choices: [quick, standard]
+    description: The guided manoeuvres g steps through, e.g. quick.
+    required: false
+  examples: [hydroid drive, hydroid drive --loopback --vehicle descriptions/diff_boat]
+- name: hydroid run quick
+  run: ros2 run hydroid hydroid run quick
+  summary: 'Characterize automatically with the short ladder: still, then steps at three levels per axis.'
+  notes: Needs clear water the size of arena in hydroid.yaml. Any key or Ctrl-C stops the vehicle.
+  details: Bounded primitives with pessimistic footprints, a gentle return to the start between them. Writes log.npz, card.yaml
+    and an astro result under $HYDROID_DATA (~/.local/share/hydroid).
+  params:
+  - {name: --vehicle, type: path, default: auto, description: 'The vehicle folder (URDF + hydroid.yaml); auto uses $HYDROID_VEHICLE,
+      e.g. ~/boats/blastoise.', required: false}
+  - {name: --loopback, type: bool, default: false, description: 'Run against a simulated copy of the vehicle instead of the
+      real one, to try things out.', required: false}
+  - {name: --seed, type: int, default: 0, description: 'Loopback only: which random faults the simulated vehicle gets, e.g.
+      3.', required: false}
+  - {name: --thrusters, type: bool, default: false, description: Also pulse each thruster alone (needs io.thrusters_out).,
+    required: false}
+  examples: [hydroid run quick, hydroid run quick --loopback --vehicle descriptions/pvc_sub]
+- name: hydroid run standard
+  run: ros2 run hydroid hydroid run standard
+  summary: 'Characterize automatically, thoroughly: the ladder up to full effort, fast doublets and thruster pulses.'
+  notes: About twice as long as quick; finds weak or reversed thrusters when a per-thruster output exists.
+  params:
+  - {name: --vehicle, type: path, default: auto, description: 'The vehicle folder (URDF + hydroid.yaml); auto uses $HYDROID_VEHICLE,
+      e.g. ~/boats/blastoise.', required: false}
+  - {name: --loopback, type: bool, default: false, description: 'Run against a simulated copy of the vehicle instead of the
+      real one, to try things out.', required: false}
+  - {name: --seed, type: int, default: 0, description: 'Loopback only: which random faults the simulated vehicle gets, e.g.
+      3.', required: false}
+  - {name: --thrusters, type: bool, default: false, description: Also pulse each thruster alone (needs io.thrusters_out).,
+    required: false}
+  examples: [hydroid run standard --thrusters]
+- name: hydroid watch
+  run: ros2 run hydroid hydroid watch
+  summary: Characterize while someone drives with their own controller; hydroid only listens and prompts.
+  interactive: true
+  notes: 'Needs a command tap: the per-thruster readback (best) or the team''s teleop topic (io.observed).'
+  details: Never publishes. Ground truth command from io.thrusters (readback after the mixer) or io.observed (Twist). Shows
+    coverage and prompts; on quit fits a card.
+  params:
+  - {name: --vehicle, type: path, default: auto, description: 'The vehicle folder (URDF + hydroid.yaml); auto uses $HYDROID_VEHICLE,
+      e.g. ~/boats/blastoise.', required: false}
+  - {name: --loopback, type: bool, default: false, description: 'Run against a simulated copy of the vehicle instead of the
+      real one, to try things out.', required: false}
+  - {name: --seed, type: int, default: 0, description: 'Loopback only: which random faults the simulated vehicle gets, e.g.
+      3.', required: false}
+  - {name: --seconds, type: float, default: 0.0, description: 'Stop by itself after this long (0 = until Esc), e.g. 600.',
+    required: false}
+  examples: [hydroid watch]
+- name: hydroid fit
+  run: ros2 run hydroid hydroid fit
+  summary: Fit a card from a recorded hydroid log, without the vehicle.
+  params:
+  - {name: log, type: path, description: 'A log.npz written by drive, run or watch, e.g. ~/.local/share/hydroid/2026-12-03/blastoise-101500/log.npz.'}
+  - {name: --vehicle, type: path, default: auto, description: 'The vehicle folder (URDF + hydroid.yaml); auto uses $HYDROID_VEHICLE,
+      e.g. ~/boats/blastoise.', required: false}
+  - name: --actuator
+    type: str
+    default: auto
+    choices: [auto, thrusters, body]
+    description: Which command to fit on; auto prefers the per-thruster readback.
+    required: false
+  - {name: --bollard, type: float, default: 0.0, description: 'Measured total forward thrust at full surge (N), if you have
+      it, e.g. 160.', required: false}
+  examples: [hydroid fit run/log.npz]
+- name: hydroid card show
+  run: ros2 run hydroid hydroid card show
+  summary: 'Show a card: the corrections in plain words, each with its 90 % interval.'
+  params:
+  - {name: card, type: path, description: 'The card a drive, run, watch or fit wrote, e.g. ~/.local/share/hydroid/2026-12-03/blastoise-101500/card.yaml.'}
+  examples: [hydroid card show card.yaml]
+- name: hydroid export astro
+  run: ros2 run hydroid hydroid export astro
+  summary: Write a card's corrections as an astro result, so astro apply puts them into the vehicle config.
+  details: 'Keys: decoupling, decoupling_negative, characterization.speed_curves, motion_limits, t95, mechanical_bias. FRD->FLU
+    converted; composed with the matrices the data were taken through.'
+  params:
+  - {name: card, type: path, description: 'The card whose corrections to export, e.g. card.yaml.'}
+  - {name: --current, type: path, default: '', description: 'The hardware.yaml the data were taken with (to compose decoupling),
+      e.g. ~/.config/mhseals/hardware.yaml.', required: false}
+  examples: [hydroid export astro card.yaml && astro apply RESULT]

@@ -89,10 +89,21 @@ def steady_speed(lin, quad, force):
     return np.sign(f) * (-lin + np.sqrt(lin * lin + 4 * quad * np.abs(f))) / (2 * quad)
 
 
+def rise_time(m, lin, quad, force, frac=0.95, dt=0.002, t_max=120.0):
+    """Time from rest to ``frac`` of the steady speed under a constant force (m v' = F - lin v - quad v|v|)."""
+    v_ss = abs(steady_speed(lin, quad, force))
+    if v_ss <= 0 or m <= 0:
+        return float('nan')
+    f, v, t = abs(force), 0.0, 0.0
+    while v < frac * v_ss and t < t_max:
+        v += dt * (f - lin * v - quad * v * v) / m
+        t += dt
+    return float(t)
+
+
 def speed_curves(ph, Gp, Gn, axes, efforts=(0.2, 0.4, 0.6, 0.8, 1.0)):
-    """Per signed planar axis: steady speed at each effort (pure axis), top speed, t95 (rise to 95 % at 0.6 effort,
-    first order around the operating point) and the acceleration limit 3 v / t95 (the same definition as the astro
-    ladder)."""
+    """Per signed planar axis: steady speed at each effort (pure axis), top speed, t95 (rise from rest to 95 % at
+    0.6 effort) and the acceleration limit 3 v / t95 (the same definition as the astro ladder)."""
     out = {}
     M = np.diag(ph.M)
     for a in axes:
@@ -103,9 +114,7 @@ def speed_curves(ph, Gp, Gn, axes, efforts=(0.2, 0.4, 0.6, 0.8, 1.0)):
         for sgn, G in ((1, Gp), (-1, Gn)):
             g = abs(G[r, r])
             v = np.array([steady_speed(ph.lin[i], ph.quad[i], g * e) for e in efforts])
-            v06 = steady_speed(ph.lin[i], ph.quad[i], g * 0.6)
-            slope = ph.lin[i] + 2 * ph.quad[i] * abs(v06)
-            t95 = 3.0 * M[i] / max(slope, 1e-9)
+            t95 = rise_time(M[i], ph.lin[i], ph.quad[i], g * 0.6)
             vmax = float(v[-1])
             out[f'{a}{"+" if sgn > 0 else "-"}'] = dict(effort=list(efforts), speed=v.tolist(), vmax=vmax,
                                                        t95=float(t95), accel=float(3 * vmax / max(t95, 1e-9)))

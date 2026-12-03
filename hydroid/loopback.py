@@ -173,3 +173,16 @@ class Plant:
         self.x[:3] = (x, y, psi)
         if z is not None:
             self.vz[0] = z
+
+
+def faulty(spec, seed=0):
+    """A loopback vehicle with typical random faults (thruster spread, CG offset, bias, current, buoyancy, trim):
+    what ``--loopback`` drives, so trying hydroid without a robot still has something to find."""
+    rng = np.random.default_rng(seed)
+    f = dict(asym=np.exp(rng.normal(0, 0.08, spec.n)), cg=[rng.normal(0, 0.02), rng.normal(0, 0.03), 0.0],
+             bias=[rng.normal(0, 0.02) * spec.mass, rng.normal(0, 0.02) * spec.mass,
+                   rng.normal(0, 0.25) * spec.inertia[2, 2]])
+    if spec.submerged:
+        f['buoyancy'] = rng.normal(0, 0.01) * spec.mass * 9.81
+        f['trim'] = (rng.normal(0, 0.01), rng.normal(0, 0.01))
+    return Plant(spec, truth(spec, seed=seed, **f), current=tuple(rng.normal(0, 0.03, 2)), seed=seed)

@@ -1,0 +1,114 @@
+"""The one registry of hydroid's commands. argparse, ``hydroid --help``, and help.yaml (astro's help browser and
+``astro hydroid ...``) are generated from it; ``hydroid help --check`` fails when help.yaml has drifted and
+``hydroid help --write`` regenerates it."""
+from __future__ import annotations
+
+VEHICLE = dict(name='--vehicle', type='path', default='auto', required=False,
+               description='The vehicle folder (URDF + hydroid.yaml); auto uses $HYDROID_VEHICLE, e.g. ~/boats/blastoise.',
+               details='Defaults to $HYDROID_VEHICLE (set by the astro profile).')
+LOOPBACK = dict(name='--loopback', type='bool', default=False, required=False,
+                description='Run against a simulated copy of the vehicle instead of the real one, to try things out.')
+SEED = dict(name='--seed', type='int', default=0, required=False,
+            description='Loopback only: which random faults the simulated vehicle gets, e.g. 3.')
+
+COMMANDS = [
+    dict(name='check', handler='hydroid.cli:cmd_check', level='core',
+         summary='Check a vehicle description: thrusters found, which axes it can push, and the topics it needs.',
+         notes='Run this first on a new vehicle. Nothing moves.',
+         details='Loads URDF + hydroid.yaml strictly (unknown keys refused with file:line). With ROS sourced it also '
+                 'waits a few seconds for each io topic and says which quantities a missing optional topic costs.',
+         params=[VEHICLE, dict(name='--topics', type='bool', default=False, required=False,
+                               description='Also wait for each configured topic to publish (needs ROS sourced).')],
+         examples=['hydroid check --vehicle descriptions/omni_boat']),
+    dict(name='drive', handler='hydroid.cli:cmd_drive', level='core', interactive=True,
+         summary='Drive the vehicle by hand with live speed, coverage and what to do next; quit to fit and export.',
+         notes='Keys step each axis (w/s surge, a/d sway, q/e yaw, r/f heave); space stops. g runs the next guided '
+               'manoeuvre by itself.',
+         details='Publishes body effort on io.command (Twist, FLU) at 20 Hz; per-thruster mode needs '
+                 'io.thrusters_out. Records everything; on quit fits a card and writes an astro result.',
+         params=[VEHICLE, LOOPBACK, SEED, dict(name='--plan', type='str', default='quick', required=False,
+                                               choices=['quick', 'standard'],
+                                               description='The guided manoeuvres g steps through, e.g. quick.')],
+         examples=['hydroid drive', 'hydroid drive --loopback --vehicle descriptions/diff_boat']),
+    dict(name='run quick', handler='hydroid.cli:cmd_run', level='core', words=['run', 'quick'],
+         summary='Characterize automatically with the short ladder: still, then steps at three levels per axis.',
+         notes='Needs clear water the size of arena in hydroid.yaml. Any key or Ctrl-C stops the vehicle.',
+         details='Bounded primitives with pessimistic footprints, a gentle return to the start between them. '
+                 'Writes log.npz, card.yaml and an astro result under $HYDROID_DATA (~/.local/share/hydroid).',
+         params=[VEHICLE, LOOPBACK, SEED, dict(name='--thrusters', type='bool', default=False, required=False,
+                                               description='Also pulse each thruster alone (needs io.thrusters_out).')],
+         examples=['hydroid run quick', 'hydroid run quick --loopback --vehicle descriptions/pvc_sub']),
+    dict(name='run standard', handler='hydroid.cli:cmd_run', level='core', words=['run', 'standard'],
+         summary='Characterize automatically, thoroughly: the ladder up to full effort, fast doublets and thruster pulses.',
+         notes='About twice as long as quick; finds weak or reversed thrusters when a per-thruster output exists.',
+         params=[VEHICLE, LOOPBACK, SEED, dict(name='--thrusters', type='bool', default=False, required=False,
+                                               description='Also pulse each thruster alone (needs io.thrusters_out).')],
+         examples=['hydroid run standard --thrusters']),
+    dict(name='watch', handler='hydroid.cli:cmd_watch', level='core', interactive=True,
+         summary='Characterize while someone drives with their own controller; hydroid only listens and prompts.',
+         notes='Needs a command tap: the per-thruster readback (best) or the team\'s teleop topic (io.observed).',
+         details='Never publishes. Ground truth command from io.thrusters (readback after the mixer) or io.observed '
+                 '(Twist). Shows coverage and prompts; on quit fits a card.',
+         params=[VEHICLE, LOOPBACK, SEED, dict(name='--seconds', type='float', default=0.0, required=False,
+                                               description='Stop by itself after this long (0 = until Esc), e.g. 600.')],
+         examples=['hydroid watch']),
+    dict(name='fit', handler='hydroid.cli:cmd_fit', level='core',
+         summary='Fit a card from a recorded hydroid log, without the vehicle.',
+         params=[dict(name='log', type='path', description='A log.npz written by drive, run or watch, e.g. '
+                                                           '~/.local/share/hydroid/2026-12-03/blastoise-101500/log.npz.'),
+                 VEHICLE, dict(name='--actuator', type='str', default='auto', required=False,
+                               choices=['auto', 'thrusters', 'body'],
+                               description='Which command to fit on; auto prefers the per-thruster readback.'),
+                 dict(name='--bollard', type='float', default=0.0, required=False,
+                      description='Measured total forward thrust at full surge (N), if you have it, e.g. 160.')],
+         examples=['hydroid fit run/log.npz']),
+    dict(name='card show', handler='hydroid.cli:cmd_card_show', level='core', words=['card', 'show'],
+         summary='Show a card: the corrections in plain words, each with its 90 % interval.',
+         params=[dict(name='card', type='path', description='The card a drive, run, watch or fit wrote, e.g. '
+                                                            '~/.local/share/hydroid/2026-12-03/blastoise-101500/card.yaml.')],
+         examples=['hydroid card show card.yaml']),
+    dict(name='export astro', handler='hydroid.cli:cmd_export_astro', level='core', words=['export', 'astro'],
+         summary='Write a card\'s corrections as an astro result, so astro apply puts them into the vehicle config.',
+         details='Keys: decoupling, decoupling_negative, characterization.speed_curves, motion_limits, t95, '
+                 'mechanical_bias. FRD->FLU converted; composed with the matrices the data were taken through.',
+         params=[dict(name='card', type='path', description='The card whose corrections to export, e.g. card.yaml.'),
+                 dict(name='--current', type='path', default='', required=False,
+                      description='The hardware.yaml the data were taken with (to compose decoupling), e.g. '
+                                  '~/.config/mhseals/hardware.yaml.')],
+         examples=['hydroid export astro card.yaml && astro apply RESULT']),
+]
+
+
+def find(argv):
+    """The command whose words are the longest prefix of argv; returns (command, rest)."""
+    best = None
+    for c in COMMANDS:
+        words = c.get('words') or c['name'].split()
+        if argv[:len(words)] == words and (best is None or len(words) > len(best[1])):
+            best = (c, words)
+    if best is None:
+        return None, argv
+    return best[0], argv[len(best[1]):]
+
+
+def help_yaml():
+    from . import yamlio as Y
+    out = dict(package='hydroid',
+               summary='Characterize a boat or sub and fix its drift: drive or watch, fit with uncertainty, export.',
+               commands=[])
+    for c in COMMANDS:
+        e = dict(name=f'hydroid {c["name"]}', run=f'ros2 run hydroid hydroid {c["name"]}', summary=c['summary'])
+        for k in ('level', 'interactive', 'notes', 'details'):
+            if c.get(k) not in (None, 'core'):
+                e[k] = c[k]
+        ps = []
+        for p in c.get('params', []):
+            q = {k: p[k] for k in ('name', 'type', 'default', 'choices', 'description', 'required') if k in p}
+            ps.append(q)
+        if ps:
+            e['params'] = ps
+        e['examples'] = c.get('examples', [])
+        out['commands'].append(e)
+    head = ("# Commands this package provides, for astro's help browser and verbs (astro hydroid ...); generated from\n"
+            "# hydroid/commands.py by `hydroid help --write` (do not edit by hand; `hydroid help --check` in the tests).\n")
+    return head + Y.dump(out)
