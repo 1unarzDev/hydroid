@@ -1,0 +1,23 @@
+{
+ "confirm": {
+  "seeds_expected": 40,
+  "seeds_found": 40,
+  "missing": [],
+  "nonfinite_regret_runs": 0,
+  "failed_val_flights": 0
+ },
+ "dev": {
+  "seeds_expected": 20,
+  "seeds_found": 20,
+  "missing": [],
+  "nonfinite_regret_runs": 0,
+  "failed_val_flights": 0
+ },
+ "invariants": {
+  "all_seeds_present": true,
+  "nonfinite_regret_runs": 0,
+  "failed_val_flights": 0
+ },
+ "plan_sha_check": "sha256sum -c plan_frozen_confirm.sha256 passes",
+ "stall_rule": "never triggered (last job ~20 min after submit)"
+}

@@ -591,3 +591,12 @@ experiments:
     importance: 4
     depends_on: [MPC-WAVE]
     status: running
+  - id: SOL-VGR2
+    hypotheses: [H9]
+    decision_it_changes: "S1b sparse validation-gated retention vs LS-latest at matched water"
+    level: F2
+    est_cost: {usd: 0.5}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: [SOL-VGR]
+    status: done  # D0091 supported (raw), limits

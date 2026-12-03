@@ -1,0 +1,26 @@
+{
+ "experiment": "SOL-VGR2",
+ "verdict_by_rule": "SUPPORTED (vgr beats (ii) and (i) on raw final regret)",
+ "proposed_verdict": "valid; S1b supported as an END-OF-BUDGET selector under the raw M*; the retention effect over (ii) is not significant under the projected M*; poor as an anytime deployment",
+ "primary_numbers_confirm_n40": {
+  "raw_final_regret": "vgr 0.163 [0.149, 0.178]; (ii) 0.179 [0.167, 0.192]; (i) 0.200 [0.185, 0.216]; oracle 0.145 [0.134, 0.158]",
+  "vgr_minus_ii": "raw -0.016 [-0.028, -0.005] (21 better / 15 worse); proj -0.003 [-0.017, 0.010]",
+  "vgr_minus_i": "raw -0.037 [-0.053, -0.022] (31/9); proj -0.021 [-0.040, -0.004]",
+  "p_ready_raw": "eps 0.1: vgr 0.10 [0.025, 0.20], (ii) 0.00, (i) 0.00; eps 0.2: vgr 0.80, (ii) 0.70, (i) 0.55 (vgr - i +0.25 [0.10, 0.40])",
+  "p_ready_proj": "eps 0.1: vgr 0.025, others 0; eps 0.2: vgr 0.40, (ii) 0.20, (i) 0.15 (vgr - ii +0.20 [0.05, 0.35])",
+  "rmst_eps0.2_raw": "vgr 771 s vs (ii) 458 s, (i) 425 s: worse (the k=2 card, regret ~40, is the deployed card from ~280 to ~690 s)",
+  "drift": "eps 0.2: 0 drifts in every arm, raw and proj; eps 0.1 raw: (i) 2/5, (ii) 1/5, vgr 0/4",
+  "schedule": "post_bp + forced final: 3 validations per seed (k = 2, 10, 14), design data to ~780 s (k = 14), water used ~884 s"
+ },
+ "dev": "post_bp selected (vgr 0.147; every3 0.149, every2 0.152, every4 0.166, pre_bp 0.178); kill rule passed: vgr - (ii) -0.025 [-0.042, -0.007]",
+ "caveats": [
+  "Post hoc: VGR's final pick is the k=10 card on 36/40 seeds; vgr - fixed-k10 card = -0.001 [-0.005, 0.002]. Validation finds the post-bollard card without truth, but the gain is equivalent to a fixed structural rule on this stream.",
+  "Part of the gain over (i) is truncation: (ii) - (i) = -0.021 [-0.027, -0.016] (stopping design data at ~780 s beats 900 s)."
+ ],
+ "deviations": ["none against the plan; DEV reused hydroid-solvgr-dev-1 artifacts (no new DEV compute), as the plan states"],
+ "proposed_decisions": [
+  "Claim (raw M*): sparse validation-gated retention beats LS-latest at matched water, final regret -0.037 vs (i) and -0.016 vs (ii), P(ready eps 0.2) 0.80 vs 0.55; first arm with any eps-0.1 readiness at end (0.10).",
+  "State with it: the retention effect over (ii) is not significant under the projected M*; it acts as an end-of-budget selector, not an anytime deployment; on this stream it matches a fixed 'deploy the post-bollard card' rule.",
+  "Next, if pursued: replace the k=2 validation (a known-poor card) to fix mid-run deployment, and test on a second design stream where the best checkpoint is not fixed by structure."
+ ]
+}

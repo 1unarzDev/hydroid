@@ -35,3 +35,4 @@
 | GENX-CFD | D0087 | new-shape CFD: none fully pass frozen rule; generator torpedo anchored only post hoc (rerun approved); monohull Y-sign failure (force table only); held-out sphere not anchored; double-body force bug found+fixed |
 | SOL-VGR | D0089 | validation-gated retention: no gain at matched water (0.207 vs 0.207; validation water cuts data before 2nd bollard); free-validation selector −0.039 (post hoc); plateau stop never fired |
 | MPC-WAVE | D0090 | MPC-objective clairvoyant ceiling infeasible (>7 h/job vs 240-min limit); DEV hint: estimated models far from MPC-ready (regret 4–12, n=1) → MPC-PLATEAU |
+| SOL-VGR2 | D0091 | sparse validation-gated retention: SUPPORTED (raw) −0.037 vs LS-latest, P(ready ε0.2) 0.80 vs 0.55, first ε0.1 readiness (0.10); but ≈ fixed post-bollard-card rule on this stream; not sig. vs same-clock under projected M* |

@@ -1,0 +1,12 @@
+{
+ "experiment": "SOL-VGR2",
+ "decision": "D0091",
+ "verdict": {
+  "pre_registered": "SUPPORTED (raw M*): VGR 0.163 vs LS-latest 0.200 (-0.037 [-0.053,-0.022]) and same-clock 0.179 (-0.016 [-0.028,-0.005]); P(ready eps0.2) 0.80 vs 0.55; first arm with eps0.1 readiness at end (0.10)",
+  "limits": [
+   "projected M*: vs same-clock not significant (-0.003)",
+   "mid-run deploys poor checkpoint-2 card -> RMST worse",
+   "36/40 seeds pick checkpoint-10 card; equals fixed 'deploy post-bollard card' rule (-0.001) on this stream"
+  ]
+ }
+}
