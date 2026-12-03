@@ -1,0 +1,9 @@
+{
+ "experiment": "OE-ABL",
+ "decision": "D0093",
+ "status": "valid with deviations (LS cross-CPU float differences at high-regret checkpoints; 2 cells local before rule; seed 630 dropped from prior x0.1)",
+ "verdict": {
+  "pre_registered": "NONE: no factor (horizon, prior weight, delay/lag) brings OE within LS CI or below LS perr; OE 1.91-2.22 vs LS 0.198, never ready",
+  "T3": "OE 1.23 vs LS 0.50, worse on 20/20"
+ }
+}

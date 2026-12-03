@@ -1,0 +1,28 @@
+{
+ "id": "SOL-VDES",
+ "git_sha_at_submit": "276a450916e5 +dirty 68d2285d/ (push of hydroid-solclid-vdesdev-1; see campaign push dir)",
+ "campaign": "hydroid-solclid-vdesdev-1",
+ "code": [
+  "hydroid/est/sol_vdes.py",
+  "hydroid/est/sol_clid.py (Affine, refs)",
+  "hydroid/est/sol_clid_analyze.py"
+ ],
+ "truth_tier": "F1b",
+ "vehicle_set": "genprior rov + draw_truth per seed (Cell('rov','pool18x12',seed,source='gen',truth='F1b'))",
+ "seeds": "800-819 (DEV)",
+ "design": "VDES (warm start = first 4 protocol_ls choices), plain LS deployed",
+ "cfg": {
+  "nboot": 12,
+  "structure_variants": [
+   "coriolis tied to MA",
+   "quadratic damping fixed at prior",
+   "unit prior ridge"
+  ],
+  "r_vel": 0.02,
+  "subsample": 5
+ },
+ "job_hours": 1.44,
+ "cost_usd_estimate": "~0.01 compute (1.44 job-h) + box fixed share; within SOL-CLID total",
+ "date": "2026-12-02",
+ "worker": "sol-b"
+}

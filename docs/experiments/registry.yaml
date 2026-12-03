@@ -527,7 +527,7 @@ experiments:
     p_changes_plan: 0.5
     importance: 5
     depends_on: []
-    status: running
+    status: done  # D0093 none rescues OE
   - id: MPC-WAVE
     hypotheses: [P1, H9]
     decision_it_changes: "owner #6: MPC design wave on ROV, protocol_ls vs clairvoyant ceiling (640-659)"

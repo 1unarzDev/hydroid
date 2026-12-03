@@ -1,0 +1,7 @@
+{
+ "id": "SOL-VDES",
+ "proposed_verdict": "negative (DEV kill rule met; no confirmation run)",
+ "valid": true,
+ "reason": "On DEV (F1b 800-819) LS on the VDES stream is worse than LS on protocol_ls at matched water: final regret diff +0.170 [0.087, 0.275] (raw), +0.169 (proj); P(ready eps0.2) 0.30 vs 1.00 (raw).",
+ "no_confirm_plan": "PART 2 showed no DEV gain, so no SOL-VDES analysis plan was pre-registered and no confirmatory run was made."
+}

@@ -1,0 +1,18 @@
+{
+ "experiment": "OE-ABL",
+ "proposed_status": "valid_with_deviations (orchestrator to rule)",
+ "answer": "none",
+ "summary": "No single OE factor (loss horizon 0.1/1/3 s, prior weight x0.1/x10/off, delay+lag estimated vs fixed at truth) brings OE's final regret within the LS CI (all arms 1.91-2.22 vs LS 0.198 [0.17, 0.23]; OE never ready at eps 0.1 or 0.2 in any arm) or its perr below LS (best: h_short 2.04 vs LS 1.27). Short horizon and strong prior lower perr but raise regret; long horizon / weak or no prior / fixed delay-lag change regret by <= 0.02. T3: OE final regret 1.23 [1.14, 1.33] vs stored T3-LS LS 0.50 [0.40, 0.60], OE - LS +0.74 [0.61, 0.86], OE worse on 20/20.",
+ "deviations": [
+  "OE checkpoint grid {300,450,600,750,900 s} instead of every completion (pre-registered; P(ready) is on the grid for all arms; LS every-completion reported)",
+  "p_x0.1 n = 11 (seed 630 never completed: slow box; cancelled; the plan's cut order names p_x0.1)",
+  "ls identical-across-arms invariant missed its 1e-6 tolerance at k = 0 / 2 (cross-CPU float, regret 3-88); grid checkpoints <= 2.8e-5",
+  "2 cells (base s624, p_x10 s620) computed locally with the same code, before the orchestrator's no-local rule",
+  "hydroid-oeabl-3 shipped a newer tree (other workers' additive changes); verified bit-identical for seed 628",
+  "cost not isolable from the crane counter; estimated from job-hours x per-job box share"
+ ],
+ "proposed_decisions": [
+  "Paper: OE's F1b failure is not explained by loss horizon, prior weight, or delay/lag estimation (each toggled alone on 12 fresh vehicles); keep 'OE never control-ready, higher perr than LS'",
+  "Paper (T3): report OE on T3 = 1.23 vs LS 0.50 (paired, OE worse on 20/20); T3 readiness limit not OE-specific (LS also 0/20 at eps 0.2)"
+ ]
+}

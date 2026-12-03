@@ -1,0 +1,13 @@
+{
+ "id": "SOL-VDES",
+ "jobs": 21,
+ "failed": 0,
+ "seeds_complete": 20,
+ "nonfinite_regret": 0,
+ "wall_s_median": 205.34582650661469,
+ "select_s_median": 20.855022076495516,
+ "deviations": [
+  "local pilot killed by orchestrator (local-load rule); DEV run went straight to the cluster after a 8-step local selection check",
+  "warm start (first 4 protocol_ls primitives) added after the pilot showed zero ensemble disagreement before any motion data"
+ ]
+}
