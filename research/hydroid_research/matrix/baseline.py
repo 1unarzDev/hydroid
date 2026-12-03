@@ -25,6 +25,8 @@ IDX6 = (0, 1, 5)
 def astro_fit():
     root = os.path.expanduser(os.environ.get('ASTRO_DOCK', '~/astro_dock'))
     path = os.path.join(root, 'tools', 'astro', 'engine', 'fit.py')
+    if not os.path.exists(path):        # on a cluster box: the copy the submitter shipped (vendor/, commit-stamped)
+        path = os.path.join(os.path.dirname(__file__), '..', '..', 'vendor', 'astro_engine_fit.py')
     spec = importlib.util.spec_from_file_location('astro_engine_fit', path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

@@ -99,6 +99,12 @@ def build_push(campaign, cells_path, force=False):
     for name, rel in PACKAGES.items():         # both packages side by side at the root, so PYTHONPATH=$S finds them
         shutil.copytree(os.path.join(HYD, rel), os.path.join(push, name),
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache"))
+    astro_fit = os.path.expanduser("~/astro_dock/tools/astro/engine/fit.py")
+    if os.path.exists(astro_fit):        # the astro ladder baseline runs astro's own maths, unmodified
+        os.makedirs(os.path.join(push, "vendor"), exist_ok=True)
+        rev = sh(["git", "-C", os.path.dirname(astro_fit), "rev-parse", "HEAD"]).stdout.strip()
+        with open(astro_fit) as src, open(os.path.join(push, "vendor", "astro_engine_fit.py"), "w") as dst:
+            dst.write(f"# vendored from astro_dock tools/astro/engine/fit.py @ {rev}\n" + src.read())
     if os.path.isdir(os.path.join(HYD, "descriptions")):
         shutil.copytree(os.path.join(HYD, "descriptions"), os.path.join(push, "descriptions"))
     shutil.copy(cells_path, os.path.join(push, "cells.json"))
