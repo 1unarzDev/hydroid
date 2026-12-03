@@ -1,11 +1,11 @@
 {
  "experiment": "MPC-WAVE",
  "owner_item": "OWNER_PRIORITIES_2026-12-02 item 6 (scope test): one MPC design wave on the ROV, tuned protocol vs clairvoyant planner",
- "written": "2026-12-02, after the DEV seed-1000 timing pilot was started and before any report-seed (640-659) run",
- "cells": "ROV, pool18x12, truth F1b (GEN-V1 aligned vehicles, per-seed genprior.draw_truth, as Q2-F1B), Case P sensing (design.sim default), prior-informed constraints (run.SANITIZE='prior', default), estimator est.core, suite {step, eight}, water-time budget B = 900 s, report seeds 640-659 (fresh), DEV seed 1000 (timing only, not analysed)",
+ "written": "2026-12-02 (draft before the DEV probes; finalised after D0090/D0092 reopen, before any MPC-objective report-seed ceiling run). Seen before freezing: DEV seed-1000 timings, and nothing from MPC-PLATEAU (submitted, no results read)",
+ "cells": "ROV, pool18x12, truth F1b (GEN-V1 aligned vehicles, per-seed genprior.draw_truth, as Q2-F1B), Case P sensing (design.sim default), prior-informed constraints (run.SANITIZE='prior', default), estimator est.core, suite {step, eight}, water-time budget B = 900 s, report seeds: PRIMARY 640-651 (12, always run and the verdict set); EXTENSION 652-659 (cost-conditional, see cost_control), DEV seed 1000 (timing only, not analysed)",
  "arms": {
-  "protocol_ls": "Q2-F1B DEV-best config {amp_scale 0.6, t_on 3.0, rotations true}; not re-tuned (tuned on the LQR objective; stated as a caveat)",
-  "ceiling_ttr": "RolloutCeilingTTR, M = 5 candidates, eps 0.1, selection objective = frozen Q1 relative regret with the MPC recipe (h = {recipes: [mpc]}, one variant), clairvoyant noise stream; compute uncharged"
+  "protocol_ls": "REUSED from MPC-PLATEAU (hydroid-mpcplateau-1): same seeds, same config {amp_scale 0.6, t_on 3.0, rotations true}, same recipes/hyperparameter file, run at 1800 s and truncated at 900 s (non-adaptive cycling protocol; the last completion before 900 s can differ from a dedicated 900-s run only if a primitive is skipped for not fitting the remaining budget; stated as a caveat). Prior / phi*_mask files also from MPC-PLATEAU.",
+  "ceiling_ttr": "RolloutCeilingTTR, M = 3 candidates (DECLARED UP FRONT: the M=5 projection is > 12 h per job as a lower bound from an unfinished 300-s probe, budget^2 scaling, with no upper bound below 20 h, so the rule 'M=5 only if projected < 20 h' selects M=3), eps 0.1, selection objective = MPC relative regret (one variant), vmap chunk 1 (opt-in; same objective, no 8x padding), clairvoyant noise stream, 900 s; compute uncharged"
  },
  "recipe": "regret recipe MPC with the Q1-F1B frozen M* MPC hyperparameters (docs/experiments/Q1-F1B/recipe_hyper.json: rov step (278.26, 16.87), eight (5.99, 1.39); shipped as hydroid/design/mpcwave_recipe_hyper_F1b.json); no re-tuning on these seeds. LQR regret on the same estimated cards is computed as a secondary column (LQR hyperparameters as Q2-F1B)",
  "metric": "frozen MVE-Q1 relative regret (clipped at 0 per task, mean over step + eight, 3 paired variants, cap 1e3), MPC recipe, at t = 0 and at every primitive completion",
@@ -26,9 +26,12 @@
  },
  "cost_control": {
   "cap_usd": 3.0,
-  "rule": "measure the ceiling-MPC job time on DEV seed 1000 first; project 20 seeds x (ceiling + protocol_ls) at $0.025 per core-h + per-box fixed; if the projection exceeds $3.00, reduce seeds (minimum 10, lowest seeds first: 640..) and, if still over, prune the ceiling (M 5 -> 3 candidates); the reduction is recorded in planned_deviation below BEFORE the report run. Any ceiling job projected > 240 min is pruned the same way.",
-  "planned_deviation": "PENDING: filled in from the DEV timing before submit"
+  "projection": "M=3, chunk 1: ~7-11 h per ceiling job (0.6 x the M=5 projection of 12-18 h). 12 seeds ~ 85-130 job-h; 20 seeds ~ 140-220 job-h. At the RECIPE rate ($2.4/1000 core-h + $0.03-0.07 per box) 20 seeds ~ $0.5 + boxes; at the past hydroid short-job rate $0.01-0.025/job-h 20 seeds ~ $1.4-5.5",
+  "rule": "all 20 seeds are submitted at once (wide boxes, one job per seed). At launch + 3 h the crane spend delta since launch, minus a pro-rata MPC-PLATEAU share, is extrapolated to the projected job length (11 h); if it exceeds $3.00 the EXTENSION jobs (seeds 652-659) are cancelled. The decision uses spend only, never results. Verdict set = PRIMARY 640-651; the 20-seed analysis is reported as secondary if all 20 complete.",
+  "expect_declaration": "each job carries expect {owner: 'hydroid worker mpc-wave (MPC-WAVE, D0092)', artifacts: [arm_rov_pool18x12_s<seed>_ceiling_ttr.json], metrics: [regret_final, n_prims, wall_s], stop: 'the run ends when the 900-s water budget is spent; cancel if no job of the campaign completes within 23 h'}; est_seconds 36000; needs.mem_gb 3; canary first",
+  "planned_deviation": "vs the original spec: M = 3 (not 5) declared up front; protocol_ls reused from MPC-PLATEAU (1800-s run truncated at 900 s) instead of a dedicated 900-s run; primary set 12 seeds with an 8-seed cost-conditional extension"
  },
  "guardrails": "boundary incidents, non-finite regrets, decision latency p99, hyper_source = 'given' (override applied); any failure -> verdict invalid",
- "no_retuning": "no hyperparameter (MPC recipe, protocol_ls, ceiling M) is changed after any report-seed result is seen"
+ "no_retuning": "no hyperparameter (MPC recipe, protocol_ls, ceiling M) is changed after any report-seed result is seen",
+ "reopen": "D0092: per-job limit lifted to 1380 min (crane vast.json override until 2026-12-06T23:00Z); original form reopened"
 }
