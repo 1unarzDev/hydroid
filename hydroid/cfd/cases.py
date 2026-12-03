@@ -26,10 +26,18 @@ BODIES = {
     "roboboat_cat": dict(U_nom=0.6, nu=1.0e-6, rho=998.0, N0=24.0, surf_level=2, feat_level=3, kind_hint="hull"),
     "bluerov2_heavy": dict(U_nom=0.5, nu=1.0e-6, rho=1000.0, N0=24.0, surf_level=1, feat_level=2, kind_hint="frame"),
 }
+try:                                   # GENX-CFD generator bodies (hydroid.cfd.genx)
+    from . import genx as _genx
+    BODIES.update(_genx.bodies())
+except Exception:                      # pragma: no cover - generator import must never break the CFD-LEAN bodies
+    _genx = None
 
 
 def body(name):
-    T, info = G.suboff() if name == "suboff" else G.vehicle(name)
+    if _genx is not None and name in _genx.GEN:
+        T, info = _genx.geometry(name)
+    else:
+        T, info = G.suboff() if name == "suboff" else G.vehicle(name)
     b = BODIES[name]
     info.update(N0=b["N0"], surf_level=b["surf_level"])
     if "feat_level" in b:
@@ -53,6 +61,8 @@ def _spin(r, u=0.0, v=0.0):
 
 def matrix(name, L=None):
     """Lean condition list. Signs: FRD body axes; v > 0 = moving to starboard, r > 0 = turning to starboard."""
+    if _genx is not None and name in _genx.GEN:
+        return _genx.matrix(name)
     if name == "suboff":
         return ([dict(_drift(3.05, 0.0), tag="drag")] +
                 [dict(_drift(3.34, b), tag="drift") for b in (2, 4, 6, 10, 14, 18)])
@@ -106,6 +116,8 @@ def case_id(name, level, cond):
     s = f"{name}_{level}_{cond.get('tag', k)}_U{cond['U']:.3g}_b{cond.get('beta', 0):g}"
     if k == "srf":
         s += f"_r{cond['r']:.4g}"
+    if cond.get("nut_wf"):                          # GENX-CFD deviation wave: wall-function variant in the case id
+        s += "_" + cond["nut_wf"].replace("WallFunction", "")
     return s.replace("-", "m")
 
 

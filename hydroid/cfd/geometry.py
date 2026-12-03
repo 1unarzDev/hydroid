@@ -251,8 +251,13 @@ def _prim_tris(p):
 
 
 def vehicle(name):
-    from hydroid.gen import geom, named
-    d = named.design(name)
+    from hydroid.gen import named
+    return from_design(named.design(name), name)
+
+
+def from_design(d, name):
+    """Surface + info of any hydroid.gen Design (named vehicle or generator draw, e.g. hydroid.cfd.genx)."""
+    from hydroid.gen import geom
     cg = np.asarray(geom.mass_props(d.prims)["cg"], float)
     if geom.gtype(d) == "rev":
         T = torpedo_from_design(d)

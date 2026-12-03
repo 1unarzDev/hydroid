@@ -62,7 +62,9 @@ def forces(cdir, tail=0.2):
     n = min(len(F), len(M))
     F, M = F[:n], M[:n]
     it = F[:, 0]
-    fac = 2.0 if fi["half"] else 1.0
+    # half domain about z = 0: x2 restores the full body. Double-body hull (GENX-CFD fix): the domain z >= 0 IS the
+    # wetted hull, the symmetry plane stands in for the free surface, so the patch force is the hull force (x1).
+    fac = 2.0 if (fi["half"] and not fi.get("double_body")) else 1.0
     hist = dict(it=it, X=fac * F[:, 1], Y=fac * F[:, 2], N=fac * M[:, 3],
                 Xp=fac * F[:, 4], Xv=fac * F[:, 7])
     k0 = int((1 - tail) * n)

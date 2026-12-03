@@ -1,0 +1,11 @@
+{
+ "experiment": "GENX-CFD",
+ "decision": "D0087",
+ "verdict": {
+  "frozen_rule": "no shape fully passes",
+  "torpedo": "qualifies only under post-hoc D4 (lower confidence); targeted rerun of r'0.2 arm case + fine mesh approved (~$0.3) to qualify under frozen rule",
+  "mono": "Y sign failure at 4-8 deg drift persists across meshes/symmetrisation (blunt hull p=4.9); force table only, low-Fn caveat",
+  "sphere": "held-out; not anchored (N oscillation, fit misses); force table kept for G5",
+  "bug": "post.forces double-body doubling fixed; only CFD-LEAN cat affected (D0083)"
+ }
+}

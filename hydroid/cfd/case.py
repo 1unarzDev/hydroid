@@ -299,7 +299,7 @@ boundaryField
 """)
     for fld, val, wf, dim in (("k", k, "kqRWallFunction", "[0 2 -2 0 0 0 0]"),
                               ("omega", om, "omegaWallFunction", "[0 0 -1 0 0 0 0]"),
-                              ("nut", 0.0, "nutkWallFunction", "[0 2 -1 0 0 0 0]")):
+                              ("nut", 0.0, cond.get("nut_wf", "nutkWallFunction"), "[0 2 -1 0 0 0 0]")):
         far = "calculated" if fld == "nut" else "inletOutlet"
         farbc = (f"farfield {{ type calculated; value uniform 0; }}" if fld == "nut" else
                  f"farfield {{ type inletOutlet; inletValue uniform {val:.6g}; value uniform {val:.6g}; }}")
@@ -347,7 +347,7 @@ relaxationFactors {{ fields {{ p 0.5; }} equations {{ {Uname} 0.7; k 0.6; omega 
     _w(f"{cdir}/system/decomposeParDict", "dictionary", "decomposeParDict",
        _decomp(int(cond.get('nproc', 2))))
     _controldict(cdir, "simpleFoam", n_iter, cofr, None, U=Uname, rho=rho)
-    json.dump(dict(cond=cond, nu=nu, rho=rho, cofr=cofr, half=half, k=k, omega=om), open(f"{cdir}/flowinfo.json", "w"),
+    json.dump(dict(cond=cond, nu=nu, rho=rho, cofr=cofr, half=half, double_body=bool(info.get("double_body")), k=k, omega=om), open(f"{cdir}/flowinfo.json", "w"),
               indent=1)
 
 

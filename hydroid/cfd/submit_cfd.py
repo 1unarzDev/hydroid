@@ -21,11 +21,13 @@ def main(argv=None):
     ap.add_argument("--est", type=int, required=True)
     ap.add_argument("--mem-gb", type=float, default=3.0)
     ap.add_argument("--profile", default="cpu")
+    ap.add_argument("--threads", default=None, help="passed to hydroid.cluster.submit (cores per job)")
     ap.add_argument("--purpose", required=True)
     ap.add_argument("--go", action="store_true")
     a = ap.parse_args(argv)
     S.main(["--runner", "hydroid.cfd.runner", "--cells", a.cells, "--campaign", a.campaign, "--est", str(a.est),
-            "--profile", a.profile, "--rented-only", "--purpose", a.purpose, "--dry-run"])
+            "--profile", a.profile, "--rented-only", "--purpose", a.purpose, "--dry-run"]
+           + (["--threads", str(a.threads)] if a.threads else []))
     base = os.path.join(S.ROOT, a.campaign)
     jp = os.path.join(base, "jobs.json")
     J = json.load(open(jp))

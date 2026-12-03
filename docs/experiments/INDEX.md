@@ -32,3 +32,4 @@
 | REFSCORE-ALL | D0080 | all headline sets vs projected M* + mpc_true: plateau robust; ε0.1 headroom/drift reference-dependent; ε0.2 headroom (1.6–2.4) and drift (13/17) robust; mpc_true = recipe gap, unusable for LQR |
 | GENX-TRUTH | D0085 | F1b truth from generator geometry for 10 planar cells; 48/50 DEV draws pass physics checks; bit-identical for old callers; F1b cuts top speed 15–28 % (model-form error in every family); 3D-tier gap listed |
 | GENX-TASKS | D0086 | capability-scaled generic tasks (speed/turn/eight/station/coupled) + underactuated LQR mode; rule v1 (card capabilities) qualifies cat speed + ROV turn/eight, torpedo none (card > truth → saturation) → rule v2: capabilities from short pool trials |
+| GENX-CFD | D0087 | new-shape CFD: none fully pass frozen rule; generator torpedo anchored only post hoc (rerun approved); monohull Y-sign failure (force table only); held-out sphere not anchored; double-body force bug found+fixed |
