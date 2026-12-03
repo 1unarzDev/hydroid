@@ -564,3 +564,21 @@ experiments:
     importance: 5
     depends_on: []
     status: running
+  - id: SOL-VGR
+    hypotheses: [H9]
+    decision_it_changes: "S1+S5: validation-gated card retention + relative plateau stopping vs LS-latest at matched water (F1b dev 800-819, confirm 820-859)"
+    level: F2
+    est_cost: {usd: 2.0}
+    p_changes_plan: 0.6
+    importance: 5
+    depends_on: []
+    status: running
+  - id: SOL-CLID
+    hypotheses: [H9]
+    decision_it_changes: "S3 closed-loop-consistent identification (+S2 VDES dev feasibility) vs LS-latest at matched water (dev 800-819, confirm 860-899, T3 500-519)"
+    level: F2
+    est_cost: {usd: 2.5}
+    p_changes_plan: 0.6
+    importance: 5
+    depends_on: []
+    status: running
