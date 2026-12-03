@@ -1,0 +1,29 @@
+{
+ "experiment": "MPC-PLATEAU",
+ "follows": "D0090 (MPC-WAVE infeasible: MPC-objective ceiling exceeds the 240-min job limit)",
+ "written": "2026-12-02, before any report-seed run. DEV evidence seen: one protocol_ls run, seed 1000, 900 s (MPC-WAVE probe): MPC final regret 6.2, LQR 0.24, phi*_mask MPC regret 0.09",
+ "cells": "F1b ROV (GEN-V1 aligned vehicles, per-seed genprior.draw_truth, set hash b8d2f124c9c31274), pool18x12, Case P sensing, prior-informed constraints (SANITIZE 'prior'), est.core, suite {step, eight}, fresh report seeds 640-659",
+ "arms": {
+  "protocol_ls": "plain LS, Q2-F1B DEV-best config {amp_scale 0.6, t_on 3.0, rotations true}, not re-tuned; ONE 1800-s run per seed; the 900-s result is that run truncated at 900 s (non-adaptive cycling protocol, budget-independent schedule; as REV-WAVES R1a)",
+  "ceiling_ttr (hybrid, secondary)": "the existing LQR ceiling: RolloutCeilingTTR, objective = LQR relative regret, one variant, M = 5, eps 0.1, stock vmap chunk 8 (kept so the selected sequence is the existing LQR ceiling; chunk=1 is not needed: its cost is ~9 min and the report regret batches are dense), 900 s; its deployed cards scored on MPC and LQR"
+ },
+ "regret": "frozen MVE-Q1 relative regret (clipped at 0 per task, mean over step + eight, 3 paired variants, cap 1e3) at t = 0 and every primitive completion, for BOTH recipes: MPC with the Q1-F1B frozen M* MPC hyperparameters (rov step 278.26 / 16.87, eight 5.99 / 1.39; hydroid/design/mpcwave_recipe_hyper_F1b.json) and LQR (Q2-F1B hyperparameters). No re-tuning.",
+ "references": {
+  "raw": "frozen definition: relative to J(M*_rich) (the oracle rich-class fit)",
+  "proj": "relative to J(phi*_mask), the in-class projection of M* (the estimator class's best model), per task: max((1 + r) / (1 + r*) - 1, 0), mean over tasks, from the stored signed per-task relative changes (r* from the prior file of the same seed). Interpretation of the orchestrator's 'raw and projected M*' stated here."
+ },
+ "metrics": {
+  "readiness": "P(ready at eps 0.05/0.1/0.2/0.3) by B (first crossing) and at the end of B, Wilson 95 % CI; B in {900, 1800} for protocol_ls, 900 for the hybrid",
+  "RMST": "restricted mean TTR at B (1-s floor), seed bootstrap 4000",
+  "final_regret": "mean (bootstrap CI), median, max; regret at 300/600/900/1200/1500/1800 s",
+  "drift": "after first crossing of eps: hysteresis re-exceedance (>= 2 consecutive completions > 1.5 eps) and single re-exceedance, as a fraction of crossed seeds (Wilson)"
+ },
+ "rules": {
+  "plateau (per recipe x reference)": "reading = 'data_quantity_supported' if ready-at-end at eps 0.1 (1800 s) >= 0.70; else 'plateau' if ready-at-end <= 0.30 AND mean final regret (1800 s) > 0.10 AND the paired 1800 - 900 s change has 95 % CI upper bound >= 0; else 'still_improving' if that CI upper bound < 0; else 'mixed' (the REV-WAVES R1 rule). Primary cell: MPC, raw.",
+  "hybrid": "data that is good for LQR is good for MPC iff the paired ratio of final MPC regret (raw, 900 s) LQR-ceiling / protocol_ls has CI upper bound < 1 AND the LQR ceiling's MPC readiness at eps 0.2 by 900 s >= 0.5; 'not better' if the CI includes 1; 'worse' if CI lower bound > 1. Within-run Spearman rank correlation of LQR vs MPC regret over checkpoints (both arms) reported as context.",
+  "lqr_replication": "protocol_ls LQR (raw) final regret at 900 s compared with REV-WAVES R1a 0.19 [0.17, 0.20]: 'replicates' iff its CI contains 0.19"
+ },
+ "cost": "cap $1.00; ~20 x 35 min (protocol_ls 1800 s) + 20 x ~25 min (hybrid) ~ 20 job-h; canary first, needs.mem_gb 3; cancel after 30 min with no completions",
+ "guardrails": "boundary incidents, non-finite regrets, hyper_source 'given'; any failure -> invalid",
+ "no_retuning": "no hyperparameter or rule changes after any report-seed result is seen"
+}
