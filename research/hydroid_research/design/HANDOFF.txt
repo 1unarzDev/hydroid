@@ -1,0 +1,118 @@
+Q2-R2 handoff (design-c2 worker, 2026-12-01 ~18:10 CST). Ownership: hydroid/design/, tests/test_design.py,
+docs/experiments/Q2-BUILD/, docs/experiments/Q2-R2/. Venv ~/.cache/hydroid-venv; PYTHONPATH=~/hydroid; nice 15.
+
+CODE STATE (tests/test_design.py: 19 pass, ~2.5 min)
+- model.py: Card, priors, Posterior (EIV-corrected MAP), LagProfilePosterior (shared estimator, lag profiled over
+  LAG_SCALES), PlainLSPosterior (protocol_ls arm), structure ensemble (EXTRA_SETS, setup_structures, bias_cost,
+  task_projection), compute_HR (Q1 relative-regret Gauss-Newton on the frozen suite; recipe gains from the hyper json).
+- genprior.py: independent chains. Truth = GEN-V1 truth chain (named BlueROV2/RoboBoat cat/REMUS) + per-seed unit
+  perturbation + dissipativity guard (truth chain gives BlueROV2 N_r|r| = +0.07 -> runaway spins; clamped to 0;
+  REPORT TO HYDROGEN WORKER). Prior = prior chain + truth's weighed M_RB, sd calibrated on DEV300
+  (shipped as q2r2_dev_calibration.json).
+- primitives.py (bounded library, robust footprints incl. 7 disturbance cases, 10 % model-form inflation), info.py,
+  c2.py (C2Planner: prior cov, lag-aware, H_R, bias_w = structure-ensemble model-form term, lookahead, recommend/credit),
+  baselines.py (protocol, protocol_ls, multisine, random, ljung_D/HR, rhD/HR, oracle, RolloutCeiling; HYPER_GRIDS with
+  N_EVAL = 6 each), run.py (Cell(source="gen" | "nominal" | "factory:<module>:<fn>"), run_arm, do_step, regret_q1).
+- q1regret.py: frozen MVE-Q1 regret (relative, per primary recipe lqr+mpc, clipped + signed + clipfrac; eps 0.10).
+  Uses docs frozen_tasks.json, else the verbatim package copy q2r2_frozen_tasks.json (boxes ship hydroid/ only).
+- Shipped design artifacts: q2r2_recipe_hyper.json (wave hyper-1: Q1-rule lqr/mpc hyperparameters for the gen
+  vehicles), q2r2_cards.json (wave card-1: H_lqr, H_mpc, P_task per family; Cell uses H_R = mean(H_lqr, H_mpc)).
+- cluster_runner.py: modes hyper | card | tune | report (report = one family/arena/seed/arm; regret at EVERY
+  primitive completion; truth key for F1b). r2_collect.py: build cells, aggregate, analyze. r2.py: older local driver
+  (superseded by cluster_runner + r2_collect; keep for reference). analyze.py / run.py main: Q2-BUILD round 1.
+
+CAMPAIGNS (artifacts under ~/.cache/marine-runs/2026-12/hydroid/cluster/<campaign>/results)
+- hydroid-q2r2-hyper-1: done. Recipe hyperparameters (14 cells). Several on grid edges (rov lqr R_scale=100,
+  rov mpc dist_gain=3, torpedo speed lqr vel_weight) -> Q1 grid range issue, note.
+- hydroid-q2r2-card-1: done. H_R lqr vs mpc nearly uncorrelated (diag corr -0.2..0) and traces differ 100x
+  (rov lqr 914 vs mpc 6.8): evidence for H12 (architecture-specific design). H_R mean is LQR-dominated for rov.
+- hydroid-q2r2-tune-1 / ceil-1: TRIPPED (my bug: frozen_tasks.json not shipped). Jobs cancelled. Fixed.
+- hydroid-q2r2-ceil-2 (361 jobs, running): ceiling + oracle, 3 fam x 3 arenas x 20 seeds, first arm writes prior.
+- hydroid-q2r2-tune-2 (181 jobs, running): 10 arms x 6 configs x 6 DEV runs (truth seeds 1000-1002; reported
+  seeds 0-19) per family; objective mean log1p(regret primary at 600/900).
+
+WHEN WAVES LAND (in order)
+  cd ~/hydroid; P=~/.cache/hydroid-venv/bin/python
+  $P -m hydroid_research.cluster.collect --campaign hydroid-q2r2-tune-2 --wait 1800
+  $P -m hydroid_research.design.r2_collect tuning --campaign hydroid-q2r2-tune-2      # -> docs/experiments/Q2-R2/tuning.json
+  $P -m hydroid_research.design.r2_collect cells-report --arms protocol protocol_ls multisine random ljung_D ljung_HR rhD \
+      rhD_HR c2 c2_bias --out /tmp/q2r2/rep_cells.json   # 1800 jobs; NOTE: with_prior only on first arm -> prior
+      # files duplicate ceil-2's; harmless (set with_prior False if wanted)
+  submit per family or all with --rented-only --max-jobs 2000 --est 1500, campaign hydroid-q2r2-report-1
+  $P -m hydroid_research.design.r2_collect report --campaign hydroid-q2r2-ceil-2,hydroid-q2r2-report-1
+  $P -m hydroid_research.design.r2_collect analyze    # summary.csv paired.csv ttr.csv readiness_curves.csv headroom.csv
+  Then write provenance.json (git sha/dirty, seeds, DEV seeds, tuning budgets from tuning.json, cost from
+  `research eta -p crane`, truth_tier, vehicle_set_hash = run.vehicle_hash([genprior.truth_base(f)...])) and
+  diagnostics.json via analyze.invariants(..., source="gen", checks=[...]) (steps/grid csv from r2_collect report;
+  analyze.invariants expects results_grid.csv with arm/t/n_prims - adapt: grid rows are 60 s info proxies).
+
+EARLY CEILING READ (76/361 done, partial, do not quote as final): rov ceiling/oracle regret ~0.02-0.03 at 900 s
+(prior 2.8; ready). torpedo: estimated models often WORSE than the prior (oracle median 1.9-5, MPC blow-ups up to
+1e3 cap; ceiling median 0.2-0.75 vs prior 0.41): torpedo arenas give 1-8 primitives; possible envelope verdict.
+
+OPEN ISSUES
+- est-core (D0029 item 4) NOT adopted: est.mine uses C = M^-1[...] coordinates with identical thrusters, bench
+  deadband and voltage model (T200 log pathway), no prior, no EIV/lag profile; the design study's truth has
+  per-thruster gains, no deadband. Merge path: port prior + EIV + lag profile into est core, or add a planar-card
+  spec to est.mine; owner C3 worker. Documented here and in the report.
+- Karras-2019 online RLS arm (D0029 item 5) NOT implemented (paper not read; no faithful reproduction).
+- H_R for MPC is the FD Gauss-Newton at the prior card; MPC H_R per family only (not per seed).
+- Ceiling objective uses LQR regret with 1 variant (cost); it is a rollout-improvement ceiling, not a global optimum.
+- Truth-chain ROV yaw: spins to ~10 rad/s (generator damping); dissipativity guard applied; flag to hydrogen.
+- F1b: pass truth="factory:<module>:<fn>" in cells (cells-report --truth) to rerun the same waves.
+- Q2-R2 docs dir currently holds only tune_local_ctpid_abandoned.log (obsolete local ctpid tuning; ignore).
+D0029 status: (1) H_R from lqr+mpc DONE; (2) signed regret/clipfrac/eps set/per-primitive TTR DONE in code, needs
+report wave; (3) ceiling prioritised (ceil-2 first); (4) documented, not adopted; (5) plain-LS arm DONE, Karras not;
+(6) truth factory DONE.
+
+UPDATE design-c2b (2026-12-01 ~20:15 CST)
+- F1 analysis done (exploratory, T0-like): docs/experiments/Q2-R2/{verdict_proposal,provenance,diagnostics}.json + csvs.
+  Waves used: ceil-2 (343/361), reporta (365/480; rov pool18/25 all 12 arms), reportb/c (minimal arms, 10 seeds), tune-2.
+- New code: truth key (Cell(truth="F1b[:knobs]"), T_exec walls = characterization arena, T_eval = task arena; factory("F1")
+  == legacy exactly); RegretEval(truth_obj, tasks="all" -> per-task "<recipe>@<task>"); cell keys "truth", "tasks",
+  "suite" (tier suite for regret + ceiling objective), "estimator":"core" (est.design_adapter.patched_design, D0037);
+  H12 arms c2_bias_Hlqr/Hmpc; r2_collect modes cells-hyper/hyper/finalize, --truth/--suite/--arenas/--seeds/--estimator;
+  seeds_analysis -> headroom_p1*.csv, c2_vs_base*.csv, ablations*.csv. Tests: 22 pass.
+- F1b: q2r2_recipe_hyper_F1b.json (wave hydroid-q2r2hyperf1b-1, all 4 tasks). tunef1b-1 lost (#188, cancelled).
+  READY, NOT SUBMITTED: ~/.cache/marine-runs/2026-12/hydroid/cluster/hydroid-q2r2tunef1b-2/jobs.json (72 cells cat+torpedo,
+  needs.mem_gb=3, estimator=core): research bundle push -p crane hydroid_hydroid_q2r2tunef1b_2 <push dir> <push_sha from
+  campaign.json>; research submit -p crane jobs.json.  Then (after Q1-F1B suite_result.json):
+  r2_collect tuning --campaign hydroid-q2r2tunef1b-2 --suite docs/experiments/Q1-F1B/suite_result.json --exp docs/experiments/Q2-R2/F1b
+  r2_collect cells-report --exp docs/experiments/Q2-R2/F1b --truth F1b --fams cat torpedo --arenas pool18x12 --seeds 0..9
+     --arms ceiling c2 c2_bias <best D-opt> protocol_ls multisine --suite .../suite_result.json --all-tasks --estimator core
+  (add needs.mem_gb=3 to the generated jobs.json as for tunef1b-2; ~$0.9 est.)
+
+UPDATE 2 design-c2b (D0041 requests)
+- New arm "ceiling_ttr" (baselines.RolloutCeilingTTR): rollouts scored by first completion with regret <= eps (frozen 0.10;
+  LQR one-variant proxy like "ceiling"; h={"eps":..,"recipes":[..]}); unready rollouts = budget + final regret.
+  seeds_analysis uses ceiling_ttr for family P1 when it ran (>= 5 seeds), else "ceiling"; "prior" pseudo-arm (prior-only,
+  from with_prior files) is in headroom_p1*.csv (headroom_prior). Test test_ttr_ceiling_runs.
+- Vehicle definitions: base vehicles = genprior.truth_base(fam) (GEN-V1 named: bluerov2_heavy, roboboat_cat, remus100),
+  vehicle_set_hash = run.vehicle_hash([...rov, cat, torpedo]) = b8d2f124c9c31274; per-seed truth =
+  genprior.draw_truth(fam, default_rng([seed, FAM_ID[fam], 13])), FAM_ID rov 1 / cat 2 / torpedo 3.
+- STAGED F1b report arm set (6 jobs-arms, 1 arena, est ~$0.9 + tunef1b-2 ~$1.0): ceiling_ttr c2 c2_bias <best D-opt from
+  tunef1b-2> protocol_ls multisine; prior-only comes from with_prior on the first arm (keep ceiling_ttr first).
+  Submit ONLY after a canary completes on crane and docs/experiments/Q1-F1B/suite_result.json exists (neither true at
+  2026-12-02 02:21Z: last completion 01:27Z, no suite file). Order: tunef1b-2 -> tuning --suite -> cells-report -> add
+  needs.mem_gb=3 to jobs.json -> bundle push + submit.
+
+UPDATE 3 q2-f1b worker (2026-12-02): Q2-F1B (D0047) + C2B
+- Code (runners + one new arm; no change to other arms' algorithms):
+  cluster_runner.py: cell keys "tasks" (list -> tuple) and "recipes" (e.g. ["lqr"]) for tune/report/prior regret.
+  q2f1b.py: ROV-only F1b cells (cells-tune, cells-report, cells-tune-c2b, cells-report-c2b), submit (adds needs.mem_gb,
+    per-cell "est"), analyze (Q2-F1B, D0046 RMST/KM/fixed-budget) and analyze-c2b (+ drift / re-exceedance, C4).
+  c2b.py: C2bPlanner (arm "c2b" in baselines.make_arm): top-k A_HR candidates, greedy A_HR completion to horizon,
+    S posterior samples (cov x kappa), closed-form linear-Gaussian mean propagation, exact frozen LQR regret proxy on
+    each sample (planar class), lowest mean predicted TTR. _fast_lqr_gain = control.lqr_gain with cached dphi/dnu
+    (identical to 0.0; used only inside the proxy). run.run_arm: arms with charge_measured pay max(L_DEC, measured
+    choose time) as water time (only c2b sets it).
+  Tests not re-run after these edits (import checks + local smoke runs only): run tests/test_design.py.
+- Results (docs/experiments/Q2-F1B/, .../c2b/): seeds 0-19: P1 1.43 [1.19, 1.81] pass-not-confirmed; C2 (c2_bias vs
+  protocol_ls) 0.97 [0.87, 1.07] FAIL. Fresh seeds 200-219: C2b vs protocol_ls 0.94 [0.88, 0.99] FAIL (0/20 ready at
+  eps 0.1); P1 replication 1.33 [1.10, 1.71]; every arm that reaches eps 0.1 re-exceeds it (ceiling 8/8,
+  protocol_ls 4/4) -> transient readiness under F1b model form (C4 evidence). protocol_ls best final regret (0.21).
+- Campaigns: hydroid-q2f1b-tune-1, -report-1, hydroid-q2c2b-tune-1, -report-1 (all complete, 0 failed); ~32 job-h,
+  ~$0.8 total (est).
+- Open: C2-family planners use identifier-class predictions, blind to model-form drift; a planner that targets
+  readiness under model-form error (or C4 stopping at first certified readiness) is the open direction. D-opt
+  grids are mostly inert under est.core (2 distinct DEV results / 6 configs).
