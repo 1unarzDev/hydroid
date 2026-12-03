@@ -42,6 +42,8 @@ def variant(task, seed, noise_scale=1.0):
     T = len(task["ref"])
     t = np.arange(T) * DT_C
     cur = _current(t, task["cur_mag"] * rng.uniform(0.7, 1.3), rng.uniform(0, 2 * np.pi), phase=rng.uniform(0, 2 * np.pi))
+    if "cur_shape" in task:          # GENX-TASKS gx_station: current step (time profile x the drawn current)
+        cur = cur * np.asarray(task["cur_shape"])[:, None]
     out = dict(task)
     out["cur"] = cur
     out["noise"] = rng.normal(size=(T, 6)) * SENSOR_STD * noise_scale
@@ -132,3 +134,14 @@ def fin_tasks(v):
 
 def tasks_for(v):
     return thr_tasks(v) if v.kind == "thr" else fin_tasks(v)
+
+
+def get_task(v, tname):
+    """Task by name: the legacy suite of tasks_for(v), else a GEN-X generic task (hydroid.tasks_generic, gx_*)."""
+    legacy = tasks_for(v)
+    if tname in legacy:
+        return legacy[tname]
+    from .tasks_generic import generic_tasks, is_generic
+    if is_generic(tname):
+        return generic_tasks(v)[tname]
+    raise KeyError(f"unknown task {tname!r} for {v.name}")

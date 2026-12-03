@@ -1,0 +1,17 @@
+{
+ "experiment": "GENX-CFD",
+ "proposed_verdict": "partial / invalid-as-preregistered",
+ "valid": false,
+ "per_body": {
+  "gen_mono_11002": "not anchored (pre-reg and all deviations): Y sign check fails; raw force tables usable as a T3 force field with the low-Fn caveat",
+  "gen_torpedo_11001": "not anchored under the frozen body-level iterative rule (one unconverged arm case); anchored with confidence 'lower' under deviation D4 (case-level exclusion, 17/18 cases)",
+  "gen_sphere_20000": "not anchored (iterative + fit); force table reserved for G5 (anchors only, untouched otherwise)"
+ },
+ "proposed_decisions": [
+  "Adopt D4 torpedo anchors (deviation_candidates) as T3 with confidence 'lower', or rerun the r'0.2 arm case + fine mesh (~$0.3) to qualify under the frozen rule",
+  "Correct CFD-LEAN cat anchors x0.5 (bugscope.json) and re-derive cat CFD/card ratios in CFD-LEAN/REPORT",
+  "Mono: if a T3 mono is needed, use the Spalding (D2/D3) force table as a force field, not fitted anchors; or change the shape rule (exclude blunt p > 4 hulls) via a new pre-registered plan",
+  "Iterative acceptance in future CFD plans: case-level, not body-level"
+ ],
+ "cost_usd": 3.9
+}

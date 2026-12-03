@@ -1,0 +1,10 @@
+{
+ "experiment": "GENX-TASKS",
+ "decision": "D0086",
+ "verdict": {
+  "status": "infrastructure DONE; 5 capability-scaled tasks + LQR sh-mode; old paths bit-identical",
+  "feasibility_rule_v1": "3/14 vehicle x task cells qualify (cat gx_speed 2.24, ROV gx_turn 3.26, ROV gx_eight 1.19); torpedo none",
+  "cause": "card capabilities exceed F1b truth -> unreachable targets/saturation",
+  "flag": "torpedo heading LQR cost not reproducible across machines (float32) -> Q1-F1B torpedo numbers unreliable"
+ }
+}

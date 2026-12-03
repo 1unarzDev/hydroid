@@ -64,7 +64,7 @@ def run_hyper(c, out):
     from .. import control as C, fit as F, planar as P, tasks as T
     from . import genprior as G
     v = G.truth_base(c["fam"])
-    task = T.tasks_for(v)[c["task"]]
+    task = T.get_task(v, c["task"])
     runner = Q1.Runner(v, c["recipe"], 8)
     tier = _tier(c)
     if tier is None:
@@ -149,6 +149,8 @@ def run_report(c, out):
     R.SANITIZE = c.get("card_sanitize", "prior")
     cell = R.Cell(c["fam"], c["arena"], c["seed"], source=c.get("source", "gen"), truth=c.get("truth"))
     cell.suite = c.get("suite")          # tier suite (Q1-F1B): the ceiling's objective and the default regret use it
+    if c.get("recipe_hyper"):            # MPC-WAVE: recipe hyperparameter file shipped in hydroid/design/ (absent = tier default)
+        cell.hyper_override = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), c["recipe_hyper"])))
     tag = f'{c["fam"]}_{c["arena"]}_s{c["seed"]}'
     if c.get("with_prior"):
         pfile = os.path.join(out, f"prior_{tag}.json")

@@ -76,6 +76,8 @@ class RegretEval:
         # per-task regrets are re-aggregated once a tier's suite is known, e.g. Q1-F1B)
         keep = (lambda k: True) if tasks == "all" else (lambda k: k in (list(tasks) if tasks else suite(fam)))
         self.tasks = {k: t for k, t in T.tasks_for(truth_v).items() if keep(k)}
+        if tasks not in (None, "all"):          # GENX-TASKS: explicitly listed generic (gx_*) tasks
+            self.tasks.update({k: T.get_task(truth_v, k) for k in tasks if k not in self.tasks and str(k).startswith("gx_")})
         self.vars = {k: [T.variant(t, s) for s in range(n_var)] for k, t in self.tasks.items()}
         if hyper is None:
             hp = hyper_path(None if truth_obj is None else truth_obj.tier)

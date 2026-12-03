@@ -1,0 +1,27 @@
+{
+ "experiment": "GENX-CFD",
+ "truth_tier": "T3 (CFD anchors, generator shapes)",
+ "git_sha": "92e2bc80f60d (+dirty hydroid/cfd: genx.py, genx_report.py, double-body fix, nut_wf option); push shas ae59a17d (wave 1) / d693bf92 (wave 2)",
+ "plan_sha256": "e5067635de77b6a7dd8f29bfd523b99afab724ce256e4506066f633d3394c251",
+ "plan_commit": "92e2bc8",
+ "deviation_plan_sha256": "006ca02ca673b5b6e0bc32ba180cca4ac4d04d8e8b9089b742fbf6c31eefbcf7",
+ "vehicle_set_hash": "grammar.generate: mono 11002, torpedo 11001, sphere 20000 (held-out family, first G5 seed)",
+ "seeds": [
+  11002,
+  11001,
+  20000
+ ],
+ "campaigns": {
+  "hydroid-genxcfd-1": "69 jobs (68 cells + canary): 63 done, 6 cancelled (torpedo fine x2, sphere fine x2 on the cost guard; sphere medium idx 3, 6 stragglers after 15/17)",
+  "hydroid-genxcfd-2": "58 jobs (57 + canary), all done (post-hoc mono deviation wave)"
+ },
+ "core_h_box": {
+  "wave1": 282.9,
+  "wave2": 88.6,
+  "note": "job wall x box cores (cpu_x holds the whole box)"
+ },
+ "cost_usd": 3.9,
+ "cost_basis": "crane usage.jsonl box $/h attributed to genxcfd campaigns, sample-and-hold over 10-min snapshots, 17:30-18:30 CST; boot/idle time not fully captured -> range $3.5-4.5; cap $6.00",
+ "software": "OpenFOAM v2412 (OpenCFD apt) on python:3.12-slim cpu_x boxes, 30-122 cores per job",
+ "local": "pilot meshes in docker hydroid-foam:2412"
+}

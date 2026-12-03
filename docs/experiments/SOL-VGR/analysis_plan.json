@@ -1,0 +1,56 @@
+{
+ "experiment": "SOL-VGR (SOLUTIONS.md S1 validation-gated card retention + S5 relative plateau stopping), worker sol-a",
+ "written": "2026-12-02, before any DEV (800-819) or CONFIRM (820-859) run. Only a local smoke pilot on seed 1001 (3 primitives, not a study seed) exists.",
+ "question": "On F1b protocol_ls, at matched total water (design data + validation flights = 900 s), does deploying the best-validating LS card so far (VGR) beat deploying the latest LS card, and does a relative plateau rule (S5) stop early without losing regret?",
+ "code": "hydroid/est/sol_vgr.py (runner run_seed; offline policy / summarize / dev_tune / decide). The analysis code at freeze is the analysis; anything added later is labelled post hoc.",
+ "data": {
+  "stream": "CORE-TTR protocol_ls design (H_FROZEN), plain LS (CorePosterior 'ls'), Case P, SANITIZE='prior', F1b truth, rov, pool18x12, 900 s design budget (R.BUDGET). Same loop as est.ctrl_est.run_design.",
+  "truth_regret": "frozen Q1-F1B LQR regret on {step, eight} (run.regret_q1, recipes=('lqr',)), at every checkpoint (= after every primitive, k=0 is the prior), against (raw) M*_rich and (proj) sanitize(card, M*_rich) (REFSCORE-ALL reference (a): r'_k = J_star_k (1 + r_k) / J_san_k - 1, clipped at 0, task mean; capped entries stay capped).",
+  "validation_flights": "stop.validate.Validator (pool truth T_exec, frozen LQR recipe hyperparameters, measured navigation state + effort stage cost, C4B definition) of the LS card at every checkpoint k>=1, tasks step and eight, 3 realisations. Primary scheme 'fresh': realisation seeds [910000, seed, k, r] (new disturbance + sensor noise per checkpoint, as water gives). Secondary 'fixed': [910000, seed, 88888, r] at every checkpoint (common random numbers; sim idealisation). Validation data are never fed to the estimator."
+ },
+ "seeds": {"dev": [800, 820], "confirm": [820, 860]},
+ "method": {
+  "validated_cost": "per realisation: mean over the set's tasks of the mean measured stage cost over the task prefix; card cost = mean over the set's realisations.",
+  "water": "each validation round costs sum over tasks of n_rep x (prefix seconds + 10 s overhead) (C4B OVERHEAD_S). VGR checkpoint k is usable iff t_design(k) + k x round_s <= 900 (a validation at every checkpoint 1..k). VGR's design data is the prefix of the 900-s stream (no re-planning for validation water: declared limitation).",
+  "retention_S1": "deployed card = prior until the first validation; then the card with the lowest validated cost among all validated checkpoint cards so far (never the latest by default). Ties keep the incumbent.",
+  "stopping_S5": "counter c: at checkpoint j, if the candidate becomes retained (lower mean cost), c resets to 0 iff the bootstrap (200 draws, rng [seed, 4242]; realisations resampled independently per card under 'fresh', paired under 'fixed') 20th percentile of the relative improvement (V_old - V_new)/V_old exceeds delta; otherwise c += 1. The first validated card sets c = 0. Stop when c >= k: the retained card stays deployed to the end; stop time = total water used at the stop.",
+  "validation_set_menu (tuned on DEV only)": {
+   "L1": "step prefix 0.33, 2 realisations (34.8 s/round)",
+   "L2": "step prefix 0.33, 3 realisations (52.2 s/round)",
+   "L3": "step 0.33 + eight 0.20, 2 realisations (68.2 s/round)",
+   "L4": "step 0.33 + eight 0.33, 2 realisations (76.8 s/round)"
+  },
+  "S5_grid (tuned on DEV only)": {"delta": [0.0, 0.02, 0.05, 0.10], "k": [1, 2, 3, 4]}
+ },
+ "arms": {
+  "vgr": "S1 retention, run to the end of the 900-s total-water budget (no stop).",
+  "vgr_s5": "S1 + S5 stop.",
+  "ls_full (baseline i)": "LS latest card, all 900 s of water as design data (same total water).",
+  "ls_same_design (baseline ii)": "LS latest card on VGR's clock and checkpoints (same design data and same validation water): isolates retention from the shorter stream.",
+  "oracle (iii)": "on VGR's clock, the card with the lowest TRUE regret (per reference) among the checkpoints seen so far. A ceiling, not a method."
+ },
+ "dev_tuning": "dev_tune(): stage 1 picks L (scheme fresh) with the lowest mean final deployed raw regret of vgr (ties within 0.002 -> shorter set); stage 2 at that L picks (delta, k) minimising mean stop water s.t. mean(regret_stop - regret_vgr_full) <= 0.01 (raw) and P(ready eps 0.2, raw) at stop >= full-budget value - 0.05; ties -> larger k, then smaller delta; none feasible -> delta 0, k 4. Nothing else is tuned.",
+ "kill_rule": "If on DEV with the selected settings vgr shows no gain over baseline (i) -- mean final raw regret not lower AND P(ready eps 0.2, raw) not higher -- report NEGATIVE and do not run CONFIRM.",
+ "frozen": {"L": null, "delta": null, "k": null, "note": "filled from the DEV tuning output before CONFIRM is submitted; the fill is the only permitted edit and is recorded with its own sha in plan_frozen_confirm.sha256."},
+ "metrics": {
+  "final_regret": "deployed card's regret at the end of the budget (vgr_s5: at the stop; it stays deployed). Mean, paired seed bootstrap 95% CI.",
+  "p_ready": "final regret <= eps, eps in {0.1, 0.2}.",
+  "rmst": "first time on the total-water clock (floored 1 s, censored 900) at which the deployed card has regret <= eps; mean.",
+  "drift_hysteresis": "REFSCORE-ALL definition: after the first crossing, deployed regret > 1.5 eps on >= 2 consecutive checkpoints; count n_drift / n_crossed.",
+  "stop": "stop time (mean, median, CI), water saved, regret at stop minus vgr full-budget regret (CI), n stopped.",
+  "all metrics under both references (raw, proj) and eps 0.1 and 0.2; bootstrap 10,000 draws, rng 20261202."
+ },
+ "confirm_decision": {
+  "S1": "SUPPORTED if vgr - ls_full mean final regret CI upper < 0 under raw AND proj; PARTIAL if under one; WORSE if the raw CI lower > 0; else NO_GAIN. Retention effect: vgr - ls_same_design CI upper < 0 (raw), reported separately.",
+  "S5": "useful if mean stop water <= 720 s and the CI upper of (regret at stop - vgr full) <= 0.02 (raw).",
+  "secondary": "the fixed-realisation scheme, P(ready)/RMST differences and ratios, drift counts and oracle gaps are descriptive."
+ },
+ "invariants (diagnostics.json)": [
+  "all seeds of the phase present",
+  "0 runs with non-finite regret",
+  "failed (blown-up) validation flights counted and reported; they score 1e4 as in C4B",
+  "t = 0 deployed card is the prior for every arm (identical t=0 regret across arms)"
+ ],
+ "compute": "cluster project crane, runner hydroid.est.sol_vgr, one seed per job, needs.mem_gb declared, canary first, campaigns hydroid-solvgr-dev-1 (800-819) and hydroid-solvgr-1 (820-859); cancel after 30 min with no completions; total hard cap $2.00.",
+ "post_hoc_note": "Anything not listed here is reported as post hoc."
+}

@@ -554,7 +554,7 @@ experiments:
     p_changes_plan: 0.5
     importance: 5
     depends_on: []
-    status: running
+    status: done  # D0086
   - id: GENX-CFD
     hypotheses: [P2, H2]
     decision_it_changes: "G4: CFD anchors for monohull (double-body), workclass/sphere (held-out), generator torpedo"

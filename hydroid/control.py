@@ -62,6 +62,8 @@ def _los_psi(x, ref):
 # recipes: each is f(mp, g, x, ref, cs) -> (c, cs)
 # --------------------------------------------------------------------------------------------------------------- #
 def ctpid_thr(mp, g, x, ref, cs, lo, hi):
+    if "sh" in g:
+        raise NotImplementedError("ctpid/nomodel thr recipes have no speed-heading (sh) mode (GENX-TASKS)")
     Rt = _rt(x[2])
     E = jnp.concatenate([Rt @ (ref[0:2] - x[0:2]), P.wrap(ref[2:3] - x[2:3])])
     nud = jnp.concatenate([Rt @ ref[3:5], ref[5:6]])
@@ -74,6 +76,8 @@ def ctpid_thr(mp, g, x, ref, cs, lo, hi):
 
 
 def lqr_thr(mp, g, x, ref, cs, lo, hi):
+    if "sh" in g:
+        return _lqr_thr_sh(mp, g, x, ref, cs, lo, hi)
     Rt = _rt(x[2])
     E = jnp.concatenate([Rt @ (ref[0:2] - x[0:2]), P.wrap(ref[2:3] - x[2:3])])
     nud = jnp.concatenate([Rt @ ref[3:5], ref[5:6]])
@@ -83,6 +87,24 @@ def lqr_thr(mp, g, x, ref, cs, lo, hi):
     z = jnp.concatenate([E, nud - nu, integ])
     tau = mp["M"] @ nudd - mp["Theta"] @ P.phi(nud) - g["K"] @ z
     return allocate(mp, tau, lo, hi), dict(cs, I=integ)
+
+
+def _lqr_thr_sh(mp, g, x, ref, cs, lo, hi):
+    """Speed + heading LQR for thruster vehicles (GENX-TASKS "sh" mode: underactuated differential-thrust layouts).
+    ref uses the fin layout [psi_d, r_d, r_d_dot, u_d, u_d_dot, ...]. State z = [u - u_d, v, r - r_d, psi - psi_d,
+    int(psi - psi_d), int(u - u_d)]; the gain acts on thruster forces directly (lqr_gain), feedforward = pinv(B) of
+    the model's inverse dynamics along (u_d, 0, r_d)."""
+    nu = x[3:6]
+    e_psi = P.wrap(x[2] - ref[0])
+    e_u = nu[0] - ref[3]
+    integ = jnp.clip(cs["I"] + jnp.array([e_psi, e_u, 0.0]) * DT_C, -g["Ilim"], g["Ilim"])
+    z = jnp.array([e_u, nu[1], nu[2] - ref[1], e_psi, integ[0], integ[1]])
+    nud = jnp.array([ref[3], 0.0, ref[1]])
+    tau_ff = mp["M"] @ jnp.array([ref[4], 0.0, ref[2]]) - mp["Theta"] @ P.phi(nud)
+    f = mp["Bp"] @ tau_ff - g["K"] @ z
+    k = jnp.where(f >= 0, mp["kf"], mp["kr"])
+    c = jnp.clip(jnp.sign(f) * jnp.sqrt(jnp.abs(f) / k), lo, hi)
+    return c, dict(cs, I=integ)
 
 
 def _speed_loop(mp, g, x, ref, cs):
@@ -154,6 +176,8 @@ def _model_step(mp, kind, x, a, c, dhat):
 
 
 def _stage_cost(kind, g, x, ref):
+    if kind == "thr" and "sh" in g:          # GENX-TASKS speed-heading mode (fin reference layout, no LOS)
+        return (ref[3] - x[3]) ** 2 / g["su"] ** 2 + P.wrap(ref[0] - x[2]) ** 2 / g["spsi"] ** 2
     if kind == "thr":
         ep = ref[0:2] - x[0:2]
         return (ep @ ep) / g["sp"] ** 2 + P.wrap(ref[2] - x[2]) ** 2 / g["spsi"] ** 2
@@ -165,6 +189,8 @@ def _stage_cost(kind, g, x, ref):
 
 def _stage_res(kind, g, x, ref):
     """Residual vector whose squared norm is _stage_cost (used by the Gauss-Newton/LM MPC solver)."""
+    if kind == "thr" and "sh" in g:
+        return jnp.stack([(ref[3] - x[3]) / g["su"], P.wrap(ref[0] - x[2]) / g["spsi"], 0.0 * x[3]])
     if kind == "thr":
         ep = ref[0:2] - x[0:2]
         return jnp.concatenate([ep / g["sp"], P.wrap(ref[2:3] - x[2:3]) / g["spsi"]])
@@ -286,8 +312,12 @@ def _care(A, B, Q, R):
 
 def lqr_gain(v, mp, task, tname, r_scale=1.0, vel_weight=1.0):
     U = v.speeds["pool"]
+    if v.kind == "thr" and task.get("sh"):
+        return _lqr_gain_thr_sh(v, mp, task, r_scale, vel_weight)
     if v.kind == "thr":
-        u0 = {"station": 0.0, "step": 0.3 * U, "eight": U, "line_fast": v.speeds["deploy"]}[tname]
+        # GENX-TASKS: generic tasks carry their linearisation speed; the four legacy names keep the fixed table
+        u0 = task["lqr_u0"] if "lqr_u0" in task else \
+            {"station": 0.0, "step": 0.3 * U, "eight": U, "line_fast": v.speeds["deploy"]}[tname]
         nu0 = jnp.array([u0, 0.0, 0.0])
         J = np.asarray(jax.jacfwd(lambda n: mp["Theta"] @ P.phi(n))(nu0))
         Minv = np.linalg.inv(np.asarray(mp["M"]))
@@ -301,7 +331,7 @@ def lqr_gain(v, mp, task, tname, r_scale=1.0, vel_weight=1.0):
         R = r_scale * np.diag(1.0 / (0.3 * tmax) ** 2)
         K = _care(A, -B, Q, R)          # z_dot = A z + (-M^-1) tau_fb  =>  tau_fb = -K z (fixed: draft had +K z)
         return dict(K=jnp.asarray(K))
-    u0 = task["ref"][0, 3]
+    u0 = task["lqr_u0"] if "lqr_u0" in task else task["ref"][0, 3]     # GENX-TASKS: generic tasks carry u0
     nu0 = jnp.array([u0, 0.0, 0.0])
     J = np.asarray(jax.jacfwd(lambda n: mp["Theta"] @ P.phi(n))(nu0))
     Minv = np.linalg.inv(np.asarray(mp["M"]))
@@ -316,9 +346,28 @@ def lqr_gain(v, mp, task, tname, r_scale=1.0, vel_weight=1.0):
     return dict(K=jnp.asarray(_care(A, B, Q, R)))
 
 
+def _lqr_gain_thr_sh(v, mp, task, r_scale=1.0, vel_weight=1.0):
+    """Gain of _lqr_thr_sh: z = [e_u, v, e_r, e_psi, I_psi, I_u], input = thruster forces (n), linearised at
+    (lqr_u0, 0, 0). Weights mirror the fin LQR (heading 1/spsi^2, its integral 0.05/spsi^2, yaw-rate error
+    vel_weight, sway 0.1/u0^2) plus speed 1/su^2 and its integral 0.05/su^2; R = r_scale / (0.3 kr)^2 per thruster."""
+    u0 = float(task["lqr_u0"])
+    J = np.asarray(jax.jacfwd(lambda n: mp["Theta"] @ P.phi(n))(jnp.array([u0, 0.0, 0.0])))
+    Minv = np.linalg.inv(np.asarray(mp["M"]))
+    Bt = np.asarray(mp["B"])
+    A = np.zeros((6, 6)); Bm = np.zeros((6, Bt.shape[1]))
+    A[0:3, 0:3] = Minv @ J; A[3, 2] = 1.0; A[4, 3] = 1.0; A[5, 0] = 1.0
+    Bm[0:3] = Minv @ Bt
+    su, spsi = task["su"], task["spsi"]
+    Q = np.diag([1 / su**2, 0.1 / max(u0, 0.1)**2, vel_weight, 1 / spsi**2, 0.05 / spsi**2, 0.05 / su**2])
+    R = r_scale * np.diag(1.0 / (0.3 * np.asarray(mp["kr"])) ** 2)
+    return dict(K=jnp.asarray(_care(A, Bm, Q, R)))
+
+
 def base_gains(v, task):
     w = omega_for(v)
     g = dict(sp=task["sp"], spsi=task["spsi"], su=task.get("su", 0.05), gam=0.3, lr=0.15, lam_mpc=LAM_U * 10)
+    if task.get("sh"):
+        g["sh"] = 1.0                       # GENX-TASKS speed-heading mode marker (key presence is what matters)
     if v.kind == "thr":
         g.update(kp=jnp.full(3, w * w), kd=jnp.full(3, 2 * w), ki=jnp.full(3, 0.3 * w**3), Ilim=jnp.full(3, 2.0))
         tmax = np.abs(np.asarray(v.params["B"])) @ np.asarray(v.params["kf"])

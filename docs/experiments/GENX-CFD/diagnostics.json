@@ -1,0 +1,796 @@
+{
+ "experiment": "GENX-CFD",
+ "ok": false,
+ "summary": "No body passes the full pre-registered acceptance; torpedo passes under deviation D4 (confidence 'lower'); mono fails the Y sign check in every variant; sphere fails iterative + fit criteria.",
+ "failures": [
+  "mono: Y has the wrong sign (Y > 0 for v > 0) at drift 4 and 8 deg in all four variants, mesh-consistent (medium +0.051, fine +0.091 N at 8 deg) and unchanged by mirror antisymmetrisation -> physical/model-form feature of this blunt-ended (p = 4.9) low-aspect double body, not a symmetry-breaking artefact; nutk drag 0.83-0.88 x ITTC-57 (y+ 14-55 in the buffer layer); 3-grid GCI oscillatory (coarse mesh 48k cells is outside the asymptotic range; medium vs fine within 2-8 %)",
+  "torpedo: arm r' 0.2 (r 0.042) not iteratively converged (3000 it, N half p2p 21 %) -> body-level iterative criterion fails; fine meshes cancelled -> 2-grid GCI (Y 49 %, N 40 % on the arm case)",
+  "sphere: tail oscillation N 56 % (bluff wake, steady RANS); straight surge Y = -18.6 N at 1 m/s (asymmetric wake + non-mirror-symmetric pod axes); rov basis fit_rms Y 76 %, N 66 %; 15/17 cases (surge_rev 0.25, sway 0.25 cancelled)"
+ ],
+ "code_bug": "post.forces doubled double-body forces (see bugscope.json); fixed before GENX-CFD runs",
+ "bodies": {
+  "gen_mono_11002": {
+   "n_done": 21,
+   "n_matrix": 21,
+   "checks": {
+    "complete_frac": 1.0,
+    "complete_ok": true,
+    "mesh_ok_all": true,
+    "iter_osc_rel_max": {
+     "X": 0.2246618733588175,
+     "Y": 0.06860219527829264,
+     "N": 0.030181590233927212
+    },
+    "iter_ok": false,
+    "n_converged_flag": 17,
+    "gci_max": 2.925304003831572,
+    "gci_ok": false,
+    "n_mesh_rows": 2,
+    "fit_rms_rel": {
+     "X": 0.007491509574349266,
+     "Y": 0.3186218629434135,
+     "N": 0.20187238089850482
+    },
+    "fit_ok": false,
+    "signs": {
+     "X_surge_negative": true,
+     "Y_opposes_sway": false,
+     "N_opposes_spin": true
+    },
+    "signs_ok": false,
+    "form_factor_implied": [
+     0.8318732311165417,
+     0.826779534463309,
+     0.8263934047018137,
+     0.8839067742047133
+    ],
+    "drag_plausible": false,
+    "accept": false,
+    "confidence": "not anchored"
+   },
+   "nonconverged_cases": [
+    {
+     "tag": "arm",
+     "u": 0.45253432352725687,
+     "v": 0.0,
+     "r": 0.1463259173003075,
+     "n_iter": 3000,
+     "osc": [
+      0.002805193999999997,
+      0.0066010210000000055,
+      0.0018674112499999992
+     ]
+    },
+    {
+     "tag": "arm",
+     "u": 0.45253432352725687,
+     "v": 0.0,
+     "r": 0.24387652883384586,
+     "n_iter": 3000,
+     "osc": [
+      0.0025277805,
+      0.00913946275,
+      0.0032710125000000034
+     ]
+    },
+    {
+     "tag": "spin",
+     "u": 0.0,
+     "v": 0.0,
+     "r": 0.25,
+     "n_iter": 3000,
+     "osc": [
+      0.00942089151,
+      0.015838144749999998,
+      0.0033212094999999983
+     ]
+    },
+    {
+     "tag": "spin",
+     "u": 0.0,
+     "v": 0.0,
+     "r": 0.5,
+     "n_iter": 3000,
+     "osc": [
+      0.0351481865,
+      0.055043827999999996,
+      0.0128353665
+     ]
+    }
+   ],
+   "yplus_mean_range": [
+    9.20509496,
+    54.9419168
+   ],
+   "cells_medium": 130482,
+   "mesh_rows": [
+    {
+     "cond": "drift",
+     "beta": 8,
+     "rp": null,
+     "grids": 3,
+     "cells": {
+      "coarse": 48338,
+      "medium": 130482,
+      "fine": 322017
+     },
+     "X": {
+      "coarse": -0.14665655695348837,
+      "medium": -0.20542238865,
+      "fine": -0.23500934025499998,
+      "kind": "monotone",
+      "p": 1.9800330194522051,
+      "U_rel": 0.36259242519393553
+     },
+     "Y": {
+      "coarse": -0.14135639872093025,
+      "medium": 0.05145493011666667,
+      "fine": 0.09096874898333333,
+      "kind": "monotone",
+      "p": 4.573521263548667,
+      "U_rel": null
+     },
+     "N": {
+      "coarse": -0.3288626261627906,
+      "medium": -0.37572322959166665,
+      "fine": -0.390140400315,
+      "kind": "monotone",
+      "p": 3.401174918573001,
+      "U_rel": 0.23023070581505198
+     }
+    },
+    {
+     "cond": "arm",
+     "beta": 0.0,
+     "rp": 0.3,
+     "grids": 3,
+     "cells": {
+      "fine": 322017,
+      "coarse": 48338,
+      "medium": 130482
+     },
+     "X": {
+      "coarse": -0.1650947714125,
+      "medium": -0.15910593507166668,
+      "fine": -0.16018695187166665,
+      "kind": "oscillatory",
+      "p": NaN,
+      "U_rel": 0.056460838542595135
+     },
+     "Y": {
+      "coarse": 0.12369163218749998,
+      "medium": -0.13017394729999998,
+      "fine": -0.12783713037333333,
+      "kind": "oscillatory",
+      "p": NaN,
+      "U_rel": 2.925304003831572
+     },
+     "N": {
+      "coarse": -0.15566117834999998,
+      "medium": -0.07727939681733334,
+      "fine": -0.08355715228066667,
+      "kind": "oscillatory",
+      "p": NaN,
+      "U_rel": 1.5213973858635121
+     }
+    }
+   ]
+  },
+  "gen_torpedo_11001": {
+   "n_done": 18,
+   "n_matrix": 18,
+   "checks": {
+    "complete_frac": 1.0,
+    "complete_ok": true,
+    "mesh_ok_all": true,
+    "iter_osc_rel_max": {
+     "X": 0.02031536094464653,
+     "Y": 0.07184768677327219,
+     "N": 0.21537524322200072
+    },
+    "iter_ok": false,
+    "n_converged_flag": 17,
+    "gci_max": 0.4903351952960928,
+    "gci_ok": false,
+    "n_mesh_rows": 2,
+    "fit_rms_rel": {
+     "X": 0.057018563235216146,
+     "Y": 0.09670226323757589,
+     "N": 0.11367707298927358
+    },
+    "fit_ok": true,
+    "signs": {
+     "X_surge_negative": true,
+     "Y_opposes_sway": true,
+     "N_opposes_spin": null
+    },
+    "signs_ok": true,
+    "form_factor_implied": [
+     1.4414972124987169,
+     1.255555335467492,
+     1.3550532733263236
+    ],
+    "drag_plausible": true,
+    "accept": false,
+    "confidence": "not anchored"
+   },
+   "nonconverged_cases": [
+    {
+     "tag": "arm",
+     "u": 1.0,
+     "v": 0.0,
+     "r": 0.042118105643102435,
+     "n_iter": 3000,
+     "osc": [
+      0.32431538999999976,
+      2.8268822399999998,
+      5.56452099
+     ]
+    }
+   ],
+   "yplus_mean_range": [
+    30.1869235,
+    110.596194
+   ],
+   "cells_medium": 595587,
+   "mesh_rows": [
+    {
+     "cond": "arm",
+     "beta": 0.0,
+     "rp": 0.3,
+     "grids": 2,
+     "cells": {
+      "coarse": 232755,
+      "medium": 595587
+     },
+     "X": {
+      "coarse": -14.345118304749999,
+      "medium": -14.9603286085,
+      "fine": NaN,
+      "kind": "two-grid",
+      "p": 2.0,
+      "U_rel": 0.12336834033186743
+     },
+     "Y": {
+      "coarse": 17.318706628999998,
+      "medium": 14.885710678166667,
+      "fine": NaN,
+      "kind": "two-grid",
+      "p": 2.0,
+      "U_rel": 0.4903351952960928
+     },
+     "N": {
+      "coarse": -41.1103973175,
+      "medium": -36.25305678666667,
+      "fine": NaN,
+      "kind": "two-grid",
+      "p": 2.0,
+      "U_rel": 0.4019529078127107
+     }
+    },
+    {
+     "cond": "drift",
+     "beta": 8,
+     "rp": null,
+     "grids": 2,
+     "cells": {
+      "coarse": 232755,
+      "medium": 595587
+     },
+     "X": {
+      "coarse": -15.405636548999999,
+      "medium": -15.974651055625,
+      "fine": NaN,
+      "kind": "two-grid",
+      "p": 2.0,
+      "U_rel": 0.10685951849157399
+     },
+     "Y": {
+      "coarse": -27.609581087499997,
+      "medium": -25.39498520875,
+      "fine": NaN,
+      "kind": "two-grid",
+      "p": 2.0,
+      "U_rel": 0.26161809434568317
+     },
+     "N": {
+      "coarse": -28.064646614999997,
+      "medium": -31.48669345375,
+      "fine": NaN,
+      "kind": "two-grid",
+      "p": 2.0,
+      "U_rel": null
+     }
+    }
+   ]
+  },
+  "gen_sphere_20000": {
+   "n_done": 15,
+   "n_matrix": 17,
+   "checks": {
+    "complete_frac": 0.8823529411764706,
+    "complete_ok": true,
+    "mesh_ok_all": true,
+    "iter_osc_rel_max": {
+     "X": 0.08092131383959954,
+     "Y": 0.1812112163589949,
+     "N": 0.5642186243417604
+    },
+    "iter_ok": false,
+    "n_converged_flag": 0,
+    "gci_max": 0.272603565518452,
+    "gci_ok": true,
+    "n_mesh_rows": 2,
+    "fit_rms_rel": {
+     "X": 0.003333212897245475,
+     "Y": 0.7570890348994692,
+     "N": 0.6594455594804086
+    },
+    "fit_ok": false,
+    "signs": {
+     "X_surge_negative": true,
+     "Y_opposes_sway": true,
+     "N_opposes_spin": true
+    },
+    "signs_ok": true,
+    "form_factor_implied": [
+     17.280714407721284,
+     19.753163150036873,
+     14.795012822143391
+    ],
+    "accept": false,
+    "confidence": "not anchored"
+   },
+   "nonconverged_cases": [
+    {
+     "tag": "combined",
+     "u": 0.0,
+     "v": 0.25,
+     "r": 0.5,
+     "n_iter": 1200,
+     "osc": [
+      0.17122134999999994,
+      0.17471402000000014,
+      0.032116398500000004
+     ]
+    },
+    {
+     "tag": "combined",
+     "u": 0.5,
+     "v": 0.0,
+     "r": 0.5,
+     "n_iter": 1200,
+     "osc": [
+      0.7292845000000003,
+      0.7697012700000001,
+      0.12032850099999999
+     ]
+    },
+    {
+     "tag": "oblique",
+     "u": 0.25000000000000006,
+     "v": 0.4330127018922193,
+     "r": 0.0,
+     "n_iter": 1200,
+     "osc": [
+      0.363248005,
+      0.4462886500000005,
+      0.06837653595
+     ]
+    },
+    {
+     "tag": "oblique",
+     "u": 0.3535533905932738,
+     "v": 0.35355339059327373,
+     "r": 0.0,
+     "n_iter": 1200,
+     "osc": [
+      0.7209768999999993,
+      1.0814757000000004,
+      0.10652314225000001
+     ]
+    },
+    {
+     "tag": "oblique",
+     "u": 0.43301270189221935,
+     "v": 0.24999999999999997,
+     "r": 0.0,
+     "n_iter": 1200,
+     "osc": [
+      0.3988385000000001,
+      0.6476966549999998,
+      0.0280324494
+     ]
+    },
+    {
+     "tag": "oblique",
+     "u": 0.48296291314453416,
+     "v": 0.12940952255126037,
+     "r": 0.0,
+     "n_iter": 1200,
+     "osc": [
+      0.7062949000000005,
+      0.674328212,
+      0.057882516200000005
+     ]
+    },
+    {
+     "tag": "spin",
+     "u": 0.0,
+     "v": 0.0,
+     "r": 0.25,
+     "n_iter": 1200,
+     "osc": [
+      0.012802990605,
+      0.012630094049999999,
+      0.0026063576499999984
+     ]
+    },
+    {
+     "tag": "spin",
+     "u": 0.0,
+     "v": 0.0,
+     "r": 0.5,
+     "n_iter": 1200,
+     "osc": [
+      0.056555207425,
+      0.0522828054,
+      0.014096736999999998
+     ]
+    },
+    {
+     "tag": "spin",
+     "u": 0.0,
+     "v": 0.0,
+     "r": 1.0,
+     "n_iter": 1200,
+     "osc": [
+      0.2054075594,
+      0.15736542255,
+      0.04347805149999995
+     ]
+    },
+    {
+     "tag": "surge",
+     "u": 0.25,
+     "v": 0.0,
+     "r": 0.0,
+     "n_iter": 1200,
+     "osc": [
+      0.08347152000000002,
+      0.08222864500000004,
+      0.00916762105
+     ]
+    },
+    {
+     "tag": "surge",
+     "u": 0.5,
+     "v": 0.0,
+     "r": 0.0,
+     "n_iter": 1200,
+     "osc": [
+      0.7216166499999996,
+      0.6441073900000003,
+      0.0604105023
+     ]
+    },
+    {
+     "tag": "surge",
+     "u": 1.0,
+     "v": 0.0,
+     "r": 0.0,
+     "n_iter": 1200,
+     "osc": [
+      2.4100199999999994,
+      2.176771650000001,
+      0.22362776399999998
+     ]
+    },
+    {
+     "tag": "surge_rev",
+     "u": -1.0,
+     "v": 1.2246467991473532e-16,
+     "r": 0.0,
+     "n_iter": 1200,
+     "osc": [
+      2.038065249999999,
+      3.5936883,
+      0.2970984055
+     ]
+    },
+    {
+     "tag": "surge_rev",
+     "u": -0.5,
+     "v": 6.123233995736766e-17,
+     "r": 0.0,
+     "n_iter": 1200,
+     "osc": [
+      0.4604222499999997,
+      0.33328909000000007,
+      0.05707775130000001
+     ]
+    },
+    {
+     "tag": "sway",
+     "u": 3.061616997868383e-17,
+     "v": 0.5,
+     "r": 0.0,
+     "n_iter": 1200,
+     "osc": [
+      1.46306796,
+      1.1860918500000004,
+      0.1289534285
+     ]
+    }
+   ],
+   "yplus_mean_range": [
+    6.42445085,
+    57.5870995
+   ],
+   "cells_medium": 1184463,
+   "mesh_rows": [
+    {
+     "cond": "oblique",
+     "beta": 30,
+     "rp": null,
+     "grids": 2,
+     "cells": {
+      "medium": 1184463,
+      "coarse": 458069
+     },
+     "X": {
+      "coarse": -15.379010024999998,
+      "medium": -15.18932805125,
+      "fine": NaN,
+      "kind": "two-grid",
+      "p": 2.0,
+      "U_rel": 0.037463534879883305
+     },
+     "Y": {
+      "coarse": -9.032941119750001,
+      "medium": -8.280509024916666,
+      "fine": NaN,
+      "kind": "two-grid",
+      "p": 2.0,
+      "U_rel": 0.272603565518452
+     },
+     "N": {
+      "coarse": 0.07904952226708334,
+      "medium": 0.048985515104583335,
+      "fine": NaN,
+      "kind": "two-grid",
+      "p": 2.0,
+      "U_rel": null
+     }
+    },
+    {
+     "cond": "spin",
+     "beta": 0.0,
+     "rp": null,
+     "grids": 2,
+     "cells": {
+      "medium": 1184463,
+      "coarse": 458069
+     },
+     "X": {
+      "coarse": 0.013364432022445001,
+      "medium": 0.06203233088304168,
+      "fine": NaN,
+      "kind": "two-grid",
+      "p": 2.0,
+      "U_rel": null
+     },
+     "Y": {
+      "coarse": -0.030640631228886665,
+      "medium": -0.031402183758125,
+      "fine": NaN,
+      "kind": "two-grid",
+      "p": 2.0,
+      "U_rel": null
+     },
+     "N": {
+      "coarse": -0.1879818473208333,
+      "medium": -0.19232824144166666,
+      "fine": NaN,
+      "kind": "two-grid",
+      "p": 2.0,
+      "U_rel": 0.0677965038559084
+     }
+    }
+   ]
+  }
+ },
+ "deviations": {
+  "D1 mono nutk antisymmetrised (mirror pairs)": {
+   "n_done": 21,
+   "checks": {
+    "complete_frac": 1.0,
+    "complete_ok": true,
+    "mesh_ok_all": true,
+    "iter_osc_rel_max": {
+     "X": 0.2246618733588175,
+     "Y": 0.0708099323008172,
+     "N": 0.030192814717777156
+    },
+    "iter_ok": false,
+    "n_converged_flag": 17,
+    "gci_max": 2.925304003831572,
+    "gci_ok": false,
+    "n_mesh_rows": 2,
+    "fit_rms_rel": {
+     "X": 0.007491509574349266,
+     "Y": 0.3287509932395082,
+     "N": 0.1977843787555263
+    },
+    "fit_ok": false,
+    "signs": {
+     "X_surge_negative": true,
+     "Y_opposes_sway": false,
+     "N_opposes_spin": true
+    },
+    "signs_ok": false,
+    "form_factor_implied": [
+     0.8318732311165417,
+     0.826779534463309,
+     0.8263934047018137,
+     0.8839067742047133
+    ],
+    "drag_plausible": false,
+    "accept": false,
+    "confidence": "not anchored"
+   }
+  },
+  "D2 mono Spalding wall function": {
+   "n_done": 21,
+   "checks": {
+    "complete_frac": 1.0,
+    "complete_ok": true,
+    "mesh_ok_all": true,
+    "iter_osc_rel_max": {
+     "X": 0.1491575481321956,
+     "Y": 0.06134312176240143,
+     "N": 0.030421031132058376
+    },
+    "iter_ok": false,
+    "n_converged_flag": 17,
+    "gci_max": 2.249927684774803,
+    "gci_ok": false,
+    "n_mesh_rows": 2,
+    "fit_rms_rel": {
+     "X": 0.013274435636634972,
+     "Y": 0.30289113519715205,
+     "N": 0.20711648169549318
+    },
+    "fit_ok": false,
+    "signs": {
+     "X_surge_negative": true,
+     "Y_opposes_sway": false,
+     "N_opposes_spin": true
+    },
+    "signs_ok": false,
+    "form_factor_implied": [
+     1.1176492097000017,
+     1.1196181752995247,
+     1.117931410658911,
+     1.1096459351722088
+    ],
+    "drag_plausible": true,
+    "accept": false,
+    "confidence": "not anchored"
+   }
+  },
+  "D3 mono Spalding + antisymmetrised": {
+   "n_done": 21,
+   "checks": {
+    "complete_frac": 1.0,
+    "complete_ok": true,
+    "mesh_ok_all": true,
+    "iter_osc_rel_max": {
+     "X": 0.1491575481321956,
+     "Y": 0.07030728635763465,
+     "N": 0.0314595227866287
+    },
+    "iter_ok": false,
+    "n_converged_flag": 17,
+    "gci_max": 2.249927684774803,
+    "gci_ok": false,
+    "n_mesh_rows": 2,
+    "fit_rms_rel": {
+     "X": 0.013274435636634972,
+     "Y": 0.2923298584064777,
+     "N": 0.20343314808720228
+    },
+    "fit_ok": false,
+    "signs": {
+     "X_surge_negative": true,
+     "Y_opposes_sway": false,
+     "N_opposes_spin": true
+    },
+    "signs_ok": false,
+    "form_factor_implied": [
+     1.1176492097000017,
+     1.1196181752995247,
+     1.117931410658911,
+     1.1096459351722088
+    ],
+    "drag_plausible": true,
+    "accept": false,
+    "confidence": "not anchored"
+   }
+  },
+  "D4 torpedo case-level iterative exclusion": {
+   "n_done": 17,
+   "checks": {
+    "complete_frac": 0.9444444444444444,
+    "complete_ok": true,
+    "mesh_ok_all": true,
+    "iter_osc_rel_max": {
+     "X": 0.004927243887149876,
+     "Y": 0.007494863100921564,
+     "N": 0.018859783397572626
+    },
+    "iter_ok": true,
+    "n_converged_flag": 17,
+    "gci_max": 0.4903351952960928,
+    "gci_ok": false,
+    "n_mesh_rows": 2,
+    "fit_rms_rel": {
+     "X": 0.057018563235216146,
+     "Y": 0.09700125194121435,
+     "N": 0.11430824297479125
+    },
+    "fit_ok": true,
+    "signs": {
+     "X_surge_negative": true,
+     "Y_opposes_sway": true,
+     "N_opposes_spin": null
+    },
+    "signs_ok": true,
+    "form_factor_implied": [
+     1.4414972124987169,
+     1.255555335467492,
+     1.3550532733263236
+    ],
+    "drag_plausible": true,
+    "accept": true,
+    "confidence": "lower"
+   }
+  },
+  "D5 sphere case-level iterative exclusion": {
+   "n_done": 6,
+   "checks": {
+    "complete_frac": 0.35294117647058826,
+    "complete_ok": false,
+    "mesh_ok_all": true,
+    "iter_osc_rel_max": {
+     "X": 0.045077166175913896,
+     "Y": 0.07821942504392333,
+     "N": 0.12265226463054457
+    },
+    "iter_ok": true,
+    "n_converged_flag": 0,
+    "gci_max": 0.272603565518452,
+    "gci_ok": true,
+    "n_mesh_rows": 2,
+    "fit_rms_rel": {
+     "X": 2.592065550548382e-10,
+     "Y": 0.1491709547353396,
+     "N": 0.16344021767400366
+    },
+    "fit_ok": true,
+    "signs": {
+     "X_surge_negative": true,
+     "Y_opposes_sway": true,
+     "N_opposes_spin": true
+    },
+    "signs_ok": true,
+    "form_factor_implied": [
+     14.795012822143391
+    ],
+    "accept": false,
+    "confidence": "not anchored"
+   }
+  }
+ },
+ "heldout_guard": "sphere: no comparison with GEN truth/PRIOR computed, no fit of any model other than the anchor fit itself; seed 20000 geometry only"
+}

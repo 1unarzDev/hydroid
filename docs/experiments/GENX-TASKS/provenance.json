@@ -1,0 +1,8 @@
+{
+ "experiment": "GENX-TASKS",
+ "git_sha": "pending commit",
+ "cost_usd": 0.0,
+ "seeds": "100-119 (named vehicles), DEV smoke",
+ "truth_tier": "F1b",
+ "vehicle_set_hash": "named rov/cat/torpedo"
+}

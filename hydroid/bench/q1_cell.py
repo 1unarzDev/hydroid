@@ -362,12 +362,12 @@ def run_part(cell, out, log):
     chunk = int(cell.get("chunk", 10 if rs == "mpc" else 100))  # MPC chunk 25 peaked at ~6 GB RSS (local); 10: ~0.8 GB
     if truth in ("F1b", "F1b-gen"):
         v, _, mp_star, models, TT = vehicle_and_models(fam, stress, truth=truth)
-        task = T.tasks_for(v)[tname]
+        task = T.get_task(v, tname)
         tp = TT.params(task)
         runner = EpRunner(TT.make_episode(recipe, noisy=True), chunk)
     else:
         v, tp, mp_star, models = vehicle_and_models(fam, stress)
-        task = T.tasks_for(v)[tname]
+        task = T.get_task(v, tname)
         runner = Runner(v, recipe, chunk)
     tag = cell.get("tag") or f"{cell['kind']}_{fam}_{tname}_{recipe}_s{stress}"
     info = dict(cell=cell, tag=tag)

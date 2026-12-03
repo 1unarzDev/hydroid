@@ -1,0 +1,554 @@
+{
+ "experiment": "GENX-TASKS",
+ "ts": "2026-12-02",
+ "cost_usd": 0.0,
+ "compute": "local, nice 15, <=2 processes, ~1.2 core-h",
+ "invariants": {
+  "tests_before": [
+   "210 passed, 2 warnings in 1463.66s (0:24:23)"
+  ],
+  "tests_after": [
+   "215 passed, 2 warnings in 1878.67s (0:31:18)"
+  ],
+  "reproduction": {
+   "eval_rov_step_lqr_st0": {
+    "stored_job": "0012",
+    "seeds": [
+     100,
+     101
+    ],
+    "n_rows": 36,
+    "bitwise_equal_before_vs_after_change": true,
+    "n_exact_vs_stored_cluster": 29,
+    "max_abs_diff_vs_stored": 1.9073486328125e-06,
+    "prior_rows": [
+     {
+      "model": "prior",
+      "seed": 100,
+      "stored": 18.43543243408203,
+      "now": 18.43543243408203,
+      "exact": true
+     },
+     {
+      "model": "prior",
+      "seed": 101,
+      "stored": 27.15696907043457,
+      "now": 27.15696907043457,
+      "exact": true
+     }
+    ]
+   },
+   "eval_torpedo_heading_lqr_st0": {
+    "stored_job": "0054",
+    "seeds": [
+     100,
+     101
+    ],
+    "n_rows": 36,
+    "bitwise_equal_before_vs_after_change": true,
+    "n_exact_vs_stored_cluster": 0,
+    "max_abs_diff_vs_stored": 1.4357876777648926,
+    "prior_rows": [
+     {
+      "model": "prior",
+      "seed": 100,
+      "stored": 2.2057011127471924,
+      "now": 2.5332016944885254,
+      "exact": false
+     },
+     {
+      "model": "prior",
+      "seed": 101,
+      "stored": 4.5131683349609375,
+      "now": 4.5080790519714355,
+      "exact": false
+     }
+    ]
+   },
+   "eval_cat_step_lqr_st0": {
+    "stored_job": "0036",
+    "seeds": [
+     100,
+     101
+    ],
+    "n_rows": 36,
+    "bitwise_equal_before_vs_after_change": true,
+    "n_exact_vs_stored_cluster": 30,
+    "max_abs_diff_vs_stored": 5.960464477539062e-07,
+    "prior_rows": [
+     {
+      "model": "prior",
+      "seed": 100,
+      "stored": 0.09186689555644989,
+      "now": 0.09186689555644989,
+      "exact": true
+     },
+     {
+      "model": "prior",
+      "seed": 101,
+      "stored": 0.31682318449020386,
+      "now": 0.3168230354785919,
+      "exact": false
+     }
+    ]
+   }
+  },
+  "reproduction_note": "Legacy task paths are bit-identical before vs after the change (all 108 rows, 3 families). Stored Q1-F1B cluster costs: cat step and rov step reproduce to float32 ulp (30/36 and 29/36 bit-exact incl. prior seed 100 cat step = 0.09186689555644989 and rov step prior seeds 100/101 exact; others <=2e-6, CPU rounding differences local vs box). torpedo heading LQR does NOT reproduce the stored cluster costs on this machine with or without the code change (max |diff| 1.44, 0/36 exact, also with fresh fits); the same local/box divergence existed already in Q1-F1B's own local run (local.5 vs eval-1). Interpretation: the torpedo heading LQR episode (vel_weight 278, rudder saturation) amplifies float32 rounding; flag for Q1-F1B reliability.",
+  "nonfinite_episodes": 0,
+  "truth_untouched": {
+   "hydroid_truth_f1b_sha": "c677bbbcae01a4e2",
+   "hydroid_truth_core_sha": "05ca0112f1046942",
+   "note": "hydroid/truth and hydroid/gen not edited by this worker; git status shows them unmodified at run time"
+  }
+ },
+ "cells": {
+  "cat/gx_coupled": {
+   "duration_s": 16.400000000000002,
+   "n_nonfinite_episodes": 0,
+   "lqr_tune_edge": [],
+   "lqr_tune_edge_after_widening": null,
+   "mstar_cmd_saturation": 0.09146341463414634,
+   "u_ref_max": 1.8395808218178402,
+   "u_achieved_max_mstar": 1.9410189390182495,
+   "frac_seed_prior_better": 0.25
+  },
+  "cat/gx_eight": {
+   "duration_s": 15.9,
+   "n_nonfinite_episodes": 0,
+   "lqr_tune_edge": [
+    "R_scale"
+   ],
+   "lqr_tune_edge_after_widening": [],
+   "mstar_cmd_saturation": 0.9276729559748428,
+   "u_ref_max": 1.8395808218178404,
+   "u_achieved_max_mstar": 2.7650697231292725,
+   "frac_seed_prior_better": 0.6
+  },
+  "cat/gx_speed": {
+   "duration_s": 14.0,
+   "n_nonfinite_episodes": 0,
+   "lqr_tune_edge": [],
+   "lqr_tune_edge_after_widening": null,
+   "mstar_cmd_saturation": 0.010714285714285714,
+   "u_ref_max": 1.8395808218178402,
+   "u_achieved_max_mstar": 1.9766876697540283,
+   "frac_seed_prior_better": 0.0
+  },
+  "cat/gx_station": {
+   "duration_s": 30.0,
+   "n_nonfinite_episodes": 0,
+   "lqr_tune_edge": [],
+   "lqr_tune_edge_after_widening": null,
+   "mstar_cmd_saturation": 0.0,
+   "u_ref_max": 0.0,
+   "u_achieved_max_mstar": 0.04595679044723511,
+   "frac_seed_prior_better": 0.4
+  },
+  "cat/gx_turn": {
+   "duration_s": 16.900000000000002,
+   "n_nonfinite_episodes": 0,
+   "lqr_tune_edge": [],
+   "lqr_tune_edge_after_widening": null,
+   "mstar_cmd_saturation": 0.8653846153846154,
+   "u_ref_max": 1.8395808218178404,
+   "u_achieved_max_mstar": 2.570848226547241,
+   "frac_seed_prior_better": 0.5
+  },
+  "rov/gx_coupled": {
+   "duration_s": 15.600000000000001,
+   "n_nonfinite_episodes": 0,
+   "lqr_tune_edge": [],
+   "lqr_tune_edge_after_widening": null,
+   "mstar_cmd_saturation": 0.5817307692307693,
+   "u_ref_max": 1.5131519159454911,
+   "u_achieved_max_mstar": 1.317829966545105,
+   "frac_seed_prior_better": 0.2
+  },
+  "rov/gx_eight": {
+   "duration_s": 25.200000000000003,
+   "n_nonfinite_episodes": 0,
+   "lqr_tune_edge": [
+    "vel_weight"
+   ],
+   "lqr_tune_edge_after_widening": [],
+   "mstar_cmd_saturation": 0.6954365079365079,
+   "u_ref_max": 1.5131519159454914,
+   "u_achieved_max_mstar": 1.4180911779403687,
+   "frac_seed_prior_better": 0.0
+  },
+  "rov/gx_speed": {
+   "duration_s": 12.9,
+   "n_nonfinite_episodes": 0,
+   "lqr_tune_edge": [
+    "vel_weight"
+   ],
+   "lqr_tune_edge_after_widening": [
+    "vel_weight"
+   ],
+   "mstar_cmd_saturation": 0.31589147286821706,
+   "u_ref_max": 1.5131519159454911,
+   "u_achieved_max_mstar": 1.3884413242340088,
+   "frac_seed_prior_better": 0.2
+  },
+  "rov/gx_station": {
+   "duration_s": 30.0,
+   "n_nonfinite_episodes": 0,
+   "lqr_tune_edge": [],
+   "lqr_tune_edge_after_widening": null,
+   "mstar_cmd_saturation": 0.1675,
+   "u_ref_max": 0.0,
+   "u_achieved_max_mstar": 0.13964326679706573,
+   "frac_seed_prior_better": 0.35
+  },
+  "rov/gx_turn": {
+   "duration_s": 30.1,
+   "n_nonfinite_episodes": 0,
+   "lqr_tune_edge": [],
+   "lqr_tune_edge_after_widening": null,
+   "mstar_cmd_saturation": 0.6885382059800664,
+   "u_ref_max": 1.5131519159454914,
+   "u_achieved_max_mstar": 1.394612193107605,
+   "frac_seed_prior_better": 0.0
+  },
+  "torpedo/gx_coupled": {
+   "duration_s": 113.5,
+   "n_nonfinite_episodes": 0,
+   "lqr_tune_edge": [],
+   "lqr_tune_edge_after_widening": null,
+   "mstar_cmd_saturation": 0.2643171806167401,
+   "u_ref_max": 2.4915260339880607,
+   "u_achieved_max_mstar": 1.9968422651290894,
+   "frac_seed_prior_better": 0.0
+  },
+  "torpedo/gx_eight": {
+   "duration_s": 15.700000000000001,
+   "n_nonfinite_episodes": 0,
+   "lqr_tune_edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "lqr_tune_edge_after_widening": [
+    "vel_weight"
+   ],
+   "mstar_cmd_saturation": 0.9936305732484076,
+   "u_ref_max": 2.4915260339880607,
+   "u_achieved_max_mstar": 2.468881368637085,
+   "frac_seed_prior_better": 0.45
+  },
+  "torpedo/gx_speed": {
+   "duration_s": 113.5,
+   "n_nonfinite_episodes": 0,
+   "lqr_tune_edge": [],
+   "lqr_tune_edge_after_widening": null,
+   "mstar_cmd_saturation": 0.25859030837004404,
+   "u_ref_max": 2.4915260339880607,
+   "u_achieved_max_mstar": 1.972305417060852,
+   "frac_seed_prior_better": 0.0
+  },
+  "torpedo/gx_turn": {
+   "duration_s": 16.5,
+   "n_nonfinite_episodes": 0,
+   "lqr_tune_edge": [
+    "R_scale"
+   ],
+   "lqr_tune_edge_after_widening": [
+    "R_scale"
+   ],
+   "mstar_cmd_saturation": 0.5363636363636364,
+   "u_ref_max": 2.4915260339880607,
+   "u_achieved_max_mstar": 2.468702554702759,
+   "frac_seed_prior_better": 0.5
+  }
+ },
+ "capability_vs_truth": {
+  "finding": "Capabilities come from the card (planar dynamics + generator U_max). The current F1b truth is weaker: M* LQR on the base truth reaches 2.0 m/s of torpedo u_c 2.49 (prop saturated), ROV 1.39 of 1.51; cat gx_turn/gx_eight are infeasible as pose-tracking tasks on F1b (87-93 % of commands saturated, overshoot to 2.6-2.8 m/s); torpedo gx_eight 99 % rudder saturated. Saturated cells give ~0 or negative prior regret (bang-bang control is model-insensitive).",
+  "open_loop_trials_full_surge_command": {
+   "rov": {
+    "card_u": 0.99,
+    "F1b_u": 1.13
+   },
+   "cat": {
+    "card_u": 3.83,
+    "F1b_u": 2.85
+   },
+   "torpedo": {
+    "card_u": 1.3,
+    "F1b_u": 0.94
+   }
+  },
+  "proposed_fix_not_applied": "measure V_max / r_max / a_max by open-loop or nominal-controller trials on the vehicle's truth (acceptance-test analogue) or derate by a fixed factor; NOT applied here because the rule was frozen before evaluation."
+ },
+ "underactuated_smoke": {
+  "('mono', 'thr_full')": {
+   "notes": "hydrogen card=bc1e45de80f261bc family=mono seed=2200001 layout=diff_bow",
+   "cap": {
+    "cls": "thr_full",
+    "a_max": 0.7750000179654339,
+    "V_max": 2.1020439210842596,
+    "V_omni": 0.12647150092507214
+   },
+   "tasks": {
+    "gx_speed/lqr": {
+     "cost": 2577.763671875,
+     "nonfinite": false,
+     "mode": "pose",
+     "T_s": 32.6
+    },
+    "gx_turn/lqr": {
+     "cost": 2595.634765625,
+     "nonfinite": false,
+     "mode": "pose",
+     "T_s": 157.8
+    },
+    "gx_turn/mpc": {
+     "cost": 0.07096344232559204,
+     "nonfinite": false,
+     "mode": "pose",
+     "T_s": 20.0
+    },
+    "gx_eight/lqr": {
+     "cost": 7447.5361328125,
+     "nonfinite": false,
+     "mode": "pose",
+     "T_s": 118.60000000000001
+    },
+    "gx_coupled/lqr": {
+     "cost": 6293.755859375,
+     "nonfinite": false,
+     "mode": "pose",
+     "T_s": 103.7
+    },
+    "gx_station/lqr": {
+     "cost": 0.05660232529044151,
+     "nonfinite": false,
+     "mode": "pose",
+     "T_s": 30.0
+    }
+   }
+  },
+  "('mono', 'thr_under')": {
+   "notes": "hydrogen card=ef7dd24034a266b0 family=mono seed=2200003 layout=twin",
+   "cap": {
+    "cls": "thr_under",
+    "a_max": 0.7815477929656914,
+    "V_max": 1.4016838295519847,
+    "V_omni": NaN
+   },
+   "tasks": {
+    "gx_speed/lqr": {
+     "cost": 0.11442770808935165,
+     "nonfinite": false,
+     "mode": "sh",
+     "T_s": 22.200000000000003
+    },
+    "gx_turn/lqr": {
+     "cost": 0.013821186497807503,
+     "nonfinite": false,
+     "mode": "sh",
+     "T_s": 271.5
+    },
+    "gx_turn/mpc": {
+     "cost": 0.01817786693572998,
+     "nonfinite": false,
+     "mode": "sh",
+     "T_s": 20.0
+    },
+    "gx_eight/lqr": {
+     "cost": 0.02566097117960453,
+     "nonfinite": false,
+     "mode": "sh",
+     "T_s": 197.3
+    },
+    "gx_coupled/lqr": {
+     "cost": 0.009335274808108807,
+     "nonfinite": false,
+     "mode": "sh",
+     "T_s": 129.4
+    }
+   }
+  },
+  "('multi', 'thr_full')": {
+   "notes": "hydrogen card=0aad7dbd716e98b2 family=multi seed=2300007 layout=x4",
+   "cap": {
+    "cls": "thr_full",
+    "a_max": 0.5010985733884444,
+    "V_max": 1.0645284425918362,
+    "V_omni": 0.24758770387470574
+   },
+   "tasks": {
+    "gx_speed/lqr": {
+     "cost": 0.04736614227294922,
+     "nonfinite": false,
+     "mode": "pose",
+     "T_s": 25.900000000000002
+    },
+    "gx_turn/lqr": {
+     "cost": 0.5192321538925171,
+     "nonfinite": false,
+     "mode": "pose",
+     "T_s": 139.5
+    },
+    "gx_turn/mpc": {
+     "cost": 0.042555227875709534,
+     "nonfinite": false,
+     "mode": "pose",
+     "T_s": 20.0
+    },
+    "gx_eight/lqr": {
+     "cost": 2706.725830078125,
+     "nonfinite": false,
+     "mode": "pose",
+     "T_s": 104.10000000000001
+    },
+    "gx_coupled/lqr": {
+     "cost": 0.44777870178222656,
+     "nonfinite": false,
+     "mode": "pose",
+     "T_s": 81.10000000000001
+    },
+    "gx_station/lqr": {
+     "cost": 0.02526422031223774,
+     "nonfinite": false,
+     "mode": "pose",
+     "T_s": 30.0
+    }
+   }
+  },
+  "('multi', 'thr_under')": {
+   "notes": "hydrogen card=50a4ff20cb4a8931 family=multi seed=2300002 layout=twin",
+   "cap": {
+    "cls": "thr_under",
+    "a_max": 1.3717870757902326,
+    "V_max": 4.059708460949908,
+    "V_omni": NaN
+   },
+   "tasks": {
+    "gx_speed/lqr": {
+     "cost": 0.24541383981704712,
+     "nonfinite": false,
+     "mode": "sh",
+     "T_s": 35.300000000000004
+    },
+    "gx_turn/lqr": {
+     "cost": 1.0765184164047241,
+     "nonfinite": false,
+     "mode": "sh",
+     "T_s": 99.30000000000001
+    },
+    "gx_turn/mpc": {
+     "cost": 0.04124471917748451,
+     "nonfinite": false,
+     "mode": "sh",
+     "T_s": 20.0
+    },
+    "gx_eight/lqr": {
+     "cost": 3.960585832595825,
+     "nonfinite": false,
+     "mode": "sh",
+     "T_s": 75.7
+    },
+    "gx_coupled/lqr": {
+     "cost": 0.7350159883499146,
+     "nonfinite": false,
+     "mode": "sh",
+     "T_s": 88.2
+    }
+   }
+  },
+  "('rov', 'thr_full')": {
+   "notes": "hydrogen card=f981865e07eceba5 family=rov seed=2000000 layout=red10",
+   "cap": {
+    "cls": "thr_full",
+    "a_max": 8.781450414568175,
+    "V_max": 1.3418262336717817,
+    "V_omni": 0.9067106481699739
+   },
+   "tasks": {
+    "gx_speed/lqr": {
+     "cost": 2.3888072967529297,
+     "nonfinite": false,
+     "mode": "pose",
+     "T_s": 12.600000000000001
+    },
+    "gx_turn/lqr": {
+     "cost": 1.8098645210266113,
+     "nonfinite": false,
+     "mode": "pose",
+     "T_s": 18.5
+    },
+    "gx_turn/mpc": {
+     "cost": 0.00631226971745491,
+     "nonfinite": false,
+     "mode": "pose",
+     "T_s": 18.5
+    },
+    "gx_eight/lqr": {
+     "cost": 2.0911731719970703,
+     "nonfinite": false,
+     "mode": "pose",
+     "T_s": 17.0
+    },
+    "gx_coupled/lqr": {
+     "cost": 2.4498419761657715,
+     "nonfinite": false,
+     "mode": "pose",
+     "T_s": 15.5
+    },
+    "gx_station/lqr": {
+     "cost": 1.866214632987976,
+     "nonfinite": false,
+     "mode": "pose",
+     "T_s": 30.0
+    }
+   }
+  },
+  "('torpedo', 'fin')": {
+   "notes": "hydrogen card=867212b36798a759 family=torpedo seed=2100001 layout=stern",
+   "cap": {
+    "cls": "fin",
+    "a_max": 0.606390224236121,
+    "V_max": 1.5494276494205161,
+    "V_omni": NaN
+   },
+   "tasks": {
+    "gx_speed/lqr": {
+     "cost": 0.36999958753585815,
+     "nonfinite": false,
+     "mode": "sh",
+     "T_s": 30.8
+    },
+    "gx_turn/lqr": {
+     "cost": 0.29904454946517944,
+     "nonfinite": false,
+     "mode": "sh",
+     "T_s": 37.2
+    },
+    "gx_turn/mpc": {
+     "cost": 0.05036432668566704,
+     "nonfinite": false,
+     "mode": "sh",
+     "T_s": 20.0
+    },
+    "gx_eight/lqr": {
+     "cost": 1.0949037075042725,
+     "nonfinite": false,
+     "mode": "sh",
+     "T_s": 30.400000000000002
+    },
+    "gx_coupled/lqr": {
+     "cost": 0.12483567744493484,
+     "nonfinite": false,
+     "mode": "sh",
+     "T_s": 57.400000000000006
+    }
+   }
+  }
+ },
+ "underactuated_smoke_note": "DEV generator draws (seeds 2.2M/2.3M/2.0M/2.1M from dev300), planar card truth = model, untuned hyper (1,1): every class (thr_full rov/multi x4/mono diff_bow, thr_under mono/multi twin, fin torpedo) builds tasks and runs LQR on all applicable tasks and MPC on gx_turn without non-finite states. Large LQR costs (e.g. mono diff_bow 2.6e3) are untuned-hyper artefacts, not evaluated.",
+ "gaps": [
+  "MPC regret not computed for generic tasks (MPC accepts them; tuning 200 evals x 14 cells ~ hours locally)",
+  "no-model gap (second Q1 condition) not computed; ctpid/nomodel thr recipes raise in sh mode (underactuated thr)",
+  "mpc_true untested on generic tasks (uses the same stage residual; should work)",
+  "several LQR tunes hit grid edges even after widening (torpedo turn/eight, rov speed)"
+ ]
+}
