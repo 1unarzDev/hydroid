@@ -4,7 +4,7 @@
 **Phase:** OWNER PRIORITIES (D0075, reviews/OWNER_PRIORITIES_2026-12-02.md) items 1-6 running in parallel; then paper v7 +
 independent review. Stopped: new adaptive designs, budget extensions. Deferred: cat/torpedo/GEN-X, validation-driven selection.
 **Budget:** crane envelope $85 (owner D0081 +$25; set in research study + crane-vast until 12-06 23:00Z); ~$47 spent.
-**Running:** OE-ABL, MPC-WAVE; GEN-X: GENX-TRUTH, GENX-TASKS, GENX-CFD; SOLUTIONS (D0084): SOL-VGR (cap $2), SOL-CLID (cap $2.5).
+**Running:** OE-ABL, MPC-WAVE; GEN-X: GENX-G0 (rule v2, cap $2.5), GENX-CFD torpedo rerun ($0.5); SOL-VGR, SOL-CLID. Done today: GENX-TRUTH D0085, GENX-TASKS D0086, GENX-CFD D0087.
 Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 latest). Claims: claims.yaml.
 
 ## Environment

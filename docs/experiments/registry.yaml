@@ -482,7 +482,7 @@ experiments:
     p_changes_plan: 0.6
     importance: 5
     depends_on: []
-    status: deferred  # D0075 owner; $0; notes in GENX-G0/diagnostics.json
+    status: running  # relaunched D0081/D0086 rule v2
   - id: R1C-FIN
     hypotheses: [H9, P3]
     decision_it_changes: "owner #1: uv maneuvers at protocol pool time + prediction vs validation-flight selection on fresh T3 (460-479)"
