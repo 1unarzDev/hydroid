@@ -1,7 +1,7 @@
 {
  "experiment": "GENX-G0",
  "worker": "genx-g0",
- "git_sha": "73b956a177fd6dfc7b22d493f10617a712a63795",
+ "git_sha": "7875e86f08cfa13deae4759fcfa5adc96553d261",
  "push_sha": "8a5f055c09d921a99abff8647d71548c48a0a0e1",
  "hydroid_head_at_push": "1b730239137829edc768968494e6106413b0a599",
  "dirty": "ba34904c",
@@ -131,6 +131,19 @@
  "rule_hash_v2": [
   "59ec8cec49899240"
  ],
- "job_hours_main": 73.50876352535359,
- "cost_usd": NaN
+ "job_hours_main": 82.34839547422197,
+ "cost_usd": 0.7,
+ "campaigns_all": {
+  "hydroid-genx-g0-dev-1": "DEV pilot, 7 done, 6 cancelled (MPC timing)",
+  "hydroid-genx-g0-dev-2": "DEV trials-only pilot, 11 done",
+  "hydroid-genx-g0-1": "tripped (incident 223: brentq crash in the frozen top-speed check on zero-surplus multi/x4 draws); 21 done (excluded draws), 276 cancelled, ~263 in-flight jobs contained",
+  "hydroid-genx-g0-2": "main wave, 295 done, canary dead (canary_runner has no 'multi' family), 1 cancelled by the 30-min stall rule (MPC rov/red10/10002, secondary)",
+  "hydroid-genx-g0-3": "tripped at the canary (canary_runner has no 'mono' family), nothing ran",
+  "hydroid-genx-g0-4": "rerun of mono/twin/10006 LQR+nomodel after the synthesis-failure fix, done"
+ },
+ "cost_note": "estimate: per-campaign billing unavailable. ~112 core-h total (main 82 h measured + ~18 h contained in -1 + ~9 h cancelled DEV MPC + ~3 h DEV) at $2.4/1000 core-h = $0.27, plus per-box fixed costs (est. <= $0.45). Crane spend moved $57.29 -> $60.97 during the window, shared with other concurrently running studies.",
+ "code": "hydroid/tasks_generic.py (rule v2: TRIAL, capability_trials, task_durations, feasible_tasks, generic_tasks(only=)), hydroid/control.py (_nomodel_thr_sh), hydroid/bench/genx_g0.py, hydroid/bench/genx_g0_analyze.py; shipped dirty (push hash in push_sha/dirty); not committed by the worker",
+ "rerun_draws": [
+  "mono/twin/10006 (hydroid-genx-g0-4)"
+ ]
 }

@@ -41,3 +41,4 @@
 | SOL-VDES | D0094 | closed-loop-disagreement experiment selection: negative on DEV (+0.17), S2 closed |
 | CLID-AUDIT | D0095 | CLID confirmed w/ qualifications: no leakage, reproduces, holds on unflown step references (−0.31/−0.33) but NO gain on eight (+0.005); step-specific |
 | CLID-TASK | D0096 | task-matched CLID: no significant eight gain (dev kill); step/step_b gains replicate with nominal lag → CLID claim stays step-only |
+| GENX-G0 | D0097 | no family×layout cell qualifies; ROV/torpedo get dynamic range (rule v2) but floor/gap-power fail; mono/multi blocked by M* fit collapse; generator nondeterminism found |

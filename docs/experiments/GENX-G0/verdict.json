@@ -1,0 +1,16 @@
+{
+ "experiment": "GENX-G0",
+ "decision": "D0097",
+ "verdict": {
+  "pre_registered": "NO cell qualifies (LQR or MPC); G1 list empty",
+  "near": "rov/simple4 speed, torpedo coupled pass all conditions uncorrected, fail Holm (n=8)",
+  "blockers": [
+   "mono/multi: M* and identifier fits collapse on F1b (oracle_mask regret >=22); rich fit yaw inertia 1.9 vs truth 13.5; cross-flow strip implicated",
+   "generator nondeterminism: 12/73 draws (mono, torpedo) build different F1b truth across jobs",
+   "torpedo phi* controller blows up (sanitize on fin vehicles suspected)",
+   "rov/red10 non-finite identifier episodes",
+   "n=8 underpowered for no-model gap under Holm"
+  ],
+  "positive": "rule v2 gives prior real dynamic range on ROV/torpedo (prior LB>=0.3 in 19/29 cells uncorrected)"
+ }
+}

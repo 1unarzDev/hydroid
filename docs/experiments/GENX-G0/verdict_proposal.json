@@ -1,0 +1,18 @@
+{
+ "id": "GENX-G0",
+ "proposed_by": "genx-g0 (worker)",
+ "ts": "2026-12-03",
+ "valid_proposed": true,
+ "validity_note": "Pre-registered plan c8842691 (commit 28ba0ed) followed; deviations listed in REPORT (crash handling in the frozen top-speed check, synthesis-failure handling, 1-draw rerun, MPC rows of 28 jobs dropped for generator nondeterminism). The primary LQR analysis is internally consistent per draw (LQR, nomodel and all models of a draw come from one job).",
+ "verdict": "Under the frozen Q1 rule (Holm prior lo95 >= 0.3, Holm no-model lo95 > 0.1, oracle-mask floor <= eps/3) on fresh generator draws with task rule v2, NO core cell x task qualifies with LQR (primary) or MPC (secondary). Rule v2 does create dynamic range on ROV and torpedo (prior regret lo95 >= 0.3 in 19 of 29 ROV/torpedo LQR task cells uncorrected, 5 after Holm), but across 8 heterogeneous draws the no-model gap CIs are wide (fails Holm everywhere except torpedo coupled/eight/turn), floors exceed eps/3 in 16 of 25 ROV task cells (gx_speed and gx_eight on most layouts, eps6 everywhere except station, red10 everywhere through non-finite identifier-class episodes) and in 3 of 4 torpedo tasks, and every mono/multi cell is floor-limited because the M*/identifier-class fits on the F1b cat-class generator draws collapse (oracle_mask regret >= 22 on every cat task). Two task cells pass every condition uncorrected (rov/simple4 gx_speed; torpedo/stern gx_coupled, floor 0.029) but fail Holm. G1 cell list: empty under the frozen rule.",
+ "hypotheses": {
+  "P4 (generalization of the qualification premise)": "not supported at G0 under the frozen rule: no core generator cell qualifies"
+ },
+ "proposed_decisions": [
+  "Record G0 outcome: no qualified cells; G1 (core replication) cannot start on the frozen rule as is.",
+  "Investigate the cross-process generator/truth nondeterminism before any further GEN-X wave: the same (family, layout, seed) built different F1b truths in different jobs for 12/73 valid draws (mono and torpedo only; bollard force up to 11 % and F1b top speed up to 9 % apart; no host correlation; a local single process reproduces the minority value).",
+  "Investigate the cat-class (mono/multi) M* and identifier-class fit collapse on F1b generator draws (DEV pilot: rich-fit yaw inertia 1.9 vs truth 13.5 kg m^2 and sway mass ~0 once the cross-flow strip is on), which makes every mono/multi task floor-limited.",
+  "If G1 should proceed, any revision (e.g. more draws per cell for the gap CI, a per-family Holm, or a floor CI rule) must be a new pre-registered decision; the two uncorrected passes (rov/simple4 gx_speed, torpedo/stern gx_coupled) are the natural candidates for a powered re-test, not admitted by G0.",
+  "phi* for the torpedo (card assembly + sanitize) gives non-finite/huge LQR regret on every task: check design.model.sanitize for fin cards before using phi* on torpedo."
+ ]
+}

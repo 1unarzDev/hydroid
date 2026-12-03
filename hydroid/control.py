@@ -145,8 +145,27 @@ def lqr_fin(mp, g, x, ref, cs, lo, hi):
 
 def nomodel_thr(mp, g, x, ref, cs, lo, hi):
     """PID in force units: ctpid structure on the no-model card (nomodel_model: M = s * M_RB, Theta = 0, datasheet
-    thrust gains), gains grid-tuned on the truth (tune_nomodel)."""
+    thrust gains), gains grid-tuned on the truth (tune_nomodel). In "sh" mode (GENX-G0) a speed + heading PID."""
+    if "sh" in g:
+        return _nomodel_thr_sh(mp, g, x, ref, cs, lo, hi)
     return ctpid_thr(mp, g, x, ref, cs, lo, hi)
+
+
+def _nomodel_thr_sh(mp, g, x, ref, cs, lo, hi):
+    """GENX-G0 no-model baseline for underactuated thruster vehicles (sh mode, fin reference layout): PI on surge speed
+    and PID on heading in acceleration units, scaled to forces by the no-model card (M = s * M_RB, Theta = 0), plus the
+    reference's acceleration feedforward; tau = (X, 0, N) allocated by pinv(B) of the datasheet thrusters. Gains from
+    omega = omega_for(v) * a (nomodel_gains): speed kd-loop 2 omega, integral omega^2; heading kp omega^2, kd 2 omega,
+    ki 0.3 omega^3 (the ctpid structure, so it shares the nomodel grid a = omega scale, b = mass scale)."""
+    nu = x[3:6]
+    eu = ref[3] - nu[0]
+    e = P.wrap(ref[0] - x[2])
+    Iu = jnp.clip(cs["Iu"] + eu * DT_C, -g["Ilim"][0], g["Ilim"][0])
+    integ = jnp.clip(cs["I"] + jnp.array([0.0, 0.0, e]) * DT_C, -g["Ilim"], g["Ilim"])
+    a_u = ref[4] + g["kd"][0] * eu + g["kp"][0] * Iu
+    a_r = ref[2] + g["kd"][2] * (ref[1] - nu[2]) + g["kp"][2] * e + g["ki"][2] * integ[2]
+    tau = mp["M"] @ jnp.array([a_u, 0.0, a_r])
+    return allocate(mp, tau, lo, hi), dict(cs, I=integ, Iu=Iu)
 
 
 def nomodel_fin(mp, g, x, ref, cs, lo, hi):

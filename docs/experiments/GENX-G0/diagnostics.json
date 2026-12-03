@@ -1,7 +1,7 @@
 {
  "experiment": "GENX-G0",
  "n_draw_records": 80,
- "n_episode_keys": 2620,
+ "n_episode_keys": 2662,
  "nonfinite_episode_keys": {
   "rov/red10/10001/gx_speed/lqr/oracle_mask": 5,
   "rov/red10/10001/gx_turn/lqr/oracle_mask": 5,
@@ -744,6 +744,40 @@
    ]
   },
   {
+   "draw": "rov/eps6/10002",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/eps6/10002",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/eps6/10002",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
    "draw": "rov/eps6/10003",
    "unit": "gx_speed/mpc",
    "edge": [
@@ -1053,6 +1087,66 @@
    ],
    "h": [
     3.1622776601683795,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/simple4/10006",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/simple4/10006",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/simple4/10006",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/simple4/10006",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/simple4/10006",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
     0.003
    ]
   },
@@ -1491,6 +1585,17 @@
    ],
    "h": [
     1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "mono/twin/10005",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
     3.0
    ]
   },
@@ -1997,6 +2102,17 @@
    ]
   },
   {
+   "draw": "multi/x4/10005",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort"
+   ],
+   "h": [
+    1000.0,
+    0.09486832980505142
+   ]
+  },
+  {
    "draw": "multi/x4/10007",
    "unit": "gx_turn/nomodel",
    "edge": [
@@ -2269,6 +2385,18 @@
    ]
   },
   {
+   "draw": "multi/twin/10009",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
    "draw": "mono/twin/10006",
    "unit": "gx_speed/mpc",
    "edge": [
@@ -2350,7 +2478,7 @@
    ]
   }
  ],
- "n_units": 991,
+ "n_units": 1005,
  "straight_trials": {
   "rov/vectored6/10000": {
    "settled": true,
@@ -2895,11 +3023,11 @@
   "mono/diff_bow/10012"
  ],
  "job_status_counts": {
-  "done": 288,
+  "done": 295,
   "failed": 0,
   "dead": 1,
-  "cancelled": 0,
-  "leased": 8,
+  "cancelled": 1,
+  "leased": 0,
   "queued": 0
  },
  "mismatched_draw_records": [
@@ -3177,6 +3305,19 @@
    ]
   },
   {
+   "job": "hydroid-genx-g0-2.0191",
+   "draw": "mono/diff_bow/10001",
+   "part": "mpc_gx_eight",
+   "fingerprint": [
+    65.693298,
+    1.506737
+   ],
+   "lqr_job": [
+    72.057617,
+    1.502272
+   ]
+  },
+  {
    "job": "hydroid-genx-g0-2.0194",
    "draw": "mono/diff_bow/10005",
    "part": "mpc_gx_speed",
@@ -3274,5 +3415,24 @@
    "traceback": "Traceback (most recent call last):\n  File \"/root/.cache/crane-cluster/jobs/crane/hydroid-genx-g0-2.0054-a1/src/hydroid_hydroid_genx_g0_2/hydroid/bench/genx_g0.py\", line 260, in main\n    infos.append(run_cell(p, a.out, log))\n                 ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/.cache/crane-cluster/jobs/crane/hydroid-genx-g0-2.0054-a1/src/hydroid_hydroid_genx_g0_2/hydroid/bench/genx_g0.py\", line 233, in run_cell\n    run_task_recipe(cell, g, tasks, models, tn, rec, out, log, info)\n  File \"/root/.cache/crane-cluster/jobs/crane/hydroid-genx-g0-2.0054-a1/src/hydroid_hydroid_genx_g0_2/hydroid/bench/genx_g0.py\", line 201, in run_task_recipe\n    mp_, gg = C.recipe_setup(v, mp, task, tname, recipe, h)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/.cache/crane-cluster/jobs/crane/hydroid-genx-g0-2.0054-a1/src/hydroid_hydroid_genx_g0_2/hydroid/control.py\", line 500, in recipe_setup\n    g.update(lqr_gain(v, mp, task, tname, r_scale=h1, vel_weight=h2))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/.cache/crane-cluster/jobs/crane/hydroid-genx-g0-2.0054-a1/src/hydroid_hydroid_genx_g0_2/hydroid/control.py\", line 335, in lqr_gain\n    return _lqr_gain_thr_sh(v, mp, task, r_scale, vel_weight)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/.cache/crane-cluster/jobs/crane/hydroid-genx-g0-2.0054-a1/src/hydroid_hydroid_genx_g0_2/hydroid/control.py\", line 374, in _lqr_gain_thr_sh\n    Minv = np.linalg.inv(np.asarray(mp[\"M\"]))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/venv-hydroid/lib/python3.12/site-packages/numpy/linalg/_linalg.py\", line 659, in inv\n    ainv = _umath_linalg.inv(a, signature=signature)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/venv-hydroid/lib/python3.12/site-packages/numpy/linalg/_linalg.py\", line 144, in _raise_linalgerror_singular\n    raise LinAlgError(\"Singular matrix\")\nnumpy.linalg.LinAlgError: Singular matrix\n",
    "excluded": null
   }
- ]
+ ],
+ "invariants": {
+  "all_planned_lqr_jobs_done": true,
+  "primary_results_one_job_per_draw": true,
+  "nonfinite_rule": "non-finite episodes kept at the episode cap and counted (n_nonfinite_episodes)"
+ },
+ "findings": {
+  "generator_nondeterminism": "12/73 valid draws (mono, torpedo only) got a different F1b truth in different jobs (bollard force up to 11 %, F1b straight-line top speed up to 9 %); no correlation with host CPU count; a local single process reproduced the minority value. The MPC rows of 28 jobs whose draw record differs from the draw's LQR job were dropped (mismatched_draw_records).",
+  "cat_fit_collapse": "mono/multi: oracle_mask regret >= 22 on every task and M* LQR costs up to ~1e3 on several draws; DEV pilot (mono/twin/3,000,000): F1 rich fit recovers yaw inertia 13.52 (truth 13.52) but F1b rich fit gives 1.89 and sway mass ~0; switching the cross-flow strip (crossflow, xflow) off restores 12.0. Every cat cell is floor-limited.",
+  "unturnable_draws": "DEV mono hull 3,000,000 cannot hold a straight line at full thrust even at full differential trim (natural N_u yaw moment); its V_max is measured on a slowly turning run. One multi/twin G0 draw (10005) has r_max ~ 0 -> 3 tasks infeasible by the 900-s guard; 10007 turn infeasible.",
+  "torpedo_phistar": "phi* (card assembly + sanitize) LQR regret is > 1e3 on every torpedo task (controller blow-up), while oracle_mask is finite: sanitize on fin cards suspected.",
+  "excluded_draws": "multi/x4 10000, 10006 (pinv pure-surge command gives no forward thrust surplus: U = 0), multi/twin 10001, rov/red10 10007 (top-speed check)",
+  "synthesis_failure": "mono/twin/10006: oracle_mask M singular -> LinAlgError in the sh-mode LQR gain; whole draw lost in -2, rerun in -4 with failed-synthesis models recorded as non-finite episodes",
+  "trial_reproducibility": "capability trials select by argmin over trim grids; across machines the same truth gives identical capability values in the 61/73 draws whose truth was identical"
+ },
+ "tune_edges_summary": {
+  "lqr_units_on_edge_after_widening": 40,
+  "nomodel": 7,
+  "mpc_3x3_by_design": 165
+ }
 }
