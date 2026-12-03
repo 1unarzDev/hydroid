@@ -1,0 +1,14 @@
+{
+ "experiment": "CLID-AUDIT",
+ "decision": "D0095",
+ "verdict": {
+  "overall": "CONFIRMED-WITH-QUALIFICATIONS",
+  "holds": "numbers reproduce exactly; no phi*/M*/regret leakage; rerun on other boxes holds (10/10); generalizes to unflown step references (step_b -0.312, step_c -0.334)",
+  "qualifications": [
+   "no gain on held-out eight task (+0.005 [-0.021,0.033]); slower there",
+   "T3 is step-only",
+   "ready = first crossing; final regret <=0.1 on 72.5% F1b, 60% T3",
+   "predictor uses truth actuator lag (nominal-lag rerun: no material change)"
+  ]
+ }
+}

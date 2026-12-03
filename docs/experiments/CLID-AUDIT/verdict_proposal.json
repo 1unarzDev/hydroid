@@ -1,0 +1,13 @@
+{
+ "id": "CLID-AUDIT",
+ "target": "SOL-CLID",
+ "verdict": "CONFIRMED-WITH-QUALIFICATIONS",
+ "valid": true,
+ "summary": "Headline numbers reproduce exactly from raw outputs; no leakage of phi*/M*/regret; the one truth-only constant in the predictor (actuator lag) has no material effect; rerun on other boxes keeps the verdict (10/10 ready, final 0.048 vs stored 0.053); advantage survives on step references the method never flew. Qualification: it is a maneuver-class (step) effect: on the held-out eight task CLID is no better than LS (0.076 vs 0.071, diff +0.005 [-0.021,0.033]; projected 0.307 vs 0.284) and slower to readiness at matched water; the F1b suite gain comes entirely from step, and T3 is scored on step only. 'Ready 40/40' is first-crossing; final regret <=0.1 holds on 72.5% of seeds (LS 0%).",
+ "proposed_wording": "CLID-H beats LS-latest on step-type (point-to-point) tasks, including step references it never flew; it does not improve the figure-eight task; deploy as a task-class-specific card, not a general LS replacement, until a GEN-X replication shows otherwise.",
+ "proposed_followups": [
+  "fly a validation prefix of eight too (variant D-like with lam_ls 1, wJ 0) and test on held-out eight",
+  "report sustained readiness (final <= eps) alongside first-crossing",
+  "set predictor lag/kf to nominal/measured values in the frozen method (no cost, removes the CONCERN)"
+ ]
+}

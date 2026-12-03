@@ -581,7 +581,7 @@ experiments:
     p_changes_plan: 0.6
     importance: 5
     depends_on: []
-    status: provisional  # D0094 audit pending
+    status: done  # D0094/D0095 confirmed w/ qualifications (step-specific)
   - id: MPC-PLATEAU
     hypotheses: [P1, H9]
     decision_it_changes: "owner #6 rescoped: does the plateau/readiness picture hold when the controller is MPC (protocol_ls, MPC regret, 20 fresh seeds, 900/1800 s) + LQR-selected ceiling scored on MPC"
@@ -617,4 +617,13 @@ experiments:
     p_changes_plan: 0.6
     importance: 5
     depends_on: [SOL-CLID]
+    status: done  # D0095
+  - id: CLID-TASK
+    hypotheses: [H9]
+    decision_it_changes: "does CLID extend to the eight task when each task gets its own validation flight (task-matched effective model), at matched water"
+    level: F2
+    est_cost: {usd: 1.0}
+    p_changes_plan: 0.5
+    importance: 5
+    depends_on: [SOL-CLID, CLID-AUDIT]
     status: running

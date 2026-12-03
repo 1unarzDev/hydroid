@@ -1,0 +1,85 @@
+{
+ "heldref_step_sanity_max_abs_drk": 0.0028810501098632812,
+ "heldref_step_sanity_median_abs_drk": 3.218650817871094e-05,
+ "heldref_seeds": [
+  860,
+  861,
+  862,
+  863,
+  864,
+  865,
+  866,
+  867,
+  868,
+  869,
+  870,
+  871,
+  872,
+  873,
+  874,
+  875,
+  876,
+  877,
+  878,
+  879,
+  880,
+  881,
+  882,
+  883,
+  884,
+  885,
+  886,
+  887,
+  888,
+  889,
+  890,
+  891,
+  892,
+  893,
+  894,
+  895,
+  896,
+  897,
+  898,
+  899
+ ],
+ "jobs": {
+  "campaign": "hydroid-clidaudit-2",
+  "total": 61,
+  "done": 61,
+  "failed": 0,
+  "note": "hydroid-clidaudit-1 tripped (3 heldref jobs: KeyError 'sp', the held-out task dict lacked stage-cost scales; incident #235); fixed (copy base step task fields) and resubmitted as -2; -1 cancelled, no -1 results used"
+ },
+ "rerun_on_different_boxes": "all 10 rerun seeds ran on workers other than the stored run's worker for that job (see provenance per job)",
+ "ls_rerun_final_max_abs_diff": 3.0994415283203125e-06,
+ "clid_rerun_final_abs_diff": {
+  "median": 0.005652625113725662,
+  "max": 0.042750053107738495
+ },
+ "nomlag_lag_truth_example": [
+  [
+   0.0453,
+   0.0637,
+   0.0495,
+   0.0478
+  ],
+  [
+   0.0586,
+   0.0587,
+   0.0579,
+   0.0557
+  ]
+ ],
+ "nomlag_lag_nominal": [
+  0.05,
+  0.05,
+  0.05,
+  0.05
+ ],
+ "invariants": {
+  "recompute_matches_claim": true,
+  "heldref_step_reproduces_stored": true,
+  "nonfinite": 0
+ },
+ "valid": true
+}

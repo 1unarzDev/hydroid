@@ -39,3 +39,4 @@
 | OE-ABL | D0093 | OE failure not explained by loss horizon, prior weight or delay/lag (each toggled, 12 F1b vehicles): OE 1.91–2.22 vs LS 0.20, never ready; T3 OE 1.23 vs LS 0.50 (20/20 worse) |
 | SOL-CLID | D0094 | PROVISIONAL: closed-loop-consistent ID ready ε0.1 40/40 vs 6/40 (F1b), 20/20 vs 0/20 (T3); audit pending |
 | SOL-VDES | D0094 | closed-loop-disagreement experiment selection: negative on DEV (+0.17), S2 closed |
+| CLID-AUDIT | D0095 | CLID confirmed w/ qualifications: no leakage, reproduces, holds on unflown step references (−0.31/−0.33) but NO gain on eight (+0.005); step-specific |

@@ -1,0 +1,27 @@
+{
+ "id": "CLID-AUDIT",
+ "git_sha": "a7142a6 (audited); cluster bundle = SOL-CLID conf-1 bundle 23a4674+dirty-ba34904c + clidaudit_runner.py, push sha in campaign.json",
+ "campaigns": [
+  "hydroid-clidaudit-1 (tripped, cancelled)",
+  "hydroid-clidaudit-2"
+ ],
+ "seeds": {
+  "rerun": "F1b 860-869",
+  "nomlag": "F1b 860-869",
+  "heldref": "F1b 860-899 (stored cards)",
+  "recompute": "F1b 860-899, T3 500-519 (stored)"
+ },
+ "truth_tier": "F1b (Cell('rov','pool18x12',seed,source='gen',truth='F1b')); T3 stored only",
+ "vehicle_set_hash": {
+  "f1b_860_899": "3018ff52d8d6d4b48488b244313be2945702c9c4d1b80bc9713ed303ad828ea3",
+  "t3_500_519": "43599e42a913738103007b16d420db6d716a0ab1cb58fa0f78b54a958a57dea5",
+  "definition": "sha256 of json [[seed, phi_star rounded 1e-8]] sorted by seed"
+ },
+ "job_hours": 2.61,
+ "cost_usd": {
+  "estimate": 0.03,
+  "upper_bound": 0.1,
+  "note": "2.6 single-core job-h on shared rented CPU boxes (+3 failed ~1-min jobs); ~$0.006 at ~$2.4/1000 core-h plus fixed per-box shares; cap $0.60"
+ },
+ "date": "2026-12-03"
+}
