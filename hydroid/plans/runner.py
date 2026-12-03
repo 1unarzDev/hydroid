@@ -1,0 +1,125 @@
+"""Runs primitives on a vehicle and records everything into a Log.
+
+The vehicle is anything with this interface (hydroid.io.Vehicle):
+
+    now() -> s            sleep(dt)             sample() -> {stream: {field: array}}
+    send_body(e6)         send_thrusters(a)     stop()
+
+so the same code drives the loopback plant (its sleep advances the simulation), a ROS vehicle (wall or sim clock)
+and the TUI's guided mode. Between primitives the vehicle is brought back near its start with a gentle position
+hold on odometry (a 'reset' segment, recorded and marked as closed loop). Any exception or a True from ``abort``
+stops the vehicle at once (neutral commands, several times).
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from ..log import Recorder
+from ..model.planar import wrap
+
+TICK = 0.05
+
+
+class Aborted(Exception):
+    pass
+
+
+def _record(rec, veh, t):
+    for name, fields in veh.sample().items():
+        rec.add(name, t, **fields)
+
+
+def run_primitive(veh, p, rec, seg_id, abort=None, on_tick=None):
+    for dur, cmd, phase in p.phases:
+        t_end = veh.now() + dur
+        while veh.now() < t_end - 1e-9:
+            if abort is not None and abort():
+                raise Aborted(f'stopped during {p.label}')
+            if p.space == 'thrusters':
+                veh.send_thrusters(cmd)
+                rec.add('thrusters_cmd', veh.now(), a=cmd)
+                rec.add('body', veh.now(), e=np.full(6, np.nan))     # the mixer was bypassed: no body effort
+            else:
+                veh.send_body(cmd)
+                rec.add('body', veh.now(), e=cmd)
+            rec.add('marks', veh.now(), id=seg_id)
+            veh.sleep(TICK)
+            _record(rec, veh, veh.now())
+            if on_tick:
+                on_tick(p, phase, max(t_end - veh.now(), 0.0))
+
+
+def reset(veh, rec, seg_id, home, axes, seconds=40.0, tol=0.8, abort=None, on_tick=None):
+    """Gentle return towards ``home`` (x, y, psi) on odometry: proportional efforts, capped low. A vehicle with no
+    sway authority turns towards the target and drives (pure pursuit), then aligns."""
+    t_end = veh.now() + seconds
+    sway = 'sway' in axes
+    while veh.now() < t_end:
+        if abort is not None and abort():
+            raise Aborted('stopped during reset')
+        od = veh.sample().get('odom')
+        if od is None:
+            veh.sleep(TICK)
+            continue
+        x, y, psi = od['pos'][0], od['pos'][1], od['rpy'][2]
+        dx, dy = home[0] - x, home[1] - y
+        dist = np.hypot(dx, dy)
+        lin = od['lin']
+        speed = float(np.hypot(lin[0], lin[1]))
+        if dist < tol and abs(wrap(home[2] - psi)) < 0.2 and speed < 0.08:
+            break
+        c, s = np.cos(psi), np.sin(psi)
+        bx, by = c * dx + s * dy, -s * dx + c * dy
+        e = np.zeros(6)
+        if sway:
+            e[0] = np.clip(0.25 * bx - 0.6 * lin[0], -0.25, 0.25)
+            e[1] = np.clip(0.25 * by - 0.6 * lin[1], -0.25, 0.25)
+            e[5] = np.clip(0.4 * wrap(home[2] - psi) - 0.3 * od['ang'][2], -0.2, 0.2)
+        else:
+            bearing = wrap(np.arctan2(dy, dx) - psi) if dist > tol else wrap(home[2] - psi)
+            e[5] = np.clip(0.5 * bearing - 0.3 * od['ang'][2], -0.25, 0.25)
+            if dist > tol and abs(bearing) < 0.6:
+                e[0] = np.clip(0.2 * dist - 0.6 * lin[0], 0.0, 0.25)
+        veh.send_body(e)
+        rec.add('body', veh.now(), e=e)
+        rec.add('marks', veh.now(), id=seg_id)
+        veh.sleep(TICK)
+        _record(rec, veh, veh.now())
+        if on_tick:
+            on_tick(None, 'reset', max(t_end - veh.now(), 0.0))
+
+
+def run(veh, prims, meta=None, axes=('surge', 'sway', 'yaw'), do_reset=True, abort=None, on_tick=None,
+        on_segment=None):
+    """Run a list of primitives. Returns the Log (meta['segments'] describes every segment id)."""
+    rec = Recorder(dict(meta or {}))
+    segs = []
+    od = None
+    for _ in range(40):
+        od = veh.sample().get('odom')
+        if od is not None:
+            break
+        veh.sleep(TICK)
+    if od is None:
+        raise RuntimeError('no odometry: hydroid needs the odom topic before it can move the vehicle')
+    home = (float(od['pos'][0]), float(od['pos'][1]), float(od['rpy'][2]))
+    try:
+        for i, p in enumerate(prims):
+            sid = len(segs)
+            segs.append(dict(id=sid, kind=p.kind, label=p.label, axis=p.axis, level=p.level, space=p.space,
+                             thruster=p.thruster, t0=veh.now()))
+            if on_segment:
+                on_segment(i, p)
+            run_primitive(veh, p, rec, sid, abort, on_tick)
+            segs[-1]['t1'] = veh.now()
+            if do_reset and p.kind != 'still' and i < len(prims) - 1:
+                sid = len(segs)
+                segs.append(dict(id=sid, kind='reset', label='return to start', closed_loop=True, t0=veh.now()))
+                reset(veh, rec, sid, home, axes, abort=abort, on_tick=on_tick)
+                segs[-1]['t1'] = veh.now()
+    finally:
+        for _ in range(5):
+            veh.stop()
+            veh.sleep(TICK)
+        rec.meta['segments'] = segs
+    return rec.log()

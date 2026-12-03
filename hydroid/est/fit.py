@@ -376,7 +376,8 @@ def fit(ds: Dataset, spec, actuator='auto', cls='diagonal', shape='auto', prior=
         vs = (np.clip(ds.volt, 1, None) / np.median(ds.volt)) ** 1.2
     else:
         vs = np.ones(len(ds))
-    msk = ds.valid.copy()
+    msk = ds.valid & np.all(np.isfinite(cmd), axis=1)    # NaN: this command path was not in use (e.g. body
+    cmd = np.nan_to_num(cmd)                              # efforts during per-thruster pulses)
     dropped = 0
     if actuator == 'body' and body_mixed == 'drop' and axes:
         # several axes at once: a mixer's per-thruster forward/reverse split depends on the combination, which a

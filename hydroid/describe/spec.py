@@ -104,6 +104,21 @@ class VehicleSpec:
                 out.append(AXES[i])
         return out
 
+    def coupled(self, tol=0.05):
+        """Thrusters that also push axes the vehicle cannot push on their own (e.g. a torpedo's bow tunnel thruster:
+        sway and yaw together, never one alone). Plans give each its own step ladder; returns [(index, [axes])]."""
+        A = self.allocation()
+        rows = list(PLANAR) + (list(VERTICAL) if self.submerged else [])
+        free = set(self.axes())
+        out = []
+        for j in range(self.n):
+            col = A[rows, j]
+            big = np.abs(col) > tol * max(np.abs(col).max(), 1e-9)
+            touched = [AXES[r] for r, b in zip(rows, big) if b]
+            if any(a not in free for a in touched):
+                out.append((j, touched))
+        return out
+
     def max_wrench(self):
         """Per axis: the largest pure wrench the thrusters can make with every thruster at full (both signs averaged),
         a bound used to normalise efforts and size priors."""

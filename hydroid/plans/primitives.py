@@ -1,0 +1,140 @@
+"""Manoeuvre primitives: short, bounded, piecewise-constant command sequences, each ending in a coast.
+
+A primitive is a list of phases (duration, command, name). Commands are body efforts (6 axes, X Y Z K M N) unless
+``space == 'thrusters'``. Every primitive gets a footprint: how far the vehicle travels from its start under a set
+of pessimistic variants of the prior model (light damping, strong thrust, current), plus braking. A plan only uses
+a primitive whose footprint fits the arena with a margin; longer holds are shortened, never the arena trusted.
+(Staying inside the region is a guardrail, not something hydroid optimises: owner D0015.)
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from ..model.actuators import AXES
+
+AXIS = {a: i for i, a in enumerate(AXES)}
+MARGIN = 1.5            # m kept clear of the arena edge (positioning error + vehicle size + reaction)
+
+
+@dataclass
+class Primitive:
+    kind: str                       # still | step | decay | doublet | spin | pulse | multisine | reset
+    phases: list                    # [(duration s, command array, phase name)]
+    axis: str = None
+    level: float = 0.0
+    space: str = 'body'             # body | thrusters
+    thruster: int = None
+    footprint: float = None         # m, worst-case distance from the start
+    meta: dict = field(default_factory=dict)
+
+    @property
+    def duration(self):
+        return float(sum(p[0] for p in self.phases))
+
+    @property
+    def label(self):
+        if self.kind == 'still':
+            return f'still {self.duration:.0f} s'
+        if self.space == 'thrusters':
+            word = 'pulse' if self.kind == 'pulse' else 'step'
+            return f'thruster {self.meta.get("name", self.thruster)} {word} {self.level:+.0%}'
+        return f'{self.kind} {self.axis} {self.level:+.0%}'
+
+    def instruction(self):
+        """What a person driving by hand should do to produce the same data."""
+        hold = self.phases[0][0]
+        if self.kind == 'still':
+            return f'Let go of everything and hold still for {self.duration:.0f} s.'
+        if self.kind == 'pulse':
+            return (f'Run thruster {self.meta.get("name", self.thruster)} alone at {self.level:+.0%} for {hold:.0f} s, '
+                    f'then let go.')
+        word = {'surge': ('forward', 'back'), 'sway': ('right', 'left'), 'yaw': ('turn right', 'turn left'),
+                'heave': ('down', 'up'), 'roll': ('roll right', 'roll left'), 'pitch': ('nose up', 'nose down')}
+        w = word.get(self.axis, ('+', '-'))[0 if self.level >= 0 else 1]
+        if self.kind == 'doublet':
+            return f'Tap {w} at ~{abs(self.level):.0%} for {hold:.1f} s, then the opposite for {hold:.1f} s, then let go.'
+        return f'Hold {self.axis} {w} at ~{abs(self.level):.0%} for {hold:.0f} s, then let go and coast.'
+
+
+def body(axis, level):
+    e = np.zeros(6)
+    e[AXIS[axis]] = level
+    return e
+
+
+def still(seconds=20.0):
+    return Primitive('still', [(seconds, np.zeros(6), 'still')])
+
+
+def step(axis, level, hold, coast):
+    return Primitive('step', [(hold, body(axis, level), 'hold'), (coast, np.zeros(6), 'coast')], axis, level)
+
+
+def doublet(axis, level, half, coast):
+    return Primitive('doublet', [(half, body(axis, level), 'up'), (half, body(axis, -level), 'down'),
+                                 (coast, np.zeros(6), 'coast')], axis, level)
+
+
+def pulse(n, j, level, hold, coast, name=None):
+    a = np.zeros(n)
+    a[j] = level
+    return Primitive('pulse', [(hold, a, 'hold'), (coast, np.zeros(n), 'coast')], None, level, 'thrusters', j,
+                     meta=dict(name=name or j))
+
+
+def multisine(axes, level, seconds, seed=0, coast=4.0):
+    """Orthogonal low-frequency multisines on several axes at once (thrusters-space fits only use these well)."""
+    rng = np.random.default_rng(seed)
+    t = np.arange(0, seconds, 0.5)
+    phases = []
+    freqs = {a: rng.choice(np.arange(1, 8), 3, replace=False) / seconds for a in axes}
+    ph0 = {a: rng.uniform(0, 2 * np.pi, 3) for a in axes}
+    for ti in t:
+        e = np.zeros(6)
+        for a in axes:
+            e[AXIS[a]] = level / 3 * np.sum(np.sin(2 * np.pi * freqs[a] * ti + ph0[a]))
+        phases.append((0.5, np.clip(e, -1, 1), 'excite'))
+    phases.append((coast, np.zeros(6), 'coast'))
+    return Primitive('multisine', phases, '+'.join(axes), level)
+
+
+def footprints(prims, spec, variants, arena):
+    """Fill each primitive's footprint (worst over model variants) and drop those that do not fit the arena.
+    ``variants``: list of (Physical, current) the plant is simulated with; ``arena``: dict with x, y (m)."""
+    from ..loopback import Plant, Sensors
+    half = 0.5 * min(float(arena.get('x', 20.0)), float(arena.get('y', 10.0))) - MARGIN
+    keep = []
+    for p in prims:
+        if p.kind == 'still':
+            p.footprint = 0.0
+            keep.append(p)
+            continue
+        worst = 0.0
+        for ph, cur in variants:
+            pl = Plant(spec, ph, current=cur, sensors=Sensors(0, 0, 0, 0, 0), seed=0, dt=0.05)
+            for dur, cmd, _ in p.phases:
+                send = pl.send_thrusters if p.space == 'thrusters' else pl.send_body
+                for _ in range(int(round(dur / 0.25))):
+                    send(cmd)
+                    pl.advance(0.25)
+                    worst = max(worst, float(np.hypot(pl.x[0], pl.x[1])))
+            # braking from the end state at the measured coast deceleration is already in the coast phase
+        p.footprint = worst
+        if worst <= half:
+            keep.append(p)
+    return keep
+
+
+def variants(spec, prior, current=0.05):
+    """Pessimistic versions of the prior: light damping and strong thrust travel furthest."""
+    out = []
+    for damp, thrust in ((0.5, 1.4), (1.0, 1.0), (0.7, 1.2)):
+        ph = prior.copy()
+        ph.lin = ph.lin * damp
+        ph.quad = ph.quad * damp
+        ph.thr.kf = ph.thr.kf * thrust
+        ph.thr.kr = ph.thr.kr * thrust
+        out.append((ph, (current, 0.0)))
+    return out
