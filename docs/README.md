@@ -51,3 +51,7 @@ Start every session and every loop iteration here: read `goal.md` (GOAL ANCHOR),
 - Agent log: `docs/agents.md` (who ran what, when, outcome).
 - Never wait on `pgrep -f <pattern>`: the waiter's own command line matches (two incidents, D0058). Wait on a PID
   (`wait $PID` / `while kill -0 $PID`) or use `hydroid.cluster.collect --wait`.
+
+
+## LOCAL COMPUTE RULE (cluster-ops, 2026-12-02 18:50 CST, hard)
+Nothing over ~300 MB RSS or longer than a few minutes runs on the local machine (innovation), DEV pilots included. Use small cluster canary campaigns instead. Local study processes are moved into a memory-capped cgroup and get killed.
