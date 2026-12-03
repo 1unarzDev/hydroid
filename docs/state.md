@@ -1,10 +1,10 @@
 # state.md: compact working state (≤ 120 lines; update every iteration)
 
-**Last updated:** 2026-12-02 ~17:10 CST, loop iteration 36 (orchestrator).
-**Phase:** OWNER PRIORITIES (D0075, reviews/OWNER_PRIORITIES_2026-12-02.md) items 1-6 running in parallel; then paper v7 +
-independent review. Stopped: new adaptive designs, budget extensions. Deferred: cat/torpedo/GEN-X, validation-driven selection.
-**Budget:** crane envelope $85 (owner D0081 +$25; set in research study + crane-vast until 12-06 23:00Z); ~$47 spent.
-**Running:** OE-ABL, MPC-WAVE; GEN-X: GENX-G0 (rule v2, cap $2.5), GENX-CFD torpedo rerun ($0.5); SOL-VGR, SOL-CLID. Done today: GENX-TRUTH D0085, GENX-TASKS D0086, GENX-CFD D0087.
+**Last updated:** 2026-12-02 ~20:00 CST, loop iteration 40 (orchestrator).
+**Phase:** three tracks: (A) ROV owner priorities (D0075) nearly done; (B) GEN-X generalization (D0081, heavy focus);
+(C) SOLUTIONS (D0084). Then paper v8 + independent review. No real-world validation required (D0084).
+**Budget:** crane $85 (D0081); ~$58.5 spent. Per-job limit lifted to 23 h until 12-06 (D0092). LOCAL: nothing >300 MB/few min.
+**Running:** GENX-G0 (rule v2), SOL-CLID, MPC-PLATEAU + MPC-WAVE (reopened).
 Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 latest). Claims: claims.yaml.
 
 ## Environment
@@ -37,17 +37,17 @@ Completed experiments: experiments/INDEX.md. Decisions: decisions.jsonl (D0064 l
 | H15 | untested (wave 7, MVE-Q5) |
 | others (H2, H10, H11, H13, H14, H16) | draft |
 
-## Active work (owner priorities D0075)
-- DONE: T3-LS D0073 (LS/EE on T3 not ready), REAL-LOG D0076 (partial transfer), F1B-ADMIT D0077 (K9b pass; eight
-  admitted nominal only), R1C-FIN + T3-FLOOR-CONF D0078 (aug not ready; validation ~oracle but picks aug 7/20;
-  identifier+P beats M* CONFIRMED step/LQR -0.262, NOT MPC +5.97), CTRL-EST D0079 (no control-oriented gain;
-  letter-verdict = early-stop artefact; LS regret 0.135@620s -> 0.187@885s).
-- RUNNING: #3 REFSCORE-ALL, #5 OE-ABL, #6 MPC-WAVE (timing pilot -> sized design, cap $3).
-- paper-v7 worker started on papers/framework_v3 with \pending{REFSCORE-ALL|OE-ABL|MPC-WAVE}.
-- D0082/D0083 RESOLVED: CFD double-body bug affects only cat anchors (2x); T3 ROV clean. Paper: cat lift 5.8-6.4x -> ~2.9-3.2x.
-- Next: fill slots -> fresh independent review -> fix -> report to owner.
-- GEN-X ACTIVE (D0081, heavy focus, wide boxes): groundwork workers genx-truth, genx-tasks, genx-cfd -> G0 gate -> G1-G3 -> G5 held-out.
-- Deferred: drift follow-up D, validation-driven experiment selection.
+## Active work
+- (A) ROV priorities DONE: #1/#2 D0078, #3 D0080 (plateau robust; eps0.2 cells robust; eps0.1 ref-dependent), #4 D0077,
+  #5 D0093 (no factor rescues OE), #6 MPC-WAVE infeasible at 240 min (D0090) -> reopened with 23-h jobs (D0092) +
+  MPC-PLATEAU. Also T3-LS D0073, REAL-LOG D0076, CTRL-EST D0079. Paper v7 committed with slots (REFSCORE-ALL now
+  available; OE-ABL available; MPC pending).
+- (B) GEN-X: GENX-TRUTH D0085 (10 planar cells), GENX-TASKS D0086 (rule v2: capability trials), GENX-CFD D0087/88
+  (no new shape anchored; CFD tier stays ROV-only; double-body bug, cat-only erratum D0083). G0 running.
+  Next: G1 replication on qualified cells (+ SOL-VGR2 secondary arm), G2, G3, G5 held-out.
+- (C) SOLUTIONS: SOL-VGR D0089 (negative at matched water), SOL-VGR2 D0091 (sparse VGR SUPPORTED raw, = fixed
+  post-bollard rule on this stream -> test across families), SOL-CLID running (S3 + S2 dev). S4 residual not started.
+- Next paper pass (v8): fill slots (REFSCORE-ALL, OE-ABL, MPC), add SOL results, GEN-X section, cat-lift erratum.
 
 ## Blockers / owner items
 - Owner question (non-blocking): catamaran draft/sections; was identified a22 = 15.09 prior-dominated (prior 15.0)?
