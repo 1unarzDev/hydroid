@@ -1,0 +1,175 @@
+"""In-process test plant: a simulated vehicle behind the same send/measure interface hydroid uses on a real one.
+
+Not a simulator product (crane is the simulator); this exists so every plan, the TUI state machine and the estimator
+can be tested end-to-end in pure Python, and so the validation matrix can inject faults cheaply. It has its own
+"vehicle stack": body effort goes through a stand-in mixer (hydroid.model.actuators.Mixer) with an optional
+decoupling matrix, exactly the layer hydroid's exported corrections act on.
+
+Faults (``truth(spec, seed, faults=...)``): asym (per-thruster gain factors), dead (a thruster index), cg (FRD CG
+offset, m), bias (body force/moment at zero command), current (world, m/s), sag (fractional thrust loss over the
+run), level (log-spread of the random truth perturbation around the nominal model).
+"""
+from __future__ import annotations
+
+from collections import deque
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from .model import planar as P
+from .model.actuators import PLANAR, Mixer, Thrusters
+from .model.physical import Physical, nominal
+
+
+def truth(spec, seed=0, level=0.3, asym=None, dead=None, cg=None, bias=None, buoyancy=None, trim=None,
+          coupled=True):
+    """A random 'true' vehicle around the nominal model plus explicit faults."""
+    rng = np.random.default_rng(seed)
+    f = lambda n=None: np.exp(rng.uniform(-1, 1, n) * np.log1p(level))
+    ph = nominal(spec)
+    ph.M = np.diag(np.diag(ph.M) * f(3))
+    ph.lin = ph.lin * f(3)
+    ph.quad = ph.quad * f(3)
+    if coupled:                                    # small coupled damping the 'diagonal' class does not contain
+        ph.extra = {(1, 'r'): -0.1 * ph.lin[1] * rng.uniform(0, 1), (2, 'v'): -0.1 * ph.lin[2] * rng.uniform(0, 1),
+                    (1, '|v|r'): -0.2 * ph.quad[1] * rng.uniform(0, 1)}
+    A = spec.allocation()
+    if cg is not None:                             # the true CG is offset: every moment arm changes
+        d = np.asarray(cg, float)
+        for j in range(A.shape[1]):
+            A[3:, j] = np.cross(np.array([t.pos for t in spec.thrusters])[j] - d, A[:3, j])
+    kf = np.array([t.kf for t in spec.thrusters]) * f(spec.n) ** 0.3
+    kr = np.array([t.kr for t in spec.thrusters]) * f(spec.n) ** 0.3
+    if asym is not None:
+        kf, kr = kf * np.asarray(asym, float), kr * np.asarray(asym, float)
+    if dead is not None:
+        kf[dead] = kr[dead] = 0.0
+    ph.thr = Thrusters(A, kf, kr, [t.deadband for t in spec.thrusters], np.full(spec.n, 0.05) * f(spec.n),
+                       ph.thr.names)
+    ph.delay = 0.05 * float(f())
+    if bias is not None:
+        ph.bias = np.asarray(bias, float)
+    if ph.vertical is not None:
+        v = ph.vertical
+        v.m_w *= f()
+        v.d1_w *= f()
+        v.d2_w *= f()
+        v.F_net = 0.0 if buoyancy is None else float(buoyancy)
+        if trim is not None:
+            v.L_0, v.M_0 = trim
+    return ph
+
+
+@dataclass
+class Sensors:
+    pos: float = 0.02              # m (GPS/RTK-ish or acoustic)
+    yaw: float = 0.005             # rad
+    vel: float = 0.01              # m/s body
+    rate: float = 0.005            # rad/s
+    depth: float = 0.005           # m
+    latency: float = 0.0           # s, measurement delay
+
+
+class Plant:
+    """A vehicle in a pool. ``send_body`` (6 efforts through the stand-in mixer) or ``send_thrusters`` (n commands),
+    ``advance(dt)`` integrates, ``measure()`` returns noisy sensor readings (dict of stream -> fields)."""
+
+    def __init__(self, spec, ph: Physical, current=(0.0, 0.0), sensors=None, mixer_C=None, seed=0, sag=0.0,
+                 dt=0.01):
+        self.spec, self.ph = spec, ph
+        self.cur = np.asarray(current, float)
+        self.sen = sensors or Sensors()
+        self.rng = np.random.default_rng(seed + 1000)
+        nom = spec.actuators()
+        axes = PLANAR + ((2, 3, 4) if spec.submerged else ())
+        self.mixer = Mixer(nom.A, (nom.kf + nom.kr) / 2, mixer_C, axes=tuple(sorted(axes)))
+        self.dt, self.sag = dt, sag
+        self.t = 0.0
+        self.x = np.zeros(6)                       # x, y, psi, u, v, r
+        self.vz = np.zeros(6)                      # z, phi, theta, w, p, q
+        if ph.vertical is not None:
+            self.vz[1:3] = ph.vertical.trim()
+            self.vz[1:3] = np.nan_to_num(self.vz[1:3])
+        self.a = np.zeros(spec.n)                  # thruster states (after lag)
+        self.cmd = np.zeros(spec.n)                # what the thrusters were last told
+        self.queue = deque()                       # (t_effective, cmd)
+        self.hist = deque()                        # measurement history for latency
+
+    # -------------------------------------------------------------- inputs
+    def send_thrusters(self, a):
+        a = np.clip(np.asarray(a, float), -1, 1)
+        self.queue.append((self.t + self.ph.delay, a))
+
+    def send_body(self, e):
+        self.send_thrusters(self.mixer(np.asarray(e, float)))
+
+    # -------------------------------------------------------------- dynamics
+    def _wrench(self, a):
+        thr = self.ph.thr
+        scale = 1.0 - self.sag * min(self.t / 1800.0, 1.0)
+        return thr.wrench(a) * scale
+
+    def _deriv(self, x, vz, a):
+        ph = self.ph
+        w = self._wrench(a)
+        nu = x[3:6]
+        nud = P.accel(ph.M, ph.theta(), nu, x[2], w[list(PLANAR)], ph.bias, self.cur)
+        c, s = np.cos(x[2]), np.sin(x[2])
+        dx = np.concatenate([[c * nu[0] - s * nu[1], s * nu[0] + c * nu[1], nu[2]], nud])
+        dvz = np.zeros(6)
+        if ph.vertical is not None:
+            wd, pd, qd = ph.vertical.accel(vz[3], vz[1], vz[2], vz[4], vz[5], w[2], w[3], w[4])
+            dvz = np.array([vz[3], vz[4], vz[5], wd, pd, qd])
+            if vz[0] <= 0 and dvz[0] < 0:          # at the surface: cannot rise further
+                dvz[0] = 0.0
+        return dx, dvz
+
+    def advance(self, dt):
+        end = self.t + dt
+        while self.t < end - 1e-12:
+            h = min(self.dt, end - self.t)
+            while self.queue and self.queue[0][0] <= self.t:
+                self.cmd = self.queue.popleft()[1]
+            lag = self.ph.thr.lag
+            a0 = self.a
+            a1 = self.cmd + (a0 - self.cmd) * np.exp(-h / lag)
+            am = self.cmd + (a0 - self.cmd) * np.exp(-0.5 * h / lag)
+            k1 = self._deriv(self.x, self.vz, a0)
+            k2 = self._deriv(self.x + 0.5 * h * k1[0], self.vz + 0.5 * h * k1[1], am)
+            k3 = self._deriv(self.x + 0.5 * h * k2[0], self.vz + 0.5 * h * k2[1], am)
+            k4 = self._deriv(self.x + h * k3[0], self.vz + h * k3[1], a1)
+            self.x = self.x + h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0])
+            self.vz = self.vz + h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])
+            if self.vz[0] < 0:
+                self.vz[0], self.vz[3] = 0.0, max(self.vz[3], 0.0)
+            self.a = a1
+            self.t += h
+            self.hist.append((self.t, self.x.copy(), self.vz.copy(), self.cmd.copy()))
+            while self.hist and self.hist[0][0] < self.t - self.sen.latency - 0.5:
+                self.hist.popleft()
+
+    # -------------------------------------------------------------- outputs
+    def measure(self):
+        tq = self.t - self.sen.latency
+        x, vz, cmd = self.x, self.vz, self.cmd
+        for t, xx, vv, cc in self.hist:
+            if t >= tq:
+                x, vz, cmd = xx, vv, cc
+                break
+        n = self.rng.normal
+        s = self.sen
+        out = {'odom': dict(pos=np.array([x[0], x[1], vz[0]]) + n(0, s.pos, 3) * [1, 1, 0],
+                            rpy=np.array([vz[1], vz[2], P.wrap(x[2] + n(0, s.yaw))]),
+                            lin=np.array([x[3], x[4], vz[3]]) + n(0, s.vel, 3),
+                            ang=np.array([vz[4], vz[5], x[5]]) + n(0, s.rate, 3)),
+               'thrusters': dict(a=cmd.copy()),
+               'battery': dict(v=np.array(16.0 - 1.0 * self.sag * min(self.t / 1800.0, 1.0)))}
+        if self.spec.submerged:
+            out['depth'] = dict(z=np.array(vz[0] + n(0, s.depth)))
+        return out
+
+    def place(self, x=0.0, y=0.0, psi=0.0, z=None):
+        self.x[:] = 0.0
+        self.x[:3] = (x, y, psi)
+        if z is not None:
+            self.vz[0] = z

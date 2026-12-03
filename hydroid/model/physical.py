@@ -1,0 +1,74 @@
+"""A vehicle's physical model in SI units: what the estimator's prior is built from, what a fit is turned back into,
+and what the loopback plant simulates.
+
+``nominal(spec)`` makes a deliberately rough model from the description alone (mass, inertia, thruster geometry) and
+a few rules of thumb (added-mass fractions, damping that puts the top speed near ``prior.top_speed``). It is a prior
+with wide uncertainty, never a substitute for data.
+"""
+from __future__ import annotations
+
+import copy
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from . import planar as P
+from .actuators import PLANAR, VERTICAL, Thrusters
+from .vertical import Vertical
+
+G = 9.80665
+# added-mass fractions of the rigid-body mass/inertia (surge, sway, yaw[, heave, roll, pitch]); rough, see docstring
+ADDED = {'surface': (0.08, 0.5, 0.3), 'submerged': (0.5, 0.6, 0.6, 0.8, 0.3, 0.3)}
+SPEED = {'surface': dict(top_speed=1.5, yaw_rate=1.0, heave_speed=0.0),
+         'submerged': dict(top_speed=0.9, yaw_rate=1.2, heave_speed=0.6)}
+
+
+@dataclass
+class Physical:
+    M: np.ndarray                  # (3,3) planar mass incl. added mass (diagonal)
+    lin: np.ndarray                # (3,) linear damping, positive
+    quad: np.ndarray               # (3,) quadratic damping, positive
+    thr: Thrusters
+    bias: np.ndarray = field(default_factory=lambda: np.zeros(3))   # body force/moment at zero command
+    extra: dict = field(default_factory=dict)                       # coupled Theta entries {(row, basis): coef}
+    delay: float = 0.05            # s, command to thruster
+    vertical: Vertical = None
+
+    def theta(self):
+        th = P.theta_from_damping(self.lin, self.quad, self.extra)
+        return th + P.coriolis_theta(self.M[0, 0], self.M[1, 1])
+
+    def copy(self):
+        return copy.deepcopy(self)
+
+
+def nominal(spec, prior=None):
+    pr = dict(SPEED[spec.hull])
+    pr.update(spec.prior or {})
+    pr.update(prior or {})
+    m = spec.mass
+    Iz = spec.inertia[2, 2]
+    fr = ADDED[spec.hull]
+    M = np.diag([m * (1 + fr[0]), m * (1 + fr[1]), Iz * (1 + fr[2])])
+    thr = spec.actuators()
+    W = spec.max_wrench()                          # per axis, every thruster helping
+    U, R = float(pr['top_speed']), float(pr['yaw_rate'])
+    Fx = max(W[0], 1e-3)
+    Fy = W[1] if W[1] > 0.05 * Fx else 1.5 * Fx    # unactuated sway: assume a blunter hull than surge
+    Uy = 0.6 * U
+    Nz = max(W[5], 1e-3)
+    # top speed: F = d1 U + d2 U^2 with 20 % of the drag linear
+    lin = np.array([0.2 * Fx / U, 0.2 * Fy / Uy, 0.2 * Nz / R])
+    quad = np.array([0.8 * Fx / U ** 2, 0.8 * Fy / Uy ** 2, 0.8 * Nz / R ** 2])
+    vert = None
+    if spec.submerged:
+        Ixx, Iyy = spec.inertia[0, 0], spec.inertia[1, 1]
+        Fz = W[2] if W[2] > 0 else 0.5 * Fx
+        Uz = float(pr['heave_speed'])
+        bg = float(pr.get('bg', 0.02))             # m, CG below CB
+        k = m * G * bg
+        I_p, I_q = Ixx * (1 + fr[4]), Iyy * (1 + fr[5])
+        vert = Vertical(m_w=m * (1 + fr[3]), d1_w=0.2 * Fz / Uz, d2_w=0.8 * Fz / Uz ** 2, F_net=0.0,
+                        I_p=I_p, d1_p=2 * 0.4 * np.sqrt(k * I_p), k_p=k, L_0=0.0,
+                        I_q=I_q, d1_q=2 * 0.4 * np.sqrt(k * I_q), k_q=k, M_0=0.0)
+    return Physical(M, lin, quad, thr, delay=float(pr.get('delay', 0.05)), vertical=vert)

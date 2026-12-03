@@ -1,0 +1,17 @@
+name: diff_boat                       # vehicle id used in plans and reports
+urdf: diff_boat.urdf                  # robot description, relative to this file
+hull: surface                         # surface craft: planar channel only (surge, sway, yaw)
+thrusters:                            # two fixed stern thrusters, no sway authority
+  links: [left_thruster_link, right_thruster_link]   # per-thruster array order: port, starboard
+  axis: [0, 0, 1]                     # thrust along link +z (links are pitched +90 deg, so +z is body forward)
+  curve: t200                         # ASSUMED: T200-class thrusters (the URDF gives 0.4 kg pods, no thrust data)
+  voltage: 16                         # supply voltage selecting the T200 maxima (4S LiPo, charged)
+io:                                   # the two-topic contract (hydroid.io)
+  command: /cmd_vel_effort            # normalised effort command (surge, yaw) in; crane sim convention, assumed
+  odom: /odom/local                   # body-frame odometry out (nav_msgs/Odometry, local EKF); assumed
+arena: {x: 30, y: 15}                 # m of clear water around the start (pool/lake patch for a small boat)
+notes: >-                             # provenance and assumptions
+  Source: crane_ml Assets/Robot Descriptions/minimal_boat/minimal_boat.urdf (UrdfTests fixture), chosen over
+  dual_thruster_boat.urdf, whose bow is +y (not REP-103), whose hulls weigh 150 kg each, and whose two thrusters
+  sit at different heights. Mass/inertia are the fixture's (20 kg box), not measured. Thruster maxima assumed
+  T200 at 16 V.

@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<!-- bluerov2_heavy: Blue Robotics BlueROV2 with the Heavy retrofit (8 x T200: 4 vectored horizontals, 4 verticals).
+     No upstream URDF exists; authored by hand on 2026-12-03 from:
+       - platform-sub Tools/Underwater/profiles/bluerov2_heavy_v3.json (crane_cad_w10, CAD-derived): mass 13.665 kg,
+         full inertia tensor about the CG, thruster positions and axes (vectored pairs at 42 deg front / 48 deg rear
+         from body x, not 45; horizontals 1.9 cm below the CG). Values in that file are FRD about the CG; here they are
+         converted to URDF FLU (y and z negated). research/hydroid_research/planar.py bluerov2_heavy() uses the same
+         horizontal layout.
+       - ArduPilot AP_Motors6DOF.cpp, SUB_FRAME_VECTORED_6DOF (@40d06e22) for numbering and the positive-output sign:
+         T1 front-right, T2 front-left, T3 rear-right, T4 rear-left (horizontal); T5 FR, T6 FL, T7 RR, T8 RL (vertical).
+         Factors (forward, lateral) T1 (-1,+1), T2 (-1,-1), T3 (+1,+1), T4 (+1,-1); verticals throttle -1, i.e. a
+         positive output pushes the vehicle down. The profile's own axis signs (v2/v3) are the exact negation of these
+         and are labelled UNVERIFIED there; this file follows ArduSub (MOT_n_DIRECTION = 1).
+     base_link origin = the CAD CG (profile rG = 0). Each T*_thruster_link is posed so its +x is the thrust direction for
+     a positive ArduSub motor output (PWM above 1500 us). Thruster links carry no inertial: the T200s are in the CAD mass.
+     Geometry is a rough 0.457 x 0.575 x 0.254 m box for collision only (Blue Robotics L/H; Heavy width, see the NOTES). -->
+<robot name="bluerov2_heavy">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="13.665"/>
+      <!-- profile fullTensorFrd, FLU: ixy and ixz change sign, iyz keeps it -->
+      <inertia ixx="0.26617" ixy="0.00142" ixz="0.01099" iyy="0.25746" iyz="-0.00002" izz="0.37532"/>
+    </inertial>
+    <visual><geometry><box size="0.457 0.575 0.254"/></geometry></visual>
+    <collision><geometry><box size="0.457 0.575 0.254"/></geometry></collision>
+  </link>
+
+  <!-- horizontal (vectored) thrusters: yaw = atan2 of the FLU thrust direction -->
+  <link name="T1_thruster_link"/>
+  <joint name="T1_thruster_joint" type="fixed">  <!-- front right; thrust aft-starboard -->
+    <parent link="base_link"/><child link="T1_thruster_link"/>
+    <origin xyz="0.1342 -0.0980 -0.0189" rpy="0 0 -2.40855"/>
+  </joint>
+  <link name="T2_thruster_link"/>
+  <joint name="T2_thruster_joint" type="fixed">  <!-- front left; thrust aft-port -->
+    <parent link="base_link"/><child link="T2_thruster_link"/>
+    <origin xyz="0.1342 0.0973 -0.0189" rpy="0 0 2.40855"/>
+  </joint>
+  <link name="T3_thruster_link"/>
+  <joint name="T3_thruster_joint" type="fixed">  <!-- rear right; thrust forward-starboard -->
+    <parent link="base_link"/><child link="T3_thruster_link"/>
+    <origin xyz="-0.1534 -0.0969 -0.0189" rpy="0 0 -0.83775"/>
+  </joint>
+  <link name="T4_thruster_link"/>
+  <joint name="T4_thruster_joint" type="fixed">  <!-- rear left; thrust forward-port -->
+    <parent link="base_link"/><child link="T4_thruster_link"/>
+    <origin xyz="-0.1534 0.0963 -0.0189" rpy="0 0 0.83775"/>
+  </joint>
+
+  <!-- vertical thrusters: pitch +90 deg puts link +x straight down (a positive output pushes the vehicle down) -->
+  <link name="T5_thruster_link"/>
+  <joint name="T5_thruster_joint" type="fixed">  <!-- front right -->
+    <parent link="base_link"/><child link="T5_thruster_link"/>
+    <origin xyz="0.1095 -0.2185 0.0537" rpy="0 1.570796 0"/>
+  </joint>
+  <link name="T6_thruster_link"/>
+  <joint name="T6_thruster_joint" type="fixed">  <!-- front left -->
+    <parent link="base_link"/><child link="T6_thruster_link"/>
+    <origin xyz="0.1095 0.2179 0.0537" rpy="0 1.570796 0"/>
+  </joint>
+  <link name="T7_thruster_link"/>
+  <joint name="T7_thruster_joint" type="fixed">  <!-- rear right -->
+    <parent link="base_link"/><child link="T7_thruster_link"/>
+    <origin xyz="-0.1305 -0.2185 0.0537" rpy="0 1.570796 0"/>
+  </joint>
+  <link name="T8_thruster_link"/>
+  <joint name="T8_thruster_joint" type="fixed">  <!-- rear left -->
+    <parent link="base_link"/><child link="T8_thruster_link"/>
+    <origin xyz="-0.1305 0.2179 0.0537" rpy="0 1.570796 0"/>
+  </joint>
+</robot>
