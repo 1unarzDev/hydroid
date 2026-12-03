@@ -1,0 +1,136 @@
+{
+ "experiment": "GENX-G0",
+ "worker": "genx-g0",
+ "git_sha": "73b956a177fd6dfc7b22d493f10617a712a63795",
+ "push_sha": "8a5f055c09d921a99abff8647d71548c48a0a0e1",
+ "hydroid_head_at_push": "1b730239137829edc768968494e6106413b0a599",
+ "dirty": "ba34904c",
+ "campaign": "hydroid-genx-g0-2",
+ "dev_campaigns": [
+  "hydroid-genx-g0-dev-1",
+  "hydroid-genx-g0-dev-2"
+ ],
+ "tripped_campaign": "hydroid-genx-g0-1 (incident 223; 21 excluded-draw jobs done, 276 cancelled)",
+ "truth_tier": "F1b",
+ "plan_sha256": "c88426913b864d3e3d641d8e02a0445d114213ba797cf585881849d40335a7ad",
+ "seeds": {
+  "rov/vectored6": [
+   10000,
+   10001,
+   10002,
+   10003,
+   10004,
+   10005,
+   10006,
+   10008
+  ],
+  "rov/heavy8": [
+   10000,
+   10001,
+   10002,
+   10003,
+   10004,
+   10005,
+   10006,
+   10007
+  ],
+  "rov/eps6": [
+   10000,
+   10001,
+   10002,
+   10003,
+   10004,
+   10005,
+   10006,
+   10008
+  ],
+  "rov/simple4": [
+   10000,
+   10001,
+   10002,
+   10003,
+   10004,
+   10005,
+   10006,
+   10008
+  ],
+  "rov/red10": [
+   10000,
+   10001,
+   10002,
+   10003,
+   10004,
+   10005,
+   10006,
+   10007
+  ],
+  "torpedo/stern": [
+   10000,
+   10001,
+   10002,
+   10003,
+   10004,
+   10005,
+   10006,
+   10007
+  ],
+  "mono/twin": [
+   10000,
+   10001,
+   10003,
+   10005,
+   10006,
+   10009,
+   10010,
+   10011
+  ],
+  "mono/diff_bow": [
+   10000,
+   10001,
+   10005,
+   10006,
+   10009,
+   10010,
+   10011,
+   10012
+  ],
+  "multi/x4": [
+   10000,
+   10001,
+   10002,
+   10003,
+   10004,
+   10005,
+   10006,
+   10007
+  ],
+  "multi/twin": [
+   10001,
+   10002,
+   10003,
+   10004,
+   10005,
+   10007,
+   10008,
+   10009
+  ]
+ },
+ "eval_variant_seeds": [
+  100,
+  101,
+  102,
+  103,
+  104
+ ],
+ "tune_variant_seeds": [
+  1000,
+  1001
+ ],
+ "vehicle_set_hash": "98095e079114ed98",
+ "vehicle_set_hash_def": "sha256 of the sorted (family, layout, seed) list of genx.draw draws (tier F1b, unit_perturb), first 16 hex",
+ "rule_hash_v2": [
+  "59ec8cec49899240"
+ ],
+ "job_hours_main": 73.50876352535359,
+ "cost_usd": NaN
+}

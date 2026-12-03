@@ -1,0 +1,24 @@
+{
+ "id": "CLID-TASK",
+ "jobs": 41,
+ "failed": 0,
+ "seeds_complete": 20,
+ "files": 40,
+ "refits": 2064,
+ "refits_fallback": 75,
+ "nonfinite_regrets": 0,
+ "predictor_lag_nominal": [
+  [
+   0.05,
+   0.05,
+   0.05,
+   0.05
+  ]
+ ],
+ "wall_s_median": 604.6257544755936,
+ "deviations": [
+  "no local pilot (orchestrator local-load rule); a 3-primitive cluster pilot checked the code",
+  "kill rule and selection rule written to dev_rule.json after DEV submission and before reading results (not committed: no confirmatory plan was needed)",
+  "one DEV job (seed 812, pt1/j1) ran ~35 min, inside the stall window; nothing cancelled"
+ ]
+}

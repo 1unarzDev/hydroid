@@ -1,0 +1,10 @@
+{
+ "id": "CLID-TASK",
+ "proposed_verdict": "NEGATIVE (DEV kill rule met: no DEV gain on the eight)",
+ "valid": true,
+ "reason": "best eight result ja -0.038 [-0.080, +0.001], pta -0.027 [-0.061, +0.004]; per-task-every-checkpoint pt1 0.000 and joint j1 +0.049 are no better than LS on the eight",
+ "proposed_decisions": [
+  "Keep the CLID claim step-only (CLID-AUDIT wording)",
+  "Do not confirm task-matched CLID; S3 for tracking tasks stays open (eight is already near-ready under LS on the raw reference: LS final 0.10, first-cross 0.90)"
+ ]
+}

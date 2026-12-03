@@ -1,0 +1,29 @@
+{
+ "id": "CLID-TASK",
+ "campaigns": {
+  "pilot": "hydroid-clidtask-pilot-1 (3 primitives, seeds 800-801; code check)",
+  "dev": "hydroid-clidtask-dev-1"
+ },
+ "git_sha": "HEAD 73b956a at submit (+dirty: hydroid/est/clid_task.py, clid_task_analyze.py new, uncommitted)",
+ "truth_tier": "F1b",
+ "vehicle_set": "genprior rov + per-seed draw_truth (Cell('rov','pool18x12',seed,source='gen',truth='F1b'))",
+ "seeds": "800-819 (DEV)",
+ "method": {
+  "lam_ls": 1.0,
+  "lam0": 0.01,
+  "wJ": 0.0,
+  "predictor_lag": "nominal card lag 0.05 s (not truth)",
+  "FRAC": 0.33,
+  "charge_s": {
+   "step": 17.4,
+   "eight": 21.0
+  },
+  "NF": 8,
+  "held_out": "step_b (-0.2L, -0.15W, -90 deg)"
+ },
+ "job_hours": 7.29,
+ "cost_usd": "~0.03 compute (7.3 job-h) + box fixed shares; < $0.25 est., cap $1.00",
+ "date": "2026-12-02",
+ "worker": "sol-b",
+ "vehicle_set_hash": "dev"
+}

@@ -1,0 +1,9 @@
+{
+ "experiment": "CLID-TASK",
+ "decision": "D0096",
+ "verdict": {
+  "pre_registered_dev_kill": "NEGATIVE: no variant gives a significant eight gain (best ja -0.038 [-0.080,+0.001]); no confirm run",
+  "replication": "step and unflown step_b gains replicate with NOMINAL lag (pt1 step -0.238, step_b -0.273; final-regret ready eps0.1 0.70/0.75 vs 0.0)",
+  "why": "LS already near-ready on eight; flight water truncates stream"
+ }
+}

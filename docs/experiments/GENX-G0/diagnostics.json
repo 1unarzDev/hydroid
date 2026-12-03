@@ -1,19 +1,3278 @@
 {
  "experiment": "GENX-G0",
- "status": "deferred by owner before results",
- "ts": "2026-12-02",
- "worker": "genx-g0",
- "git_sha_at_stop": "ff05b76b368ed06614a2f712a0224b96f6f858ca",
- "cluster": {"campaign_hydroid-genx-g0-1": "never submitted (no dry run, no jobs)", "cost_usd": 0.0},
- "analysis_plan_json": "not written, not committed",
- "cells_computed": "none (no runner written, no task episodes run, no fits run)",
- "local_work_done": "read-only design reading plus one local exportability probe (DEV generator seeds 3,000,000-3,030,039, 40 draws per core family; card build plus planar export only; no truth or control runs; not analysed)",
- "probe_facts_for_resumption": {
-  "planar_exportable_layouts": {"rov": ["vectored6", "heavy8", "eps6", "simple4", "red10"], "torpedo": ["stern"], "mono": ["twin", "diff_bow"], "multi": ["x4", "twin"]},
-  "not_exportable_in_planar": {"torpedo": ["hover (mixed thruster+fin)"], "mono": ["azimuth (steerable)"], "multi": ["azimuth (steerable)"]},
-  "f1b_geometry_gap": "hydroid/truth/f1b.py GEOM is fixed per class (BlueROV2 / RoboBoat cat / REMUS 100 dimensions); F1b on generator draws would use named-vehicle length, displacement, hulls and prop D unless per-draw geometry is supplied",
-  "lqr_linearisation_keyed_on_task_name": "control.lqr_gain maps tname to u0 only for station/step/eight/line_fast; new task names need a wrapper",
-  "depth_tasks": "not expressible in the planar (x, y, psi) tier",
-  "card_build_time_s": {"rov": 0.66, "torpedo": 1.19, "mono": 0.25, "multi": 0.52}
- }
+ "n_draw_records": 80,
+ "n_episode_keys": 2620,
+ "nonfinite_episode_keys": {
+  "rov/red10/10001/gx_speed/lqr/oracle_mask": 5,
+  "rov/red10/10001/gx_turn/lqr/oracle_mask": 5,
+  "rov/red10/10001/gx_eight/lqr/oracle_mask": 5,
+  "rov/red10/10001/gx_coupled/lqr/oracle_mask": 5,
+  "rov/red10/10001/gx_station/lqr/oracle_mask": 5,
+  "rov/red10/10002/gx_speed/lqr/oracle_mask": 5,
+  "rov/red10/10002/gx_turn/lqr/oracle_mask": 5,
+  "rov/red10/10002/gx_eight/lqr/oracle_mask": 5,
+  "rov/red10/10002/gx_coupled/lqr/oracle_mask": 5,
+  "rov/red10/10002/gx_station/lqr/oracle_mask": 5,
+  "rov/red10/10003/gx_speed/lqr/oracle": 5,
+  "rov/red10/10003/gx_speed/lqr/oracle_mask": 5,
+  "rov/red10/10003/gx_speed/lqr/phistar": 5,
+  "rov/red10/10003/gx_speed/lqr/prior": 5,
+  "rov/red10/10003/gx_turn/lqr/oracle": 5,
+  "rov/red10/10003/gx_turn/lqr/oracle_mask": 5,
+  "rov/red10/10003/gx_turn/lqr/phistar": 5,
+  "rov/red10/10003/gx_eight/lqr/oracle": 5,
+  "rov/red10/10003/gx_eight/lqr/oracle_mask": 5,
+  "rov/red10/10003/gx_eight/lqr/phistar": 5,
+  "rov/red10/10003/gx_coupled/lqr/oracle": 5,
+  "rov/red10/10003/gx_coupled/lqr/oracle_mask": 5,
+  "rov/red10/10003/gx_coupled/lqr/phistar": 5,
+  "rov/red10/10003/gx_coupled/lqr/prior": 5,
+  "rov/red10/10003/gx_station/lqr/oracle": 5,
+  "rov/red10/10003/gx_station/lqr/oracle_mask": 5,
+  "multi/x4/10001/gx_speed/lqr/oracle_mask": 5,
+  "multi/x4/10001/gx_turn/lqr/oracle_mask": 5,
+  "multi/x4/10001/gx_eight/lqr/oracle_mask": 5,
+  "multi/x4/10001/gx_coupled/lqr/oracle_mask": 5,
+  "multi/x4/10001/gx_station/lqr/oracle_mask": 5,
+  "multi/x4/10005/gx_speed/lqr/oracle": 5,
+  "multi/x4/10005/gx_speed/lqr/oracle_mask": 5,
+  "multi/x4/10005/gx_turn/lqr/oracle": 5,
+  "multi/x4/10005/gx_turn/lqr/oracle_mask": 5,
+  "multi/x4/10005/gx_eight/lqr/oracle": 5,
+  "multi/x4/10005/gx_eight/lqr/oracle_mask": 5,
+  "multi/x4/10005/gx_coupled/lqr/oracle": 5,
+  "multi/x4/10005/gx_coupled/lqr/oracle_mask": 5,
+  "multi/x4/10005/gx_station/lqr/oracle": 5,
+  "multi/x4/10005/gx_station/lqr/oracle_mask": 5
+ },
+ "n_nonfinite_episodes": 205,
+ "tune_edge_after_widening": [
+  {
+   "draw": "rov/vectored6/10000",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10001",
+   "unit": "gx_station/lqr",
+   "edge": [
+    "vel_weight"
+   ],
+   "h": [
+    2.154434690031882,
+    0.0001
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10001",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10001",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10001",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10001",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10001",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10002",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10002",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10002",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10002",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10003",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10003",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10003",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10003",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10003",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10004",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10004",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10004",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10004",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10005",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10006",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10006",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10006",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10006",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10006",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10008",
+   "unit": "gx_turn/lqr",
+   "edge": [
+    "vel_weight"
+   ],
+   "h": [
+    2.154434690031882,
+    0.0001
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10008",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10008",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/vectored6/10008",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10000",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10001",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10001",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10001",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10001",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10002",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10002",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10002",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10002",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10003",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10003",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10003",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10003",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10003",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10004",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10004",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10004",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10004",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10005",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10006",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10006",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10006",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10006",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10006",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10007",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10007",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/heavy8/10007",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/eps6/10000",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/eps6/10001",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/eps6/10001",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/eps6/10001",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/eps6/10003",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/eps6/10003",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "effort"
+   ],
+   "h": [
+    0.01,
+    0.09486832980505142
+   ]
+  },
+  {
+   "draw": "rov/eps6/10003",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/eps6/10003",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/eps6/10004",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/eps6/10004",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/eps6/10004",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/eps6/10005",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/eps6/10006",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/eps6/10006",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/eps6/10006",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/eps6/10006",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/eps6/10006",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/eps6/10008",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/simple4/10000",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/simple4/10000",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/simple4/10000",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/simple4/10001",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/simple4/10001",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/simple4/10002",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/simple4/10003",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/simple4/10003",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/simple4/10004",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/simple4/10004",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/simple4/10004",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/simple4/10005",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/simple4/10005",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/simple4/10008",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/red10/10000",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/red10/10000",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/red10/10001",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/red10/10001",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/red10/10001",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/red10/10001",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/red10/10001",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/red10/10003",
+   "unit": "gx_speed/lqr",
+   "edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "h": [
+    1e-07,
+    0.0001
+   ]
+  },
+  {
+   "draw": "rov/red10/10003",
+   "unit": "gx_turn/lqr",
+   "edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "h": [
+    1e-07,
+    0.0001
+   ]
+  },
+  {
+   "draw": "rov/red10/10003",
+   "unit": "gx_eight/lqr",
+   "edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "h": [
+    1e-07,
+    0.0001
+   ]
+  },
+  {
+   "draw": "rov/red10/10003",
+   "unit": "gx_coupled/lqr",
+   "edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "h": [
+    1e-07,
+    0.0001
+   ]
+  },
+  {
+   "draw": "rov/red10/10003",
+   "unit": "gx_station/lqr",
+   "edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "h": [
+    1e-07,
+    0.0001
+   ]
+  },
+  {
+   "draw": "rov/red10/10003",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/red10/10003",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/red10/10003",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/red10/10003",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/red10/10003",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/red10/10004",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/red10/10004",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/red10/10004",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/red10/10005",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "rov/red10/10006",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/red10/10006",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/red10/10006",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/red10/10006",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "rov/red10/10006",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "torpedo/stern/10002",
+   "unit": "gx_coupled/nomodel",
+   "edge": [
+    "bandwidth"
+   ],
+   "h": [
+    1280.0,
+    25.398416831491215
+   ]
+  },
+  {
+   "draw": "torpedo/stern/10002",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    0.003
+   ]
+  },
+  {
+   "draw": "torpedo/stern/10005",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort"
+   ],
+   "h": [
+    0.01,
+    0.09486832980505142
+   ]
+  },
+  {
+   "draw": "mono/twin/10000",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort"
+   ],
+   "h": [
+    0.01,
+    0.09486832980505142
+   ]
+  },
+  {
+   "draw": "mono/twin/10001",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "effort"
+   ],
+   "h": [
+    0.01,
+    0.09486832980505142
+   ]
+  },
+  {
+   "draw": "mono/twin/10003",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort"
+   ],
+   "h": [
+    0.01,
+    0.09486832980505142
+   ]
+  },
+  {
+   "draw": "mono/twin/10005",
+   "unit": "gx_speed/lqr",
+   "edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "h": [
+    1000.0,
+    0.0001
+   ]
+  },
+  {
+   "draw": "mono/twin/10005",
+   "unit": "gx_turn/lqr",
+   "edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "h": [
+    1e-07,
+    100000.0
+   ]
+  },
+  {
+   "draw": "mono/twin/10005",
+   "unit": "gx_eight/lqr",
+   "edge": [
+    "vel_weight"
+   ],
+   "h": [
+    9.999999999999999e-06,
+    100000.0
+   ]
+  },
+  {
+   "draw": "mono/twin/10005",
+   "unit": "gx_coupled/lqr",
+   "edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "h": [
+    1e-07,
+    100000.0
+   ]
+  },
+  {
+   "draw": "mono/twin/10005",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "mono/twin/10009",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "mono/twin/10009",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "mono/twin/10010",
+   "unit": "gx_turn/lqr",
+   "edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "h": [
+    1000.0,
+    100000.0
+   ]
+  },
+  {
+   "draw": "mono/twin/10010",
+   "unit": "gx_eight/lqr",
+   "edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "h": [
+    1000.0,
+    100000.0
+   ]
+  },
+  {
+   "draw": "mono/twin/10011",
+   "unit": "gx_speed/lqr",
+   "edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "h": [
+    1000.0,
+    0.0001
+   ]
+  },
+  {
+   "draw": "mono/twin/10011",
+   "unit": "gx_turn/lqr",
+   "edge": [
+    "R_scale"
+   ],
+   "h": [
+    1000.0,
+    0.006309573444801929
+   ]
+  },
+  {
+   "draw": "mono/twin/10011",
+   "unit": "gx_eight/lqr",
+   "edge": [
+    "R_scale"
+   ],
+   "h": [
+    1000.0,
+    1.584893192461114
+   ]
+  },
+  {
+   "draw": "mono/twin/10011",
+   "unit": "gx_coupled/lqr",
+   "edge": [
+    "R_scale"
+   ],
+   "h": [
+    1000.0,
+    398.1071705534969
+   ]
+  },
+  {
+   "draw": "mono/twin/10011",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "mono/twin/10011",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "effort"
+   ],
+   "h": [
+    0.01,
+    0.09486832980505142
+   ]
+  },
+  {
+   "draw": "mono/twin/10011",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort"
+   ],
+   "h": [
+    0.01,
+    0.09486832980505142
+   ]
+  },
+  {
+   "draw": "mono/diff_bow/10011",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    0.003
+   ]
+  },
+  {
+   "draw": "mono/diff_bow/10012",
+   "unit": "gx_speed/lqr",
+   "edge": [
+    "R_scale"
+   ],
+   "h": [
+    1000.0,
+    100.0
+   ]
+  },
+  {
+   "draw": "mono/diff_bow/10012",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort"
+   ],
+   "h": [
+    1000.0,
+    0.09486832980505142
+   ]
+  },
+  {
+   "draw": "multi/x4/10001",
+   "unit": "gx_eight/nomodel",
+   "edge": [
+    "force_scale"
+   ],
+   "h": [
+    266.8385919829935,
+    0.01
+   ]
+  },
+  {
+   "draw": "multi/x4/10001",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "multi/x4/10001",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "multi/x4/10001",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "multi/x4/10001",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    3.0
+   ]
+  },
+  {
+   "draw": "multi/x4/10002",
+   "unit": "gx_speed/lqr",
+   "edge": [
+    "vel_weight"
+   ],
+   "h": [
+    46.41588833612773,
+    0.0001
+   ]
+  },
+  {
+   "draw": "multi/x4/10002",
+   "unit": "gx_eight/lqr",
+   "edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "h": [
+    1000.0,
+    100000.0
+   ]
+  },
+  {
+   "draw": "multi/x4/10002",
+   "unit": "gx_speed/nomodel",
+   "edge": [
+    "bandwidth",
+    "force_scale"
+   ],
+   "h": [
+    1280.0,
+    0.01
+   ]
+  },
+  {
+   "draw": "multi/x4/10002",
+   "unit": "gx_turn/nomodel",
+   "edge": [
+    "force_scale"
+   ],
+   "h": [
+    2.417489811920794,
+    1280.0
+   ]
+  },
+  {
+   "draw": "multi/x4/10002",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "multi/x4/10002",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "multi/x4/10002",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    3.0
+   ]
+  },
+  {
+   "draw": "multi/x4/10002",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "multi/x4/10003",
+   "unit": "gx_turn/lqr",
+   "edge": [
+    "vel_weight"
+   ],
+   "h": [
+    0.21544346900318823,
+    0.001
+   ]
+  },
+  {
+   "draw": "multi/x4/10003",
+   "unit": "gx_eight/lqr",
+   "edge": [
+    "R_scale"
+   ],
+   "h": [
+    1000.0,
+    0.00039810717055349735
+   ]
+  },
+  {
+   "draw": "multi/x4/10003",
+   "unit": "gx_coupled/lqr",
+   "edge": [
+    "vel_weight"
+   ],
+   "h": [
+    0.21544346900318823,
+    0.001
+   ]
+  },
+  {
+   "draw": "multi/x4/10003",
+   "unit": "gx_coupled/nomodel",
+   "edge": [
+    "bandwidth",
+    "force_scale"
+   ],
+   "h": [
+    128.0,
+    0.1
+   ]
+  },
+  {
+   "draw": "multi/x4/10003",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort"
+   ],
+   "h": [
+    0.01,
+    0.09486832980505142
+   ]
+  },
+  {
+   "draw": "multi/x4/10004",
+   "unit": "gx_turn/nomodel",
+   "edge": [
+    "force_scale"
+   ],
+   "h": [
+    266.8385919829935,
+    0.01
+   ]
+  },
+  {
+   "draw": "multi/x4/10004",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "multi/x4/10004",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "multi/x4/10004",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "multi/x4/10004",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "dist_gain"
+   ],
+   "h": [
+    3.1622776601683795,
+    3.0
+   ]
+  },
+  {
+   "draw": "multi/x4/10005",
+   "unit": "gx_speed/lqr",
+   "edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "h": [
+    1e-07,
+    0.0001
+   ]
+  },
+  {
+   "draw": "multi/x4/10005",
+   "unit": "gx_turn/lqr",
+   "edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "h": [
+    1e-07,
+    0.0001
+   ]
+  },
+  {
+   "draw": "multi/x4/10005",
+   "unit": "gx_eight/lqr",
+   "edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "h": [
+    1e-07,
+    0.0001
+   ]
+  },
+  {
+   "draw": "multi/x4/10005",
+   "unit": "gx_coupled/lqr",
+   "edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "h": [
+    1e-07,
+    0.0001
+   ]
+  },
+  {
+   "draw": "multi/x4/10005",
+   "unit": "gx_station/lqr",
+   "edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "h": [
+    1e-07,
+    0.0001
+   ]
+  },
+  {
+   "draw": "multi/x4/10005",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    3.0
+   ]
+  },
+  {
+   "draw": "multi/x4/10005",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "multi/x4/10007",
+   "unit": "gx_turn/nomodel",
+   "edge": [
+    "force_scale"
+   ],
+   "h": [
+    2.417489811920794,
+    1280.0
+   ]
+  },
+  {
+   "draw": "multi/x4/10007",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort"
+   ],
+   "h": [
+    0.01,
+    0.09486832980505142
+   ]
+  },
+  {
+   "draw": "multi/x4/10007",
+   "unit": "gx_station/mpc",
+   "edge": [
+    "effort"
+   ],
+   "h": [
+    0.01,
+    0.09486832980505142
+   ]
+  },
+  {
+   "draw": "multi/x4/10007",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort"
+   ],
+   "h": [
+    0.01,
+    0.09486832980505142
+   ]
+  },
+  {
+   "draw": "multi/twin/10002",
+   "unit": "gx_coupled/lqr",
+   "edge": [
+    "vel_weight"
+   ],
+   "h": [
+    0.1,
+    0.0001
+   ]
+  },
+  {
+   "draw": "multi/twin/10002",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "multi/twin/10002",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "multi/twin/10002",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "multi/twin/10002",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "multi/twin/10003",
+   "unit": "gx_turn/lqr",
+   "edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "h": [
+    1000.0,
+    0.0001
+   ]
+  },
+  {
+   "draw": "multi/twin/10003",
+   "unit": "gx_eight/lqr",
+   "edge": [
+    "R_scale"
+   ],
+   "h": [
+    1000.0,
+    0.025118864315095794
+   ]
+  },
+  {
+   "draw": "multi/twin/10003",
+   "unit": "gx_coupled/lqr",
+   "edge": [
+    "R_scale"
+   ],
+   "h": [
+    1000.0,
+    0.3981071705534969
+   ]
+  },
+  {
+   "draw": "multi/twin/10003",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "multi/twin/10004",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort"
+   ],
+   "h": [
+    0.01,
+    0.09486832980505142
+   ]
+  },
+  {
+   "draw": "multi/twin/10004",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "effort"
+   ],
+   "h": [
+    0.01,
+    0.09486832980505142
+   ]
+  },
+  {
+   "draw": "multi/twin/10004",
+   "unit": "gx_coupled/mpc",
+   "edge": [
+    "effort"
+   ],
+   "h": [
+    0.01,
+    0.09486832980505142
+   ]
+  },
+  {
+   "draw": "multi/twin/10005",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    0.01,
+    0.003
+   ]
+  },
+  {
+   "draw": "multi/twin/10007",
+   "unit": "gx_speed/lqr",
+   "edge": [
+    "vel_weight"
+   ],
+   "h": [
+    46.41588833612773,
+    0.0001
+   ]
+  },
+  {
+   "draw": "multi/twin/10007",
+   "unit": "gx_eight/lqr",
+   "edge": [
+    "R_scale"
+   ],
+   "h": [
+    1000.0,
+    6.30957344480193
+   ]
+  },
+  {
+   "draw": "multi/twin/10007",
+   "unit": "gx_coupled/lqr",
+   "edge": [
+    "R_scale"
+   ],
+   "h": [
+    1000.0,
+    6.30957344480193
+   ]
+  },
+  {
+   "draw": "multi/twin/10007",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort"
+   ],
+   "h": [
+    0.01,
+    0.09486832980505142
+   ]
+  },
+  {
+   "draw": "multi/twin/10008",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort"
+   ],
+   "h": [
+    0.01,
+    0.09486832980505142
+   ]
+  },
+  {
+   "draw": "multi/twin/10009",
+   "unit": "gx_speed/lqr",
+   "edge": [
+    "R_scale"
+   ],
+   "h": [
+    1000.0,
+    0.006309573444801929
+   ]
+  },
+  {
+   "draw": "multi/twin/10009",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "mono/twin/10006",
+   "unit": "gx_speed/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    3.0
+   ]
+  },
+  {
+   "draw": "mono/twin/10006",
+   "unit": "gx_turn/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    0.003
+   ]
+  },
+  {
+   "draw": "mono/twin/10006",
+   "unit": "gx_eight/mpc",
+   "edge": [
+    "effort",
+    "dist_gain"
+   ],
+   "h": [
+    1000.0,
+    0.003
+   ]
+  },
+  {
+   "draw": "mono/twin/10006",
+   "unit": "gx_speed/lqr",
+   "edge": [
+    "R_scale",
+    "vel_weight"
+   ],
+   "h": [
+    1000.0,
+    0.0001
+   ]
+  },
+  {
+   "draw": "mono/twin/10006",
+   "unit": "gx_turn/lqr",
+   "edge": [
+    "R_scale"
+   ],
+   "h": [
+    1000.0,
+    6.30957344480193
+   ]
+  },
+  {
+   "draw": "mono/twin/10006",
+   "unit": "gx_eight/lqr",
+   "edge": [
+    "R_scale"
+   ],
+   "h": [
+    1000.0,
+    0.025118864315095794
+   ]
+  },
+  {
+   "draw": "mono/twin/10006",
+   "unit": "gx_coupled/lqr",
+   "edge": [
+    "R_scale"
+   ],
+   "h": [
+    1000.0,
+    100.0
+   ]
+  }
+ ],
+ "n_units": 991,
+ "straight_trials": {
+  "rov/vectored6/10000": {
+   "settled": true,
+   "drift": 2.378244789724704e-05,
+   "r_ss": -0.05147596448659897,
+   "v_ss": -0.00029129983158782125,
+   "flags": {}
+  },
+  "rov/vectored6/10001": {
+   "settled": true,
+   "drift": 0.00023739702010061592,
+   "r_ss": -0.049021605402231216,
+   "v_ss": -7.205243309726939e-05,
+   "flags": {}
+  },
+  "rov/vectored6/10002": {
+   "settled": true,
+   "drift": 0.0003466825291980058,
+   "r_ss": 0.0175000187009573,
+   "v_ss": 6.82016252540052e-05,
+   "flags": {}
+  },
+  "rov/vectored6/10003": {
+   "settled": true,
+   "drift": 0.007329779677093029,
+   "r_ss": 0.0008771776920184493,
+   "v_ss": -0.0008836424094624817,
+   "flags": {}
+  },
+  "rov/vectored6/10004": {
+   "settled": true,
+   "drift": 0.0009509774972684681,
+   "r_ss": -0.0797717273235321,
+   "v_ss": -0.00017114072397816926,
+   "flags": {}
+  },
+  "rov/vectored6/10005": {
+   "settled": true,
+   "drift": 5.3838855819776654e-05,
+   "r_ss": -0.010235440917313099,
+   "v_ss": 0.00047755331615917385,
+   "flags": {}
+  },
+  "rov/vectored6/10006": {
+   "settled": true,
+   "drift": 0.00017740782641340047,
+   "r_ss": -0.010530474595725536,
+   "v_ss": -0.00027318799402564764,
+   "flags": {}
+  },
+  "rov/vectored6/10008": {
+   "settled": true,
+   "drift": 0.00020868841966148466,
+   "r_ss": 0.03870619833469391,
+   "v_ss": -3.757388913072646e-05,
+   "flags": {}
+  },
+  "rov/heavy8/10000": {
+   "settled": true,
+   "drift": 4.793045718542999e-06,
+   "r_ss": -0.047141484916210175,
+   "v_ss": -0.00159060163423419,
+   "flags": {}
+  },
+  "rov/heavy8/10001": {
+   "settled": true,
+   "drift": 0.0003862672601826489,
+   "r_ss": -0.0498494915664196,
+   "v_ss": 4.798167719854973e-05,
+   "flags": {}
+  },
+  "rov/heavy8/10002": {
+   "settled": true,
+   "drift": 0.0004888191469945014,
+   "r_ss": -0.01829010806977749,
+   "v_ss": -7.699806883465499e-05,
+   "flags": {}
+  },
+  "rov/heavy8/10003": {
+   "settled": false,
+   "drift": 0.022413503378629684,
+   "r_ss": -0.0024603260681033134,
+   "v_ss": -0.006719823926687241,
+   "flags": {}
+  },
+  "rov/heavy8/10004": {
+   "settled": true,
+   "drift": 0.0001847625826485455,
+   "r_ss": 0.0984286218881607,
+   "v_ss": 4.514065585681237e-05,
+   "flags": {}
+  },
+  "rov/heavy8/10005": {
+   "settled": true,
+   "drift": 5.110736674396321e-05,
+   "r_ss": -0.01300777681171894,
+   "v_ss": 0.002297238213941455,
+   "flags": {}
+  },
+  "rov/heavy8/10006": {
+   "settled": true,
+   "drift": 8.502399140297712e-08,
+   "r_ss": 0.00041440792847424746,
+   "v_ss": 0.00015424960292875767,
+   "flags": {}
+  },
+  "rov/heavy8/10007": {
+   "settled": true,
+   "drift": 0.00035252273664809763,
+   "r_ss": 0.021280398592352867,
+   "v_ss": 0.00010118322097696364,
+   "flags": {}
+  },
+  "rov/eps6/10000": {
+   "settled": true,
+   "drift": 0.00041154955397360027,
+   "r_ss": -0.051197174936532974,
+   "v_ss": -0.0013632472837343812,
+   "flags": {}
+  },
+  "rov/eps6/10001": {
+   "settled": true,
+   "drift": 0.00019467159290798008,
+   "r_ss": 0.0339161716401577,
+   "v_ss": -0.00032840744825080037,
+   "flags": {}
+  },
+  "rov/eps6/10002": {
+   "settled": true,
+   "drift": 0.0017698773881420493,
+   "r_ss": -0.019460579380393028,
+   "v_ss": 0.00019099481869488955,
+   "flags": {}
+  },
+  "rov/eps6/10003": {
+   "settled": true,
+   "drift": 0.0030827918089926243,
+   "r_ss": 0.05469563975930214,
+   "v_ss": 0.27623477578163147,
+   "flags": {}
+  },
+  "rov/eps6/10004": {
+   "settled": true,
+   "drift": 0.0008824113174341619,
+   "r_ss": -0.07162915170192719,
+   "v_ss": 0.0007684713345952332,
+   "flags": {}
+  },
+  "rov/eps6/10005": {
+   "settled": true,
+   "drift": 0.00014460421516560018,
+   "r_ss": 0.010904607363045216,
+   "v_ss": -0.00103127455804497,
+   "flags": {}
+  },
+  "rov/eps6/10006": {
+   "settled": true,
+   "drift": 0.006830414291471243,
+   "r_ss": -0.05602581799030304,
+   "v_ss": -1.718868952593766e-05,
+   "flags": {}
+  },
+  "rov/eps6/10008": {
+   "settled": true,
+   "drift": 0.00014893875049892813,
+   "r_ss": 0.039720430970191956,
+   "v_ss": -0.0011090126354247332,
+   "flags": {}
+  },
+  "rov/simple4/10000": {
+   "settled": true,
+   "drift": 0.0005815504118800163,
+   "r_ss": -0.051113877445459366,
+   "v_ss": -8.230351522797719e-05,
+   "flags": {}
+  },
+  "rov/simple4/10001": {
+   "settled": true,
+   "drift": 0.00021557023865170777,
+   "r_ss": -0.03525552898645401,
+   "v_ss": -0.00011891643225681037,
+   "flags": {}
+  },
+  "rov/simple4/10002": {
+   "settled": true,
+   "drift": 0.0003270423912908882,
+   "r_ss": 0.014924800023436546,
+   "v_ss": -2.6868056011153385e-05,
+   "flags": {}
+  },
+  "rov/simple4/10003": {
+   "settled": true,
+   "drift": 0.0007682626601308584,
+   "r_ss": -0.04629051312804222,
+   "v_ss": -0.2222478836774826,
+   "flags": {}
+  },
+  "rov/simple4/10004": {
+   "settled": true,
+   "drift": 0.0016871073748916388,
+   "r_ss": -0.06369329988956451,
+   "v_ss": -0.0008172679226845503,
+   "flags": {}
+  },
+  "rov/simple4/10005": {
+   "settled": true,
+   "drift": 7.741433364572003e-05,
+   "r_ss": -0.02304205857217312,
+   "v_ss": -0.0001446758396923542,
+   "flags": {}
+  },
+  "rov/simple4/10006": {
+   "settled": true,
+   "drift": 1.3148487596481573e-05,
+   "r_ss": 0.002839302411302924,
+   "v_ss": 6.466803461080417e-05,
+   "flags": {}
+  },
+  "rov/simple4/10008": {
+   "settled": true,
+   "drift": 0.00046015935367904603,
+   "r_ss": -0.04832330346107483,
+   "v_ss": -0.0004924783715978265,
+   "flags": {}
+  },
+  "rov/red10/10000": {
+   "settled": true,
+   "drift": 0.00046834713430143893,
+   "r_ss": -0.06748854368925095,
+   "v_ss": 0.00023977230011951178,
+   "flags": {}
+  },
+  "rov/red10/10001": {
+   "settled": true,
+   "drift": 0.00011483966954983771,
+   "r_ss": 0.049472514539957047,
+   "v_ss": 1.5031067050585989e-05,
+   "flags": {}
+  },
+  "rov/red10/10002": {
+   "settled": true,
+   "drift": 0.0006418804987333715,
+   "r_ss": -0.023283151909708977,
+   "v_ss": 8.086210436886176e-05,
+   "flags": {}
+  },
+  "rov/red10/10003": {
+   "settled": true,
+   "drift": 0.019306115806102753,
+   "r_ss": 0.0001062703158822842,
+   "v_ss": 0.014842110686004162,
+   "flags": {}
+  },
+  "rov/red10/10004": {
+   "settled": true,
+   "drift": 0.00047776493011042476,
+   "r_ss": -0.07810758799314499,
+   "v_ss": -0.0008537511457689106,
+   "flags": {}
+  },
+  "rov/red10/10005": {
+   "settled": true,
+   "drift": 0.0008588720229454339,
+   "r_ss": 0.0437893308699131,
+   "v_ss": -6.47349952487275e-05,
+   "flags": {}
+  },
+  "rov/red10/10006": {
+   "settled": true,
+   "drift": 0.002249781507998705,
+   "r_ss": 0.03572085499763489,
+   "v_ss": 2.832929567375686e-05,
+   "flags": {}
+  },
+  "torpedo/stern/10000": {
+   "settled": true,
+   "drift": 0.003492399351671338,
+   "r_ss": 0.00010323911556042731,
+   "v_ss": -0.0018688472919166088,
+   "flags": {}
+  },
+  "torpedo/stern/10001": {
+   "settled": true,
+   "drift": 0.0033953182864934206,
+   "r_ss": -3.58226643584203e-05,
+   "v_ss": -0.0075307064689695835,
+   "flags": {}
+  },
+  "torpedo/stern/10002": {
+   "settled": true,
+   "drift": 0.0015471255173906684,
+   "r_ss": -1.4476541764452122e-05,
+   "v_ss": 0.007466558367013931,
+   "flags": {}
+  },
+  "torpedo/stern/10003": {
+   "settled": true,
+   "drift": 0.0,
+   "r_ss": 0.00035158649552613497,
+   "v_ss": 0.0021876769606024027,
+   "flags": {}
+  },
+  "torpedo/stern/10004": {
+   "settled": true,
+   "drift": 0.00032098538940772414,
+   "r_ss": -8.658661681693047e-05,
+   "v_ss": -0.0010521708754822612,
+   "flags": {}
+  },
+  "torpedo/stern/10005": {
+   "settled": true,
+   "drift": 0.0,
+   "r_ss": 0.0002559528511483222,
+   "v_ss": 0.0001853165013017133,
+   "flags": {}
+  },
+  "torpedo/stern/10006": {
+   "settled": true,
+   "drift": 0.004162926226854324,
+   "r_ss": -0.00020943024719599634,
+   "v_ss": -0.0023297134321182966,
+   "flags": {}
+  },
+  "torpedo/stern/10007": {
+   "settled": true,
+   "drift": 1.018832591626051e-07,
+   "r_ss": -3.2587562600383535e-05,
+   "v_ss": -0.016547083854675293,
+   "flags": {}
+  },
+  "mono/twin/10000": {
+   "settled": true,
+   "drift": 2.36731602853979e-06,
+   "r_ss": -0.0006687789573334157,
+   "v_ss": -0.002647027373313904,
+   "flags": {}
+  },
+  "mono/twin/10001": {
+   "settled": true,
+   "drift": 2.6513327611610293e-05,
+   "r_ss": -0.00016530444554518908,
+   "v_ss": -0.025068743154406548,
+   "flags": {}
+  },
+  "mono/twin/10003": {
+   "settled": true,
+   "drift": 0.0,
+   "r_ss": 4.327305578044616e-05,
+   "v_ss": 0.010100699961185455,
+   "flags": {}
+  },
+  "mono/twin/10005": {
+   "settled": true,
+   "drift": 8.603586110211836e-08,
+   "r_ss": 2.245787254651077e-05,
+   "v_ss": 0.0013837028527632356,
+   "flags": {}
+  },
+  "mono/twin/10009": {
+   "settled": true,
+   "drift": 3.0871733542880975e-06,
+   "r_ss": -0.0021564543712884188,
+   "v_ss": -0.0009848845656961203,
+   "flags": {}
+  },
+  "mono/twin/10010": {
+   "settled": true,
+   "drift": 0.0,
+   "r_ss": 4.319127037888393e-05,
+   "v_ss": 0.04862990230321884,
+   "flags": {}
+  },
+  "mono/twin/10011": {
+   "settled": true,
+   "drift": 0.006019528955221176,
+   "r_ss": 0.21101483702659607,
+   "v_ss": -0.23825740814208984,
+   "flags": {}
+  },
+  "mono/diff_bow/10000": {
+   "settled": true,
+   "drift": 2.163415410905145e-05,
+   "r_ss": -3.455956539255567e-05,
+   "v_ss": 0.02345605380833149,
+   "flags": {}
+  },
+  "mono/diff_bow/10001": {
+   "settled": true,
+   "drift": 8.093964424915612e-06,
+   "r_ss": 0.00024765674606896937,
+   "v_ss": 0.0018815504154190421,
+   "flags": {}
+  },
+  "mono/diff_bow/10005": {
+   "settled": true,
+   "drift": 0.0,
+   "r_ss": 4.9393647714168765e-06,
+   "v_ss": -1.7144129742519e-05,
+   "flags": {}
+  },
+  "mono/diff_bow/10006": {
+   "settled": true,
+   "drift": 2.3599102405569283e-06,
+   "r_ss": 7.10765816620551e-05,
+   "v_ss": 0.0003510280803311616,
+   "flags": {}
+  },
+  "mono/diff_bow/10009": {
+   "settled": true,
+   "drift": 0.0007278195698745549,
+   "r_ss": -0.00011882936814799905,
+   "v_ss": -0.10837221145629883,
+   "flags": {}
+  },
+  "mono/diff_bow/10010": {
+   "settled": true,
+   "drift": 0.0,
+   "r_ss": -2.198011998189031e-06,
+   "v_ss": 0.017594056203961372,
+   "flags": {}
+  },
+  "mono/diff_bow/10011": {
+   "settled": true,
+   "drift": 0.0004283272719476372,
+   "r_ss": 0.0022426580544561148,
+   "v_ss": 0.0635865107178688,
+   "flags": {}
+  },
+  "mono/diff_bow/10012": {
+   "settled": true,
+   "drift": 0.0,
+   "r_ss": 0.3825147747993469,
+   "v_ss": -0.3947179913520813,
+   "flags": {
+    "r_max_extrapolated_u0.041": true,
+    "r_max_extrapolated_u0.028": true
+   }
+  },
+  "multi/x4/10001": {
+   "settled": true,
+   "drift": 0.0,
+   "r_ss": 5.677878107235301e-06,
+   "v_ss": 1.1062296835007146e-05,
+   "flags": {}
+  },
+  "multi/x4/10002": {
+   "settled": true,
+   "drift": 0.0,
+   "r_ss": -1.973744019778678e-06,
+   "v_ss": -0.007299054879695177,
+   "flags": {}
+  },
+  "multi/x4/10003": {
+   "settled": true,
+   "drift": 0.0,
+   "r_ss": -9.1467682068469e-06,
+   "v_ss": 3.0500268621835858e-05,
+   "flags": {}
+  },
+  "multi/x4/10004": {
+   "settled": true,
+   "drift": 0.0,
+   "r_ss": 9.936253627529368e-05,
+   "v_ss": 0.01517213974148035,
+   "flags": {}
+  },
+  "multi/x4/10005": {
+   "settled": true,
+   "drift": 0.0,
+   "r_ss": -1.6647834854666144e-05,
+   "v_ss": -0.009260390885174274,
+   "flags": {}
+  },
+  "multi/x4/10007": {
+   "settled": true,
+   "drift": 0.0,
+   "r_ss": 1.6043246432673186e-05,
+   "v_ss": 4.191570042166859e-06,
+   "flags": {}
+  },
+  "multi/twin/10002": {
+   "settled": true,
+   "drift": 7.427428954542847e-06,
+   "r_ss": 9.79951219051145e-05,
+   "v_ss": -0.00014087589806877077,
+   "flags": {}
+  },
+  "multi/twin/10003": {
+   "settled": true,
+   "drift": 0.0,
+   "r_ss": -4.938467100146227e-06,
+   "v_ss": 0.005837936885654926,
+   "flags": {}
+  },
+  "multi/twin/10004": {
+   "settled": true,
+   "drift": 0.0,
+   "r_ss": 6.673658936051652e-05,
+   "v_ss": -0.010198168456554413,
+   "flags": {}
+  },
+  "multi/twin/10005": {
+   "settled": true,
+   "drift": 1.7214723584402236e-06,
+   "r_ss": 6.5083481786132324e-06,
+   "v_ss": 0.0031722281128168106,
+   "flags": {}
+  },
+  "multi/twin/10007": {
+   "settled": true,
+   "drift": 0.0,
+   "r_ss": 5.701514282918652e-07,
+   "v_ss": -0.011376241222023964,
+   "flags": {}
+  },
+  "multi/twin/10008": {
+   "settled": true,
+   "drift": 0.0,
+   "r_ss": 1.2449271707737353e-05,
+   "v_ss": -0.012696386314928532,
+   "flags": {}
+  },
+  "multi/twin/10009": {
+   "settled": true,
+   "drift": 0.0,
+   "r_ss": -1.1188014468643814e-05,
+   "v_ss": -0.01376048568636179,
+   "flags": {}
+  },
+  "mono/twin/10006": {
+   "settled": true,
+   "drift": 8.235105269704945e-06,
+   "r_ss": 5.550072455662303e-05,
+   "v_ss": 0.0045607853680849075,
+   "flags": {}
+  }
+ },
+ "unsettled_straight": [
+  "rov/heavy8/10003"
+ ],
+ "r_max_extrapolated": [
+  "mono/diff_bow/10012"
+ ],
+ "job_status_counts": {
+  "done": 288,
+  "failed": 0,
+  "dead": 1,
+  "cancelled": 0,
+  "leased": 8,
+  "queued": 0
+ },
+ "mismatched_draw_records": [
+  {
+   "job": "hydroid-genx-g0-2.0124",
+   "draw": "torpedo/stern/10001",
+   "part": "mpc_gx_speed",
+   "fingerprint": [
+    15.369737,
+    1.95139
+   ],
+   "lqr_job": [
+    13.820416,
+    1.903118
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0125",
+   "draw": "torpedo/stern/10001",
+   "part": "mpc_gx_turn",
+   "fingerprint": [
+    15.369737,
+    1.95139
+   ],
+   "lqr_job": [
+    13.820416,
+    1.903118
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0126",
+   "draw": "torpedo/stern/10001",
+   "part": "mpc_gx_eight",
+   "fingerprint": [
+    15.369737,
+    1.95139
+   ],
+   "lqr_job": [
+    13.820416,
+    1.903118
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0127",
+   "draw": "torpedo/stern/10001",
+   "part": "mpc_gx_coupled",
+   "fingerprint": [
+    15.369737,
+    1.95139
+   ],
+   "lqr_job": [
+    13.820416,
+    1.903118
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0132",
+   "draw": "torpedo/stern/10003",
+   "part": "mpc_gx_speed",
+   "fingerprint": [
+    3.516781,
+    1.158498
+   ],
+   "lqr_job": [
+    3.421555,
+    1.117588
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0133",
+   "draw": "torpedo/stern/10003",
+   "part": "mpc_gx_turn",
+   "fingerprint": [
+    3.516781,
+    1.158498
+   ],
+   "lqr_job": [
+    3.421555,
+    1.117588
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0134",
+   "draw": "torpedo/stern/10003",
+   "part": "mpc_gx_eight",
+   "fingerprint": [
+    3.516781,
+    1.158498
+   ],
+   "lqr_job": [
+    3.421555,
+    1.117588
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0135",
+   "draw": "torpedo/stern/10003",
+   "part": "mpc_gx_coupled",
+   "fingerprint": [
+    3.516781,
+    1.158498
+   ],
+   "lqr_job": [
+    3.421555,
+    1.117588
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0136",
+   "draw": "torpedo/stern/10004",
+   "part": "mpc_gx_speed",
+   "fingerprint": [
+    7.336317,
+    1.437938
+   ],
+   "lqr_job": [
+    7.305923,
+    1.368184
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0137",
+   "draw": "torpedo/stern/10004",
+   "part": "mpc_gx_turn",
+   "fingerprint": [
+    7.336317,
+    1.437938
+   ],
+   "lqr_job": [
+    7.305923,
+    1.368184
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0138",
+   "draw": "torpedo/stern/10004",
+   "part": "mpc_gx_eight",
+   "fingerprint": [
+    7.336317,
+    1.437938
+   ],
+   "lqr_job": [
+    7.305923,
+    1.368184
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0148",
+   "draw": "torpedo/stern/10007",
+   "part": "mpc_gx_speed",
+   "fingerprint": [
+    5.138995,
+    1.072155
+   ],
+   "lqr_job": [
+    4.825797,
+    1.169941
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0154",
+   "draw": "mono/twin/10000",
+   "part": "mpc_gx_eight",
+   "fingerprint": [
+    97.913284,
+    1.522563
+   ],
+   "lqr_job": [
+    102.610886,
+    1.561043
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0155",
+   "draw": "mono/twin/10000",
+   "part": "mpc_gx_coupled",
+   "fingerprint": [
+    97.913284,
+    1.522563
+   ],
+   "lqr_job": [
+    102.610886,
+    1.561043
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0156",
+   "draw": "mono/twin/10001",
+   "part": "mpc_gx_speed",
+   "fingerprint": [
+    65.693298,
+    1.488404
+   ],
+   "lqr_job": [
+    72.057617,
+    1.515013
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0157",
+   "draw": "mono/twin/10001",
+   "part": "mpc_gx_turn",
+   "fingerprint": [
+    65.693298,
+    1.488404
+   ],
+   "lqr_job": [
+    72.057617,
+    1.515013
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0159",
+   "draw": "mono/twin/10001",
+   "part": "mpc_gx_coupled",
+   "fingerprint": [
+    65.693298,
+    1.488404
+   ],
+   "lqr_job": [
+    72.057617,
+    1.515013
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0171",
+   "draw": "mono/twin/10006",
+   "part": "mpc_gx_coupled",
+   "fingerprint": [
+    57.184387,
+    1.581407
+   ],
+   "lqr_job": [
+    57.85302,
+    1.693656
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0184",
+   "draw": "mono/diff_bow/10000",
+   "part": "mpc_gx_speed",
+   "fingerprint": [
+    97.913284,
+    1.480491
+   ],
+   "lqr_job": [
+    102.610886,
+    1.55371
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0189",
+   "draw": "mono/diff_bow/10001",
+   "part": "mpc_gx_speed",
+   "fingerprint": [
+    65.693298,
+    1.506737
+   ],
+   "lqr_job": [
+    72.057617,
+    1.502272
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0190",
+   "draw": "mono/diff_bow/10001",
+   "part": "mpc_gx_turn",
+   "fingerprint": [
+    65.693298,
+    1.506737
+   ],
+   "lqr_job": [
+    72.057617,
+    1.502272
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0194",
+   "draw": "mono/diff_bow/10005",
+   "part": "mpc_gx_speed",
+   "fingerprint": [
+    54.596653,
+    1.377441
+   ],
+   "lqr_job": [
+    56.430779,
+    1.380117
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0195",
+   "draw": "mono/diff_bow/10005",
+   "part": "mpc_gx_turn",
+   "fingerprint": [
+    54.596653,
+    1.377441
+   ],
+   "lqr_job": [
+    56.430779,
+    1.380117
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0196",
+   "draw": "mono/diff_bow/10005",
+   "part": "mpc_gx_eight",
+   "fingerprint": [
+    54.596653,
+    1.377441
+   ],
+   "lqr_job": [
+    56.430779,
+    1.380117
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0197",
+   "draw": "mono/diff_bow/10005",
+   "part": "mpc_gx_station",
+   "fingerprint": [
+    54.596653,
+    1.377441
+   ],
+   "lqr_job": [
+    56.430779,
+    1.380117
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0198",
+   "draw": "mono/diff_bow/10005",
+   "part": "mpc_gx_coupled",
+   "fingerprint": [
+    54.596653,
+    1.377441
+   ],
+   "lqr_job": [
+    56.430779,
+    1.380117
+   ]
+  },
+  {
+   "job": "hydroid-genx-g0-2.0199",
+   "draw": "mono/diff_bow/10006",
+   "part": "mpc_gx_speed",
+   "fingerprint": [
+    57.85302,
+    1.639521
+   ],
+   "lqr_job": [
+    57.184387,
+    1.565945
+   ]
+  }
+ ],
+ "job_errors": [
+  {
+   "family": "mono",
+   "layout": "twin",
+   "seed": 10006,
+   "cell": {
+    "family": "mono",
+    "layout": "twin",
+    "seed": 10006,
+    "recipes": [
+     "lqr",
+     "nomodel"
+    ],
+    "est": 2400
+   },
+   "error": "LinAlgError('Singular matrix')",
+   "traceback": "Traceback (most recent call last):\n  File \"/root/.cache/crane-cluster/jobs/crane/hydroid-genx-g0-2.0054-a1/src/hydroid_hydroid_genx_g0_2/hydroid/bench/genx_g0.py\", line 260, in main\n    infos.append(run_cell(p, a.out, log))\n                 ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/.cache/crane-cluster/jobs/crane/hydroid-genx-g0-2.0054-a1/src/hydroid_hydroid_genx_g0_2/hydroid/bench/genx_g0.py\", line 233, in run_cell\n    run_task_recipe(cell, g, tasks, models, tn, rec, out, log, info)\n  File \"/root/.cache/crane-cluster/jobs/crane/hydroid-genx-g0-2.0054-a1/src/hydroid_hydroid_genx_g0_2/hydroid/bench/genx_g0.py\", line 201, in run_task_recipe\n    mp_, gg = C.recipe_setup(v, mp, task, tname, recipe, h)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/.cache/crane-cluster/jobs/crane/hydroid-genx-g0-2.0054-a1/src/hydroid_hydroid_genx_g0_2/hydroid/control.py\", line 500, in recipe_setup\n    g.update(lqr_gain(v, mp, task, tname, r_scale=h1, vel_weight=h2))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/.cache/crane-cluster/jobs/crane/hydroid-genx-g0-2.0054-a1/src/hydroid_hydroid_genx_g0_2/hydroid/control.py\", line 335, in lqr_gain\n    return _lqr_gain_thr_sh(v, mp, task, r_scale, vel_weight)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/.cache/crane-cluster/jobs/crane/hydroid-genx-g0-2.0054-a1/src/hydroid_hydroid_genx_g0_2/hydroid/control.py\", line 374, in _lqr_gain_thr_sh\n    Minv = np.linalg.inv(np.asarray(mp[\"M\"]))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/venv-hydroid/lib/python3.12/site-packages/numpy/linalg/_linalg.py\", line 659, in inv\n    ainv = _umath_linalg.inv(a, signature=signature)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/venv-hydroid/lib/python3.12/site-packages/numpy/linalg/_linalg.py\", line 144, in _raise_linalgerror_singular\n    raise LinAlgError(\"Singular matrix\")\nnumpy.linalg.LinAlgError: Singular matrix\n",
+   "excluded": null
+  }
+ ]
 }

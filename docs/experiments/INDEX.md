@@ -40,3 +40,4 @@
 | SOL-CLID | D0094 | PROVISIONAL: closed-loop-consistent ID ready ε0.1 40/40 vs 6/40 (F1b), 20/20 vs 0/20 (T3); audit pending |
 | SOL-VDES | D0094 | closed-loop-disagreement experiment selection: negative on DEV (+0.17), S2 closed |
 | CLID-AUDIT | D0095 | CLID confirmed w/ qualifications: no leakage, reproduces, holds on unflown step references (−0.31/−0.33) but NO gain on eight (+0.005); step-specific |
+| CLID-TASK | D0096 | task-matched CLID: no significant eight gain (dev kill); step/step_b gains replicate with nominal lag → CLID claim stays step-only |

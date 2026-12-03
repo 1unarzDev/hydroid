@@ -1,0 +1,4 @@
+{"id": "CLID-TASK", "written": "2026-12-02T02:56Z, after hydroid-clidtask-dev-1 submission and before any DEV result was read",
+ "kill_rule": "DEV gain on the eight = for at least one variant, eight final-regret diff (variant - LS), raw reference, matched total water, paired seed bootstrap 95% CI upper < 0. If no variant has it -> NEGATIVE, stop (no confirmation).",
+ "selection_rule": "among variants with a DEV eight gain, the lowest suite-mean final regret (raw, matched water); tie -> fewer flights",
+ "variants": {"pt1": "per-task model, both tasks flown every checkpoint", "pta": "per-task model, alternating flights", "j1": "joint model, both every checkpoint", "ja": "joint model, alternating"}}

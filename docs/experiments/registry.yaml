@@ -626,4 +626,4 @@ experiments:
     p_changes_plan: 0.5
     importance: 5
     depends_on: [SOL-CLID, CLID-AUDIT]
-    status: running
+    status: done  # D0096 negative (dev kill)
