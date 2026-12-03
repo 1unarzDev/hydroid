@@ -3,15 +3,58 @@
  "title": "GEN-X stage G0: qualification gate on fresh generator draws (task rule v2)",
  "worker": "genx-g0",
  "date": "2026-12-02",
- "decisions": ["D0074", "D0081", "D0085", "D0086", "D0028", "D0029"],
+ "decisions": [
+  "D0074",
+  "D0081",
+  "D0085",
+  "D0086",
+  "D0028",
+  "D0029"
+ ],
  "frozen_before": "any non-DEV (seed >= 10,000) run; DEV pilots on seeds 3,000,000+ only (timing and code checks, not analysed)",
  "goal": "Find which core family x layout cells and generic tasks qualify for TTR claims under the frozen Q1 rule, so G1 (core replication) runs only on qualified cells.",
  "truth_tier": "F1b (hydroid.gen.genx.draw(family, layout, seed), tier='F1b', default knobs, per-draw generator geometry, unit perturbation on)",
  "cells": [
-  {"family": "rov", "layout": "vectored6"}, {"family": "rov", "layout": "heavy8"}, {"family": "rov", "layout": "eps6"},
-  {"family": "rov", "layout": "simple4"}, {"family": "rov", "layout": "red10"}, {"family": "torpedo", "layout": "stern"},
-  {"family": "mono", "layout": "twin"}, {"family": "mono", "layout": "diff_bow"}, {"family": "multi", "layout": "x4"},
-  {"family": "multi", "layout": "twin"}
+  {
+   "family": "rov",
+   "layout": "vectored6"
+  },
+  {
+   "family": "rov",
+   "layout": "heavy8"
+  },
+  {
+   "family": "rov",
+   "layout": "eps6"
+  },
+  {
+   "family": "rov",
+   "layout": "simple4"
+  },
+  {
+   "family": "rov",
+   "layout": "red10"
+  },
+  {
+   "family": "torpedo",
+   "layout": "stern"
+  },
+  {
+   "family": "mono",
+   "layout": "twin"
+  },
+  {
+   "family": "mono",
+   "layout": "diff_bow"
+  },
+  {
+   "family": "multi",
+   "layout": "x4"
+  },
+  {
+   "family": "multi",
+   "layout": "twin"
+  }
  ],
  "draws": {
   "rule": "8 draws per cell: genx.cell_seeds(family, layout, n=8, start=10000) (first seeds >= 10,000 that pass the generator filters and the planar export). G0 seed range 10,000-10,999 only; held-out families (sphere, glider, workclass) never touched.",
@@ -23,14 +66,32 @@
   "version": "v2 (D0086)",
   "implementation": "hydroid.tasks_generic.capability_trials + generic_tasks (rule_hash_v2 recorded per draw)",
   "fractions": "unchanged from v1 (tasks_generic.CAPS: F_SPEED 0.8, F_LOW 0.3, F_ACC 0.5, F_YAW 0.6, F_CUR 0.5, F_DIST 0.05, DPSI 90 deg, holds max(5 s, 2 x manoeuvre)); no fraction is changed after G0 results",
-  "capabilities": "measured on the F1b truth in open water (wall images off, tether on) by fixed open-loop constant-command trials of 40 s (steady state = mean of last 5 s), commanded through the prior card's nominal actuator map (B / kf / kr / Gd, bounds): a_max = load-cell bollard surge force of the full pure-surge (LP) command at zero speed / weighed m_RB; V_max = steady surge speed of the straightest run (min |r| L + |v|) of full pure-surge thrust over a fixed two-stage yaw (x sway for thr_full) trim grid of +-1.0 x the max-yaw (max-sway) force direction; r_max(u) = steady turn rate interpolated at u over a throttle grid (12) x yaw-command levels (0.05-1.0, 7) per direction, max over levels, min over the two directions; alpha(u) = peak yaw acceleration of a full yaw-command step (3 s) from a steady straight run, interpolated at the switch-time speed, min over directions; V_omni (thr_full) = min over 16 body directions of the steady full-thrust translation speed (yaw-trimmed). Constants: tasks_generic.TRIAL. Water used per trial is reported.",
+  "capabilities": "measured on the F1b truth in open water (wall images off, tether on) by fixed open-loop constant-command trials of 40 s (steady state = mean of last 5 s), commanded through the prior card's nominal actuator map (B / kf / kr / Gd, bounds): a_max = load-cell bollard surge force of the full pure-surge (LP) command at zero speed / weighed m_RB; V_max = steady surge speed of the straightest run (min |r| L + |v|) of full pure-surge thrust over a fixed yaw (x sway for thr_full) trim grid of +-1.0 x the max-yaw (max-sway) force direction (17 x 9 coarse points) refined in 4 stages of 9 (x 5) points at 1/4 of the previous step; r_max(u) = steady turn rate interpolated at u over a throttle grid (12) x yaw-command levels (0.05-1.0, 7) per direction, max over levels, min over the two directions; alpha(u) = peak yaw acceleration of a full yaw-command step (3 s) from a steady straight run, interpolated at the switch-time speed, min over directions; V_omni (thr_full) = min over 16 body directions of the steady full-thrust translation speed (yaw-trimmed). Constants: tasks_generic.TRIAL. Water used per trial is reported.",
   "applicability": {
-   "thr_full (rank B = 3: rov layouts, multi x4, any rank-3 mono)": ["gx_speed", "gx_turn", "gx_eight", "gx_station", "gx_coupled"],
-   "thr_under (rank B < 3: mono/multi differential thrust)": ["gx_speed", "gx_turn", "gx_eight", "gx_coupled"],
-   "fin (torpedo stern)": ["gx_speed", "gx_turn", "gx_eight", "gx_coupled"],
+   "thr_full (rank B = 3: rov layouts, multi x4, any rank-3 mono)": [
+    "gx_speed",
+    "gx_turn",
+    "gx_eight",
+    "gx_station",
+    "gx_coupled"
+   ],
+   "thr_under (rank B < 3: mono/multi differential thrust)": [
+    "gx_speed",
+    "gx_turn",
+    "gx_eight",
+    "gx_coupled"
+   ],
+   "fin (torpedo stern)": [
+    "gx_speed",
+    "gx_turn",
+    "gx_eight",
+    "gx_coupled"
+   ],
    "class_assignment": "per draw by tasks_generic.actuation_class (rank of B), recorded"
   },
-  "tracking": "thr_full: pose tracking; thr_under: speed + heading ('sh' mode); fin: speed + heading (fin layout)"
+  "tracking": "thr_full: pose tracking; thr_under: speed + heading ('sh' mode); fin: speed + heading (fin layout)",
+  "feasibility_guard": "a task whose episode length implied by the measured capabilities exceeds 900 s (TRIAL t_task_max; degenerate capability, e.g. r_max ~ 0) is declared infeasible for that draw and not run (tasks_generic.feasible_tasks); the draw is left out of that task's statistics (counted and reported); a task x recipe with fewer than 4 draws cannot qualify",
+  "rule_hash_v2": "recorded per draw (tasks_generic.rule_hash_v2(); v1 rule_hash 3afec2f99d1864cc unchanged)"
  },
  "models": {
   "oracle": "M* = rich-class fit on 20,000 noise-free F1b samples (Truth.fit_oracle cls='rich')",
@@ -40,9 +101,9 @@
  },
  "recipes": {
   "primary": "lqr (control.lqr_thr / _lqr_thr_sh / lqr_fin)",
-  "secondary": "mpc (LM shooting MPC; supports all three classes incl. sh mode) on every cell x task",
+  "secondary": "mpc (LM shooting MPC; supports all three classes incl. sh mode). Reduced protocol for cost (DEV pilot: ~0.12 s per episode-step per core): hyperparameters tuned on a 3 x 3 control.HYPER grid with M* on the truth (tune variants 1000/1001), no widening; models oracle, oracle_mask, prior (no phistar arm); not run on tasks longer than 250 s (genx_g0.MPC_T_MAX), recorded per draw",
   "nomodel": "no-model PID tuned on the truth with the recipes' budget: thr_full ctpid structure on the no-model card (control.nomodel_thr); fin control.nomodel_fin; thr_under (sh) NEW control._nomodel_thr_sh = PI speed + PID heading in acceleration units scaled by s x M_RB, Theta = 0, pinv(B) allocation (declared baseline; no-model gap therefore exists for every class)",
-  "tuning": "per draw x task x recipe, hyperparameters tuned with M* (nomodel: on the truth) controlling the truth on tune variants 1000/1001, 10 x 10 control.HYPER grid; if the optimum is on an edge, also a 16 x 16 grid widened one decade past both ends, best of both kept (Q1-F1B 'adapt'); then frozen for every model",
+  "tuning": "lqr and nomodel: per draw x task, hyperparameters tuned with M* (nomodel: on the truth) controlling the truth on tune variants 1000/1001, 10 x 10 control.HYPER grid; if the optimum is on an edge, also a 16 x 16 grid widened one decade past both ends, best of both kept (Q1-F1B 'adapt'); then frozen for every model",
   "eval": "eval variants tasks.variant(task, s), s = 100..104 (current + sensor noise), same for every model; J_draw = mean over the 5 variants"
  },
  "qualification_rule": {
@@ -68,8 +129,9 @@
  },
  "compute": {
   "campaign": "hydroid-genx-g0-1 (cluster RECIPE.txt; canary first; needs.mem_gb declared; wide parallel chunking)",
-  "jobs": "LQR + nomodel: one job per draw (all tasks); MPC: one job per draw x task",
+  "jobs": "campaign hydroid-genx-g0-1: LQR + nomodel one job per draw (all tasks, 80 jobs); MPC one job per draw for rov (all tasks) and one job per draw x task for torpedo / mono / multi",
   "stall_rule": "cancel after 30 min with no completions",
   "cap_usd": 2.5
- }
+ },
+ "dev_pilots": "hydroid-genx-g0-dev-1 / -dev-2 on DEV seeds 3,000,000 (timing, trim-grid and code checks; not analysed). Changes from DEV pilots before this freeze: trim grid widened to +-1.0 and refined in 4 stages (a sensitive torpedo rudder and a strongly asymmetric DEV monohull were not trimmable with +-0.3), r_max extrapolation fallback, the 900-s task feasibility guard, and the reduced MPC protocol"
 }
