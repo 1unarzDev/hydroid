@@ -53,6 +53,11 @@ it. Command delay, actuator lag and the water current are profiled; the masses a
   than 4 times longer than wide): sway and yaw share the added mass m26 and are solved together through the 2x2 block
   (accelerations stay on the left); m26 is fitted in the joint MAP only, with a strip-rule prior; Coriolis and the
   speed curves use the full block. Off otherwise, and diagonal vehicles are unchanged.
+- **No command at all** (`--actuator none`): only coasts (every recorded command quiet for the delay plus three
+  lags; with no command recorded, decelerating or drifting slowly), so only ratios are identified: damping per mass,
+  coast t95, bias velocity, current, static roll/pitch trim and restoring periods, sinking acceleration. Every
+  command-dependent number (gains, decoupling, trim effort, speed curves, limits, CG offset, ballast in grams) is
+  withheld and the card says so; no astro result is written.
 - **Body effort only:** a sign-split body gain matrix. Multi-axis samples are left out when there is enough
   single-axis data, because a mixer's forward/reverse split depends on the command combination.
 
@@ -67,4 +72,3 @@ it. Command delay, actuator lag and the water current are profiled; the masses a
 ## What it does not do yet
 
 - The study's validation-flight refit (the `optimized` plan).
-- A command-free fit (decays only) when no command can be tapped.

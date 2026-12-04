@@ -127,6 +127,9 @@ def gate(fit, ds, d, draws=100, seed=0, level=0.6):
     ``d['gate']`` (per correction: kept, share of draws where it helps, predicted leakage change)."""
     d = dict(d)
     d['notes'] = list(d.get('notes', []))
+    if fit.actuator == 'none':                     # a command-free fit derives no correction to gate
+        d['gate'] = {}
+        return d
     spec = fit.spec
     axes = [PLANAR3[a] for a in spec.axes() if a in PLANAR3]
     I6 = np.eye(6)

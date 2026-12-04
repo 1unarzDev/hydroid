@@ -4,8 +4,8 @@ dev      seeds 1000-1009: every vehicle x plan x path x mixer family with no abl
          and every ablation on quick x both paths at seeds 1000-1004 (mixer family alternating by seed). Used to calibrate uncertainty and find failures.
 confirm  seeds 2000-2029, the same layout, analysed once, by the pre-registered rules (docs/validation.md).
 kinds_dev, kinds_confirm
-         the same layout over the actuator-kind vehicles (vehicles.KINDS), kept apart so the pre-registered dev and
-         confirm waves do not change.
+         the same layout over the actuator-kind vehicles (vehicles.KINDS), plus the no_command ablation (a
+         command-free fit) on every vehicle, kept apart so the pre-registered dev and confirm waves do not change.
 """
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ PLANS = ['quick', 'standard', 'manual', 'manual_hh']
 PATHS = ['thrusters', 'body']
 ABLATIONS = ['noisy', 'latency', 'sag', 'dead_thruster', 'no_current', 'bollard', 'no_volt']
 KIND_VEHICLES = ['table_boat', 'azimuth_boat', 'rudder_boat', 'torpedo_fins']
+KIND_ABLATIONS = ['no_command']   # kinds waves only: a command-free fit (coasts only) on every vehicle
 
 
 MIXERS = ['thrust', 'effort']     # how the vehicle's own stack mixes: thrust-space or effort-space (mhseals)
@@ -40,6 +41,12 @@ def cells(wave):
                     if ab == 'bollard' and path == 'body':
                         continue
                     out.append(dict(vehicle=v, plan='quick', path=path, seed=s, ablation=ab,
+                                    mixer=MIXERS[s % 2], baseline=False))
+    if wave.startswith('kinds'):
+        for v in VEHICLES + KIND_VEHICLES:
+            for s in range(base, base + n_abl):
+                for ab in KIND_ABLATIONS:
+                    out.append(dict(vehicle=v, plan='quick', path='none', seed=s, ablation=ab,
                                     mixer=MIXERS[s % 2], baseline=False))
     return out
 

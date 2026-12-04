@@ -268,8 +268,53 @@ def vertical(ph, spec, Gp=None):
                 roll_moment_Nm=float(v.L_0), pitch_moment_Nm=float(v.M_0), hold_effort=hold)
 
 
+COMMAND_FREE_WITHHELD = ('gains (effort -> force)', 'decoupling', 'trim effort', 'speed curves',
+                         'velocity and acceleration limits', 'CG offset', 'thruster gains', 'vertical hold effort',
+                         'net buoyancy in N and ballast grams')
+
+
+def coast_time(m, lin, quad, v0, frac=0.05, dt=0.002, t_max=120.0):
+    """Time for a coast m v' = -lin v - quad v|v| from v0 to ``frac`` v0 (ratios only: m scales out)."""
+    if v0 <= 0 or m <= 0 or lin + quad <= 0:
+        return float('nan')
+    v, t = v0, 0.0
+    while v > frac * v0 and t < t_max:
+        v -= dt * (lin * v + quad * v * v) / m
+        t += dt
+    return float(t)
+
+
+def derive_none(fit):
+    """A command-free fit (decays, coasts, stills): only quantities that do not need the force scale or a command
+    model. Everything else is withheld, and the notes say so in plain words."""
+    ph, spec = fit.physical(), fit.spec
+    M = np.array([ph.M[0, 0], ph.M[1, 1], ph.M[2, 2]])
+    pr = dict(top_speed=spec.top_speed(), yaw_rate=(spec.prior or {}).get('yaw_rate', 1.0))
+    v0 = (pr['top_speed'], 0.6 * pr['top_speed'], pr['yaw_rate'])
+    bias_v = np.array([steady_speed(ph.lin[i], ph.quad[i], ph.bias[i]) for i in range(3)])
+    out = dict(gain_source='none: command-free fit (decays, coasts and stills only)', bias_velocity=bias_v,
+               bias_acceleration=ph.bias / M, current=np.asarray(fit.current),
+               damping_per_mass=dict(linear=ph.lin / M, quadratic=ph.quad / M),
+               coast_t95={a: coast_time(M[i], ph.lin[i], ph.quad[i], v0[i]) for i, a in
+                          enumerate(('surge', 'sway', 'yaw'))},
+               mixer=None, withheld=list(COMMAND_FREE_WITHHELD),
+               notes=['command-free fit: no command was modelled, so ' + ', '.join(COMMAND_FREE_WITHHELD) +
+                      ' are withheld (never guessed); record io.command or io.thrusters to get them'])
+    v = ph.vertical
+    out['vertical'] = {}
+    if v is not None:
+        roll0, pitch0 = v.trim()
+        out['vertical'] = dict(roll0_deg=float(np.degrees(roll0)), pitch0_deg=float(np.degrees(pitch0)),
+                               sink_acceleration=float(v.F_net / v.m_w),
+                               roll_period_s=float(2 * np.pi * np.sqrt(v.I_p / v.k_p)) if v.k_p > 0 else float('nan'),
+                               pitch_period_s=float(2 * np.pi * np.sqrt(v.I_q / v.k_q)) if v.k_q > 0 else float('nan'))
+    return out
+
+
 def derive(fit, ds=None):
     """Point values (no uncertainty) of every correction."""
+    if fit.actuator == 'none':
+        return derive_none(fit)
     spec = fit.spec
     ph = fit.physical()
     axes = [a for a in spec.axes()]
@@ -340,6 +385,7 @@ def with_uncertainty(fit, ds=None, draws=200, seed=0, keys=('trim_effort', 'bias
     gate (export/gate.py) withholds every correction the data cannot show helps."""
     import copy
     base = derive(fit, ds)
+    keys = tuple(k for k in keys if k in base)
     rng = np.random.default_rng(seed)
     L = np.linalg.cholesky(fit.sol.cov + 1e-12 * np.eye(len(fit.sol.mean)))
     samples = {k: [] for k in keys}
@@ -355,7 +401,9 @@ def with_uncertainty(fit, ds=None, draws=200, seed=0, keys=('trim_effort', 'bias
         for k in keys:
             samples[k].append(np.asarray(d[k], float))
         if d['vertical']:
-            vert.append([d['vertical']['net_buoyancy_N'], d['vertical']['roll0_deg'], d['vertical']['pitch0_deg']])
+            vert.append([d['vertical'].get('net_buoyancy_N', d['vertical'].get('sink_acceleration', np.nan)),
+                         d['vertical']['roll0_deg'],
+                         d['vertical']['pitch0_deg']])
     ci = {k: (np.percentile(v, 5, axis=0), np.percentile(v, 95, axis=0)) for k, v in samples.items() if v}
     if vert:
         vert = np.array(vert)

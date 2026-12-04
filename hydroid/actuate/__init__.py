@@ -65,6 +65,8 @@ class Kind:
 
 def groups(spec, prior, actuator, shape='linear', axes=()):
     """The kinds a fit on ``actuator`` commands uses for this vehicle, in a fixed order."""
+    if actuator == 'none':
+        return []
     extra = []
     if getattr(spec, 'surfaces', None):
         from .surface import SurfaceKind

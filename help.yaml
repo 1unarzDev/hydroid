@@ -95,8 +95,9 @@ commands:
   - name: --actuator
     type: str
     default: auto
-    choices: [auto, thrusters, body]
-    description: Which command to fit on; auto prefers the per-thruster readback.
+    choices: [auto, thrusters, body, none]
+    description: Which command to fit on; auto prefers the per-thruster readback; none fits coasts only and withholds every
+      command-dependent number.
     required: false
   - {name: --bollard, type: float, default: 0.0, description: 'Measured total forward thrust at full surge (N), if you have
       it, e.g. 160.', required: false}

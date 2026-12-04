@@ -69,9 +69,11 @@ def words(card):
     bv = c['bias_velocity']
     out.append(f'with no command it creeps {bv[0]:+.3f} m/s surge, {bv[1]:+.3f} m/s sway, '
                f'{np.degrees(bv[2]):+.1f} deg/s yaw (FRD)')
-    te = c['trim_effort']
+    te = c.get('trim_effort')
     gate = c.get('gate') or {}
-    if (gate.get('trim') or {}).get('kept') is False:
+    if te is None:
+        out.append('trim effort: withheld (no command was modelled)')
+    elif (gate.get('trim') or {}).get('kept') is False:
         out.append('trim effort: withheld (see the note below)')
     else:
         out.append(f'trim effort that cancels it: surge {te[0]:+.1%}, sway {te[1]:+.1%}, yaw {te[5]:+.1%}'
@@ -87,8 +89,17 @@ def words(card):
             out.append(f'thruster {name} is {abs(g - 1):.0%} {"stronger" if g > 1 else "weaker"} than the median')
     for k, s in sorted((c.get('speed') or {}).items()):
         out.append(f'{k}: top speed {s["vmax"]:.2f}, reaches 95 % in {s["t95"]:.1f} s')
+    for k, t in sorted((c.get('coast_t95') or {}).items()):
+        dm = c.get('damping_per_mass') or {}
+        i = ('surge', 'sway', 'yaw').index(k)
+        out.append(f'{k}: coasts from top speed to 5 % in {t:.1f} s (damping per mass: linear '
+                   f'{dm["linear"][i]:.3f} /s, quadratic {dm["quadratic"][i]:.3f} /m)')
     v = c.get('vertical') or {}
-    if v:
+    if v and 'net_buoyancy_N' not in v:
+        out.append(f'sinks at {v["sink_acceleration"]:+.4f} m/s^2 with no command (in N it needs a force scale: '
+                   f'withheld)')
+        out.append(f'static trim roll {v["roll0_deg"]:+.1f} deg, pitch {v["pitch0_deg"]:+.1f} deg')
+    elif v:
         heavy = v['net_buoyancy_N'] > 0
         out.append(f'net buoyancy {v["net_buoyancy_N"]:+.2f} N ({"sinks" if heavy else "floats up"}): '
                    f'{"add" if heavy else "remove"} ~{abs(v["ballast_g"]):.0f} g of foam' if heavy else
@@ -111,6 +122,12 @@ def finish(log, spec, plan, d, actuator='auto', bollard=None, save_log=True):
     der = X.with_uncertainty(f, ds, draws=100)
     card = XC.build(f, der, plan=plan, log_path=str(d / 'log.npz'))
     XC.write(card, d / 'card.yaml')
+    if f.actuator == 'none':                      # nothing command-dependent to apply: no astro result
+        print(f'{spec.name}: {plan} fitted without commands ({f.n} coasting samples)')
+        for w in words(card):
+            print('  ' + w)
+        print(f'card:   {d / "card.yaml"}\nresult: none (a command-free fit has no correction to apply)')
+        return card
     res = XA.result(der, spec, plan=plan)
     rpath = XA.write(res, os.environ.get('ASTRO_DATA') or str(d))
     print(f'{spec.name}: {plan} fitted on {f.actuator} commands ({f.n} samples)')

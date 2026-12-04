@@ -49,3 +49,15 @@ def test_run_quick_loopback_writes_card_and_result(tmp_path, monkeypatch, capsys
     card = next(tmp_path.rglob('card.yaml'))
     assert cli.main(['card', 'show', str(card)]) == 0
     assert cli.main(['export', 'astro', str(card)]) == 0
+
+
+def test_fit_without_commands_withholds_and_writes_no_result(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv('HYDROID_DATA', str(tmp_path))
+    monkeypatch.delenv('ASTRO_DATA', raising=False)
+    veh = str(ROOT / 'descriptions' / 'diff_boat')
+    assert cli.main(['run', 'quick', '--loopback', '--vehicle', veh]) == 0
+    log = next(tmp_path.rglob('log.npz'))
+    capsys.readouterr()
+    assert cli.main(['fit', str(log), '--actuator', 'none', '--vehicle', veh]) == 0
+    out = capsys.readouterr().out
+    assert 'fitted without commands' in out and 'trim effort: withheld' in out and 'astro apply' not in out

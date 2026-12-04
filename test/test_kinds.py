@@ -223,3 +223,60 @@ def test_m26_recovered_through_the_block():
     from hydroid.export import derive as X
     sc = X.speed_curves(ph, np.eye(6) * 10, np.eye(6) * 10, ['sway', 'yaw'])
     assert all(np.isfinite(v['t95']) for v in sc.values())
+
+
+# ------------------------------------------------------------------------------------------------ command-free fit
+COMMAND_KEYS = ('Gp', 'Gn', 'decoupling', 'decoupling_negative', 'trim_effort', 'speed', 'cg_offset',
+                'thruster_gain')
+
+
+@pytest.fixture(scope='module')
+def sub_none():
+    sp = S.load(DESC / 'pvc_sub')
+    tr = L.truth(sp, seed=5, bias=[0.0, 0.0, 0.05], trim=(0.03, -0.04), buoyancy=-0.3)
+    pl = L.Plant(sp, tr, current=(0.03, -0.02), seed=5)
+    return sp, tr, pl, D.build(drive(pl, steps(sp, reps=2, rest=8.0)))
+
+
+def test_command_free_fit_finds_what_coasts_show(sub_none):
+    from hydroid.export import derive as X
+    sp, tr, pl, ds = sub_none
+    f = F.fit(ds, sp, actuator='none')
+    ph = f.physical()
+    assert f.actuator == 'none' and f.n > 500
+    assert np.allclose(f.current, pl.cur, atol=0.015)
+    M, Mt = np.diag(ph.M), np.diag(tr.M)
+    # surge and sway coast for seconds; this sub's yaw dies in ~0.4 s, mostly inside the thrust-decay cut, so its
+    # yaw damping is weak here (the test does not claim it)
+    assert np.allclose(ph.quad[:2] / M[:2], tr.quad[:2] / Mt[:2], rtol=0.15)
+    assert np.allclose(ph.lin[:2] / M[:2], tr.lin[:2] / Mt[:2], rtol=0.15)
+    d = X.with_uncertainty(f, ds, draws=30)
+    t_true = X.coast_time(Mt[0], tr.lin[0], tr.quad[0], sp.top_speed())
+    assert d['coast_t95']['surge'] == pytest.approx(t_true, rel=0.1)
+    bv_true = X.steady_speed(tr.lin[2], tr.quad[2], tr.bias[2])
+    assert d['bias_velocity'][2] == pytest.approx(bv_true, abs=0.02)
+    assert np.degrees(tr.vertical.trim()[0]) == pytest.approx(d['vertical']['roll0_deg'], abs=0.6)
+    assert d['vertical']['sink_acceleration'] < 0                                    # floats up (F_net < 0)
+    assert not [k for k in COMMAND_KEYS if k in d]                                   # withheld, never guessed
+    assert 'net_buoyancy_N' not in d['vertical'] and any('withheld' in n for n in d['notes'])
+    assert np.all(np.isnan(f.body_gain().Gp))
+
+
+def test_command_free_fit_from_odometry_alone(sub_none):
+    import copy
+    sp, tr, pl, ds = sub_none
+    d2 = copy.copy(ds)
+    d2.thr = d2.body = None
+    f = F.fit(d2, sp, actuator='none')
+    assert np.allclose(f.current, pl.cur, atol=0.02)
+
+
+def test_command_free_card_and_words(sub_none, tmp_path):
+    from hydroid import cli
+    from hydroid.export import card as XC, derive as X
+    sp, tr, pl, ds = sub_none
+    f = F.fit(ds, sp, actuator='none')
+    card = XC.build(f, X.with_uncertainty(f, ds, draws=20))
+    assert 'coast_t95' in card['corrections'] and 'trim_effort' not in card['corrections']
+    w = '\n'.join(cli.words(card))
+    assert 'trim effort: withheld' in w and 'coasts from top speed' in w and 'sinks at' in w

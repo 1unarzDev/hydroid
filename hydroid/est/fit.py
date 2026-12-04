@@ -46,6 +46,7 @@ GAIN_SD = {'datasheet': DATASHEET_SD, 'bollard': 0.05}
 # validation matrix's dev seeds (docs/validation.md: 90 % intervals should hold the truth ~90 % of the time) and
 # checked on the confirm seeds; 1.0 = uncalibrated.
 INTERVAL_SCALE = {'thrusters': 2.1, 'body': 3.2}   # dev wave hydroid-matrix-dev-3 (2026-12-04): q90(z)/1.645
+INTERVAL_SCALE['none'] = INTERVAL_SCALE['body']    # not calibrated yet: the wider of the two
 
 
 def actuator_state(cmd, dt, delay, lag):
@@ -455,7 +456,10 @@ class Fit:
         return A.groups(self.spec, self.prior, self.actuator, self.shape, self.axes)
 
     def body_gain(self):
-        """(Gp, Gn) (6,6) for a body-actuator fit; columns of axes not fitted are zero."""
+        """(Gp, Gn) (6,6) for a body-actuator fit; columns of axes not fitted are zero (NaN everywhere for a
+        command-free fit: nothing about the commands was measured)."""
+        if self.actuator == 'none':
+            return BodyGain(np.full((6, 6), np.nan), np.full((6, 6), np.nan), self.shape, self.lag)
         Gp, Gn = np.zeros((6, 6)), np.zeros((6, 6))
         for i in range(6):
             for j in range(6):
@@ -469,6 +473,8 @@ def fit(ds: Dataset, spec, actuator='auto', cls='diagonal', shape='auto', prior=
     """Fit the model. ``bollard``: measured total forward thrust (N) at full surge command, if you have one (it
     pins the force scale far tighter than the datasheet)."""
     pr = prior or nominal(spec)
+    if actuator == 'none':
+        return _fit_none(ds, spec, pr, cls, current, ess, vertical)
     if actuator == 'auto':
         actuator = 'thrusters' if ds.thr is not None and np.any(np.abs(ds.thr) > 0.05) else 'body'
     cmd = ds.thr if actuator == 'thrusters' else ds.body
@@ -547,3 +553,49 @@ def fit(ds: Dataset, spec, actuator='auto', cls='diagonal', shape='auto', prior=
     sol.cov = sol.cov * INTERVAL_SCALE.get(actuator, 1.0) ** 2
     return Fit(sol, actuator, shp, axes, d, lg, np.asarray(cur), cls, spec, pr, int(msk.sum()),
                dict(sigma=sol.sigma, tau=getattr(sol, 'tau', {}), dropped_multi_axis=dropped, bollard=bollard))
+
+
+# ------------------------------------------------------------------------------------------------- command-free
+def coast_mask(ds, settle_s=1.0, moving=0.08):
+    """Samples with no thrust: every recorded command quiet for ``settle_s`` (the thrust has died away). With no
+    command recorded at all, odometry alone: every planar axis either decelerating or slower than ``moving`` (drifting
+    with the current) for ``settle_s``. That also admits braking by reverse thrust and slow thrusting, so a command
+    tap is always better."""
+    cmds = [np.nan_to_num(x) for x in (ds.thr, ds.body) if x is not None]
+    if cmds:
+        quiet = np.all(np.hstack([np.abs(c) < 1e-3 for c in cmds]), axis=1)
+    else:
+        mv = np.abs(ds.nu) > moving
+        quiet = np.all(~mv | (ds.nu * ds.nud < 0), axis=1)
+    run = np.zeros(len(ds))
+    for i in range(len(ds)):
+        run[i] = (run[i - 1] if i else 0.0) + ds.dt if quiet[i] else 0.0
+    return run >= settle_s
+
+
+def _fit_none(ds, spec, pr, cls, current, ess, vertical):
+    """Decays, coasts and stills only: no actuator term, so only what does not need a force scale is identified
+    (damping and bias relative to the mass, the current, restoring relative to inertia, static trim). Masses keep
+    their prior; every command-dependent number is withheld downstream (export.derive)."""
+    # thrust has died away after the command delay plus three actuator lags (the prior's: nothing here measures them)
+    settle = float(pr.delay + 3 * np.max(pr.thr.lag)) if pr.thr is not None and pr.thr.n else 0.5
+    msk = ds.valid & coast_mask(ds, settle_s=max(settle, 2 * ds.dt))
+    if msk.sum() < 50:
+        raise ValueError(f'actuator=none: fewer than 50 coasting samples (no command for {settle:.2f} s); record '
+                         f'stills and let the vehicle coast after each push')
+    ess = ess if ess is not None else max(1.0, 0.3 / ds.dt)
+    vs = np.ones(len(ds))
+    cur0 = current_from_still(ds) if isinstance(current, str) else np.asarray(current, float)
+    sub = np.zeros(len(ds), bool)
+    sub[::3] = True
+    build = lambda cur, rows: _assemble(ds, spec, pr, rows, {}, [], cls, cur, vs, 'per', vertical)
+    cur = cur0
+    if isinstance(current, str) and current == 'auto':
+        f = lambda c: _linear(build(c, msk & sub)).rss
+        cur = minimize(f, cur0, method='Nelder-Mead', options=dict(xatol=2e-3, fatol=1e-3, maxiter=60)).x
+    md = build(cur, msk)
+    sol = _nonlinear(md, _linear(md, ess=ess).mean, ess=ess)
+    sol.cov = sol.cov * INTERVAL_SCALE['none'] ** 2
+    return Fit(sol, 'none', 'linear', (), 0.0, 0.0, np.asarray(cur), cls, spec, pr, int(msk.sum()),
+               dict(sigma=sol.sigma, tau=getattr(sol, 'tau', {}), dropped_multi_axis=0, bollard=None,
+                    coast_samples=int(msk.sum())))

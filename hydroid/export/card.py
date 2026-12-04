@@ -47,7 +47,8 @@ def build(fit, derived, plan='', log_path='', meta=None):
                                  roll=dict(inertia=v.I_p, damping=v.d1_p, restoring=v.k_p, offset=v.L_0),
                                  pitch=dict(inertia=v.I_q, damping=v.d1_q, restoring=v.k_q, offset=v.M_0))
     corr = {k: derived[k] for k in ('gain_source', 'decoupling', 'decoupling_negative', 'trim_effort',
-                                    'bias_velocity', 'speed', 'vertical', 'cg_offset', 'Gp', 'Gn') if k in derived}
+                                    'bias_velocity', 'speed', 'vertical', 'cg_offset', 'Gp', 'Gn', 'damping_per_mass',
+                                    'coast_t95', 'bias_acceleration', 'withheld') if k in derived}
     if derived.get('notes'):
         corr['notes'] = list(derived['notes'])
     if derived.get('gate'):
