@@ -27,6 +27,7 @@ emergency stops stay inside the vehicle. A missing optional topic only removes t
 | Module | Role |
 |---|---|
 | `describe/` | URDF (stdlib XML, joint-tree poses, composite rigid body) + strict `hydroid.yaml` -> `VehicleSpec` (FRD about the CG) |
+| `actuate/` | actuator kinds (one module each): sidecar parsing, the fit's regressors (wrench per unit gain), the plans' extra primitives; the fit, plant and plans loop over kinds |
 | `model/` | planar 3-DOF (Fossen form, linear in parameters), decoupled vertical channel, thruster and body-gain actuator models |
 | `est/` | dataset (Savitzky-Golay, regressors filtered like the acceleration), Bayesian fit (below) |
 | `plans/` | bounded primitives with pessimistic footprints; quick / standard plans; runner with gentle returns |

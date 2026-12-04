@@ -1,0 +1,148 @@
+"""Fixed thrusters: per-thruster forward/reverse gains on the per-thruster commands, plus a CG-offset term.
+
+Sidecar section ``thrusters:`` (see hydroid.describe.spec). Thrust T = k s(a) per thruster, k = kf forward / kr reverse,
+s the propeller law a|a| outside a deadband (hydroid.model.actuators.prop_shape); the wrench is A @ T.
+"""
+from __future__ import annotations
+
+import fnmatch
+
+import numpy as np
+
+from .. import yamlio as Y
+from ..model.actuators import Thrusters, prop_shape
+from . import Block, Kind
+
+KGF = 9.80665
+# Blue Robotics T200 datasheet maxima (kgf) by supply voltage: forward, reverse.
+T200 = {10: (2.92, 2.24), 12: (3.71, 2.92), 14: (4.52, 3.52), 16: (5.25, 4.10), 18: (6.70, 5.05), 20: (6.70, 5.05)}
+KEYS = ('match', 'links', 'axis', 'kf', 'kr', 'curve', 'voltage', 'deadband', 'lag', 'per')
+PER_KEYS = ('axis', 'kf', 'kr', 'deadband', 'lag')
+DATASHEET_SD = 0.15                # relative prior sd of a datasheet thrust
+
+
+def _vec(v, what, n=3):
+    a = np.asarray(v, dtype=float).reshape(-1)
+    if a.shape != (n,):
+        raise Y.ConfigError(f'{what}: expected {n} numbers, got {v!r}')
+    return a
+
+
+def _gains(d, what):
+    if 'curve' in d:
+        if d['curve'] != 't200':
+            raise Y.ConfigError(f'{what}: curve must be t200 (or give kf and kr in N)')
+        v = int(round(float(d.get('voltage', 16)) / 2) * 2)
+        f, r = T200.get(min(max(v, 10), 20))
+        return f * KGF, r * KGF
+    if 'kf' not in d:
+        raise Y.ConfigError(f'{what}: give kf and kr (N at full forward/reverse) or curve: t200')
+    kf = float(d['kf'])
+    return kf, float(d.get('kr', kf))
+
+
+def parse(td, u, cg_flu, frd):
+    """``thrusters:`` -> [spec.Thruster] (FRD about the CG; ``frd`` the FLU->FRD rotation)."""
+    from ..describe.spec import Thruster
+    Y.check_keys(td, KEYS, 'thrusters')
+    if 'links' in td:
+        links = list(td['links'])
+    elif 'match' in td:
+        links = sorted(l for l in u.poses if fnmatch.fnmatch(l, td['match']))
+    else:
+        raise Y.ConfigError(f'{Y.where(td)}: thrusters needs match: (a link pattern) or links: (a list)')
+    if not links:
+        raise Y.ConfigError(f'{Y.where(td)}: no URDF link matches {td.get("match")!r}; '
+                            f'links: {", ".join(u.poses)}')
+    per = td.get('per', {}) or {}
+    for k, v in per.items():
+        if k not in links:
+            raise Y.ConfigError(f'{Y.where(per)}: per: names {k!r}, which is not one of the thrusters')
+        Y.check_keys(v, PER_KEYS, f'thrusters.per.{k}')
+    out = []
+    for link in links:
+        if link not in u.poses:
+            raise Y.ConfigError(f'{Y.where(td)}: no URDF link {link!r}')
+        d = dict(td)
+        d.update(per.get(link, {}))
+        T = u.poses[link]
+        axis = _vec(d.get('axis', [1, 0, 0]), f'{Y.where(td)}: axis')
+        dir_flu = T[:3, :3] @ (axis / np.linalg.norm(axis))
+        kf, kr = _gains(d, f'{Y.where(td)}: thrusters')
+        out.append(Thruster(link.replace('_thruster_link', '').replace('_link', ''),
+                            frd @ (T[:3, 3] - cg_flu), frd @ dir_flu, kf, kr,
+                            float(d.get('deadband', 0.0)), float(d.get('lag', 0.05))))
+    return out
+
+
+class ThrusterKind(Kind):
+    key = 'thrusters'
+    stream = 'thr'
+
+    def __init__(self, spec, prior=None):
+        self.spec = spec
+        self.A = spec.allocation()
+        self.db = np.array([t.deadband for t in spec.thrusters])
+        thr = prior.thr if prior is not None else spec.actuators()
+        self.kf0, self.kr0 = thr.kf, thr.kr
+
+    def _names(self, j, gains):
+        return (f'kf{j}', f'kr{j}') if gains == 'per' else ('kf', 'kr')
+
+    def params(self, rows, gains):
+        out = []
+        for j in range(self.spec.n):
+            nf, nr = self._names(j, gains)
+            out += [(nf, self.kf0[j], DATASHEET_SD * self.kf0[j]), (nr, self.kr0[j], DATASHEET_SD * self.kr0[j])]
+        return out
+
+    def _shape(self, st, vs):
+        return prop_shape(st, self.db) * vs[:, None]
+
+    def blocks(self, st, nu_r, vs, gains, rows):
+        spf = self._shape(st, vs)
+        n = self.spec.n
+        return [Block(tuple(self._names(j, gains)[0] for j in range(n)), np.maximum(spf, 0), self.A.T),
+                Block(tuple(self._names(j, gains)[1] for j in range(n)), np.minimum(spf, 0), self.A.T)]
+
+    def reference_force(self, st, nu_r, vs, smooth):
+        sp = smooth(self._shape(st, vs))
+        Tn = np.where(sp >= 0, self.kf0, self.kr0) * sp
+        return np.column_stack([Tn @ self.A[0], Tn @ self.A[1], Tn @ self.A[2]])
+
+    def bollard(self, gains):
+        A = self.A
+        if gains == 'per':
+            return {f'kf{j}': abs(A[0, j]) for j in range(self.spec.n)}
+        return {'kf': float(np.abs(A[0]).sum())}
+
+    def apply(self, ph, s, lag, d):
+        n = self.spec.n
+        kf = np.array([s.get(f'kf{j}', s.get('kf')) for j in range(n)])
+        kr = np.array([s.get(f'kr{j}', s.get('kr')) for j in range(n)])
+        A = self.spec.allocation()
+        for j in range(n):
+            A[3:, j] = np.cross(np.array(self.spec.thrusters[j].pos) - d, A[:3, j])
+        ph.thr = Thrusters(A, kf, kr, ph.thr.deadband, np.full(n, max(lag, 1e-3)), ph.thr.names)
+
+    def excite(self, spec, tc, plan, levels=(), thrusters=False):
+        """quick: a step ladder per thruster that pushes only coupled axes (no single body axis excites it alone);
+        standard: also one pulse per thruster each way (asymmetry, dead or reversed thrusters)."""
+        from ..plans import primitives as PR
+        out = []
+        if plan == 'quick':
+            for j, touched in spec.coupled():
+                t = max(tc.get(a, 5.0) for a in touched)
+                for lvl in levels:
+                    for sgn in (1, -1):
+                        if thrusters:
+                            p = PR.pulse(spec.n, j, sgn * lvl, hold=t, coast=t, name=spec.thrusters[j].name)
+                            p.kind = 'step'
+                            out.append(p)
+                        else:   # body efforts on each touched axis; the vehicle's own mixer decides what it can do
+                            out += [PR.step(a, sgn * lvl, hold=t, coast=t) for a in touched if a not in spec.axes()]
+        elif plan == 'standard' and thrusters:
+            for j, t in enumerate(spec.thrusters):
+                for lvl in (0.5, -0.5):
+                    out.append(PR.pulse(spec.n, j, lvl, hold=3.0, coast=4.0, name=t.name))
+        return out

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from .. import actuate as A
 from ..model.physical import nominal
 from . import primitives as PR
 
@@ -53,18 +54,11 @@ def quick(spec, prior=None, levels=(0.3, 0.6, 0.9), arena=None, fit_check=True, 
 
 
 def _coupled(spec, tc, levels, thrusters):
-    """Step ladders for thrusters that push only coupled axes (no single body axis can excite them alone)."""
+    """What each actuator kind adds to the quick ladder (e.g. a step ladder for a thruster that pushes only coupled
+    axes, which no single body axis can excite alone)."""
     out = []
-    for j, touched in spec.coupled():
-        t = max(tc.get(a, 5.0) for a in touched)
-        for lvl in levels:
-            for sgn in (1, -1):
-                if thrusters:
-                    p = PR.pulse(spec.n, j, sgn * lvl, hold=t, coast=t, name=spec.thrusters[j].name)
-                    p.kind = 'step'
-                    out.append(p)
-                else:   # body efforts on each touched axis; the vehicle's own mixer decides what it can do
-                    out += [PR.step(a, sgn * lvl, hold=t, coast=t) for a in touched if a not in spec.axes()]
+    for k in A.kinds(spec):
+        out += k.excite(spec, tc, 'quick', levels, thrusters)
     return out
 
 
@@ -76,10 +70,8 @@ def standard(spec, prior=None, arena=None, thrusters=False, fit_check=True):
     for a in _axes(spec):
         for lvl in (0.6, -0.6):
             prims.append(PR.doublet(a, lvl, half=max(1.0, tc[a] / 4), coast=tc[a]))
-    if thrusters:
-        for j, t in enumerate(spec.thrusters):
-            for lvl in (0.5, -0.5):
-                prims.append(PR.pulse(spec.n, j, lvl, hold=3.0, coast=4.0, name=t.name))
+    for k in A.kinds(spec):
+        prims += k.excite(spec, tc, 'standard', thrusters=thrusters)
     prims.append(PR.still(10.0))
     return _fit(prims, spec, prior, arena) if fit_check else prims
 

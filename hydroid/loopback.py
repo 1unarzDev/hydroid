@@ -106,10 +106,9 @@ class Plant:
         self.send_thrusters(self.mixer(np.asarray(e, float)))
 
     # -------------------------------------------------------------- dynamics
-    def _wrench(self, a):
-        thr = self.ph.thr
+    def _wrench(self, a, nu_r=None):
         scale = 1.0 - self.sag * min(self.t / 1800.0, 1.0)
-        return thr.wrench(a) * scale
+        return self.ph.wrench({'thr': a}, nu_r) * scale
 
     def _deriv(self, x, vz, a):
         ph = self.ph

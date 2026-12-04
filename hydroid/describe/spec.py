@@ -21,25 +21,20 @@ Everything returned is FRD about the vehicle's CG (from the URDF inertials or ``
 """
 from __future__ import annotations
 
-import fnmatch
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
 
 from .. import yamlio as Y
+from ..actuate import thruster as KT
+from ..actuate.thruster import KGF, T200, _vec  # noqa: F401  (stable names)
 from ..model.actuators import AXES, PLANAR, VERTICAL, Thrusters
 from . import urdf as U
 
 FLU_TO_FRD = np.diag([1.0, -1.0, -1.0])
-KGF = 9.80665
-# Blue Robotics T200 datasheet maxima (kgf) by supply voltage: forward, reverse.
-T200 = {10: (2.92, 2.24), 12: (3.71, 2.92), 14: (4.52, 3.52), 16: (5.25, 4.10), 18: (6.70, 5.05), 20: (6.70, 5.05)}
-
 TOP_KEYS = ('name', 'urdf', 'root', 'hull', 'thrusters', 'io', 'arena', 'mass', 'cg', 'inertia', 'limits', 'prior',
             'notes')
-THR_KEYS = ('match', 'links', 'axis', 'kf', 'kr', 'curve', 'voltage', 'deadband', 'lag', 'per')
-PER_KEYS = ('axis', 'kf', 'kr', 'deadband', 'lag')
 
 
 @dataclass
@@ -127,26 +122,6 @@ class VehicleSpec:
         return np.abs(A) @ k
 
 
-def _vec(v, what, n=3):
-    a = np.asarray(v, dtype=float).reshape(-1)
-    if a.shape != (n,):
-        raise Y.ConfigError(f'{what}: expected {n} numbers, got {v!r}')
-    return a
-
-
-def _gains(d, what):
-    if 'curve' in d:
-        if d['curve'] != 't200':
-            raise Y.ConfigError(f'{what}: curve must be t200 (or give kf and kr in N)')
-        v = int(round(float(d.get('voltage', 16)) / 2) * 2)
-        f, r = T200.get(min(max(v, 10), 20))
-        return f * KGF, r * KGF
-    if 'kf' not in d:
-        raise Y.ConfigError(f'{what}: give kf and kr (N at full forward/reverse) or curve: t200')
-    kf = float(d['kf'])
-    return kf, float(d.get('kr', kf))
-
-
 def load(path):
     """Read a sidecar (and its URDF) into a VehicleSpec."""
     path = Path(path).expanduser()
@@ -176,34 +151,7 @@ def load(path):
     td = m.get('thrusters')
     if td is None:
         raise Y.ConfigError(f'{Y.where(m)}: thrusters: is required (match: or links:)')
-    Y.check_keys(td, THR_KEYS, 'thrusters')
-    if 'links' in td:
-        links = list(td['links'])
-    elif 'match' in td:
-        links = sorted(l for l in u.poses if fnmatch.fnmatch(l, td['match']))
-    else:
-        raise Y.ConfigError(f'{Y.where(td)}: thrusters needs match: (a link pattern) or links: (a list)')
-    if not links:
-        raise Y.ConfigError(f'{Y.where(td)}: no URDF link matches {td.get("match")!r}; '
-                            f'links: {", ".join(u.poses)}')
-    per = td.get('per', {}) or {}
-    for k, v in per.items():
-        if k not in links:
-            raise Y.ConfigError(f'{Y.where(per)}: per: names {k!r}, which is not one of the thrusters')
-        Y.check_keys(v, PER_KEYS, f'thrusters.per.{k}')
-    thrusters = []
-    for link in links:
-        if link not in u.poses:
-            raise Y.ConfigError(f'{Y.where(td)}: no URDF link {link!r}')
-        d = dict(td)
-        d.update(per.get(link, {}))
-        T = u.poses[link]
-        axis = _vec(d.get('axis', [1, 0, 0]), f'{Y.where(td)}: axis')
-        dir_flu = T[:3, :3] @ (axis / np.linalg.norm(axis))
-        kf, kr = _gains(d, f'{Y.where(td)}: thrusters')
-        thrusters.append(Thruster(link.replace('_thruster_link', '').replace('_link', ''),
-                                  FLU_TO_FRD @ (T[:3, 3] - cg_flu), FLU_TO_FRD @ dir_flu, kf, kr,
-                                  float(d.get('deadband', 0.0)), float(d.get('lag', 0.05))))
+    thrusters = KT.parse(td, u, cg_flu, FLU_TO_FRD)
     io = dict(m.get('io', {}) or {})
     return VehicleSpec(m.get('name', u.name or path.parent.name), hull, mass, I_frd, thrusters, io,
                        dict(m.get('arena', {}) or {}), dict(m.get('limits', {}) or {}), dict(m.get('prior', {}) or {}),

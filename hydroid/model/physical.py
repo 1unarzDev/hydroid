@@ -38,6 +38,10 @@ class Physical:
         th = P.theta_from_damping(self.lin, self.quad, self.extra)
         return th + P.coriolis_theta(self.M[0, 0], self.M[1, 1])
 
+    def wrench(self, st, nu_r=None):
+        """Body wrench (6,) of every actuator from its stream's state (``st``: stream -> array, e.g. 'thr')."""
+        return self.thr.wrench(st['thr'])
+
     def copy(self):
         return copy.deepcopy(self)
 
