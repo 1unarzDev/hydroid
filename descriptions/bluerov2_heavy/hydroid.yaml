@@ -15,6 +15,7 @@ arena: {x: 15, y: 8, depth: 3}        # m of clear water: pool length, width, de
 notes: >-                             # provenance and assumptions
   Mass, CG and inertia from platform-sub profiles/bluerov2_heavy_v3.json (CAD bottom-up plus allowance; von Benzon
   2022 measured 13.5 kg). Thruster positions/axes from the same profile, with signs set to ArduSub's VECTORED_6DOF
-  factors (the profile's signs are their negation, marked UNVERIFIED). Per-thruster prop handedness and
+  factors (the profile's signs are their negation, marked UNVERIFIED); checked against ArduPilot master
+  AP_Motors6DOF.cpp on 2026-12-04 (test/test_rov_signs.py). Per-thruster prop handedness and
   MOT_n_DIRECTION are not known; check with a motor test. T200 maxima at 16 V (51.5 / 40.2 N); the profile uses
   30.4 / 23.8 N (von Benzon eq. 18). Vertical thruster height is assumed (standard frame height).
