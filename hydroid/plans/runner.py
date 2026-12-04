@@ -98,8 +98,10 @@ def reset(veh, rec, seg_id, home, axes, seconds=40.0, tol=0.8, abort=None, on_ti
 
 
 def run(veh, prims, meta=None, axes=('surge', 'sway', 'yaw'), do_reset=True, abort=None, on_tick=None,
-        on_segment=None):
-    """Run a list of primitives. Returns the Log (meta['segments'] describes every segment id)."""
+        on_segment=None, home=None):
+    """Run a list of primitives. Returns the Log (meta['segments'] describes every segment id; meta['home'] the
+    start pose). ``home`` (x, y, psi, z) from an earlier run: return there first, so a plan run in several parts
+    (``hydroid run optimized``) keeps one start point."""
     rec = Recorder({**(getattr(veh, 'meta', None) or {}), **(meta or {})})   # the vehicle's (e.g. its mixer)
     segs = []
     od = None
@@ -112,8 +114,16 @@ def run(veh, prims, meta=None, axes=('surge', 'sway', 'yaw'), do_reset=True, abo
         raise RuntimeError('no odometry: hydroid needs the odom topic before it can move the vehicle')
     s0 = veh.sample()
     z0 = float(np.ravel(s0.get('depth', {}).get('z', od['pos'][2]))[0])
-    home = (float(od['pos'][0]), float(od['pos'][1]), float(od['rpy'][2]), z0)
+    start = home is not None
+    home = tuple(float(h) for h in home) if start else (float(od['pos'][0]), float(od['pos'][1]),
+                                                         float(od['rpy'][2]), z0)
+    rec.meta['home'] = list(home)
     try:
+        if start and do_reset and prims:
+            sid = len(segs)
+            segs.append(dict(id=sid, kind='reset', label='return to start', closed_loop=True, t0=veh.now()))
+            reset(veh, rec, sid, home, axes, abort=abort, on_tick=on_tick)
+            segs[-1]['t1'] = veh.now()
         for i, p in enumerate(prims):
             sid = len(segs)
             segs.append(dict(id=sid, kind=p.kind, label=p.label, axis=p.axis, level=p.level, space=p.space,

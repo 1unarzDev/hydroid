@@ -46,6 +46,28 @@ COMMANDS = [
          params=[VEHICLE, LOOPBACK, SEED, dict(name='--thrusters', type='bool', default=False, required=False,
                                                description='Also pulse each thruster alone (needs io.thrusters_out).')],
          examples=['hydroid run standard --thrusters']),
+    dict(name='run optimized', handler='hydroid.cli:cmd_run', level='core', words=['run', 'optimized'],
+         summary='Characterize automatically until the corrections are pinned: standard, then the most informative '
+                 'manoeuvres, then held-out validation flights.',
+         notes='Standard first; then rounds of the manoeuvres that shrink the corrections\' uncertainty most per '
+               'second, until it stops shrinking or --minutes of water is used; then fresh straight runs the fit never '
+               'saw. The card says ready or not ready, and why.',
+         details='Candidates: every axis and actuator kind at several levels and holds that fit the arena, scored by '
+                 'the linearised posterior of the decoupling gains, trim, CG offset and net buoyancy (scale-free). '
+                 'Stops when that width shrinks under 10 % over two rounds. Ready when the validation flights drift '
+                 'inside the predicted 90 % intervals. Writes log.npz, validation.npz, card.yaml and an astro result.',
+         params=[VEHICLE, LOOPBACK, SEED,
+                 dict(name='--minutes', type='float', default=20.0, required=False,
+                      description='Water time for the adaptive manoeuvres (standard and validation come on top), '
+                                  'e.g. 20.'),
+                 dict(name='--refit', type='str', default='none', required=False, choices=['none', 'clid'],
+                      description='clid: also refit on extra validation flights (needs jax; helped only step '
+                                  'tasks in the study).'),
+                 dict(name='--thrusters', type='bool', default=False, required=False,
+                      description='Pulse each thruster alone (automatic when the vehicle takes per-thruster '
+                                  'commands).')],
+         examples=['hydroid run optimized', 'hydroid run optimized --loopback --vehicle descriptions/pvc_sub '
+                                            '--minutes 10']),
     dict(name='watch', handler='hydroid.cli:cmd_watch', level='core', interactive=True,
          summary='Characterize while someone drives with their own controller; hydroid only listens and prompts.',
          notes='Needs a command tap: the per-thruster readback (best) or the team\'s teleop topic (io.observed).',

@@ -117,6 +117,37 @@ class Recorder:
                                      for n, t in self._t.items()})
 
 
+def merge(logs, meta=None):
+    """One Log from several recorded one after another on the same clock (a plan run in parts). Segment ids are
+    renumbered so they stay unique (``marks`` and meta['segments'] together); meta from the first log, then ``meta``."""
+    logs = [g for g in logs if g is not None]
+    out = Log(dict(logs[0].meta) if logs else {}, {})
+    segs, off = [], 0
+    names = []
+    for g in logs:
+        names += [n for n in g.streams if n not in names]
+    parts = {n: [] for n in names}
+    for g in logs:
+        for s in g.meta.get('segments') or []:
+            segs.append(dict(s, id=s['id'] + off))
+        for n in names:
+            if n not in g.streams:
+                continue
+            st = g.streams[n]
+            data = dict(st.data)
+            if n == 'marks' and 'id' in data:
+                data['id'] = np.where(np.asarray(data['id']) >= 0, np.asarray(data['id']) + off, data['id'])
+            parts[n].append((st.t, data))
+        off += len(g.meta.get('segments') or [])
+    for n, ps in parts.items():
+        keys = [k for k in ps[0][1] if all(k in d for _, d in ps)]
+        out.streams[n] = Stream(np.concatenate([t for t, _ in ps]),
+                                {k: np.concatenate([np.asarray(d[k]) for _, d in ps]) for k in keys})
+    out.meta['segments'] = segs
+    out.meta.update(meta or {})
+    return out
+
+
 def _json(o):
     if isinstance(o, np.ndarray):
         return o.tolist()

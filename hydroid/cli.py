@@ -105,22 +105,47 @@ def words(card):
                    f'{"add" if heavy else "remove"} ~{abs(v["ballast_g"]):.0f} g of foam' if heavy else
                    f'net buoyancy {v["net_buoyancy_N"]:+.2f} N (floats up): add ~{abs(v["ballast_g"]):.0f} g of ballast')
         out.append(f'static trim roll {v["roll0_deg"]:+.1f} deg, pitch {v["pitch0_deg"]:+.1f} deg')
+    out += readiness(card)
     cur = card['fit']['current_world']
     out.append(f'water current {np.hypot(*cur):.3f} m/s (not stored as a correction; it changes daily)')
     out += [f'note: {n}' for n in c.get('notes') or []]
     return out
 
 
-def finish(log, spec, plan, d, actuator='auto', bollard=None, save_log=True):
+def readiness(card):
+    """The optimized plan's verdict from its held-out validation flights, and its water time, in plain words."""
+    v, o = card.get('validation'), card.get('optimized')
+    out = []
+    if o:
+        w = o.get('water') or {}
+        out.append(f'water time {w.get("total_s", 0) / 60:.1f} min (standard {w.get("standard_s", 0) / 60:.1f}, '
+                   f'adaptive {w.get("adaptive_s", 0) / 60:.1f} in {len(o.get("rounds") or [])} rounds, stopped by '
+                   f'{o.get("stop")}; validation {w.get("validation_s", 0) / 60:.1f})')
+        if o.get('width_standard'):
+            out.append(f'correction uncertainty {o["width"] / o["width_standard"]:.0%} of what standard alone gave')
+    if v:
+        out.append(f'model {v["verdict"].upper()}: validation flights (never fitted) drift as predicted in '
+                   f'{v["checks"] - v["misses"]} of {v["checks"]} checks')
+        if v['verdict'] == 'ready':
+            out += [f'  outside its interval (1 in 10 allowed): {r}' for r in v.get('outside') or []]
+        else:
+            out += [f'  why: {r}' for r in v.get('reasons') or []]
+    return out
+
+
+def finish(log, spec, plan, d, actuator='auto', bollard=None, save_log=True, f=None, meta=None):
+    """Fit (unless ``f`` is given: the optimized plan brings its own), derive, gate, write the card and the astro
+    result. ``meta``: extra card sections (the optimized plan's rounds, water time and validation verdict)."""
     from .est import dataset as D, fit as F
     from .export import astro as XA, card as XC, derive as X
     if save_log:
         log.save(d / 'log.npz')
-    print(f'fitting ({actuator}) ...', flush=True)
     ds = D.build(log)
-    f = F.fit(ds, spec, actuator=actuator, bollard=bollard or None)
+    if f is None:
+        print(f'fitting ({actuator}) ...', flush=True)
+        f = F.fit(ds, spec, actuator=actuator, bollard=bollard or None)
     der = X.with_uncertainty(f, ds, draws=100)
-    card = XC.build(f, der, plan=plan, log_path=str(d / 'log.npz'))
+    card = XC.build(f, der, plan=plan, log_path=str(d / 'log.npz'), meta=meta)
     XC.write(card, d / 'card.yaml')
     if f.actuator == 'none':                      # nothing command-dependent to apply: no astro result
         print(f'{spec.name}: {plan} fitted without commands ({f.n} coasting samples)')
@@ -216,6 +241,8 @@ def cmd_run(a):
     from .plans import plans as PL, runner as R
     sp = vehicle(a.vehicle)
     plan = a.words[-1]
+    if plan == 'optimized':
+        return cmd_run_optimized(a, sp)
     veh = backend(sp, a.loopback, a.seed)
     prims = PL.PLANS[plan](sp, thrusters=a.thrusters)
     total = sum(p.duration for p in prims)
@@ -232,6 +259,37 @@ def cmd_run(a):
         if hasattr(veh, 'close'):
             veh.close()
     finish(log, sp, plan, outdir(sp), actuator='auto')
+    return 0
+
+
+def cmd_run_optimized(a, sp):
+    from .plans import optimized as OP
+    refit = None if a.refit in (None, 'none') else a.refit
+    if refit == 'clid':
+        from .est import clid
+        try:
+            clid.need_jax()
+        except ValueError as e:
+            raise Fail(str(e)) from None
+    veh = backend(sp, a.loopback, a.seed)
+    thrusters = bool(a.thrusters) or 'thrusters' in getattr(veh, 'caps', ('body', 'thrusters'))
+    print(f'{sp.name}: optimized (standard, then adaptive manoeuvres for up to {a.minutes:g} min of water, then '
+          f'validation flights); Ctrl-C stops the vehicle')
+
+    def seg(i, p):
+        print(f'  - {p.label}', flush=True)
+    try:
+        res = OP.run(veh, sp, minutes=a.minutes, thrusters=thrusters, refit=refit, say=print, on_segment=seg)
+    except KeyboardInterrupt:
+        print('stopped (the vehicle was sent neutral)')
+        return 130
+    finally:
+        if hasattr(veh, 'close'):
+            veh.close()
+    d = outdir(sp)
+    res.validation_log.save(d / 'validation.npz')
+    meta = dict(res.meta, validation_log=str(d / 'validation.npz'))
+    finish(res.log, sp, 'optimized', d, actuator=res.fit.actuator, f=res.fit, meta=meta)
     return 0
 
 
