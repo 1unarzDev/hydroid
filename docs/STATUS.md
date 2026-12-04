@@ -23,10 +23,15 @@ Done on `tool`:
   on the water, keep/revert/inconclusive); G9/G10 pre-registered in validation.md.
 - W6: drive stops on SIGHUP/SIGTERM and on a hung-up tty (it used to keep driving); tmux harness; manual_checks.md.
 - W9: BlueROV2 signs match ArduSub VECTORED_6DOF (test_rov_signs.py).
-In progress (branches, merged into `tool` when done): s1-kinds (actuator kinds + new vehicles, W3), s2-io (sinks
-tether/mavros_rc, launch, colcon, W5), s3-export (export ros/crane, W7); crane_ml branch hydroid-sub-bridge (W8 subs).
-Confirm wave hydroid-matrix-confirm-1 (old code, scored once as-is: W0) running on free workers.
-Next: W0 score; W2 limits; W4 optimized; W8 crane boat run; W12 dev-4 -> confirm-2; W10 supersede; W11 audit+merge.
+Merged into `tool` 12-04: actuator kinds (table, azimuth, surfaces, m26, command-free, roll doublets), sinks
+(tether, mavros_rc), launch + colcon (built in astro_dev), exporters (ros, crane), `run optimized`, astro export
+--auto-trim + live params from the vehicle file, crane boat run (research/.../integration/crane_boat.sh).
+Other repos, local branches for owner review: crane_ml hydroid-sub-bridge (sub T1 ROS bridge), astro_dock /
+mhseals_hardware hydroid-supersede (ladder, keyboard and com_trim removed; command_mux auto_trim), profiles hydroid.
+Public repo: github.com/1unarzDev/hydroid (main + tool).
+Waves: confirm-1 (old code, scored once as-is) finishing; hydroid-matrix-dev-4 (2810 cells, free workers) running.
+Next: score confirm-1 (W0); dev-4 -> fixes -> confirm-2 (seeds 3000+, G1-G10); merge tool -> main when the study
+loop is idle; tag 1.0.0 when confirm-2 passes.
 
 ## Running / next
 - Matrix dev-2 (hydroid-matrix-dev-2) -> calibrate body-path interval inflation on dev -> confirm wave (seeds 2000+).
