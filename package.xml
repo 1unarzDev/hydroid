@@ -15,6 +15,9 @@
   <exec_depend>nav_msgs</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>std_msgs</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <!-- optional sinks import their packages lazily and are documented, not declared: tether (io.sink tether),
+       mavros_msgs (io.sink mavros_rc) -->
 
   <test_depend>python3-pytest</test_depend>
 
