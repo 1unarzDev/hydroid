@@ -48,6 +48,21 @@ class Urdf:
     inertials: dict = field(default_factory=dict)
     joints: dict = field(default_factory=dict)    # child link -> (joint name, type, axis in child frame)
     path: str = ''
+    shapes: list = field(default_factory=list)    # (link, origin 4x4 in the link, half-extents (3,)) of collisions
+
+    def extent(self):
+        """(lo (3,), hi (3,)) bounding box of the collision shapes in the root frame, or None without any."""
+        pts = []
+        for link, T0, h in self.shapes:
+            if link not in self.poses:
+                continue
+            T = self.poses[link] @ T0
+            for c in np.array(np.meshgrid(*[[-1, 1]] * 3)).reshape(3, -1).T:
+                pts.append(T[:3, :3] @ (c * h) + T[:3, 3])
+        if not pts:
+            return None
+        pts = np.array(pts)
+        return pts.min(axis=0), pts.max(axis=0)
 
     def links(self, pattern='*'):
         return [n for n in self.poses if fnmatch.fnmatch(n, pattern)]
@@ -104,6 +119,23 @@ def parse(text, path=''):
         I = np.array([[g('ixx'), g('ixy'), g('ixz')], [g('ixy'), g('iyy'), g('iyz')], [g('ixz'), g('iyz'), g('izz')]])
         inertials[l.get('name')] = Inertial(float(inl.find('mass').get('value')), T[:3, 3],
                                             T[:3, :3] @ I @ T[:3, :3].T)
+    shapes = []
+    for l in root_el.findall('link'):
+        for col in l.findall('collision'):
+            g = col.find('geometry')
+            if g is None:
+                continue
+            if g.find('box') is not None:
+                h = np.array([float(v) for v in g.find('box').get('size').split()]) / 2
+            elif g.find('cylinder') is not None:
+                c = g.find('cylinder')
+                r, ln = float(c.get('radius')), float(c.get('length'))
+                h = np.array([r, r, ln / 2])
+            elif g.find('sphere') is not None:
+                h = np.full(3, float(g.find('sphere').get('radius')))
+            else:
+                continue                            # meshes: no size without loading them
+            shapes.append((l.get('name'), _origin(col), h))
     children, joints = {}, {}
     for j in root_el.findall('joint'):
         parent, child = j.find('parent').get('link'), j.find('child').get('link')
@@ -121,7 +153,7 @@ def parse(text, path=''):
         for c, T in children.get(p, []):
             poses[c] = poses[p] @ T
             stack.append(c)
-    return Urdf(root_el.get('name', ''), roots[0], poses, inertials, joints, str(path))
+    return Urdf(root_el.get('name', ''), roots[0], poses, inertials, joints, str(path), shapes)
 
 
 def load(path):
@@ -135,4 +167,4 @@ def reroot(u: Urdf, link):
     if link not in u.poses:
         raise ValueError(f'{u.path}: no link {link!r}; links: {", ".join(u.poses)}')
     inv = np.linalg.inv(u.poses[link])
-    return Urdf(u.name, link, {k: inv @ T for k, T in u.poses.items()}, u.inertials, u.joints, u.path)
+    return Urdf(u.name, link, {k: inv @ T for k, T in u.poses.items()}, u.inertials, u.joints, u.path, u.shapes)

@@ -44,7 +44,8 @@ def gain_from_readback(fit, ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
     m = ok & steady & dominant
     if m.sum() < 30:
         return None
-    W = np.array([ph.thr.wrench(x) for x in ds.thr[m]])
+    ang = ds.steer[m] if ds.steer is not None else [None] * int(m.sum())
+    W = np.array([ph.thr.wrench(x, g) for x, g in zip(ds.thr[m], ang)])
     X = np.hstack([np.maximum(e[m], 0), np.minimum(e[m], 0)])
     used = np.concatenate([np.any(mag[m] > 0.15, axis=0)] * 2)
     sol, *_ = np.linalg.lstsq(X[:, used], W, rcond=None)
@@ -127,7 +128,7 @@ def decoupling_numeric(ph, mm, axes, level=0.6):
     identified thrusters (what the astro couple test searches for on the water, solved on the model instead)."""
     from scipy.optimize import least_squares
     idx = [AX[a] for a in axes]
-    full = np.abs(ph.thr.A) @ ((ph.thr.kf + ph.thr.kr) / 2)
+    full = ph.thr.reach()
     out = []
     for sgn in (1, -1):
         C = np.eye(6)
@@ -156,7 +157,7 @@ def trim_numeric(ph, mm, bias, axes, start=None):
         return np.zeros(6)
     b6 = np.zeros(6)
     b6[[0, 1, 5]] = bias
-    full = np.abs(ph.thr.A) @ ((ph.thr.kf + ph.thr.kr) / 2)
+    full = ph.thr.reach()
 
     def wrench(t):
         e = np.zeros(6)
@@ -235,7 +236,10 @@ def speed_curves(ph, Gp, Gn, axes, efforts=(0.2, 0.4, 0.6, 0.8, 1.0)):
     """Per signed planar axis: steady speed at each effort (pure axis), top speed, t95 (rise from rest to 95 % at
     0.6 effort) and the acceleration limit 3 v / t95 (the same definition as the astro ladder)."""
     out = {}
-    M = np.diag(ph.M)
+    # the mass a pure sway or yaw push accelerates: with a slender hull's m26 the other one moves too (Schur
+    # complement of the 2x2 block); diagonal M: the diagonal itself
+    Mf = np.asarray(ph.M, float)
+    M = np.array([Mf[0, 0], Mf[1, 1] - Mf[1, 2] ** 2 / Mf[2, 2], Mf[2, 2] - Mf[1, 2] ** 2 / Mf[1, 1]])
     for a in axes:
         i = {'surge': 0, 'sway': 1, 'yaw': 2}.get(a)
         if i is None:
@@ -264,8 +268,53 @@ def vertical(ph, spec, Gp=None):
                 roll_moment_Nm=float(v.L_0), pitch_moment_Nm=float(v.M_0), hold_effort=hold)
 
 
+COMMAND_FREE_WITHHELD = ('gains (effort -> force)', 'decoupling', 'trim effort', 'speed curves',
+                         'velocity and acceleration limits', 'CG offset', 'thruster gains', 'vertical hold effort',
+                         'net buoyancy in N and ballast grams')
+
+
+def coast_time(m, lin, quad, v0, frac=0.05, dt=0.002, t_max=120.0):
+    """Time for a coast m v' = -lin v - quad v|v| from v0 to ``frac`` v0 (ratios only: m scales out)."""
+    if v0 <= 0 or m <= 0 or lin + quad <= 0:
+        return float('nan')
+    v, t = v0, 0.0
+    while v > frac * v0 and t < t_max:
+        v -= dt * (lin * v + quad * v * v) / m
+        t += dt
+    return float(t)
+
+
+def derive_none(fit):
+    """A command-free fit (decays, coasts, stills): only quantities that do not need the force scale or a command
+    model. Everything else is withheld, and the notes say so in plain words."""
+    ph, spec = fit.physical(), fit.spec
+    M = np.array([ph.M[0, 0], ph.M[1, 1], ph.M[2, 2]])
+    pr = dict(top_speed=spec.top_speed(), yaw_rate=(spec.prior or {}).get('yaw_rate', 1.0))
+    v0 = (pr['top_speed'], 0.6 * pr['top_speed'], pr['yaw_rate'])
+    bias_v = np.array([steady_speed(ph.lin[i], ph.quad[i], ph.bias[i]) for i in range(3)])
+    out = dict(gain_source='none: command-free fit (decays, coasts and stills only)', bias_velocity=bias_v,
+               bias_acceleration=ph.bias / M, current=np.asarray(fit.current),
+               damping_per_mass=dict(linear=ph.lin / M, quadratic=ph.quad / M),
+               coast_t95={a: coast_time(M[i], ph.lin[i], ph.quad[i], v0[i]) for i, a in
+                          enumerate(('surge', 'sway', 'yaw'))},
+               mixer=None, withheld=list(COMMAND_FREE_WITHHELD),
+               notes=['command-free fit: no command was modelled, so ' + ', '.join(COMMAND_FREE_WITHHELD) +
+                      ' are withheld (never guessed); record io.command or io.thrusters to get them'])
+    v = ph.vertical
+    out['vertical'] = {}
+    if v is not None:
+        roll0, pitch0 = v.trim()
+        out['vertical'] = dict(roll0_deg=float(np.degrees(roll0)), pitch0_deg=float(np.degrees(pitch0)),
+                               sink_acceleration=float(v.F_net / v.m_w),
+                               roll_period_s=float(2 * np.pi * np.sqrt(v.I_p / v.k_p)) if v.k_p > 0 else float('nan'),
+                               pitch_period_s=float(2 * np.pi * np.sqrt(v.I_q / v.k_q)) if v.k_q > 0 else float('nan'))
+    return out
+
+
 def derive(fit, ds=None):
     """Point values (no uncertainty) of every correction."""
+    if fit.actuator == 'none':
+        return derive_none(fit)
     spec = fit.spec
     ph = fit.physical()
     axes = [a for a in spec.axes()]
@@ -275,7 +324,10 @@ def derive(fit, ds=None):
         Gp, Gn, src = bg.Gp, bg.Gn, 'body fit'
     else:
         g = gain_from_readback(fit, ds) if ds is not None else None
-        mm = mixer_model(fit, ds) if ds is not None else None
+        # a measured mixer here maps effort -> thruster commands only; with steered thrusters the angles are part of
+        # the mixer too, so it is not measured (no decoupling or trim from this path: never export an unmeasured one)
+        steered = bool(ph.thr.steered)
+        mm = mixer_model(fit, ds) if ds is not None and not steered else None
         if g is None:
             from ..est.fit import nominal_body_gain
             Gp, Gn = nominal_body_gain(spec, ph)
@@ -285,7 +337,12 @@ def derive(fit, ds=None):
             src = 'thrusters fit + observed mixer'
     dec_axes = [a for a in axes if a in ('surge', 'sway', 'yaw', 'heave')]
     notes = []
-    if fit.actuator == 'thrusters' and mm is not None:
+    steered = fit.actuator == 'thrusters' and bool(ph.thr.steered)
+    if steered:
+        C, Cn = np.eye(6), np.eye(6)
+        notes.append('decoupling and trim not derived from the per-thruster fit: the vehicle steers thrusters and '
+                     'how its mixer sets the angles is not measured; fit on body commands (--actuator body) for them')
+    elif fit.actuator == 'thrusters' and mm is not None:
         C, Cn = decoupling_numeric(ph, mm, dec_axes)
         src += f' ({mm["space"]}-space, {mm["n"]} samples)'
     elif fit.actuator == 'body' and fit.shape == 'quadratic':
@@ -296,7 +353,9 @@ def derive(fit, ds=None):
                      'has no per-thruster readback; add io.thrusters (e.g. the driver\'s PWM readback) to measure it')
     else:
         C, Cn = decoupling(Gp, Gn, dec_axes)
-    if fit.actuator == 'thrusters' and mm is not None:
+    if steered:
+        trim = np.zeros(6)
+    elif fit.actuator == 'thrusters' and mm is not None:
         trim = trim_numeric(ph, mm, ph.bias, axes, start=trim_effort(Gp, Gn, ph.bias, axes))
     elif fit.actuator == 'body' and fit.shape == 'quadratic':
         # an effort-space mixer mixes a multi-axis trim inside one square: without the mixer (a readback) the trim's
@@ -326,6 +385,7 @@ def with_uncertainty(fit, ds=None, draws=200, seed=0, keys=('trim_effort', 'bias
     gate (export/gate.py) withholds every correction the data cannot show helps."""
     import copy
     base = derive(fit, ds)
+    keys = tuple(k for k in keys if k in base)
     rng = np.random.default_rng(seed)
     L = np.linalg.cholesky(fit.sol.cov + 1e-12 * np.eye(len(fit.sol.mean)))
     samples = {k: [] for k in keys}
@@ -341,7 +401,9 @@ def with_uncertainty(fit, ds=None, draws=200, seed=0, keys=('trim_effort', 'bias
         for k in keys:
             samples[k].append(np.asarray(d[k], float))
         if d['vertical']:
-            vert.append([d['vertical']['net_buoyancy_N'], d['vertical']['roll0_deg'], d['vertical']['pitch0_deg']])
+            vert.append([d['vertical'].get('net_buoyancy_N', d['vertical'].get('sink_acceleration', np.nan)),
+                         d['vertical']['roll0_deg'],
+                         d['vertical']['pitch0_deg']])
     ci = {k: (np.percentile(v, 5, axis=0), np.percentile(v, 95, axis=0)) for k, v in samples.items() if v}
     if vert:
         vert = np.array(vert)

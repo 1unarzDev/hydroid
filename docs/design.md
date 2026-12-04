@@ -17,6 +17,8 @@ fixed to 4-thruster X boats, fitted per axis without uncertainty, trimmed by eye
 | `io.thrusters` | per-thruster readback after the mixer: `UInt16MultiArray` PWM or `Float64MultiArray` | optional: exact commands, per-thruster gains, CG offset |
 | `io.observed` | the stack's applied/teleop `Twist` | optional: watch; preferred body command while driving |
 | `io.thrusters_out` | `Float64MultiArray` per-thruster commands | optional: per-thruster pulses |
+| `io.steer` | `Float64MultiArray`, measured azimuth angles (rad), per steered thruster | with steered thrusters (log stream `steer`, field `a`) |
+| `io.surfaces` | `Float64MultiArray`, measured surface deflections (rad), per surface | with control surfaces (log stream `surfaces`, field `a`) |
 | `io.depth`, `io.imu`, `io.battery` | `Float64`/`FluidPressure`, `Imu`, `BatteryState` | optional |
 
 hydroid assumes nothing about the vehicle's mux, modes, e-stop or controllers: arbitration, RC authority and
@@ -58,6 +60,7 @@ others for an autopilot that differs; check each axis with a small effort before
 | Module | Role |
 |---|---|
 | `describe/` | URDF (stdlib XML, joint-tree poses, composite rigid body) + strict `hydroid.yaml` -> `VehicleSpec` (FRD about the CG) |
+| `actuate/` | actuator kinds (one module each): sidecar parsing, the fit's regressors (wrench per unit gain), the plans' extra primitives; the fit, plant and plans loop over kinds |
 | `model/` | planar 3-DOF (Fossen form, linear in parameters), decoupled vertical channel, thruster and body-gain actuator models |
 | `est/` | dataset (Savitzky-Golay, regressors filtered like the acceleration), Bayesian fit (below) |
 | `plans/` | bounded primitives with pessimistic footprints; quick / standard plans; runner with gentle returns |
@@ -79,6 +82,15 @@ it. Command delay, actuator lag and the water current are profiled; the masses a
 
 - **Per-thruster readback available:** per-thruster forward/reverse gains plus a CG offset term (a lever-arm
   error). The effort-to-wrench map through the vehicle's own mixer is then measured from steady single-axis samples.
+- **Slender hulls** (`hull: {type: ..., slender: true}`, or automatically when the URDF collision shapes are more
+  than 4 times longer than wide): sway and yaw share the added mass m26 and are solved together through the 2x2 block
+  (accelerations stay on the left); m26 is fitted in the joint MAP only, with a strip-rule prior; Coriolis and the
+  speed curves use the full block. Off otherwise, and diagonal vehicles are unchanged.
+- **No command at all** (`--actuator none`): only coasts (every recorded command quiet for the delay plus three
+  lags; with no command recorded, decelerating or drifting slowly), so only ratios are identified: damping per mass,
+  coast t95, bias velocity, current, static roll/pitch trim and restoring periods, sinking acceleration. Every
+  command-dependent number (gains, decoupling, trim effort, speed curves, limits, CG offset, ballast in grams) is
+  withheld and the card says so; no astro result is written.
 - **Body effort only:** a sign-split body gain matrix. Multi-axis samples are left out when there is enough
   single-axis data, because a mixer's forward/reverse split depends on the command combination.
 
@@ -92,9 +104,4 @@ it. Command delay, actuator lag and the water current are profiled; the masses a
 
 ## What it does not do yet
 
-- Control surfaces (rudders, fins).
-- Steerable thrusters.
-- Slender-hull sway-yaw added-mass coupling.
-- Thrust curves from a table.
 - The study's validation-flight refit (the `optimized` plan).
-- A command-free fit (decays only) when no command can be tapped.

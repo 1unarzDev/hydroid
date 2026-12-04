@@ -23,7 +23,8 @@ from .. import yamlio as Y
 from ..model.actuators import AXES, PLANAR, VERTICAL, Mixer
 
 SINKS = ('twist', 'thrusters', 'tether', 'mavros_rc')
-IO_KEYS = ('command', 'odom', 'thrusters', 'thrusters_out', 'observed', 'imu', 'depth', 'battery', 'sink', 'tether',
+IO_KEYS = ('command', 'odom', 'thrusters', 'thrusters_out', 'observed', 'imu', 'depth', 'battery', 'steer',
+           'steer_out', 'surfaces', 'surfaces_out', 'sink', 'tether',
            'rc')
 SUB_KEYS = {'thrusters': ('topic', 'type', 'neutral', 'span', 'reversed'), 'thrusters_out': ('topic',),
             'depth': ('topic', 'type')}

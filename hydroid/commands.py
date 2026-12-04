@@ -61,8 +61,9 @@ COMMANDS = [
          params=[dict(name='log', type='path', description='A log.npz from drive/run/watch, or a bag, e.g. '
                                                            '~/astro_dock/bags/boat_20261203_101500.'),
                  VEHICLE, dict(name='--actuator', type='str', default='auto', required=False,
-                               choices=['auto', 'thrusters', 'body'],
-                               description='Which command to fit on; auto prefers the per-thruster readback.'),
+                               choices=['auto', 'thrusters', 'body', 'none'],
+                               description='Which command to fit on; auto prefers the per-thruster readback; none '
+                                           'fits coasts only and withholds every command-dependent number.'),
                  dict(name='--bollard', type='float', default=0.0, required=False,
                       description='Measured total forward thrust at full surge (N), if you have it, e.g. 160.')],
          examples=['hydroid fit run/log.npz']),

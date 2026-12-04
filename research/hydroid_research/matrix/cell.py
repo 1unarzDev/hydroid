@@ -48,7 +48,7 @@ def leakage(sp, ph, correction=None, level=0.6, mixer='thrust'):
     if correction is not None:
         mix.C, mix.Cn, mix.trim = correction
     ax = [i for i in (0, 1, 5) if i in mix.axes]                  # axes the mixer is asked to push
-    full = dict(zip((0, 1, 2, 3, 4, 5), np.abs(ph.thr.A) @ ((ph.thr.kf + ph.thr.kr) / 2)))
+    full = dict(zip((0, 1, 2, 3, 4, 5), ph.reach(sp.top_speed())))   # surfaces: at top speed
     rows = [k for k in (0, 1, 5) if full[k] > 1e-6]                # every planar axis any thruster can reach
     bias6 = np.zeros(6)
     bias6[[0, 1, 5]] = ph.bias
@@ -62,9 +62,9 @@ def leakage(sp, ph, correction=None, level=0.6, mixer='thrust'):
                 if np.max(np.abs(mix(e))) < 0.98:
                     break
                 lvl *= 0.5
-            w = ph.thr.wrench(mix(e)) + bias6
+            w = ph.thr.wrench(*mix.mix(e)) + bias6
             cross = max([cross] + [abs(w[k]) / full[k] for k in rows if k != i])
-    w0 = ph.thr.wrench(mix(np.zeros(6))) + bias6
+    w0 = ph.thr.wrench(*mix.mix(np.zeros(6))) + bias6
     still = max(abs(w0[k]) / full[k] for k in rows)
     return float(cross), float(still)
 
@@ -109,6 +109,8 @@ def predict_nrmse(sp, truth, fit, ds_seed=99, seconds=60.0):
             else:
                 from hydroid.model import planar as P
                 w = bg.wrench(e)
+                if ph.surf is not None:                  # surfaces from the measured deflection at the model speed
+                    w = w + ph.surf.wrench(tp.dl, mx[3:6])
                 nud = P.accel(ph.M, ph.theta(), mx[3:6], mx[2], w[list(PLANAR)], ph.bias, fit.current * 0)
                 mx[3:6] = mx[3:6] + 0.05 * nud
                 mv = mx[3:6]
@@ -157,12 +159,20 @@ def run(cell):
                               + np.sum(np.abs(truth.thr.A[0]) * truth.thr.kr * (truth.thr.A[0] < 0)))
     if cell.get('ablation') == 'no_volt':
         ds.volt = None
+    if cell.get('ablation') == 'no_command':   # no command tap: coasts only, every command number withheld
+        cell = dict(cell, path='none')
     fit = F.fit(ds, sp, actuator=cell['path'], **kw)
     d = X.derive(fit, ds)
     if not cell.get('ungated'):               # what hydroid exports: corrections that pass the export gate
         d = G.gate(fit, ds, d, draws=60, seed=int(cell['seed']))
     out = dict(cell, water_s=water, fit_s=0.0, gain_source=d['gain_source'])
-    corr = (d['decoupling'], d['decoupling_negative'], d['trim_effort'])
+    corr = (d.get('decoupling', np.eye(6)), d.get('decoupling_negative', np.eye(6)), d.get('trim_effort', np.zeros(6)))
+    if fit.actuator == 'none':                # the pass rule: nothing command-dependent exported
+        out['exported_command_numbers'] = sorted(k for k in ('Gp', 'Gn', 'decoupling', 'decoupling_negative',
+                                                              'trim_effort', 'speed', 'cg_offset') if k in d)
+        out['coast_t95'] = d['coast_t95']
+        out['bias_velocity'] = np.asarray(d['bias_velocity']).tolist()
+        out['bias_velocity_true'] = [float(X.steady_speed(truth.lin[i], truth.quad[i], truth.bias[i])) for i in range(3)]
     out['leak_raw'] = leakage(sp, truth, mixer=mixer)
     out['leak_hyd'] = leakage(sp, truth, corr, mixer=mixer)
     out['drift_raw'] = straight_run(sp, truth, mixer=mixer)
@@ -177,7 +187,8 @@ def run(cell):
         out['drift_ladder'] = straight_run(sp, truth, lc, mixer=mixer)
         out['water_ladder_s'] = lw
         out['ladder_converged'] = sum(1 for r in rep if r.get('converged')) / max(len(rep), 1)
-    out['pred_nrmse'] = predict_nrmse(sp, truth, fit)
+    # a command-free fit has no command model to predict a driven sequence with
+    out['pred_nrmse'] = predict_nrmse(sp, truth, fit) if fit.actuator != 'none' else None
     s = fit.sol
     z = {}
     if fit.actuator == 'thrusters':

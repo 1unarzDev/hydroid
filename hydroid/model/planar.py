@@ -5,7 +5,8 @@
 
 Body frame FRD (x forward, y starboard, z down); world frame NED-like (x north, y east, yaw clockwise from above).
 ``phi`` is a fixed basis of nu_r (BASIS); damping, lift and Coriolis are coefficients on it, so a model class is a
-mask over Theta. Coriolis/Munk entries are not free: they follow from the diagonal of M (``coriolis_theta``).
+mask over Theta. Coriolis/Munk entries are not free: they follow from M (``coriolis_theta``), which is diagonal
+except for a slender hull's sway-yaw added mass m26 = M[1, 2] = M[2, 1].
 ``b`` is the body-fixed bias (net thrust offset at zero command, e.g. a mis-trimmed ESC or a CoM offset turning a
 symmetric push into a yaw moment). ``tau`` comes from an actuator model (hydroid.model.actuators).
 """
@@ -31,12 +32,16 @@ def phi(nu):
                      np.abs(v) * r, np.abs(r) * v, u * u], axis=-1)
 
 
-def coriolis_theta(m11, m22):
-    """C(nu) nu of a diagonal planar mass matrix, moved to the right-hand side (Fossen 2011 Thm 3.2)."""
+def coriolis_theta(m11, m22, m26=0.0):
+    """C(nu) nu of the planar mass matrix, moved to the right-hand side (Fossen 2011 Thm 3.2). With the sway-yaw
+    coupling m26: X gains m26 r^2 and N gains -m26 u r."""
     th = np.zeros((3, K))
     th[0, IDX['vr']] = m22
     th[1, IDX['ur']] = -m11
     th[2, IDX['uv']] = -(m22 - m11)
+    if m26:
+        th[0, IDX['rr']] = m26
+        th[2, IDX['ur']] = -m26
     return th
 
 

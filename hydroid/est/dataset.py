@@ -30,6 +30,8 @@ class Dataset:
     volt: np.ndarray = None
     segments: list = None          # meta['segments'] from the log
     win: int = 1                   # smoothing window (samples) applied to velocities; regressors get the same
+    steer: np.ndarray = None       # (N, n_steered) measured azimuth angles (rad), or None
+    surfaces: np.ndarray = None    # (N, n_surfaces) measured surface deflections (rad), or None
 
     def smooth(self, x):
         """The velocity filter, for command regressors (equation error needs both sides filtered alike)."""
@@ -94,8 +96,10 @@ def build(log, dt=0.05, smooth_s=0.6, max_gap=0.3, settle_s=3.0):
                     p=_sg(ang[:, 0], win, dt), q=_sg(ang[:, 1], win, dt),
                     pd=_sg(ang[:, 0], win, dt, 1), qd=_sg(ang[:, 1], win, dt, 1))
     volt = log.interp('battery', 'v', t) if 'battery' in log else None
+    steer = log.interp('steer', 'a', t) if 'steer' in log else None    # measured angles: interpolated
     return Dataset(t, dt, pos, wrap(rpy[:, 2]), nu, nud, thr, body, seg, valid, still, vert, volt,
-                   log.meta.get('segments'), win)
+                   log.meta.get('segments'), win, steer,
+                   log.interp('surfaces', 'a', t) if 'surfaces' in log else None)
 
 
 def current_from_still(ds, min_s=3.0):

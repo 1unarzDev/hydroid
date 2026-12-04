@@ -40,7 +40,8 @@ class Primitive:
         if self.space == 'thrusters':
             word = 'pulse' if self.kind == 'pulse' else 'step'
             return f'thruster {self.meta.get("name", self.thruster)} {word} {self.level:+.0%}'
-        return f'{self.kind} {self.axis} {self.level:+.0%}'
+        speed = f' at surge {self.meta["at_speed"]:.0%}' if self.meta.get('at_speed') else ''
+        return f'{self.kind} {self.axis} {self.level:+.0%}{speed}'
 
     def instruction(self):
         """What a person driving by hand should do to produce the same data."""
@@ -53,6 +54,9 @@ class Primitive:
         word = {'surge': ('forward', 'back'), 'sway': ('right', 'left'), 'yaw': ('turn right', 'turn left'),
                 'heave': ('down', 'up'), 'roll': ('roll right', 'roll left'), 'pitch': ('nose up', 'nose down')}
         w = word.get(self.axis, ('+', '-'))[0 if self.level >= 0 else 1]
+        if self.meta.get('at_speed'):
+            return (f'Drive forward at ~{self.meta["at_speed"]:.0%} and hold {self.axis} {w} at ~{abs(self.level):.0%} '
+                    f'for {hold:.0f} s, then let go and coast.')
         if self.kind == 'doublet':
             return f'Tap {w} at ~{abs(self.level):.0%} for {hold:.1f} s, then the opposite for {hold:.1f} s, then let go.'
         return f'Hold {self.axis} {w} at ~{abs(self.level):.0%} for {hold:.0f} s, then let go and coast.'

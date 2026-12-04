@@ -1,0 +1,12 @@
+# Blue Robotics T200 at 16 V, read approximately off the public performance curve (PWM -> command (pwm-1500)/400)
+command,thrust_N
+-1.0,-40.2
+-0.75,-27.5
+-0.5,-14.2
+-0.25,-4.4
+-0.09,0.0
+0.09,0.0
+0.25,5.9
+0.5,18.1
+0.75,33.8
+1.0,51.5

@@ -6,6 +6,9 @@ Each equation of motion predicts an acceleration:
     heave:      w_dot     = ( d1 w + d2 w|w| + F_net + tau_z ) / M_w            (d1, d2 are force coefficients < 0)
     roll:       p_dot     = ( d1 p - k sin(phi) + L_0 + tau_k ) / I_p           (pitch alike)
 
+A slender hull couples sway and yaw through the added mass m26: those two are solved together,
+[sway_dot, yaw_dot] = [[M_22, m26], [m26, M_66]]^-1 (f_sway, f_yaw), so the accelerations stay on the left.
+
 Written this way the measurement noise (in the differentiated velocity) is only on the left, and the force scale
 is a flat direction of the likelihood: multiplying every mass, coefficient, gain and bias by the same factor changes
 no prediction. The priors set it (datasheet thrust, an optional bollard pull, added-mass rules of thumb), and its
@@ -24,8 +27,11 @@ from dataclasses import dataclass, field
 import numpy as np
 from scipy.optimize import least_squares, minimize
 
+from .. import actuate as A
+from ..actuate.body import nominal_body_gain  # noqa: F401  (re-exported: derive and older callers)
+from ..actuate.thruster import DATASHEET_SD
 from ..model import planar as P
-from ..model.actuators import PLANAR, VERTICAL, BodyGain, Mixer, Thrusters, prop_shape
+from ..model.actuators import PLANAR, VERTICAL, BodyGain
 from ..model.physical import Physical, nominal
 from .dataset import Dataset, current_from_still
 from .linear import Problem
@@ -34,12 +40,13 @@ DELAYS = (0.0, 0.05, 0.1, 0.2, 0.3, 0.45)
 LAGS = (0.02, 0.06, 0.12, 0.25)
 TH_NAMES = {(r, b): f'th{r}_{b}' for r in range(3) for b in P.BASIS}
 EQ_ROW = {'surge': 0, 'sway': 1, 'yaw': 5, 'heave': 2, 'roll': 3, 'pitch': 4}
-GAIN_SD = {'datasheet': 0.15, 'bollard': 0.05}
+GAIN_SD = {'datasheet': DATASHEET_SD, 'bollard': 0.05}
 # Interval width calibration per estimator path: the posterior sd is multiplied by this to cover model-form error
 # the noise model does not see (a body fit cannot represent the vehicle's mixer exactly). Calibrated on the
 # validation matrix's dev seeds (docs/validation.md: 90 % intervals should hold the truth ~90 % of the time) and
 # checked on the confirm seeds; 1.0 = uncalibrated.
 INTERVAL_SCALE = {'thrusters': 2.1, 'body': 3.2}   # dev wave hydroid-matrix-dev-3 (2026-12-04): q90(z)/1.645
+INTERVAL_SCALE['none'] = INTERVAL_SCALE['body']    # not calibrated yet: the wider of the two
 
 
 def actuator_state(cmd, dt, delay, lag):
@@ -56,20 +63,6 @@ def actuator_state(cmd, dt, delay, lag):
     return a
 
 
-def nominal_body_gain(spec, ph=None):
-    """What the nominal thrusters behind a pseudo-inverse mixer would give per unit effort (prior for body fits)."""
-    ph = ph or nominal(spec)
-    axes = PLANAR + (VERTICAL if spec.submerged else ())
-    mix = Mixer(spec.allocation(), (ph.thr.kf + ph.thr.kr) / 2, axes=tuple(sorted(axes)))
-    Gp, Gn = np.zeros((6, 6)), np.zeros((6, 6))
-    for j in mix.axes:
-        e = np.zeros(6)
-        e[j] = 1.0
-        Gp[:, j] = ph.thr.wrench(mix(e))
-        Gn[:, j] = -ph.thr.wrench(mix(-e))
-    return Gp, Gn
-
-
 # ------------------------------------------------------------------------------------------------- model assembly
 @dataclass
 class Eq:
@@ -79,6 +72,7 @@ class Eq:
     cols: dict                     # linear force terms: param -> column
     cor: dict = field(default_factory=dict)   # Coriolis force linear in masses: mass param -> column
     scale: float = 1.0             # typical force, for the first noise guess
+    cross: dict = field(default_factory=dict)  # off-diagonal mass param -> the other equation's acceleration
 
 
 @dataclass
@@ -87,13 +81,14 @@ class Model:
     masses: dict = field(default_factory=dict)     # name -> (mu, sd)
     eqs: list = field(default_factory=list)
     extra: list = field(default_factory=list)      # pseudo-observations: (coefs {param: c}, value, sd)
+    pair: tuple = None                             # (sway, yaw) equation indices solved through the 2x2 block
 
     def param(self, name, mu, sd):
         self.params.setdefault(name, (float(mu), max(float(sd), 1e-9)))
         return name
 
 
-def _assemble(ds, spec, pr, msk, st, actuator, cls, shape, axes, cur, vs, gains, vertical):
+def _assemble(ds, spec, pr, msk, st, groups, cls, cur, vs, gains, vertical):
     md = Model()
     m, Iz = spec.mass, spec.inertia[2, 2]
     mrb = np.array([m, m, Iz])
@@ -102,6 +97,10 @@ def _assemble(ds, spec, pr, msk, st, actuator, cls, shape, axes, cur, vs, gains,
     M0 = np.diag(pr.M)
     for i in range(3):
         md.masses[f'M{i}'] = (M0[i], max(0.5 * (M0[i] - mrb[i]), 0.1 * mrb[i]))
+    slender = bool(getattr(spec, 'slender', False))
+    if slender:
+        from ..model.physical import strip_m26
+        md.masses['M26'] = (float(pr.M[1, 2]), strip_m26(spec)[1])
     th0 = P.theta_from_damping(pr.lin, pr.quad)
     for (r, b) in P.CLASSES[cls]:
         mu = th0[r, P.IDX[b]]
@@ -117,9 +116,12 @@ def _assemble(ds, spec, pr, msk, st, actuator, cls, shape, axes, cur, vs, gains,
     ph = P.phi(np.column_stack([ur, vr, r]))
     cols = [{}, {}, {}]
     cor = [{}, {}, {}]
-    if actuator == 'thrusters':
+    if all(g.ties_masses for g in groups):
         # one physical body: the Coriolis/Munk forces follow the masses exactly
         cor = [{'M1': vr * r}, {'M0': -ur * r}, {'M1': -ur * vr, 'M0': ur * vr}]
+        if slender:
+            cor[0]['M26'] = r * r
+            cor[2]['M26'] = -ur * r
     else:
         # body gains: each row's scale is its own, so cross-row ties would carry one row's prior into another
         # (e.g. a mis-set sway added mass fixing the yaw Munk moment); the Coriolis coefficients are free instead
@@ -131,9 +133,15 @@ def _assemble(ds, spec, pr, msk, st, actuator, cls, shape, axes, cur, vs, gains,
     for i in range(3):
         cols[i][f'b{i}'] = np.ones(len(ur))
     eqs = [Eq(n, acc[i], f'M{i}', cols[i], cor[i], 0.05 * Wp[i]) for i, n in enumerate(('surge', 'sway', 'yaw'))]
+    if slender:
+        eqs[1].cross, eqs[2].cross = {'M26': acc[2]}, {'M26': acc[1]}
+        md.pair = (1, 2)
     if vertical and spec.submerged and ds.vert is not None and pr.vertical is not None:
         eqs += _vertical_eqs(md, ds, spec, pr, msk)
-    _actuator_cols(md, eqs, ds, spec, pr, msk, st, actuator, shape, axes, vs, gains)
+    # relative velocity on every sample (actuator regressors are built before smoothing and masking)
+    c, s_ = np.cos(ds.psi), np.sin(ds.psi)
+    nu_r = ds.nu - np.column_stack([c * cur[0] + s_ * cur[1], -s_ * cur[0] + c * cur[1], np.zeros(len(ds))])
+    _actuator_cols(md, eqs, ds, groups, msk, st, nu_r, vs, gains)
     md.eqs = eqs
     return md
 
@@ -163,43 +171,41 @@ def _vertical_eqs(md, ds, spec, pr, msk):
     return eqs
 
 
-def _actuator_cols(md, eqs, ds, spec, pr, msk, st, actuator, shape, axes, vs, gains):
-    rows = {e.name: EQ_ROW[e.name] for e in eqs}
-    if actuator == 'thrusters':
-        A = spec.allocation()
-        spf = prop_shape(st, np.array([t.deadband for t in spec.thrusters])) * vs[:, None]
-        pos, neg = ds.smooth(np.maximum(spf, 0))[msk], ds.smooth(np.minimum(spf, 0))[msk]
-        kf0, kr0 = pr.thr.kf, pr.thr.kr
-        for j in range(spec.n):
-            nf, nr = (f'kf{j}', f'kr{j}') if gains == 'per' else ('kf', 'kr')
-            md.param(nf, kf0[j], GAIN_SD['datasheet'] * kf0[j])
-            md.param(nr, kr0[j], GAIN_SD['datasheet'] * kr0[j])
-            for e in eqs:
-                a = A[rows[e.name], j]
-                if a != 0:
-                    e.cols[nf] = e.cols.get(nf, 0) + a * pos[:, j]
-                    e.cols[nr] = e.cols.get(nr, 0) + a * neg[:, j]
+def _actuator_cols(md, eqs, ds, groups, msk, st, nu_r, vs, gains):
+    """Each kind's regressors, smoothed like the velocities, masked, and added into the equation of each wrench row
+    they touch; then the CG-offset term over the prior-gain forces of every actuator that has an application point."""
+    rows = [EQ_ROW[e.name] for e in eqs]
+    sm = lambda x: ds.smooth(x)[msk]
+    refs = []
+    for g in groups:
+        for nm, mu, sd in g.params(rows, gains):
+            md.param(nm, mu, sd)
+        for b in g.blocks(st, nu_r, vs, gains, rows):
+            S = sm(b.sig)
+            for f, nm in enumerate(b.names):
+                for e, r in zip(eqs, rows):
+                    if b.dirs is not None:
+                        a = b.dirs[f, r]
+                        if a == 0:
+                            continue
+                        col = a * (S if S.ndim == 1 else S[:, f])
+                    else:
+                        col = S[:, f, r]
+                        if not np.any(col):
+                            continue
+                    e.cols[nm] = e.cols.get(nm, 0) + col
+        ref = g.reference_force(st, nu_r, vs, sm)
+        if ref is not None:
+            refs.append(ref)
+    if refs:
         # CG offset (a lever-arm error): extra yaw moment -dx Fy + dy Fx, with the forces at the prior gains
-        sp = ds.smooth(spf)[msk]
-        Tn = np.where(sp >= 0, kf0, kr0) * sp
+        F = sum(refs)
         md.param('cgx', 0.0, 0.05)
         md.param('cgy', 0.0, 0.05)
         for e in eqs:
             if e.name == 'yaw':
-                e.cols['cgx'] = -(Tn @ A[1])
-                e.cols['cgy'] = Tn @ A[0]
-        return
-    Gp0, Gn0 = nominal_body_gain(spec, pr)
-    a = st * vs[:, None]
-    ef = a if shape == 'linear' else a * np.abs(a)
-    for j in axes:
-        ep, en = ds.smooth(np.maximum(ef[:, j], 0))[msk], ds.smooth(np.minimum(ef[:, j], 0))[msk]
-        diag = max(abs(Gp0[j, j]), abs(Gn0[j, j]), 1e-3)
-        for e in eqs:
-            rr = rows[e.name]
-            for nm, G0, col in ((f'Gp{rr}{j}', Gp0, ep), (f'Gn{rr}{j}', Gn0, en)):
-                md.param(nm, G0[rr, j], 0.6 * abs(G0[rr, j]) + 0.1 * diag if rr == j else 0.15 * diag)
-                e.cols[nm] = col
+                e.cols['cgx'] = -F[:, 1]
+                e.cols['cgy'] = F[:, 0]
 
 
 # ------------------------------------------------------------------------------------------------- solvers
@@ -212,6 +218,8 @@ def _linear(md, masses=None, iters=2, ess=1.0):
         prob.param(n, mu, sd)
     for e in md.eqs:
         cor = sum(col * Mv[k] for k, col in e.cor.items()) if e.cor else 0.0
+        if e.cross:                                 # inverse-dynamics form, for profiling only (masses fixed)
+            cor = cor - sum(col * Mv[k] for k, col in e.cross.items())
         prob.block(e.name, Mv[e.mass] * e.acc - cor, e.cols, sigma=e.scale)
     return prob.solve(iters=iters, ess=ess)
 
@@ -276,11 +284,34 @@ def _nonlinear(md, x0_lin, iters=3, ess=1.0):
         return x[:len(pnames)], {n: x[im[n]] for n in mnames}
 
     ess_eq = [float(ess)] * len(md.eqs)
+    pair = md.pair
+
+    def force(i, th, Mv):
+        e = md.eqs[i]
+        cor = sum(col * Mv[k] for k, col in e.cor.items()) if e.cor else 0.0
+        return X[i] @ th + cor
+
+    def coupled(th, Mv):
+        """Sway and yaw through the 2x2 block: (f_v, f_r, pred_v, pred_r, det)."""
+        iv, ir = pair
+        fv, fr = force(iv, th, Mv), force(ir, th, Mv)
+        m22, m66, m26 = Mv[md.eqs[iv].mass], Mv[md.eqs[ir].mass], Mv['M26']
+        D = m22 * m66 - m26 * m26
+        return fv, fr, (m66 * fv - m26 * fr) / D, (m22 * fr - m26 * fv) / D, D
+
+    def predict(i, th, Mv, cp):
+        if pair and i in pair:
+            return cp[2] if i == pair[0] else cp[3]
+        return force(i, th, Mv) / Mv[md.eqs[i].mass]
 
     def resid(x, sig):
         th, Mv = split(x)
         out = []
-        for e, Xe, s, q in zip(md.eqs, X, sig, ess_eq):
+        cp = coupled(th, Mv) if pair else None
+        for i, (e, Xe, s, q) in enumerate(zip(md.eqs, X, sig, ess_eq)):
+            if pair and i in pair:
+                out.append((e.acc - predict(i, th, Mv, cp)) / (s * np.sqrt(q)))
+                continue
             cor = sum(col * Mv[k] for k, col in e.cor.items()) if e.cor else 0.0
             out.append((e.acc - (Xe @ th + cor) / Mv[e.mass]) / (s * np.sqrt(q)))
         out.append((x - mu) / sd)
@@ -291,8 +322,12 @@ def _nonlinear(md, x0_lin, iters=3, ess=1.0):
     def jac(x, sig):
         th, Mv = split(x)
         J = []
-        for e, Xe, s, q in zip(md.eqs, X, sig, ess_eq):
+        cp = coupled(th, Mv) if pair else None
+        for i, (e, Xe, s, q) in enumerate(zip(md.eqs, X, sig, ess_eq)):
             w = 1.0 / (s * np.sqrt(q))
+            if pair and i in pair:
+                J.append(_pair_jac(md, X, pair, i, Mv, cp, w, len(pnames), names, im))
+                continue
             Me = Mv[e.mass]
             cor = sum(col * Mv[k] for k, col in e.cor.items()) if e.cor else 0.0
             rhs = Xe @ th + cor
@@ -314,20 +349,29 @@ def _nonlinear(md, x0_lin, iters=3, ess=1.0):
     # changes no prediction, c < 0 included: an unbounded solver can step across M = 0 into that mirror (negative
     # masses and gains, seen on a sub's quick plan). Masses stay positive.
     lo = np.full(len(names), -np.inf)
+    hi = np.full(len(names), np.inf)
     for n in mnames:
         lo[im[n]] = 0.05 * abs(md.masses[n][0])
-    bounds = (lo, np.full(len(names), np.inf))
+    if 'M26' in md.masses:      # the block stays positive definite: |m26| < sqrt(m22 m66) (90 % of the priors')
+        lim = 0.9 * np.sqrt(md.masses['M1'][0] * md.masses['M2'][0])
+        lo[im['M26']], hi[im['M26']] = -lim, lim
+    bounds = (lo, hi)
     x = np.array(x0, float)
     for n in mnames:
-        x[im[n]] = max(x[im[n]], 1.01 * lo[im[n]])
+        x[im[n]] = max(x[im[n]], 1.01 * lo[im[n]]) if n != 'M26' else float(np.clip(x[im[n]], 0.99 * lo[im[n]],
+                                                                                    0.99 * hi[im[n]]))
     for _ in range(iters):
         res = least_squares(resid, x, jac=jac, args=(sig,), method='trf', x_scale=sd, max_nfev=200, bounds=bounds)
         x = res.x
         th, Mv = split(x)
         new = []
+        cp = coupled(th, Mv) if pair else None
         for i, (e, Xe) in enumerate(zip(md.eqs, X)):
-            cor = sum(col * Mv[k] for k, col in e.cor.items()) if e.cor else 0.0
-            r = e.acc - (Xe @ th + cor) / Mv[e.mass]
+            if pair and i in pair:
+                r = e.acc - predict(i, th, Mv, cp)
+            else:
+                cor = sum(col * Mv[k] for k, col in e.cor.items()) if e.cor else 0.0
+                r = e.acc - (Xe @ th + cor) / Mv[e.mass]
             new.append(max(float(np.sqrt(np.mean(r * r))), 1e-9))
             ess_eq[i] = max(float(ess), tau_int(r))          # data-driven: never below the smoothing floor
         sig = new
@@ -337,6 +381,31 @@ def _nonlinear(md, x0_lin, iters=3, ess=1.0):
     sol = Solution(names, x, 0.5 * (cov + cov.T), {e.name: s for e, s in zip(md.eqs, sig)}, nll)
     sol.tau = {e.name: q for e, q in zip(md.eqs, ess_eq)}
     return sol
+
+
+def _pair_jac(md, X, pair, i, Mv, cp, w, npar, names, im):
+    """Jacobian rows of the sway (i = pair[0]) or yaw residual through the 2x2 mass block."""
+    iv, ir = pair
+    ev, er = md.eqs[iv], md.eqs[ir]
+    fv, fr, pv, pr, D = cp
+    m22, m66, m26 = Mv[ev.mass], Mv[er.mass], Mv['M26']
+    sway = i == iv
+    p = pv if sway else pr
+    J = np.zeros((len(p), len(names)))
+    # d pred / d theta and through the Coriolis columns: (m66 dfv - m26 dfr) / D, or (m22 dfr - m26 dfv) / D
+    a_v, a_r = (m66 / D, -m26 / D) if sway else (-m26 / D, m22 / D)
+    J[:, :npar] = -w * (a_v * X[iv] + a_r * X[ir])
+    for k in set(ev.cor) | set(er.cor):
+        J[:, im[k]] += -w * (a_v * ev.cor.get(k, 0.0) + a_r * er.cor.get(k, 0.0))
+    # the block itself
+    if sway:
+        dm22, dm66, dm26 = -pv * m66 / D, (fv - pv * m22) / D, (-fr + 2 * m26 * pv) / D
+    else:
+        dm22, dm66, dm26 = (fr - pr * m66) / D, -pr * m22 / D, (-fv + 2 * m26 * pr) / D
+    J[:, im[ev.mass]] += -w * dm22
+    J[:, im[er.mass]] += -w * dm66
+    J[:, im['M26']] += -w * dm26
+    return J
 
 
 # ------------------------------------------------------------------------------------------------- result
@@ -359,6 +428,8 @@ class Fit:
         """The MAP model as a Physical. A body fit keeps the nominal thrusters; its gains are in ``body_gain()``."""
         s, ph = self.sol, self.prior.copy()
         ph.M = np.diag([s['M0'], s['M1'], s['M2']])
+        if 'M26' in s.names:
+            ph.M[1, 2] = ph.M[2, 1] = s['M26']
         th = np.zeros((3, P.K))
         for (r, b), nm in TH_NAMES.items():
             if nm in s.names:
@@ -369,15 +440,9 @@ class Fit:
                     if th[r, P.IDX[b]] != 0 and b not in ('u', 'v', 'r', 'u|u|', 'v|v|', 'r|r|')}
         ph.bias = np.array([s.get(f'b{i}') for i in range(3)])
         ph.delay = self.delay
-        if self.actuator == 'thrusters':
-            n = self.spec.n
-            kf = np.array([s.get(f'kf{j}', s.get('kf')) for j in range(n)])
-            kr = np.array([s.get(f'kr{j}', s.get('kr')) for j in range(n)])
-            A = self.spec.allocation()
-            d = np.array([s.get('cgx'), s.get('cgy'), 0.0])
-            for j in range(n):
-                A[3:, j] = np.cross(np.array(self.spec.thrusters[j].pos) - d, A[:3, j])
-            ph.thr = Thrusters(A, kf, kr, ph.thr.deadband, np.full(n, max(self.lag, 1e-3)), ph.thr.names)
+        d = np.array([s.get('cgx'), s.get('cgy'), 0.0])
+        for g in self.groups():
+            g.apply(ph, s, self.lag, d)
         if ph.vertical is not None and 'Mw' in s.names:
             v = ph.vertical
             v.m_w, v.d1_w, v.d2_w, v.F_net = s['Mw'], -s['dw1'], -s['dw2'], s['fnet']
@@ -387,8 +452,14 @@ class Fit:
                 v.I_q, v.d1_q, v.k_q, v.M_0 = s['Iq'], -s['dq1'], s['kq'], s['off_pitch']
         return ph
 
+    def groups(self):
+        return A.groups(self.spec, self.prior, self.actuator, self.shape, self.axes)
+
     def body_gain(self):
-        """(Gp, Gn) (6,6) for a body-actuator fit; columns of axes not fitted are zero."""
+        """(Gp, Gn) (6,6) for a body-actuator fit; columns of axes not fitted are zero (NaN everywhere for a
+        command-free fit: nothing about the commands was measured)."""
+        if self.actuator == 'none':
+            return BodyGain(np.full((6, 6), np.nan), np.full((6, 6), np.nan), self.shape, self.lag)
         Gp, Gn = np.zeros((6, 6)), np.zeros((6, 6))
         for i in range(6):
             for j in range(6):
@@ -402,6 +473,8 @@ def fit(ds: Dataset, spec, actuator='auto', cls='diagonal', shape='auto', prior=
     """Fit the model. ``bollard``: measured total forward thrust (N) at full surge command, if you have one (it
     pins the force scale far tighter than the datasheet)."""
     pr = prior or nominal(spec)
+    if actuator == 'none':
+        return _fit_none(ds, spec, pr, cls, current, ess, vertical)
     if actuator == 'auto':
         actuator = 'thrusters' if ds.thr is not None and np.any(np.abs(ds.thr) > 0.05) else 'body'
     cmd = ds.thr if actuator == 'thrusters' else ds.body
@@ -411,12 +484,26 @@ def fit(ds: Dataset, spec, actuator='auto', cls='diagonal', shape='auto', prior=
     if actuator == 'body':
         axes = tuple(j for j in range(6) if np.any(np.abs(cmd[:, j]) > 0.05)
                      and (j in PLANAR or (vertical and spec.submerged and j in VERTICAL)))
+        if getattr(spec, 'surfaces', None):
+            # surfaces are their own kind (measured deflections); body gains model only what the thrusters push
+            from ..model.actuators import AXES
+            axes = tuple(j for j in axes if AXES[j] in spec.axes())
     if ds.volt is not None and np.all(np.isfinite(ds.volt)) and np.median(ds.volt) > 1:
         vs = (np.clip(ds.volt, 1, None) / np.median(ds.volt)) ** 1.2
     else:
         vs = np.ones(len(ds))
     msk = ds.valid & np.all(np.isfinite(cmd), axis=1)    # NaN: this command path was not in use (e.g. body
     cmd = np.nan_to_num(cmd)                              # efforts during per-thruster pulses)
+    streams = {('thr' if actuator == 'thrusters' else 'body'): cmd}
+    for g in A.groups(spec, pr, actuator, 'linear', axes):
+        for name in g.streams:
+            if name not in streams:
+                x = getattr(ds, name, None)
+                if x is None:
+                    raise ValueError(f'actuator={actuator}: the log has no {name} stream (io.{name}), which this '
+                                     f'vehicle\'s {g.key} need')
+                msk &= np.all(np.isfinite(x), axis=1)
+                streams[name] = np.nan_to_num(x)
     dropped = 0
     if actuator == 'body' and body_mixed == 'drop' and axes:
         # several axes at once: a mixer's per-thruster forward/reverse split depends on the combination, which a
@@ -433,12 +520,18 @@ def fit(ds: Dataset, spec, actuator='auto', cls='diagonal', shape='auto', prior=
     sub[::3] = True
 
     def build(delay, lag, cur, shp, rows):
-        st = actuator_state(cmd, ds.dt, delay, lag)
-        md = _assemble(ds, spec, pr, rows, st, actuator, cls, shp, axes, cur, vs, gains, vertical)
+        gs = A.groups(spec, pr, actuator, shp, axes)
+        st = {}
+        for g in gs:
+            for name, measured in g.streams.items():
+                if name not in st:
+                    raw = streams[name]
+                    st[name] = raw if measured else actuator_state(raw, ds.dt, delay, lag)
+        md = _assemble(ds, spec, pr, rows, st, gs, cls, cur, vs, gains, vertical)
         if bollard is not None:
-            A = spec.allocation()
-            coefs = ({f'kf{j}': abs(A[0, j]) for j in range(spec.n)} if gains == 'per' and actuator == 'thrusters'
-                     else {'kf': float(np.abs(A[0]).sum())} if actuator == 'thrusters' else {'Gp00': 1.0})
+            coefs = {}
+            for g in gs:
+                coefs.update(g.bollard(gains))
             md.extra.append((coefs, float(bollard), GAIN_SD['bollard'] * float(bollard)))
         return md
 
@@ -460,3 +553,49 @@ def fit(ds: Dataset, spec, actuator='auto', cls='diagonal', shape='auto', prior=
     sol.cov = sol.cov * INTERVAL_SCALE.get(actuator, 1.0) ** 2
     return Fit(sol, actuator, shp, axes, d, lg, np.asarray(cur), cls, spec, pr, int(msk.sum()),
                dict(sigma=sol.sigma, tau=getattr(sol, 'tau', {}), dropped_multi_axis=dropped, bollard=bollard))
+
+
+# ------------------------------------------------------------------------------------------------- command-free
+def coast_mask(ds, settle_s=1.0, moving=0.08):
+    """Samples with no thrust: every recorded command quiet for ``settle_s`` (the thrust has died away). With no
+    command recorded at all, odometry alone: every planar axis either decelerating or slower than ``moving`` (drifting
+    with the current) for ``settle_s``. That also admits braking by reverse thrust and slow thrusting, so a command
+    tap is always better."""
+    cmds = [np.nan_to_num(x) for x in (ds.thr, ds.body) if x is not None]
+    if cmds:
+        quiet = np.all(np.hstack([np.abs(c) < 1e-3 for c in cmds]), axis=1)
+    else:
+        mv = np.abs(ds.nu) > moving
+        quiet = np.all(~mv | (ds.nu * ds.nud < 0), axis=1)
+    run = np.zeros(len(ds))
+    for i in range(len(ds)):
+        run[i] = (run[i - 1] if i else 0.0) + ds.dt if quiet[i] else 0.0
+    return run >= settle_s
+
+
+def _fit_none(ds, spec, pr, cls, current, ess, vertical):
+    """Decays, coasts and stills only: no actuator term, so only what does not need a force scale is identified
+    (damping and bias relative to the mass, the current, restoring relative to inertia, static trim). Masses keep
+    their prior; every command-dependent number is withheld downstream (export.derive)."""
+    # thrust has died away after the command delay plus three actuator lags (the prior's: nothing here measures them)
+    settle = float(pr.delay + 3 * np.max(pr.thr.lag)) if pr.thr is not None and pr.thr.n else 0.5
+    msk = ds.valid & coast_mask(ds, settle_s=max(settle, 2 * ds.dt))
+    if msk.sum() < 50:
+        raise ValueError(f'actuator=none: fewer than 50 coasting samples (no command for {settle:.2f} s); record '
+                         f'stills and let the vehicle coast after each push')
+    ess = ess if ess is not None else max(1.0, 0.3 / ds.dt)
+    vs = np.ones(len(ds))
+    cur0 = current_from_still(ds) if isinstance(current, str) else np.asarray(current, float)
+    sub = np.zeros(len(ds), bool)
+    sub[::3] = True
+    build = lambda cur, rows: _assemble(ds, spec, pr, rows, {}, [], cls, cur, vs, 'per', vertical)
+    cur = cur0
+    if isinstance(current, str) and current == 'auto':
+        f = lambda c: _linear(build(c, msk & sub)).rss
+        cur = minimize(f, cur0, method='Nelder-Mead', options=dict(xatol=2e-3, fatol=1e-3, maxiter=60)).x
+    md = build(cur, msk)
+    sol = _nonlinear(md, _linear(md, ess=ess).mean, ess=ess)
+    sol.cov = sol.cov * INTERVAL_SCALE['none'] ** 2
+    return Fit(sol, 'none', 'linear', (), 0.0, 0.0, np.asarray(cur), cls, spec, pr, int(msk.sum()),
+               dict(sigma=sol.sigma, tau=getattr(sol, 'tau', {}), dropped_multi_axis=0, bollard=None,
+                    coast_samples=int(msk.sum())))

@@ -18,10 +18,20 @@ def test_help_entries_follow_the_astro_schema():
             assert len(p['description'].split()) >= 6, (c['name'], p['name'])
 
 
-@pytest.mark.parametrize('name', ['diff_boat', 'omni_boat', 'pvc_sub', 'bluerov2_heavy'])
+@pytest.mark.parametrize('name', sorted(p.name for p in (ROOT / 'descriptions').iterdir() if p.is_dir()))
 def test_check_every_reference_vehicle(name, capsys):
     assert cli.main(['check', '--vehicle', str(ROOT / 'descriptions' / name)]) == 0
-    assert 'pushes' in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert 'pushes' in out and 'reads io.' in out
+
+
+def test_check_lists_each_kind_with_its_commands(capsys):
+    assert cli.main(['check', '--vehicle', str(ROOT / 'descriptions' / 'rudder_boat')]) == 0
+    out = capsys.readouterr().out
+    assert 'rudder     surface' in out and 'reads io.surfaces[0]' in out and 'yaw (at speed)' in out
+    assert 'io.surfaces     /rudder/angle  (needed by the fit' in out
+    assert cli.main(['check', '--vehicle', str(ROOT / 'descriptions' / 'azimuth_boat')]) == 0
+    assert 'io.steer[1] (measured angle' in capsys.readouterr().out
 
 
 def test_missing_vehicle_names_the_fix(monkeypatch, capsys):
@@ -43,3 +53,15 @@ def test_run_quick_loopback_writes_card_and_result(tmp_path, monkeypatch, capsys
     out = capsys.readouterr().out
     assert 'envelope.sway' in next(line for line in out.splitlines() if line.startswith('prior ('))   # cannot push sway
     assert (card.parent / 'diff_boat.crane.json').exists() and (card.parent / 'diff_boat.hydroid.params.yaml').exists()
+
+
+def test_fit_without_commands_withholds_and_writes_no_result(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv('HYDROID_DATA', str(tmp_path))
+    monkeypatch.delenv('ASTRO_DATA', raising=False)
+    veh = str(ROOT / 'descriptions' / 'diff_boat')
+    assert cli.main(['run', 'quick', '--loopback', '--vehicle', veh]) == 0
+    log = next(tmp_path.rglob('log.npz'))
+    capsys.readouterr()
+    assert cli.main(['fit', str(log), '--actuator', 'none', '--vehicle', veh]) == 0
+    out = capsys.readouterr().out
+    assert 'fitted without commands' in out and 'trim effort: withheld' in out and 'astro apply' not in out

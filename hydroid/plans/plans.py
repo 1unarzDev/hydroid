@@ -1,7 +1,8 @@
 """Plans: which primitives to run, simple to thorough. Each is a list of primitives sized to the vehicle and arena.
 
 quick      still, then single-axis steps at three levels per actuated axis (both signs). The classic ladder,
-           generalised to any actuated axis set. ~10 minutes on a boat.
+           generalised to any actuated axis set, plus what each actuator kind adds (coupled-thruster ladders, turns
+           at speed for surfaces, roll/pitch doublets on a sub). ~10 minutes on a boat.
 standard   quick plus doublets (fast transients: added mass, lag), longer steps up to full effort, and, when a
            per-thruster output exists, one pulse per thruster (asymmetry, dead or reversed thrusters).
 optimized  standard plus closed-loop validation flights and the validation-driven refit (from the study, where it
@@ -11,6 +12,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from .. import actuate as A
 from ..model.physical import nominal
 from . import primitives as PR
 
@@ -28,6 +30,10 @@ def _time_constants(spec, prior):
     if prior.vertical is not None:
         v = prior.vertical
         out['heave'] = float(np.clip(3 * v.m_w / max(v.d1_w + 0.3 * v.d2_w, 1e-3), 3.0, 10.0))
+        # roll and pitch: the restoring period (a doublet's half is a quarter of it, the coast two periods)
+        for a, I, k in (('roll', v.I_p, v.k_p), ('pitch', v.I_q, v.k_q)):
+            out[a + '_period'] = float(2 * np.pi * np.sqrt(I / k)) if k > 0 else 4.0
+            out[a] = float(np.clip(2 * out[a + '_period'], 3.0, 10.0))
     return out
 
 
@@ -53,18 +59,11 @@ def quick(spec, prior=None, levels=(0.3, 0.6, 0.9), arena=None, fit_check=True, 
 
 
 def _coupled(spec, tc, levels, thrusters):
-    """Step ladders for thrusters that push only coupled axes (no single body axis can excite them alone)."""
+    """What each actuator kind adds to the quick ladder (e.g. a step ladder for a thruster that pushes only coupled
+    axes, which no single body axis can excite alone)."""
     out = []
-    for j, touched in spec.coupled():
-        t = max(tc.get(a, 5.0) for a in touched)
-        for lvl in levels:
-            for sgn in (1, -1):
-                if thrusters:
-                    p = PR.pulse(spec.n, j, sgn * lvl, hold=t, coast=t, name=spec.thrusters[j].name)
-                    p.kind = 'step'
-                    out.append(p)
-                else:   # body efforts on each touched axis; the vehicle's own mixer decides what it can do
-                    out += [PR.step(a, sgn * lvl, hold=t, coast=t) for a in touched if a not in spec.axes()]
+    for k in A.kinds(spec):
+        out += k.excite(spec, tc, 'quick', levels, thrusters)
     return out
 
 
@@ -76,10 +75,8 @@ def standard(spec, prior=None, arena=None, thrusters=False, fit_check=True):
     for a in _axes(spec):
         for lvl in (0.6, -0.6):
             prims.append(PR.doublet(a, lvl, half=max(1.0, tc[a] / 4), coast=tc[a]))
-    if thrusters:
-        for j, t in enumerate(spec.thrusters):
-            for lvl in (0.5, -0.5):
-                prims.append(PR.pulse(spec.n, j, lvl, hold=3.0, coast=4.0, name=t.name))
+    for k in A.kinds(spec):
+        prims += k.excite(spec, tc, 'standard', thrusters=thrusters)
     prims.append(PR.still(10.0))
     return _fit(prims, spec, prior, arena) if fit_check else prims
 
