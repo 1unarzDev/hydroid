@@ -10,7 +10,7 @@ for subs net buoyancy and trim), one plan, one estimator path (`thrusters` = per
 
 | Gate | Metric | Pass |
 |---|---|---|
-| G1 correction | leakage after hydroid's exported correction (effort-equivalent, max over axes and signs), median over cells, per vehicle x path, with no ablation | < 0.5 x the uncorrected leakage, and <= the astro ladder (its own code) on the vehicles the ladder can run; torpedo_bow excluded (its mixer can only command surge: no body-level correction exists) |
+| G1 correction | leakage after hydroid's exported correction (effort-equivalent, max over axes and signs, each axis pushed at 0.6 or, where the corrected command saturates the thrusters, halved until it does not), median over cells, per vehicle x path, with no ablation | < 0.5 x the uncorrected leakage, and <= the astro ladder (its own code) on the vehicles the ladder can run; torpedo_bow excluded (its mixer can only command surge: no body-level correction exists) |
 | G2 bias | leakage at zero command after correction, median | < 0.3 x uncorrected (the ladder cannot fix this at all) |
 | G3 prediction | open-loop NRMSE of a fresh multi-axis sequence (6 s windows), thrusters path, median per axis | < 0.25 |
 | G4 coverage | share of cells with \|estimate - truth\| / sd < 1.645 (yaw bias, CG offset, net buoyancy) | 0.80-0.97 (90 % nominal) |

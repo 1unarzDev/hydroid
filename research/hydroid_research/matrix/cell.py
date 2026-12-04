@@ -55,8 +55,13 @@ def leakage(sp, ph, correction=None, level=0.6, mixer='thrust'):
     cross = 0.0
     for i in ax:
         for sgn in (1, -1):
-            e = np.zeros(6)
-            e[i] = sgn * level
+            lvl = level
+            for _ in range(4):           # within the vehicle's authority: halve while the corrected command saturates
+                e = np.zeros(6)
+                e[i] = sgn * lvl
+                if np.max(np.abs(mix(e))) < 0.98:
+                    break
+                lvl *= 0.5
             w = ph.thr.wrench(mix(e)) + bias6
             cross = max([cross] + [abs(w[k]) / full[k] for k in rows if k != i])
     w0 = ph.thr.wrench(mix(np.zeros(6))) + bias6
