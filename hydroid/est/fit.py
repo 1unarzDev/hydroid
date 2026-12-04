@@ -39,7 +39,7 @@ GAIN_SD = {'datasheet': 0.15, 'bollard': 0.05}
 # the noise model does not see (a body fit cannot represent the vehicle's mixer exactly). Calibrated on the
 # validation matrix's dev seeds (docs/validation.md: 90 % intervals should hold the truth ~90 % of the time) and
 # checked on the confirm seeds; 1.0 = uncalibrated.
-INTERVAL_SCALE = {'thrusters': 1.0, 'body': 1.0}
+INTERVAL_SCALE = {'thrusters': 2.1, 'body': 3.2}   # dev wave hydroid-matrix-dev-3 (2026-12-04): q90(z)/1.645
 
 
 def actuator_state(cmd, dt, delay, lag):
