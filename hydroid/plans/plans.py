@@ -1,7 +1,8 @@
 """Plans: which primitives to run, simple to thorough. Each is a list of primitives sized to the vehicle and arena.
 
 quick      still, then single-axis steps at three levels per actuated axis (both signs). The classic ladder,
-           generalised to any actuated axis set. ~10 minutes on a boat.
+           generalised to any actuated axis set, plus what each actuator kind adds (coupled-thruster ladders, turns
+           at speed for surfaces, roll/pitch doublets on a sub). ~10 minutes on a boat.
 standard   quick plus doublets (fast transients: added mass, lag), longer steps up to full effort, and, when a
            per-thruster output exists, one pulse per thruster (asymmetry, dead or reversed thrusters).
 optimized  standard plus closed-loop validation flights and the validation-driven refit (from the study, where it
@@ -29,6 +30,10 @@ def _time_constants(spec, prior):
     if prior.vertical is not None:
         v = prior.vertical
         out['heave'] = float(np.clip(3 * v.m_w / max(v.d1_w + 0.3 * v.d2_w, 1e-3), 3.0, 10.0))
+        # roll and pitch: the restoring period (a doublet's half is a quarter of it, the coast two periods)
+        for a, I, k in (('roll', v.I_p, v.k_p), ('pitch', v.I_q, v.k_q)):
+            out[a + '_period'] = float(2 * np.pi * np.sqrt(I / k)) if k > 0 else 4.0
+            out[a] = float(np.clip(2 * out[a + '_period'], 3.0, 10.0))
     return out
 
 

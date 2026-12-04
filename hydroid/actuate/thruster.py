@@ -272,10 +272,18 @@ class ThrusterKind(Kind):
         return out
 
     def excite(self, spec, tc, plan, levels=(), thrusters=False):
-        """quick: a step ladder per thruster that pushes only coupled axes (no single body axis excites it alone);
+        """quick: a step ladder per thruster that pushes only coupled axes (no single body axis excites it alone),
+        and roll/pitch doublets on a sub whose thrusters have a lever arm about that axis (otherwise only heave steps
+        move it, and a symmetric heave step does not: restoring, inertia and damping are then poorly separated);
         standard: also one pulse per thruster each way (asymmetry, dead or reversed thrusters)."""
         from ..plans import primitives as PR
         out = []
+        if plan == 'quick' and spec.submerged:
+            arm = np.abs(self.shaper.columns())
+            for a, row in (('roll', 3), ('pitch', 4)):
+                if a in spec.axes() and arm[row].max() > 1e-6 and a in tc:
+                    half = float(np.clip(tc[a + '_period'] / 4, 0.5, 3.0))
+                    out += [PR.doublet(a, lvl, half=half, coast=tc[a]) for lvl in (0.5, -0.5, 0.8)]
         if plan == 'quick':
             for j, touched in spec.coupled():
                 t = max(tc.get(a, 5.0) for a in touched)

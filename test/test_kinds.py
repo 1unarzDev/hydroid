@@ -280,3 +280,23 @@ def test_command_free_card_and_words(sub_none, tmp_path):
     assert 'coast_t95' in card['corrections'] and 'trim_effort' not in card['corrections']
     w = '\n'.join(cli.words(card))
     assert 'trim effort: withheld' in w and 'coasts from top speed' in w and 'sinks at' in w
+
+
+# ------------------------------------------------------------------------------------------------ roll excitation
+def test_roll_doublets_only_where_a_lever_arm_pushes_roll():
+    from hydroid.plans import plans as PL
+    rolls = lambda v: [p for p in PL.quick(S.load(DESC / v), fit_check=False) if p.axis == 'roll']
+    assert len(rolls('pvc_sub')) == 3 and all(p.kind == 'doublet' for p in rolls('pvc_sub'))
+    assert not rolls('omni_boat') and not rolls('torpedo_fins')      # a boat; a sub with no roll thrusters
+
+
+def test_roll_doublets_separate_restoring_from_inertia():
+    from hydroid.io import LoopbackVehicle
+    from hydroid.plans import plans as PL, runner as R
+    sp = S.load(DESC / 'pvc_sub')
+    tr = L.truth(sp, seed=6, trim=(0.04, -0.02), buoyancy=-0.2)
+    pl = L.Plant(sp, tr, current=(0.02, 0.0), seed=6)
+    ds = D.build(R.run(LoopbackVehicle(pl), PL.quick(sp), axes=sp.axes()))
+    v, vt = F.fit(ds, sp, actuator='thrusters').physical().vertical, tr.vertical
+    assert v.k_p / v.I_p == pytest.approx(vt.k_p / vt.I_p, rel=0.08)   # without the doublets: 8-33 % off
+    assert v.d1_p / v.I_p == pytest.approx(vt.d1_p / vt.I_p, rel=0.15)
