@@ -64,6 +64,20 @@ COMMANDS = [
                  dict(name='--bollard', type='float', default=0.0, required=False,
                       description='Measured total forward thrust at full surge (N), if you have it, e.g. 160.')],
          examples=['hydroid fit run/log.npz']),
+    dict(name='verify', handler='hydroid.cli:cmd_verify', level='core',
+         summary='Check on the water that an applied correction helps: the same short test before and after.',
+         notes='Run with --before first, apply the correction (e.g. astro apply), then run again. Exit code 3 means '
+               'revert.',
+         details='A still, then each axis held at +-60 % twice; the off-axis force each hold needs (from the card\'s '
+                 'model, relative to the still drift so current does not count) is the cross-axis leakage. Writes '
+                 'verify.md beside the card: keep, revert or inconclusive.',
+         params=[dict(name='card', type='path', description='The card whose correction was applied, e.g. card.yaml.'),
+                 VEHICLE, LOOPBACK, SEED,
+                 dict(name='--before', type='bool', default=False, required=False,
+                      description='Measure the vehicle before applying the correction (saved beside the card).'),
+                 dict(name='--level', type='float', default=0.6, required=False,
+                      description='Effort of the test holds, e.g. 0.6.')],
+         examples=['hydroid verify card.yaml --before', 'hydroid verify card.yaml']),
     dict(name='card show', handler='hydroid.cli:cmd_card_show', level='core', words=['card', 'show'],
          summary='Show a card: the corrections in plain words, each with its 90 % interval.',
          params=[dict(name='card', type='path', description='The card a drive, run, watch or fit wrote, e.g. '

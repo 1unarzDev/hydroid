@@ -231,6 +231,53 @@ def cmd_fit(a):
     return 0
 
 
+def cmd_verify(a):
+    from . import verify as V
+    from .export import card as XC
+    from .log import Log
+    from .plans import runner as R
+    sp = vehicle(a.vehicle)
+    try:
+        card = XC.load(a.card)
+    except (OSError, Y.ConfigError) as e:
+        raise Fail(str(e)) from None
+    cdir = Path(a.card).resolve().parent
+    veh = backend(sp, a.loopback, a.seed)
+    if a.loopback and not a.before:          # the simulated copy gets the correction, as astro apply would
+        d = XC.derived_from(card)
+        veh.plant.mixer.C, veh.plant.mixer.Cn = d['decoupling'], d['decoupling_negative']
+        veh.plant.mixer.trim = np.asarray(d['trim_effort'], float)
+    prims = V.plan(sp, level=a.level)
+    print(f'{sp.name}: verify ({"before the correction" if a.before else "with the correction"}), '
+          f'{len(prims)} manoeuvres; Ctrl-C stops the vehicle')
+    try:
+        log = R.run(veh, prims, meta=dict(plan='verify'), axes=sp.axes())
+    except KeyboardInterrupt:
+        print('stopped (the vehicle was sent neutral)')
+        return 130
+    finally:
+        if hasattr(veh, 'close'):
+            veh.close()
+    m = V.measure(log, card, level=a.level)
+    if a.before:
+        V.save(m, cdir / 'verify_before.json')
+        print(f'before: cross-axis leakage {100 * np.median(m["cross"]):.1f} % ({len(m["cross"])} holds); saved '
+              f'{cdir / "verify_before.json"}\nnext: apply the correction, then hydroid verify {a.card}')
+        return 0
+    if (cdir / 'verify_before.json').exists():
+        before, src = V.load(cdir / 'verify_before.json'), 'verify --before'
+    elif card.get('log') and Path(card['log']).exists():
+        before, src = V.measure(Log.load(card['log']), card, level=a.level), 'the card\'s own log'
+    else:
+        raise Fail('no "before" measurement: run hydroid verify CARD --before before applying the correction')
+    v = V.verdict(before, m)
+    v['before_source'] = src
+    text = V.report(v, a.level) + f'\n(before measured from {src})\n'
+    (cdir / 'verify.md').write_text(text)
+    print(text + f'written: {cdir / "verify.md"}')
+    return 0 if v['verdict'] != 'revert' else 3
+
+
 def cmd_card_show(a):
     from .export import card as XC
     c = XC.load(a.card)
