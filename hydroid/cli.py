@@ -202,9 +202,20 @@ def cmd_run(a):
 def cmd_fit(a):
     from .log import Log
     sp = vehicle(a.vehicle)
-    log = Log.load(a.log)
-    finish(log, sp, log.meta.get('plan', 'fit'), Path(a.log).resolve().parent, actuator=a.actuator,
-           bollard=a.bollard, save_log=False)
+    if a.log.endswith('.npz'):
+        log = Log.load(a.log)
+    else:                                   # a ROS 2 bag: a .mcap or a rosbag2 directory, read with the io topics
+        from . import bag
+        try:
+            log = bag.to_log(a.log, sp)
+        except ValueError as e:
+            raise Fail(str(e)) from None
+    d = Path(a.log).resolve()
+    d = d.parent if d.is_file() else d
+    if not os.access(d, os.W_OK) or not a.log.endswith('.npz'):
+        d = outdir(sp)
+    finish(log, sp, log.meta.get('plan', 'fit'), d, actuator=a.actuator, bollard=a.bollard,
+           save_log=not a.log.endswith('.npz'))
     return 0
 
 

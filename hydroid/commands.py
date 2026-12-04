@@ -53,9 +53,11 @@ COMMANDS = [
                                                description='Stop by itself after this long (0 = until Esc), e.g. 600.')],
          examples=['hydroid watch']),
     dict(name='fit', handler='hydroid.cli:cmd_fit', level='core',
-         summary='Fit a card from a recorded hydroid log, without the vehicle.',
-         params=[dict(name='log', type='path', description='A log.npz written by drive, run or watch, e.g. '
-                                                           '~/.local/share/hydroid/2026-12-03/blastoise-101500/log.npz.'),
+         summary='Fit a card from a recording, a hydroid log or a ROS 2 bag, without the vehicle.',
+         details='A bag (.mcap or a rosbag2 directory, uncompressed) is read with the io topics of the vehicle '
+                 'file: io.odom is required; io.thrusters, io.observed, io.command, io.depth, io.battery if recorded.',
+         params=[dict(name='log', type='path', description='A log.npz from drive/run/watch, or a bag, e.g. '
+                                                           '~/astro_dock/bags/boat_20261203_101500.'),
                  VEHICLE, dict(name='--actuator', type='str', default='auto', required=False,
                                choices=['auto', 'thrusters', 'body'],
                                description='Which command to fit on; auto prefers the per-thruster readback.'),

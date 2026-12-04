@@ -85,9 +85,11 @@ commands:
   examples: [hydroid watch]
 - name: hydroid fit
   run: ros2 run hydroid hydroid fit
-  summary: Fit a card from a recorded hydroid log, without the vehicle.
+  summary: Fit a card from a recording, a hydroid log or a ROS 2 bag, without the vehicle.
+  details: 'A bag (.mcap or a rosbag2 directory, uncompressed) is read with the io topics of the vehicle file: io.odom is
+    required; io.thrusters, io.observed, io.command, io.depth, io.battery if recorded.'
   params:
-  - {name: log, type: path, description: 'A log.npz written by drive, run or watch, e.g. ~/.local/share/hydroid/2026-12-03/blastoise-101500/log.npz.'}
+  - {name: log, type: path, description: 'A log.npz from drive/run/watch, or a bag, e.g. ~/astro_dock/bags/boat_20261203_101500.'}
   - {name: --vehicle, type: path, default: auto, description: 'The vehicle folder (URDF + hydroid.yaml); auto uses $HYDROID_VEHICLE,
       e.g. ~/boats/blastoise.', required: false}
   - name: --actuator
