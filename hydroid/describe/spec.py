@@ -29,11 +29,11 @@ from pathlib import Path
 import numpy as np
 
 from .. import yamlio as Y
+from ..frames import FLU_TO_FRD
 from ..io.sinks import check_io as io_check
 from ..model.actuators import AXES, PLANAR, VERTICAL, Thrusters
 from . import urdf as U
 
-FLU_TO_FRD = np.diag([1.0, -1.0, -1.0])
 KGF = 9.80665
 # Blue Robotics T200 datasheet maxima (kgf) by supply voltage: forward, reverse.
 T200 = {10: (2.92, 2.24), 12: (3.71, 2.92), 14: (4.52, 3.52), 16: (5.25, 4.10), 18: (6.70, 5.05), 20: (6.70, 5.05)}

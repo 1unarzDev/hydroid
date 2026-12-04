@@ -16,28 +16,21 @@ import datetime
 import os
 
 import numpy as np
-from scipy.optimize import nnls
 
-from .. import yamlio as Y
+from .. import frames as F, yamlio as Y
 
 AXES3 = ('surge', 'sway', 'yaw')
 IDX6 = (0, 1, 5)
-FLIP = np.array([1.0, -1.0, -1.0])            # FRD <-> FLU on (surge, sway, yaw)
+FLIP = F.PLANAR                                # FRD <-> FLU on (surge, sway, yaw)
 
 
 def _flu_matrices(Cp6, Cn6):
-    """FRD sign-split decoupling (6x6) to FLU 3x3 pair. A FLU-positive command on a flipped axis is FRD-negative,
-    so its column comes from the other matrix."""
-    Cp, Cn = Cp6[np.ix_(IDX6, IDX6)], Cn6[np.ix_(IDX6, IDX6)]
-    out = {1: np.eye(3), -1: np.eye(3)}
-    for s in (1, -1):
-        for j in range(3):
-            src = Cp if s * FLIP[j] > 0 else Cn
-            out[s][:, j] = FLIP * src[:, j] * FLIP[j]
-    return out[1], out[-1]
+    """FRD sign-split decoupling (6x6) to FLU 3x3 pair (hydroid.frames.split_pair on surge, sway, yaw)."""
+    return F.split_pair(Cp6[np.ix_(IDX6, IDX6)], Cn6[np.ix_(IDX6, IDX6)], FLIP)
 
 
 def _curve(effort, speed):
+    from scipy.optimize import nnls
     e2 = np.asarray(effort) ** 2
     v = np.abs(np.asarray(speed))
     (d1, d2), _ = nnls(np.column_stack([v, v * v]), e2)
@@ -97,7 +90,7 @@ def result(d, spec, current=None, current_negative=None, plan='hydroid', commit=
                 changes=changes, notes=notes)
 
 
-def write(res, data_root=None, now=None):
+def write_result(res, data_root=None, now=None):
     """Write under <data_root>/<date>/results/ (data_root: $ASTRO_DATA, else ~/.local/share/hydroid)."""
     now = now or datetime.datetime.now()
     root = os.path.expanduser(data_root or os.environ.get('ASTRO_DATA') or '~/.local/share/hydroid')
@@ -107,3 +100,30 @@ def write(res, data_root=None, now=None):
     with open(path, 'w') as f:
         f.write(Y.dump(res))
     return path
+
+
+# ---------------------------------------------------------------------------------------------- exporter (registry)
+NAME = 'astro'
+SUMMARY = 'Write a card\'s corrections as an astro result, so astro apply puts them into the vehicle config.'
+DETAILS = ('Keys: decoupling, decoupling_negative, characterization.speed_curves, motion_limits, t95, '
+           'mechanical_bias. FRD->FLU converted; composed with the matrices the data were taken through.')
+PARAMS = [dict(name='card', type='path', description='The card whose corrections to export, e.g. card.yaml.'),
+          dict(name='--current', type='path', default='', required=False,
+               description='The hardware.yaml the data were taken with (to compose decoupling), e.g. '
+                           '~/.config/my_stack/hardware.yaml.')]
+EXAMPLES = ['hydroid export astro card.yaml && astro apply RESULT']
+NEXT = 'astro apply {path}'
+
+
+def write(card, spec, out_dir, current='', say=None, **_):
+    """The result file under $ASTRO_DATA (else ``out_dir``)/<date>/results/; notes go to ``say``."""
+    from . import card as XC
+    cur = curn = None
+    if current:
+        hw = Y.load(current)
+        cur, curn = hw.get('decoupling'), hw.get('decoupling_negative')
+    res = result(XC.derived_from(card), spec, cur, curn, plan=card.get('plan') or 'card')
+    path = write_result(res, os.environ.get('ASTRO_DATA') or str(out_dir))
+    for n in res['notes']:
+        (say or (lambda s: None))('note: ' + n)
+    return [path]
