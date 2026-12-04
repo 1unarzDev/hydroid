@@ -135,6 +135,8 @@ commands:
   - {name: card, type: path, description: 'The card whose corrections to export, e.g. card.yaml.'}
   - {name: --current, type: path, default: '', description: 'The hardware.yaml the data were taken with (to compose decoupling),
       e.g. ~/.config/my_stack/hardware.yaml.', required: false}
+  - {name: --auto-trim, type: bool, default: false, description: 'The stack adds a trim on its auto lane (command_mux.auto_trim):
+      write the trim there and zero mechanical_bias.', required: false}
   examples: [hydroid export astro card.yaml && astro apply RESULT]
 - name: hydroid export ros
   run: ros2 run hydroid hydroid export ros

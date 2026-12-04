@@ -37,9 +37,11 @@ def _curve(effort, speed):
     return float(d1), float(d2)
 
 
-def result(d, spec, current=None, current_negative=None, plan='hydroid', commit=''):
+def result(d, spec, current=None, current_negative=None, plan='hydroid', commit='', auto_trim=False):
     """d: hydroid.export.derive output. current*: the vehicle's decoupling matrices when the data were taken
-    (row-major 9 numbers or 3x3; identity when unknown)."""
+    (row-major 9 numbers or 3x3; identity when unknown). auto_trim: the vehicle's mux adds a trim effort on its auto
+    lane (command_mux.auto_trim): write the trim there and zero mechanical_bias, since the bias is then cancelled
+    physically and a velocity controller's feed-forward must not cancel it a second time."""
     Cp, Cn = _flu_matrices(d['decoupling'], d['decoupling_negative'])
     Cc = np.eye(3) if current is None else np.asarray(current, float).reshape(3, 3)
     Ccn = Cc if current_negative is None else np.asarray(current_negative, float).reshape(3, 3)
@@ -76,8 +78,17 @@ def result(d, spec, current=None, current_negative=None, plan='hydroid', commit=
     if set(axes) != set(AXES3):
         notes.append('mhseals calibrated_velocity_controller refuses to start without a velocity limit on every axis')
     bv = FLIP * np.asarray(d['bias_velocity'], float)
-    changes.append(dict(key='characterization.mechanical_bias',
-                        value={a: round(float(bv[i]), 5) for i, a in enumerate(AXES3)}))
+    trim = FLIP * np.asarray(d['trim_effort'], float)[list(IDX6)]
+    if auto_trim and np.any(trim != 0):
+        changes.append(dict(key='command_mux.auto_trim', value=[round(float(x), 4) for x in trim]))
+        changes.append(dict(key='characterization.mechanical_bias', value={a: 0.0 for a in AXES3}))
+        notes.append('trim written to command_mux.auto_trim (auto lane); mechanical_bias set to zero so the '
+                     'velocity controller does not cancel the bias a second time')
+    else:
+        if auto_trim:
+            notes.append('no trim to write (withheld or zero): command_mux.auto_trim left unchanged')
+        changes.append(dict(key='characterization.mechanical_bias',
+                            value={a: round(float(bv[i]), 5) for i, a in enumerate(AXES3)}))
     cg = d.get('cg_offset')
     summary = (f'hydroid {plan}: gains from {d["gain_source"]}; trim effort '
                f'{np.round(d["trim_effort"][list(IDX6)], 3).tolist()}; bias velocity {np.round(bv, 3).tolist()}'
@@ -110,19 +121,22 @@ DETAILS = ('Keys: decoupling, decoupling_negative, characterization.speed_curves
 PARAMS = [dict(name='card', type='path', description='The card whose corrections to export, e.g. card.yaml.'),
           dict(name='--current', type='path', default='', required=False,
                description='The hardware.yaml the data were taken with (to compose decoupling), e.g. '
-                           '~/.config/my_stack/hardware.yaml.')]
+                           '~/.config/my_stack/hardware.yaml.'),
+          dict(name='--auto-trim', type='bool', default=False, required=False,
+               description='The stack adds a trim on its auto lane (command_mux.auto_trim): write the trim there '
+                           'and zero mechanical_bias.')]
 EXAMPLES = ['hydroid export astro card.yaml && astro apply RESULT']
 NEXT = 'astro apply {path}'
 
 
-def write(card, spec, out_dir, current='', say=None, **_):
+def write(card, spec, out_dir, current='', auto_trim=False, say=None, **_):
     """The result file under $ASTRO_DATA (else ``out_dir``)/<date>/results/; notes go to ``say``."""
     from . import card as XC
     cur = curn = None
     if current:
         hw = Y.load(current)
         cur, curn = hw.get('decoupling'), hw.get('decoupling_negative')
-    res = result(XC.derived_from(card), spec, cur, curn, plan=card.get('plan') or 'card')
+    res = result(XC.derived_from(card), spec, cur, curn, plan=card.get('plan') or 'card', auto_trim=auto_trim)
     path = write_result(res, os.environ.get('ASTRO_DATA') or str(out_dir))
     for n in res['notes']:
         (say or (lambda s: None))('note: ' + n)
