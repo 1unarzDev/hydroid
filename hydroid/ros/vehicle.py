@@ -11,6 +11,8 @@ both from the sidecar's ``io:``.
       imu: /imu/data                  # sensor_msgs/Imu (optional)
       depth: {topic: /depth, type: float}          # std_msgs/Float64 (m, down) or type: pressure (FluidPressure)
       battery: /battery               # sensor_msgs/BatteryState (optional)
+      steer: /azimuth/angles          # std_msgs/Float64MultiArray, measured azimuth angles (rad, joint axis; azimuths)
+      surfaces: /fins/angles          # std_msgs/Float64MultiArray, measured deflections (rad, joint axis; surfaces)
       sink: twist                     # where commands go (default twist); see hydroid.io.sinks
       tether: {group: thrusters}      # sink tether: the pin group, one pin per thruster in the sidecar order
                                       #   (map: PATH, else $TETHER_MAP)
@@ -82,6 +84,11 @@ class RosSource:
                 self._put(name, e=CV.twist_to_effort((msg.linear.x, msg.linear.y, msg.linear.z),
                                                      (msg.angular.x, msg.angular.y, msg.angular.z)))
             self.node.create_subscription(Twist, io['observed'], on_obs, qos)
+        for name in ('steer', 'surfaces'):    # measured joint angles (rad, about each URDF joint's axis): no frame flip
+            if io.get(name):
+                from std_msgs.msg import Float64MultiArray
+                self.node.create_subscription(Float64MultiArray, io[name], lambda m, n=name: self._put(
+                    n, a=np.asarray(m.data, float)), qos)
         if io.get('battery'):
             from sensor_msgs.msg import BatteryState
             self.node.create_subscription(BatteryState, io['battery'],
