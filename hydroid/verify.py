@@ -73,6 +73,9 @@ def measure(log, card, level=0.6, tol=0.15, settle=0.5):
     for i in range(len(quiet)):
         run[i] = (run[i - 1] if i else 0.0) + ds.dt if quiet[i] else 0.0
     still = (run >= 3.0) & ds.valid
+    # judge only the settled second half of each quiet stretch (a return manoeuvre's motion dies out first)
+    for part in _runs(run > 0):
+        still[part[:len(part) // 2]] = False
     # still drift in the world frame: current plus any constant push, subtracted from every hold
     if still.sum() * ds.dt >= 3.0:
         c, s = np.cos(ds.psi[still]), np.sin(ds.psi[still])

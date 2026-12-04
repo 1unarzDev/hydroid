@@ -54,3 +54,12 @@ def test_decoupling_without_a_measured_mixer_is_withheld(omni):
     g = G.gate(f, ds, d, draws=20)
     assert not g['gate']['decoupling']['kept']
     assert any('not measured' in n for n in g['notes'])
+
+
+def test_withheld_trim_withholds_the_bias_velocity_too(omni):
+    sp, tr, ds, f = omni
+    d = X.derive(f, ds)
+    d['trim_effort'] = -np.asarray(d['trim_effort'])          # a trim that pushes the wrong way: cannot help
+    g = G.gate(f, ds, d, draws=30)
+    assert not g['gate']['trim']['kept']
+    assert np.allclose(g['bias_velocity'], 0)

@@ -186,11 +186,16 @@ def gate(fit, ds, d, draws=100, seed=0, level=0.6):
         v = report['trim'] = _verdict(trm, raw_s)
         if not v['kept']:
             d['trim_effort'] = np.zeros(6)
+            # the bias velocity (a velocity controller's feed-forward) comes from the same bias estimate: if the
+            # data cannot show the trim helps, they cannot show the bias is real either
+            d['bias_velocity'] = np.zeros(3)
+            if 'ci90' in d and 'bias_velocity' in d.get('ci90', {}):
+                d['ci90']['bias_velocity'] = (np.zeros(3), np.zeros(3))
             if 'ci90' in d and 'trim_effort' in d['ci90']:
                 d['ci90'] = dict(d['ci90'])
                 d['ci90']['trim_effort'] = (np.zeros(6), np.zeros(6))
             d['notes'].append(f'trim withheld: it lowers the predicted zero-command drift in only '
                               f'{100 * v["share_better"]:.0f} % of the plausible vehicles (needs 95 %); longer still '
-                              f'segments would show it')
+                              f'segments would show it (the bias velocity for a velocity controller is withheld too)')
     d['gate'] = report
     return d
