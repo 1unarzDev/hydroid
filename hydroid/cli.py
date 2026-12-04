@@ -70,8 +70,18 @@ def words(card):
     out.append(f'with no command it creeps {bv[0]:+.3f} m/s surge, {bv[1]:+.3f} m/s sway, '
                f'{np.degrees(bv[2]):+.1f} deg/s yaw (FRD)')
     te = c['trim_effort']
-    out.append(f'trim effort that cancels it: surge {te[0]:+.1%}, sway {te[1]:+.1%}, yaw {te[5]:+.1%}'
-               f'{rng("trim_effort", 5, 100, "{:+.1f}")} % yaw')
+    gate = c.get('gate') or {}
+    if (gate.get('trim') or {}).get('kept') is False:
+        out.append('trim effort: withheld (see the note below)')
+    else:
+        out.append(f'trim effort that cancels it: surge {te[0]:+.1%}, sway {te[1]:+.1%}, yaw {te[5]:+.1%}'
+                   f'{rng("trim_effort", 5, 100, "{:+.1f}")} % yaw')
+    dg = gate.get('decoupling') or {}
+    if dg.get('kept'):
+        out.append(f'decoupling: lowers cross-axis leakage in {dg["share_better"]:.0%} of the plausible vehicles '
+                   f'(median change {dg["change_median"]:+.1%} of full effort)')
+    elif dg:
+        out.append('decoupling: withheld (see the note below)')
     for name, g in (c.get('thruster_gain_relative') or {}).items():
         if abs(g - 1) > 0.07:
             out.append(f'thruster {name} is {abs(g - 1):.0%} {"stronger" if g > 1 else "weaker"} than the median')
@@ -86,6 +96,7 @@ def words(card):
         out.append(f'static trim roll {v["roll0_deg"]:+.1f} deg, pitch {v["pitch0_deg"]:+.1f} deg')
     cur = card['fit']['current_world']
     out.append(f'water current {np.hypot(*cur):.3f} m/s (not stored as a correction; it changes daily)')
+    out += [f'note: {n}' for n in c.get('notes') or []]
     return out
 
 
@@ -106,7 +117,8 @@ def finish(log, spec, plan, d, actuator='auto', bollard=None, save_log=True):
     for w in words(card):
         print('  ' + w)
     for n in res['notes']:
-        print('  note: ' + n)
+        if n not in (card['corrections'].get('notes') or []):
+            print('  note: ' + n)
     print(f'card:   {d / "card.yaml"}\nresult: {rpath}\nnext:   astro apply {rpath}')
     return card
 

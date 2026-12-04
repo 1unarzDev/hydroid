@@ -310,9 +310,18 @@ def _nonlinear(md, x0_lin, iters=3, ess=1.0):
             J.append(row[None])
         return np.vstack(J)
 
-    x = x0
+    # Every equation divides by its mass, and scaling all masses, coefficients, gains and biases by one factor c
+    # changes no prediction, c < 0 included: an unbounded solver can step across M = 0 into that mirror (negative
+    # masses and gains, seen on a sub's quick plan). Masses stay positive.
+    lo = np.full(len(names), -np.inf)
+    for n in mnames:
+        lo[im[n]] = 0.05 * abs(md.masses[n][0])
+    bounds = (lo, np.full(len(names), np.inf))
+    x = np.array(x0, float)
+    for n in mnames:
+        x[im[n]] = max(x[im[n]], 1.01 * lo[im[n]])
     for _ in range(iters):
-        res = least_squares(resid, x, jac=jac, args=(sig,), method='trf', x_scale=sd, max_nfev=200)
+        res = least_squares(resid, x, jac=jac, args=(sig,), method='trf', x_scale=sd, max_nfev=200, bounds=bounds)
         x = res.x
         th, Mv = split(x)
         new = []

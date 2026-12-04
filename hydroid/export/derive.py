@@ -53,11 +53,10 @@ def gain_from_readback(fit, ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
     return full[:6].T.copy(), full[6:].T.copy()
 
 
-def mixer_model(fit, ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
-    """The vehicle's own mixer, measured from the per-thruster readback on steady single-axis samples:
-    thruster command a = f(M_s e_k) per axis k and sign s, with f = identity ('effort' space: per-axis effort mixing, the
-    mixer works on efforts and thrust follows a|a|) or a = sgn sqrt(|M_s e_k|) ('thrust' space: the mixer allocates
-    thrust). Both are fitted; the one with the smaller residual is kept. Returns dict(space, Mp, Mn (n x 6)) or None."""
+def mixer_samples(ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
+    """Boolean mask of the samples a mixer can be measured from: finite, steady for ``settle_s`` (the readback reflects
+    the command), unsaturated (a desaturated command is scaled by its peak), one axis dominant (others under
+    ``xtalk`` of it). None without a body/readback pair."""
     if ds.body is None or ds.thr is None:
         return None
     e = np.nan_to_num(ds.body)
@@ -67,20 +66,23 @@ def mixer_model(fit, ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
     steady = np.abs(e - lagged).max(axis=1) < wobble
     mag = np.abs(e)
     main = mag.max(axis=1)
-    unsat = np.all(np.abs(np.nan_to_num(ds.thr)) < 0.98, axis=1)     # a desaturated command is scaled by its peak
-    m = ok & steady & unsat & (main > 0.15) & (np.sort(mag, axis=1)[:, -2] < xtalk * main)
-    if m.sum() < 30:
+    unsat = np.all(np.abs(np.nan_to_num(ds.thr)) < 0.98, axis=1)
+    return ok & steady & unsat & (main > 0.15) & (np.sort(mag, axis=1)[:, -2] < xtalk * main)
+
+
+def mixer_fit(E, a):
+    """Fit both mixer families to efforts E (N, 6) and thruster commands a (N, n); keep the smaller residual.
+
+    Both are linear in T = a|a| (per-axis parts add in T): thrust space T = M_s e, effort space
+    T = sum_k (M_s e_k)|M_s e_k| = sum_k S_s e_k|e_k| with S = M|M|. Fitting this structural form keeps a person's
+    stick crosstalk (off-axis effort in a fixed ratio to the main one within a hold) from being folded into the
+    main axis's column; a column is only fitted for an axis that was the main one in enough samples."""
+    if len(E) < 30:
         return None
-    a = ds.thr[m]
-    E = e[m]
     T = a * np.abs(a)
-    # Both families are linear in T = a|a| (per-axis parts add in T): thrust space T = M_s e, effort space
-    # T = sum_k (M_s e_k)|M_s e_k| = sum_k S_s e_k|e_k| with S = M|M|. Fitting this structural form keeps a person's
-    # stick crosstalk (off-axis effort in a fixed ratio to the main one within a hold) from being folded into the
-    # main axis's column; a column is only fitted for an axis that was the main one in enough samples.
-    arg = np.argmax(mag[m], axis=1)
-    main_axes = np.array([np.sum(arg == k) >= 10 for k in range(6)])
-    used = np.concatenate([main_axes] * 2)
+    mag = np.abs(E)
+    arg = np.argmax(mag, axis=1)
+    used = np.concatenate([np.array([np.sum(arg == k) >= 10 for k in range(6)])] * 2)
     best = None
     for space, F in (('effort', E * np.abs(E)), ('thrust', E)):
         X = np.hstack([np.maximum(F, 0), np.minimum(F, 0)])
@@ -91,8 +93,19 @@ def mixer_model(fit, ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
         full = np.zeros((12, a.shape[1]))
         full[used] = sol if space == 'thrust' else np.sign(sol) * np.sqrt(np.abs(sol))
         if best is None or rss < best['rss']:
-            best = dict(space=space, Mp=full[:6].T.copy(), Mn=full[6:].T.copy(), rss=rss, n=int(m.sum()))
+            best = dict(space=space, Mp=full[:6].T.copy(), Mn=full[6:].T.copy(), rss=rss, n=len(E))
     return best
+
+
+def mixer_model(fit, ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
+    """The vehicle's own mixer, measured from the per-thruster readback on steady single-axis samples:
+    thruster command a = f(M_s e_k) per axis k and sign s, with f = identity ('effort' space: per-axis effort mixing,
+    thrust then follows a|a|) or a = sgn sqrt(|M_s e_k|) ('thrust' space: the mixer allocates thrust). Both are
+    fitted; the one with the smaller residual is kept. Returns dict(space, Mp, Mn (n x 6), rss, n) or None."""
+    m = mixer_samples(ds, settle_s, wobble, xtalk)
+    if m is None or m.sum() < 30:
+        return None
+    return mixer_fit(np.nan_to_num(ds.body)[m], ds.thr[m])
 
 
 def _mixed_wrench(ph, mm, e_axis, k, level):
@@ -309,7 +322,8 @@ def derive(fit, ds=None):
 
 def with_uncertainty(fit, ds=None, draws=200, seed=0, keys=('trim_effort', 'bias_velocity', 'cg_offset',
                                                                'bias_force')):
-    """Point values plus 90 % intervals of the listed vector quantities, by sampling the posterior."""
+    """Point values plus 90 % intervals of the listed vector quantities, by sampling the posterior; then the export
+    gate (export/gate.py) withholds every correction the data cannot show helps."""
     import copy
     base = derive(fit, ds)
     rng = np.random.default_rng(seed)
@@ -333,4 +347,5 @@ def with_uncertainty(fit, ds=None, draws=200, seed=0, keys=('trim_effort', 'bias
         vert = np.array(vert)
         ci['vertical'] = (np.nanpercentile(vert, 5, axis=0), np.nanpercentile(vert, 95, axis=0))
     base['ci90'] = ci
-    return base
+    from .gate import gate
+    return gate(fit, ds, base, draws=draws, seed=seed)

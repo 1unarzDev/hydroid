@@ -21,7 +21,7 @@ import numpy as np
 from hydroid import loopback as L
 from hydroid.describe import spec as S
 from hydroid.est import dataset as D, fit as F
-from hydroid.export import derive as X
+from hydroid.export import derive as X, gate as G
 from hydroid.io import LoopbackVehicle
 from hydroid.model.actuators import PLANAR
 from hydroid.plans import plans as PL, runner as R
@@ -159,6 +159,8 @@ def run(cell):
         ds.volt = None
     fit = F.fit(ds, sp, actuator=cell['path'], **kw)
     d = X.derive(fit, ds)
+    if not cell.get('ungated'):               # what hydroid exports: corrections that pass the export gate
+        d = G.gate(fit, ds, d, draws=60, seed=int(cell['seed']))
     out = dict(cell, water_s=water, fit_s=0.0, gain_source=d['gain_source'])
     corr = (d['decoupling'], d['decoupling_negative'], d['trim_effort'])
     out['leak_raw'] = leakage(sp, truth, mixer=mixer)
@@ -167,6 +169,7 @@ def run(cell):
     out['drift_hyd'] = straight_run(sp, truth, corr, mixer=mixer)
     out['mixer_found'] = d.get('mixer')
     out['notes'] = d.get('notes')
+    out['gate'] = d.get('gate')
     if cell.get('baseline'):
         from .baseline import ladder
         lc, lw, rep = ladder(sp, truth, cur, seed=cell['seed'], mixer=mixer)

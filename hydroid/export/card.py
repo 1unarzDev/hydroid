@@ -48,6 +48,10 @@ def build(fit, derived, plan='', log_path='', meta=None):
                                  pitch=dict(inertia=v.I_q, damping=v.d1_q, restoring=v.k_q, offset=v.M_0))
     corr = {k: derived[k] for k in ('gain_source', 'decoupling', 'decoupling_negative', 'trim_effort',
                                     'bias_velocity', 'speed', 'vertical', 'cg_offset', 'Gp', 'Gn') if k in derived}
+    if derived.get('notes'):
+        corr['notes'] = list(derived['notes'])
+    if derived.get('gate'):
+        corr['gate'] = derived['gate']
     if 'thruster_gain' in derived:
         corr['thruster_gain_relative'] = derived['thruster_gain']
     card = dict(schema='hydroid.card/1', vehicle=fit.spec.name, source=fit.spec.source,
