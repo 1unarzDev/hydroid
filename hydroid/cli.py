@@ -140,6 +140,7 @@ def cmd_check(a):
                    ('thrusters_out', 'per-thruster pulses'), ('observed', 'watch the team\'s own driving'),
                    ('depth', 'vertical channel'), ('battery', 'voltage compensation')):
         print(f'  io.{k:<12} {io.get(k, "-")}  (optional: {why})')
+    print(f'  io.{"sink":<12} {io.get("sink", "twist")}  (where commands go)')
     if a.topics:
         veh = backend(sp, False, observe=True)
         veh.sleep(5.0)
@@ -158,7 +159,7 @@ def cmd_drive(a):
     sp = vehicle(a.vehicle)
     veh = backend(sp, a.loopback, a.seed)
     st = DriveState(sp.axes(), sp.n, tuple(t.name for t in sp.thrusters),
-                    can_thrusters=bool(sp.io.get('thrusters_out')) or a.loopback,
+                    can_thrusters='thrusters' in getattr(veh, 'caps', ('body', 'thrusters')),
                     guided=PL.PLANS[a.plan](sp))
     sess = screen.run(Session(veh, sp, st))
     return _after(sess.log(), sp, 'drive', veh)
