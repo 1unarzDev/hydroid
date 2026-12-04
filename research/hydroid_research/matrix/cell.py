@@ -48,7 +48,7 @@ def leakage(sp, ph, correction=None, level=0.6, mixer='thrust'):
     if correction is not None:
         mix.C, mix.Cn, mix.trim = correction
     ax = [i for i in (0, 1, 5) if i in mix.axes]                  # axes the mixer is asked to push
-    full = dict(zip((0, 1, 2, 3, 4, 5), np.abs(ph.thr.A) @ ((ph.thr.kf + ph.thr.kr) / 2)))
+    full = dict(zip((0, 1, 2, 3, 4, 5), ph.thr.reach()))
     rows = [k for k in (0, 1, 5) if full[k] > 1e-6]                # every planar axis any thruster can reach
     bias6 = np.zeros(6)
     bias6[[0, 1, 5]] = ph.bias
@@ -62,9 +62,9 @@ def leakage(sp, ph, correction=None, level=0.6, mixer='thrust'):
                 if np.max(np.abs(mix(e))) < 0.98:
                     break
                 lvl *= 0.5
-            w = ph.thr.wrench(mix(e)) + bias6
+            w = ph.thr.wrench(*mix.mix(e)) + bias6
             cross = max([cross] + [abs(w[k]) / full[k] for k in rows if k != i])
-    w0 = ph.thr.wrench(mix(np.zeros(6))) + bias6
+    w0 = ph.thr.wrench(*mix.mix(np.zeros(6))) + bias6
     still = max(abs(w0[k]) / full[k] for k in rows)
     return float(cross), float(still)
 

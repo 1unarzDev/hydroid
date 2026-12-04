@@ -77,3 +77,71 @@ def test_table_inline_errors_name_sidecar_line(tmp_path):
     p = _vehicle(tmp_path, "thrusters: {match: '*_thruster_link', table: [[-1, -5], [1, 5]], curve: t200}\n")
     with pytest.raises(Y.ConfigError, match='table: needs curve: table'):
         S.load(p)
+
+
+# ------------------------------------------------------------------------------------------------ azimuth thrusters
+@pytest.fixture(scope='module')
+def azimuth():
+    sp = S.load(DESC / 'azimuth_boat')
+    tr = L.truth(sp, seed=2, asym=np.array([1.0, 0.8]), cg=[0, 0.03, 0], bias=[0, 0, 0.5])
+    pl = L.Plant(sp, tr, current=(0.03, 0.0), seed=2)
+    return sp, tr, pl, D.build(drive(pl, steps(sp, reps=2)))
+
+
+def test_azimuth_geometry_and_mixer():
+    sp = S.load(DESC / 'azimuth_boat')
+    assert sp.axes() == ['surge', 'sway', 'yaw'] and len(sp.steered) == 2
+    assert np.allclose(sp.thrusters[0].steer[0], [0, 0, -1])      # URDF z-up joint axis, FRD
+    pl = L.Plant(sp, L.truth(sp, seed=1, level=0.0))
+    a, ang = pl.mix([0, 0.4, 0, 0, 0, 0])
+    w = pl.ph.thr.wrench(a, ang)
+    assert w[1] > 5 and np.all(np.abs(ang) <= 1.57)                # sway comes from turning the thrusters
+    assert np.allclose(pl.ph.thr.wrench(a, np.zeros(2))[1], 0)     # ... and only from that
+
+
+def test_azimuth_fit_recovers_weak_thruster_and_cg(azimuth):
+    sp, tr, pl, ds = azimuth
+    assert ds.steer is not None and np.ptp(ds.steer) > 0.3
+    f = F.fit(ds, sp, actuator='thrusters')
+    ph = f.physical()
+    assert ph.thr.kf[1] / ph.thr.kf[0] == pytest.approx(0.8, abs=0.06)
+    assert abs(f.sol['cgy'] - 0.03) < 3 * max(f.sol.sd('cgy'), 0.003)
+    assert abs(ph.bias[2] - 0.5) < 0.15
+    assert np.allclose(f.current, pl.cur, atol=0.01)
+
+
+def test_azimuth_needs_the_steer_stream(azimuth):
+    sp, tr, pl, ds = azimuth
+    import copy
+    d2 = copy.copy(ds)
+    d2.steer = None
+    with pytest.raises(ValueError, match='no steer stream'):
+        F.fit(d2, sp, actuator='thrusters')
+
+
+def test_azimuth_thrusters_path_exports_no_unmeasured_correction(azimuth):
+    from hydroid.export import derive as X
+    sp, tr, pl, ds = azimuth
+    d = X.derive(F.fit(ds, sp, actuator='thrusters'), ds)
+    assert np.allclose(d['decoupling'], np.eye(6)) and not np.any(d['trim_effort'])
+    assert any('steers thrusters' in n for n in d['notes'])
+
+
+STEER_URDF = ('<link name="s_link"/><joint name="s_joint" type="{typ}"><parent link="base_link"/>'
+              '<child link="s_link"/><origin xyz="-0.5 0 0"/><axis xyz="{ax}"/></joint>'
+              '<link name="c_thruster_link"/><joint name="c_j" type="fixed"><parent link="s_link"/>'
+              '<child link="c_thruster_link"/></joint>')
+
+
+@pytest.mark.parametrize('typ,ax,steer,match', [
+    ('revolute', '0 0 1', '{joint: nope}', r"hydroid\.yaml:6: no URDF joint 'nope'; revolute joints: s_joint"),
+    ('fixed', '0 0 1', '{joint: s_joint}', r"hydroid\.yaml:6: joint 's_joint' is fixed"),
+    ('revolute', '1 0 0', '{joint: s_joint}', r'hydroid\.yaml:6: .*turns about the thrust line'),
+    ('revolute', '0 0 1', '{joint: s_joint, range: [1, -1]}', r'hydroid\.yaml:6: range must be'),
+    ('revolute', '0 0 1', '{joint: s_joint, rate: 2}', r"hydroid\.yaml:6: unknown key 'rate'"),
+])
+def test_steer_errors_name_sidecar_line(tmp_path, typ, ax, steer, match):
+    p = _vehicle(tmp_path, f"thrusters:\n  links: [c_thruster_link]\n  kf: 10\n  per:\n"
+                           f"    c_thruster_link: {{steer: {steer}}}\n", extra=STEER_URDF.format(typ=typ, ax=ax))
+    with pytest.raises(Y.ConfigError, match=match):
+        S.load(p)

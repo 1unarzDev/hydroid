@@ -48,6 +48,7 @@ class Thruster:
     deadband: float = 0.0
     lag: float = 0.05
     table: tuple = None            # (cmd, shape) normalised thrust table, or None for the propeller law
+    steer: tuple = None            # azimuth thruster: (axis FRD, lo, hi, joint); the angle is a measured stream
 
 
 @dataclass
@@ -80,17 +81,37 @@ class VehicleSpec:
             A[3:, j] = np.cross(t.pos, t.dir)
         return A
 
+    def steer(self):
+        """Per thruster None or (axis, pos, dir0, lo, hi) (hydroid.model.actuators.Thrusters.steer); None if none."""
+        st = tuple(None if t.steer is None else (t.steer[0], t.pos, t.dir, t.steer[1], t.steer[2])
+                   for t in self.thrusters)
+        return st if any(x is not None for x in st) else None
+
+    @property
+    def steered(self):
+        return [t for t in self.thrusters if t.steer is not None]
+
     def actuators(self):
         tables = tuple(t.table for t in self.thrusters)
         return Thrusters(self.allocation(), [t.kf for t in self.thrusters], [t.kr for t in self.thrusters],
                          [t.deadband for t in self.thrusters], [t.lag for t in self.thrusters],
-                         tuple(t.name for t in self.thrusters), tables if any(x is not None for x in tables) else None)
+                         tuple(t.name for t in self.thrusters), tables if any(x is not None for x in tables) else None,
+                         self.steer())
+
+    def virtual(self):
+        """(6, m) allocation with each steered thruster also as a second thruster at +90 deg (what it can reach)."""
+        A = self.allocation()
+        st = self.steer()
+        if st is None:
+            return A
+        from ..model.actuators import steer_column
+        return np.column_stack([A] + [steer_column(x, np.pi / 2) for x in st if x is not None])
 
     def axes(self, tol=1e-6):
         """Which body axes the thrusters can push on their own (planar always; vertical only when submerged).
         An axis is actuated if some thruster combination makes force on it alone (e.g. a twin-hull diff-thrust boat
-        has surge and yaw but not sway)."""
-        A = self.allocation()
+        has surge and yaw but not sway; a steered thruster counts at every angle)."""
+        A = self.virtual()
         rows = list(PLANAR) + (list(VERTICAL) if self.submerged else [])
         A = A[rows]
         out = []
@@ -105,7 +126,7 @@ class VehicleSpec:
     def coupled(self, tol=0.05):
         """Thrusters that also push axes the vehicle cannot push on their own (e.g. a torpedo's bow tunnel thruster:
         sway and yaw together, never one alone). Plans give each its own step ladder; returns [(index, [axes])]."""
-        A = self.allocation()
+        A = self.actuators().columns()
         rows = list(PLANAR) + (list(VERTICAL) if self.submerged else [])
         free = set(self.axes())
         out = []
@@ -120,7 +141,7 @@ class VehicleSpec:
     def max_wrench(self):
         """Per axis: the largest pure wrench the thrusters can make with every thruster at full (both signs averaged),
         a bound used to normalise efforts and size priors."""
-        A = self.allocation()
+        A = self.actuators().columns()           # a steered thruster: its envelope over angles
         k = np.array([(t.kf + t.kr) / 2 for t in self.thrusters])
         return np.abs(A) @ k
 

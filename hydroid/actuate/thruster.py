@@ -16,14 +16,15 @@ from pathlib import Path
 import numpy as np
 
 from .. import yamlio as Y
-from ..model.actuators import Thrusters
+from ..model.actuators import Thrusters, shift_steer, steer_column
 from . import Block, Kind
 
 KGF = 9.80665
 # Blue Robotics T200 datasheet maxima (kgf) by supply voltage: forward, reverse.
 T200 = {10: (2.92, 2.24), 12: (3.71, 2.92), 14: (4.52, 3.52), 16: (5.25, 4.10), 18: (6.70, 5.05), 20: (6.70, 5.05)}
 KEYS = ('match', 'links', 'axis', 'kf', 'kr', 'curve', 'table', 'voltage', 'deadband', 'lag', 'per')
-PER_KEYS = ('axis', 'kf', 'kr', 'curve', 'table', 'voltage', 'deadband', 'lag')
+PER_KEYS = ('axis', 'kf', 'kr', 'curve', 'table', 'voltage', 'deadband', 'lag', 'steer')
+STEER_KEYS = ('joint', 'range')
 DATASHEET_SD = 0.15                # relative prior sd of a datasheet thrust
 
 
@@ -150,22 +151,53 @@ def parse(td, u, cg_flu, frd):
             if 'table' in d:
                 raise Y.ConfigError(f'{what}: table: needs curve: table')
             kf, kr = _gains(d, what)
+        steer = None
+        if 'steer' in d:
+            steer = _steer(d['steer'], u, frd, frd @ dir_flu, link)
         out.append(Thruster(link.replace('_thruster_link', '').replace('_link', ''),
                             frd @ (T[:3, 3] - cg_flu), frd @ dir_flu, kf, kr,
-                            float(d.get('deadband', 0.0)), float(d.get('lag', 0.05)), tab))
+                            float(d.get('deadband', 0.0)), float(d.get('lag', 0.05)), tab, steer))
     return out
 
 
+def _steer(sd, u, frd, dir_frd, link):
+    """``per.X.steer: {joint: ..., range: [lo, hi]}`` -> (axis FRD, lo, hi, joint). The joint must be a revolute
+    joint of the URDF; its axis (child frame) at zero pose is the steer axis, and it must turn the thrust."""
+    Y.check_keys(sd, STEER_KEYS, f'thrusters.per.{link}.steer')
+    w = Y.where(sd)
+    if 'joint' not in sd:
+        raise Y.ConfigError(f'{w}: steer needs joint: (the URDF revolute joint that turns {link})')
+    hit = [(child, j) for child, j in u.joints.items() if j[0] == sd['joint']]
+    if not hit:
+        names = sorted(j[0] for j in u.joints.values() if j[1] in ('revolute', 'continuous'))
+        raise Y.ConfigError(f'{w}: no URDF joint {sd["joint"]!r}; revolute joints: {", ".join(names) or "none"}')
+    child, (name, typ, axis) = hit[0]
+    if typ not in ('revolute', 'continuous') or axis is None:
+        raise Y.ConfigError(f'{w}: joint {name!r} is {typ}; a steer joint must be revolute (with an <axis>)')
+    k = frd @ (u.poses[child][:3, :3] @ (axis / np.linalg.norm(axis)))
+    lo, hi = (float(x) for x in _vec(sd.get('range', [-np.pi / 2, np.pi / 2]), f'{w}: range', 2))
+    if not lo < hi:
+        raise Y.ConfigError(f'{w}: range must be [lo, hi] with lo < hi (rad), got [{lo:g}, {hi:g}]')
+    if np.linalg.norm(np.cross(k, dir_frd)) < 0.5:
+        raise Y.ConfigError(f'{w}: joint {name!r} turns about the thrust line of {link}; steering it changes nothing')
+    return (k, lo, hi, name)
+
+
 class ThrusterKind(Kind):
+    """Per-thruster gains. A steered (azimuth) thruster reads its measured angle (stream ``steer``), so its
+    regressor's direction moves sample by sample while the model stays linear in its gains."""
     key = 'thrusters'
-    stream = 'thr'
 
     def __init__(self, spec, prior=None):
         self.spec = spec
         self.A = spec.allocation()
         self.shaper = spec.actuators()
-        thr = prior.thr if prior is not None else spec.actuators()
+        thr = prior.thr if prior is not None else self.shaper
         self.kf0, self.kr0 = thr.kf, thr.kr
+        self.st = spec.steer()
+        self.steered = self.shaper.steered
+        self.fixed = [j for j in range(spec.n) if j not in self.steered]
+        self.streams = {'thr': False, 'steer': True} if self.steered else {'thr': False}
 
     def _names(self, j, gains):
         return (f'kf{j}', f'kr{j}') if gains == 'per' else ('kf', 'kr')
@@ -178,18 +210,35 @@ class ThrusterKind(Kind):
         return out
 
     def _shape(self, st, vs):
-        return self.shaper.shape(st) * vs[:, None]
+        return self.shaper.shape(st['thr']) * vs[:, None]
 
     def blocks(self, st, nu_r, vs, gains, rows):
         spf = self._shape(st, vs)
-        n = self.spec.n
-        return [Block(tuple(self._names(j, gains)[0] for j in range(n)), np.maximum(spf, 0), self.A.T),
-                Block(tuple(self._names(j, gains)[1] for j in range(n)), np.minimum(spf, 0), self.A.T)]
+        if not self.steered:
+            n = self.spec.n
+            return [Block(tuple(self._names(j, gains)[0] for j in range(n)), np.maximum(spf, 0), self.A.T),
+                    Block(tuple(self._names(j, gains)[1] for j in range(n)), np.minimum(spf, 0), self.A.T)]
+        fx = self.fixed
+        out = []
+        if fx:
+            out += [Block(tuple(self._names(j, gains)[0] for j in fx), np.maximum(spf[:, fx], 0), self.A.T[fx]),
+                    Block(tuple(self._names(j, gains)[1] for j in fx), np.minimum(spf[:, fx], 0), self.A.T[fx])]
+        W = np.stack([steer_column(self.st[j], st['steer'][:, k]) for k, j in enumerate(self.steered)], axis=1)
+        s = spf[:, self.steered][:, :, None]
+        out += [Block(tuple(self._names(j, gains)[0] for j in self.steered), np.maximum(s, 0) * W),
+                Block(tuple(self._names(j, gains)[1] for j in self.steered), np.minimum(s, 0) * W)]
+        return out
 
     def reference_force(self, st, nu_r, vs, smooth):
-        sp = smooth(self._shape(st, vs))
+        spf = self._shape(st, vs)
+        sp = smooth(spf)
         Tn = np.where(sp >= 0, self.kf0, self.kr0) * sp
-        return np.column_stack([Tn @ self.A[0], Tn @ self.A[1], Tn @ self.A[2]])
+        F = np.column_stack([Tn @ self.A[0], Tn @ self.A[1], Tn @ self.A[2]])
+        for k, j in enumerate(self.steered):
+            raw = np.where(spf[:, j] >= 0, self.kf0[j], self.kr0[j]) * spf[:, j]
+            col = steer_column(self.st[j], st['steer'][:, k])[:, :3] * raw[:, None]
+            F = F - Tn[:, j:j + 1] * self.A[:3, j] + smooth(col)
+        return F
 
     def bollard(self, gains):
         A = self.A
@@ -204,7 +253,8 @@ class ThrusterKind(Kind):
         A = self.spec.allocation()
         for j in range(n):
             A[3:, j] = np.cross(np.array(self.spec.thrusters[j].pos) - d, A[:3, j])
-        ph.thr = Thrusters(A, kf, kr, ph.thr.deadband, np.full(n, max(lag, 1e-3)), ph.thr.names, ph.thr.table)
+        ph.thr = Thrusters(A, kf, kr, ph.thr.deadband, np.full(n, max(lag, 1e-3)), ph.thr.names, ph.thr.table,
+                           shift_steer(self.spec.steer(), d))
 
     def excite(self, spec, tc, plan, levels=(), thrusters=False):
         """quick: a step ladder per thruster that pushes only coupled axes (no single body axis excites it alone);

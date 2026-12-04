@@ -8,7 +8,7 @@ Two models, picked by which command hydroid can see:
 * ``Thrusters``: per-thruster commands a in [-1, 1] (what the thrusters were actually told). Thrust per thruster
   T = k * s(a), with k = kf forward / kr reverse and s(a) = a|a| outside a deadband (propeller law), or a measured
   thrust table normalised to 1 at full command per sign; the wrench is A @ T with A (6, n) from the thruster poses
-  (hydroid.describe). This is the exact model when a per-thruster tap
+  (hydroid.describe). An azimuth (steered) thruster's column turns with its measured angle about the steer axis. This is the exact model when a per-thruster tap
   exists (a PWM readback after the vehicle's mixer).
 * ``BodyGain``: body effort e (6,) in [-1, 1] given to the vehicle's own mixer (the two-topic contract). The mixer is
   unknown, so its effect is identified: tau = Gp @ s(e+) + Gn @ s(e-), with sign-split gain matrices (6, 6) and
@@ -24,6 +24,28 @@ import numpy as np
 AXES = ('surge', 'sway', 'heave', 'roll', 'pitch', 'yaw')
 PLANAR = (0, 1, 5)
 VERTICAL = (2, 3, 4)
+
+
+def rotate(d, k, ang):
+    """Rodrigues: d (3,) turned by ``ang`` (scalar or (N,)) about the unit axis k; returns (3,) or (N, 3)."""
+    ang = np.asarray(ang, float)
+    c, s = np.cos(ang)[..., None], np.sin(ang)[..., None]
+    return d * c + np.cross(k, d) * s + k * np.dot(k, d) * (1 - c)
+
+
+def steer_column(st, ang):
+    """Wrench per newton (6,) or (N, 6) of a steered thruster at angle ``ang``: st = (axis, pos, dir0, lo, hi)."""
+    k, p, d0 = st[0], st[1], st[2]
+    d = rotate(d0, k, ang)
+    return np.concatenate([d, np.cross(p, d)], axis=-1)
+
+
+def shift_steer(steer, d):
+    """Steer geometry with the reference point moved by d (a CG offset): positions become pos - d."""
+    if steer is None or d is None:
+        return steer
+    d = np.asarray(d, float)
+    return tuple(None if x is None else (x[0], np.asarray(x[1], float) - d) + tuple(x[2:]) for x in steer)
 
 
 def prop_shape(a, deadband=0.0):
@@ -44,6 +66,7 @@ class Thrusters:
     lag: np.ndarray = None         # (n,) s, first-order
     names: tuple = ()
     table: tuple = None            # per thruster None or (cmd, shape): a thrust table, shape +-1 at full command
+    steer: tuple = None            # per thruster None or (axis, pos, dir0, lo, hi): an azimuth thruster (FRD)
 
     def __post_init__(self):
         n = self.A.shape[1]
@@ -72,8 +95,32 @@ class Thrusters:
         s = self.shape(a)
         return np.where(s >= 0, self.kf, self.kr) * s
 
-    def wrench(self, a):
-        return self.A @ self.thrust(a)
+    @property
+    def steered(self):
+        return [j for j, x in enumerate(self.steer or ()) if x is not None]
+
+    def wrench(self, a, ang=None):
+        """Body wrench (6,) of commands a (n,); ``ang`` (n_steered,) the measured angles of the steered thrusters
+        (in their order; None: all at zero)."""
+        T = self.thrust(a)
+        w = self.A @ T
+        if ang is not None:
+            for k, j in enumerate(self.steered):
+                w = w + (steer_column(self.steer[j], ang[k]) - self.A[:, j]) * T[j]
+        return w
+
+    def columns(self):
+        """(6, n) per-thruster reach: the allocation, with a steered thruster's column replaced by its envelope
+        over angles (per row, the largest |entry| any angle in range gives)."""
+        E = np.abs(self.A)
+        for j in self.steered:
+            st = self.steer[j]
+            E[:, j] = np.abs(steer_column(st, np.linspace(st[3], st[4], 91))).max(axis=0)
+        return E
+
+    def reach(self):
+        """Per axis: the wrench with every thruster helping at full (both signs averaged)."""
+        return self.columns() @ ((self.kf + self.kr) / 2)
 
 
 @dataclass
@@ -103,11 +150,22 @@ class Mixer:
     trim: np.ndarray = None        # constant effort added after decoupling (a bias correction)
     space: str = 'thrust'          # thrust: pinv in thrust space, a = sgn sqrt(T/k) | effort: a = M (C e), the
                                    # per-axis effort mixing (per column; thrust then goes as a|a|)
+    steer: tuple = None            # as Thrusters.steer: an azimuth thruster is allocated as two virtual thrusters
+                                   # (zero angle and +90 deg), then turned into a magnitude and an angle in its range
 
     def __post_init__(self):
+        n = self.A.shape[1]
+        self.n = n
+        self.steered = [j for j, x in enumerate(self.steer or ()) if x is not None]
+        self.Av, self.kv = self.A, self.k
+        if self.steered:
+            perp = [steer_column(self.steer[j], np.pi / 2) for j in self.steered]
+            self.Av = np.column_stack([self.A] + perp)
+            self.kv = np.concatenate([np.broadcast_to(np.asarray(self.k, float), (n,)),
+                                      [np.broadcast_to(np.asarray(self.k, float), (n,))[j] for j in self.steered]])
         # only axes the thrusters can actually push (a mixer that also tried to hold an unactuated axis at zero
         # would trade real authority for it)
-        Afull = self.A[list(self.axes)]
+        Afull = self.Av[list(self.axes)]
         keep = []
         for k, i in enumerate(self.axes):
             e = np.zeros(len(self.axes))
@@ -116,8 +174,8 @@ class Mixer:
             if np.linalg.norm(Afull @ x - e) < 1e-6 and np.linalg.norm(Afull[k]) > 1e-9:
                 keep.append(i)
         self.axes = tuple(keep)
-        Ar = self.A[list(self.axes)]
-        self.full = np.abs(Ar) @ self.k              # per axis: wrench with every thruster helping at full thrust
+        Ar = self.Av[list(self.axes)]
+        self.full = np.abs(Ar) @ self.kv             # per axis: wrench with every thruster helping at full thrust
         self.pinv = np.linalg.pinv(Ar)
         # effort-space mixing matrix (thrusters x axes): the pinv direction per axis, scaled so the largest |entry|
         # of each column is 1 (one axis at full effort drives its strongest thruster at full), like an X-boat's
@@ -128,11 +186,37 @@ class Mixer:
             self.C = np.eye(6)
 
     def __call__(self, e):
+        return self.mix(e)[0]
+
+    def _turn(self, T):
+        """Virtual thrusts -> per-thruster thrust and the steered thrusters' angles (reverse thrust when the angle
+        is out of range the other way round; else the nearest angle in range, its projection kept)."""
+        if not self.steered:
+            return T, None
+        Tr, ang = T[:self.n].copy(), np.zeros(len(self.steered))
+        for k, j in enumerate(self.steered):
+            t0, t1 = T[j], T[self.n + k]
+            mag, th = float(np.hypot(t0, t1)), float(np.arctan2(t1, t0))
+            lo, hi = self.steer[j][3], self.steer[j][4]
+            if mag < 1e-12:
+                th = float(np.clip(0.0, lo, hi))
+            elif not lo <= th <= hi:
+                alt = th - np.pi * np.sign(th)
+                if lo <= alt <= hi:
+                    th, mag = float(alt), -mag
+                else:
+                    thc = float(np.clip(th, lo, hi))
+                    mag, th = mag * float(np.cos(th - thc)), thc
+            Tr[j], ang[k] = mag, th
+        return Tr, ang
+
+    def mix(self, e):
+        """(thruster commands (n,), steered angles (n_steered,) or None) for body effort e."""
         e = np.asarray(e, dtype=float)
         Cn = self.C if self.Cn is None else self.Cn
         if self.space == 'effort':
             # effort-space mixing: each axis decoupled alone and mixed in effort space; the per-axis thrusts add
-            T = np.zeros(self.A.shape[1])
+            T = np.zeros(self.Av.shape[1])
             for j in self.axes:
                 if e[j] == 0:
                     continue
@@ -142,14 +226,15 @@ class Mixer:
             if self.trim is not None:
                 a_t = self.M_eff @ np.array([self.trim[i] for i in self.axes])
                 T += a_t * np.abs(a_t)
+            T, ang = self._turn(T)
             a = np.sign(T) * np.sqrt(np.abs(T))
             peak = np.max(np.abs(a)) if a.size else 0.0
-            return a / peak if peak > 1.0 else a
+            return (a / peak if peak > 1.0 else a), ang
         e = self.C @ np.maximum(e, 0) + Cn @ np.minimum(e, 0)
         if self.trim is not None:
             e = e + self.trim
         w = np.array([e[i] for i in self.axes]) * self.full
-        T = self.pinv @ w
+        T, ang = self._turn(self.pinv @ w)
         a = np.sign(T) * np.sqrt(np.abs(T) / self.k)
         peak = np.max(np.abs(a)) if a.size else 0.0
-        return a / peak if peak > 1.0 else a
+        return (a / peak if peak > 1.0 else a), ang

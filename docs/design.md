@@ -17,6 +17,7 @@ fixed to 4-thruster X boats, fitted per axis without uncertainty, trimmed by eye
 | `io.thrusters` | per-thruster readback after the mixer: `UInt16MultiArray` PWM or `Float64MultiArray` | optional: exact commands, per-thruster gains, CG offset |
 | `io.observed` | the stack's applied/teleop `Twist` | optional: watch; preferred body command while driving |
 | `io.thrusters_out` | `Float64MultiArray` per-thruster commands | optional: per-thruster pulses |
+| `io.steer` | `Float64MultiArray`, measured azimuth angles (rad), per steered thruster | with steered thrusters (log stream `steer`, field `a`) |
 | `io.depth`, `io.imu`, `io.battery` | `Float64`/`FluidPressure`, `Imu`, `BatteryState` | optional |
 
 hydroid assumes nothing about the vehicle's mux, modes, e-stop or controllers: arbitration, RC authority and
@@ -61,7 +62,6 @@ it. Command delay, actuator lag and the water current are profiled; the masses a
 ## What it does not do yet
 
 - Control surfaces (rudders, fins).
-- Steerable thrusters.
 - Slender-hull sway-yaw added-mass coupling.
 - The study's validation-flight refit (the `optimized` plan).
 - A command-free fit (decays only) when no command can be tapped.

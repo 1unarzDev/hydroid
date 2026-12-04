@@ -37,6 +37,7 @@ CONFIGS = {
 
 KINDS = {
     'table_boat': 'omni_boat hull, thrust law from a T200 16 V table (curve: table)',
+    'azimuth_boat': 'twin stern azimuth thrusters (measured steer angles; sway only by steering)',
 }
 
 

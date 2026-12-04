@@ -44,7 +44,8 @@ def gain_from_readback(fit, ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
     m = ok & steady & dominant
     if m.sum() < 30:
         return None
-    W = np.array([ph.thr.wrench(x) for x in ds.thr[m]])
+    ang = ds.steer[m] if ds.steer is not None else [None] * int(m.sum())
+    W = np.array([ph.thr.wrench(x, g) for x, g in zip(ds.thr[m], ang)])
     X = np.hstack([np.maximum(e[m], 0), np.minimum(e[m], 0)])
     used = np.concatenate([np.any(mag[m] > 0.15, axis=0)] * 2)
     sol, *_ = np.linalg.lstsq(X[:, used], W, rcond=None)
@@ -127,7 +128,7 @@ def decoupling_numeric(ph, mm, axes, level=0.6):
     identified thrusters (what the astro couple test searches for on the water, solved on the model instead)."""
     from scipy.optimize import least_squares
     idx = [AX[a] for a in axes]
-    full = np.abs(ph.thr.A) @ ((ph.thr.kf + ph.thr.kr) / 2)
+    full = ph.thr.reach()
     out = []
     for sgn in (1, -1):
         C = np.eye(6)
@@ -156,7 +157,7 @@ def trim_numeric(ph, mm, bias, axes, start=None):
         return np.zeros(6)
     b6 = np.zeros(6)
     b6[[0, 1, 5]] = bias
-    full = np.abs(ph.thr.A) @ ((ph.thr.kf + ph.thr.kr) / 2)
+    full = ph.thr.reach()
 
     def wrench(t):
         e = np.zeros(6)
@@ -275,7 +276,10 @@ def derive(fit, ds=None):
         Gp, Gn, src = bg.Gp, bg.Gn, 'body fit'
     else:
         g = gain_from_readback(fit, ds) if ds is not None else None
-        mm = mixer_model(fit, ds) if ds is not None else None
+        # a measured mixer here maps effort -> thruster commands only; with steered thrusters the angles are part of
+        # the mixer too, so it is not measured (no decoupling or trim from this path: never export an unmeasured one)
+        steered = bool(ph.thr.steered)
+        mm = mixer_model(fit, ds) if ds is not None and not steered else None
         if g is None:
             from ..est.fit import nominal_body_gain
             Gp, Gn = nominal_body_gain(spec, ph)
@@ -285,7 +289,12 @@ def derive(fit, ds=None):
             src = 'thrusters fit + observed mixer'
     dec_axes = [a for a in axes if a in ('surge', 'sway', 'yaw', 'heave')]
     notes = []
-    if fit.actuator == 'thrusters' and mm is not None:
+    steered = fit.actuator == 'thrusters' and bool(ph.thr.steered)
+    if steered:
+        C, Cn = np.eye(6), np.eye(6)
+        notes.append('decoupling and trim not derived from the per-thruster fit: the vehicle steers thrusters and '
+                     'how its mixer sets the angles is not measured; fit on body commands (--actuator body) for them')
+    elif fit.actuator == 'thrusters' and mm is not None:
         C, Cn = decoupling_numeric(ph, mm, dec_axes)
         src += f' ({mm["space"]}-space, {mm["n"]} samples)'
     elif fit.actuator == 'body' and fit.shape == 'quadratic':
@@ -296,7 +305,9 @@ def derive(fit, ds=None):
                      'has no per-thruster readback; add io.thrusters (e.g. the driver\'s PWM readback) to measure it')
     else:
         C, Cn = decoupling(Gp, Gn, dec_axes)
-    if fit.actuator == 'thrusters' and mm is not None:
+    if steered:
+        trim = np.zeros(6)
+    elif fit.actuator == 'thrusters' and mm is not None:
         trim = trim_numeric(ph, mm, ph.bias, axes, start=trim_effort(Gp, Gn, ph.bias, axes))
     elif fit.actuator == 'body' and fit.shape == 'quadratic':
         # an effort-space mixer mixes a multi-axis trim inside one square: without the mixer (a readback) the trim's

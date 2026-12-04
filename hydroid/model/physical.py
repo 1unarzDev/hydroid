@@ -40,7 +40,7 @@ class Physical:
 
     def wrench(self, st, nu_r=None):
         """Body wrench (6,) of every actuator from its stream's state (``st``: stream -> array, e.g. 'thr')."""
-        return self.thr.wrench(st['thr'])
+        return self.thr.wrench(st['thr'], st.get('steer'))
 
     def copy(self):
         return copy.deepcopy(self)

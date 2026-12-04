@@ -164,7 +164,7 @@ def _actuator_cols(md, eqs, ds, groups, msk, st, nu_r, vs, gains):
     for g in groups:
         for nm, mu, sd in g.params(rows, gains):
             md.param(nm, mu, sd)
-        for b in g.blocks(st[g.stream], nu_r, vs, gains, rows):
+        for b in g.blocks(st, nu_r, vs, gains, rows):
             S = sm(b.sig)
             for f, nm in enumerate(b.names):
                 for e, r in zip(eqs, rows):
@@ -178,7 +178,7 @@ def _actuator_cols(md, eqs, ds, groups, msk, st, nu_r, vs, gains):
                         if not np.any(col):
                             continue
                     e.cols[nm] = e.cols.get(nm, 0) + col
-        ref = g.reference_force(st[g.stream], nu_r, vs, sm)
+        ref = g.reference_force(st, nu_r, vs, sm)
         if ref is not None:
             refs.append(ref)
     if refs:
@@ -405,6 +405,15 @@ def fit(ds: Dataset, spec, actuator='auto', cls='diagonal', shape='auto', prior=
     msk = ds.valid & np.all(np.isfinite(cmd), axis=1)    # NaN: this command path was not in use (e.g. body
     cmd = np.nan_to_num(cmd)                              # efforts during per-thruster pulses)
     streams = {('thr' if actuator == 'thrusters' else 'body'): cmd}
+    for g in A.groups(spec, pr, actuator, 'linear', axes):
+        for name in g.streams:
+            if name not in streams:
+                x = getattr(ds, name, None)
+                if x is None:
+                    raise ValueError(f'actuator={actuator}: the log has no {name} stream (io.{name}), which this '
+                                     f'vehicle\'s {g.key} need')
+                msk &= np.all(np.isfinite(x), axis=1)
+                streams[name] = np.nan_to_num(x)
     dropped = 0
     if actuator == 'body' and body_mixed == 'drop' and axes:
         # several axes at once: a mixer's per-thruster forward/reverse split depends on the combination, which a
@@ -424,9 +433,10 @@ def fit(ds: Dataset, spec, actuator='auto', cls='diagonal', shape='auto', prior=
         gs = A.groups(spec, pr, actuator, shp, axes)
         st = {}
         for g in gs:
-            if g.stream not in st:
-                raw = streams[g.stream]
-                st[g.stream] = raw if g.measured else actuator_state(raw, ds.dt, delay, lag)
+            for name, measured in g.streams.items():
+                if name not in st:
+                    raw = streams[name]
+                    st[name] = raw if measured else actuator_state(raw, ds.dt, delay, lag)
         md = _assemble(ds, spec, pr, rows, st, gs, cls, cur, vs, gains, vertical)
         if bollard is not None:
             coefs = {}

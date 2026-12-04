@@ -13,19 +13,19 @@ def nominal_body_gain(spec, ph=None):
     from ..model.physical import nominal
     ph = ph or nominal(spec)
     axes = PLANAR + (VERTICAL if spec.submerged else ())
-    mix = Mixer(spec.allocation(), (ph.thr.kf + ph.thr.kr) / 2, axes=tuple(sorted(axes)))
+    mix = Mixer(spec.allocation(), (ph.thr.kf + ph.thr.kr) / 2, axes=tuple(sorted(axes)), steer=spec.steer())
     Gp, Gn = np.zeros((6, 6)), np.zeros((6, 6))
     for j in mix.axes:
         e = np.zeros(6)
         e[j] = 1.0
-        Gp[:, j] = ph.thr.wrench(mix(e))
-        Gn[:, j] = -ph.thr.wrench(mix(-e))
+        Gp[:, j] = ph.thr.wrench(*mix.mix(e))
+        Gn[:, j] = -ph.thr.wrench(*mix.mix(-e))
     return Gp, Gn
 
 
 class BodyKind(Kind):
     key = 'body'
-    stream = 'body'
+    streams = {'body': False}
     ties_masses = False            # each row's scale is its own: free Coriolis coefficients instead
 
     def __init__(self, spec, prior, shape='linear', axes=()):
@@ -42,7 +42,7 @@ class BodyKind(Kind):
         return out
 
     def blocks(self, st, nu_r, vs, gains, rows):
-        a = st * vs[:, None]
+        a = st['body'] * vs[:, None]
         ef = a if self.shape == 'linear' else a * np.abs(a)
         E = np.eye(6)[list(rows)]
         out = []

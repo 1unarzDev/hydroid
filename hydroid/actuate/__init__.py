@@ -2,13 +2,13 @@
 
 The fit is linear in every identified actuator gain, so a kind hands the fit its regressors as the per-sample wrench
 per unit of each gain (``Block``); the fit owns smoothing, the sample mask and placing rows into the equations, and
-simply adds blocks up. A kind also names the command stream it reads (``stream``: a ``Dataset`` attribute) and
-whether that stream is a command (delayed and lagged with the profiled values) or a measured state (used as is: a
-measured fin angle must not get the thruster lag).
+simply adds blocks up. A kind also names the streams it reads (``streams``: ``Dataset`` attribute -> measured) and
+whether each is a command (delayed and lagged with the profiled values) or a measured state (used as is: a measured
+fin or steer angle must not get the thruster lag).
 
     params(rows, gains)            [(name, prior mean, prior sd)] in registration order (it sets the least-squares
                                    vector and the random-draw order, so it is part of reproducibility)
-    blocks(st, nu_r, vs, gains, rows)  [Block]: raw regressors before smoothing
+    blocks(st, nu_r, vs, gains, rows)  [Block]: raw regressors before smoothing (st: stream -> state)
     reference_force(...)           force (N, 3) at the prior gains, for the CG-offset term spanning all actuators
     bollard(gains)                 coefficients of the gains in the total forward thrust at full surge
     apply(ph, sol, lag, d)         write the fitted gains into a Physical (d: identified CG offset)
@@ -37,8 +37,7 @@ class Block:
 
 class Kind:
     key = ''
-    stream = 'thr'
-    measured = False               # True: the stream is a measured state, not lagged or delayed
+    streams = {'thr': False}       # Dataset stream -> measured (True: a measured state, not lagged or delayed)
     ties_masses = True
 
     def params(self, rows, gains):
