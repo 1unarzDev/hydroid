@@ -55,6 +55,7 @@ def reset(veh, rec, seg_id, home, axes, seconds=40.0, tol=0.8, abort=None, on_ti
     t_end = veh.now() + seconds
     sway = 'sway' in axes
     heave = 'heave' in axes
+    turns = 'yaw' in axes                          # False: yaw only through surfaces, so it turns only while moving
     while veh.now() < t_end:
         if abort is not None and abort():
             raise Aborted('stopped during reset')
@@ -69,7 +70,7 @@ def reset(veh, rec, seg_id, home, axes, seconds=40.0, tol=0.8, abort=None, on_ti
         speed = float(np.hypot(lin[0], lin[1]))
         z = float(np.ravel(veh.sample().get('depth', {}).get('z', od['pos'][2]))[0])
         dz = (home[3] - z) if heave and len(home) > 3 else 0.0
-        if dist < tol and abs(wrap(home[2] - psi)) < 0.2 and speed < 0.08 and abs(dz) < 0.3:
+        if dist < tol and (abs(wrap(home[2] - psi)) < 0.2 or not turns) and speed < 0.08 and abs(dz) < 0.3:
             break
         c, s = np.cos(psi), np.sin(psi)
         bx, by = c * dx + s * dy, -s * dx + c * dy
@@ -83,6 +84,8 @@ def reset(veh, rec, seg_id, home, axes, seconds=40.0, tol=0.8, abort=None, on_ti
             e[5] = np.clip(0.5 * bearing - 0.3 * od['ang'][2], -0.25, 0.25)
             if dist > tol and abs(bearing) < 0.6:
                 e[0] = np.clip(0.2 * dist - 0.6 * lin[0], 0.0, 0.25)
+            elif dist > tol and not turns:         # a rudder needs flow: creep forward while turning
+                e[0] = 0.15
         if heave and len(home) > 3:                # hold the start depth too (FRD: +heave effort pushes down)
             e[2] = np.clip(0.6 * dz - 0.8 * od['lin'][2], -0.3, 0.3)
         veh.send_body(e)

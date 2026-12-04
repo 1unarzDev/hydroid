@@ -16,7 +16,7 @@ VEHICLES = ['diff_boat', 'omni_boat', 'pvc_sub', 'bluerov2_heavy', 'torpedo_bow'
 PLANS = ['quick', 'standard', 'manual', 'manual_hh']
 PATHS = ['thrusters', 'body']
 ABLATIONS = ['noisy', 'latency', 'sag', 'dead_thruster', 'no_current', 'bollard', 'no_volt']
-KIND_VEHICLES = ['table_boat', 'azimuth_boat']
+KIND_VEHICLES = ['table_boat', 'azimuth_boat', 'rudder_boat', 'torpedo_fins']
 
 
 MIXERS = ['thrust', 'effort']     # how the vehicle's own stack mixes: thrust-space or effort-space (mhseals)

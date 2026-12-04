@@ -126,11 +126,13 @@ def finish(log, spec, plan, d, actuator='auto', bollard=None, save_log=True):
 # ---------------------------------------------------------------------------------------------- commands
 def cmd_check(a):
     sp = vehicle(a.vehicle)
-    A = sp.allocation()
-    print(f'{sp.name}: {sp.hull}, {sp.mass:.2f} kg, {sp.n} thrusters, pushes {", ".join(sp.axes())}')
-    for t in sp.thrusters:
-        print(f'  {t.name:<10} at {np.round(t.pos, 3).tolist()} m (FRD from CG) pushing {np.round(t.dir, 2).tolist()} '
-              f'kf {t.kf:.1f} N kr {t.kr:.1f} N')
+    from . import actuate
+    extra = f', {len(sp.surfaces)} surfaces' if sp.surfaces else ''
+    print(f'{sp.name}: {sp.hull}, {sp.mass:.2f} kg, {sp.n} thrusters{extra}, pushes {", ".join(sp.axes())} '
+          f'(positions FRD from the CG)')
+    for k in actuate.kinds(sp):
+        for line in k.describe(sp):
+            print('  ' + line)
     for j, touched in sp.coupled():
         print(f'  {sp.thrusters[j].name} pushes {"+".join(touched)} together only: plans give it its own ladder')
     io = sp.io
@@ -140,6 +142,10 @@ def cmd_check(a):
                    ('thrusters_out', 'per-thruster pulses'), ('observed', 'watch the team\'s own driving'),
                    ('depth', 'vertical channel'), ('battery', 'voltage compensation')):
         print(f'  io.{k:<12} {io.get(k, "-")}  (optional: {why})')
+    for k, why, on in (('steer', 'measured azimuth angles (rad)', sp.steered),
+                       ('surfaces', 'measured surface deflections (rad)', sp.surfaces)):
+        if on:
+            print(f'  io.{k:<12} {io.get(k, "MISSING")}  (needed by the fit: {why})')
     if a.topics:
         veh = backend(sp, False, observe=True)
         veh.sleep(5.0)

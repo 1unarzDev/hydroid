@@ -256,6 +256,21 @@ class ThrusterKind(Kind):
         ph.thr = Thrusters(A, kf, kr, ph.thr.deadband, np.full(n, max(lag, 1e-3)), ph.thr.names, ph.thr.table,
                            shift_steer(self.spec.steer(), d))
 
+    def describe(self, spec):
+        from . import pushes
+        cols = self.shaper.columns()
+        out = []
+        for j, t in enumerate(spec.thrusters):
+            law = 'table' if t.table is not None else 'a|a|'
+            kind = 'azimuth thruster' if t.steer is not None else 'thruster'
+            cmd = f'io.thrusters[{j}]'
+            if t.steer is not None:
+                k = self.steered.index(j)
+                cmd += f' + io.steer[{k}] (measured angle, {t.steer[1]:+.2f}..{t.steer[2]:+.2f} rad, joint {t.steer[3]})'
+            out.append(f'{t.name:<10} {kind}, thrust {law}, kf {t.kf:.1f} N kr {t.kr:.1f} N, at '
+                       f'{np.round(t.pos, 3).tolist()} m; reads {cmd}; pushes {", ".join(pushes(cols[:, j], spec))}')
+        return out
+
     def excite(self, spec, tc, plan, levels=(), thrusters=False):
         """quick: a step ladder per thruster that pushes only coupled axes (no single body axis excites it alone);
         standard: also one pulse per thruster each way (asymmetry, dead or reversed thrusters)."""

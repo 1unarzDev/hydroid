@@ -124,6 +124,51 @@ class Thrusters:
 
 
 @dataclass
+class Surfaces:
+    """Control surfaces: lift cL q delta along ``normal`` and drag cD q delta^2 against the flow, q = u_r|u_r|, at
+    ``pos`` (FRD about the reference point). See hydroid.actuate.surface."""
+    pos: np.ndarray                # (k, 3)
+    normal: np.ndarray             # (k, 3)
+    cL: np.ndarray                 # (k,) N per (m/s)^2 per rad
+    cD: np.ndarray                 # (k,) N per (m/s)^2 per rad^2
+    lo: np.ndarray                 # (k,) rad
+    hi: np.ndarray
+    names: tuple = ()
+
+    def columns(self):
+        """(CL, CD) (k, 6): wrench per unit q delta of lift and per unit q delta^2 of drag."""
+        pos, n = np.atleast_2d(self.pos), np.atleast_2d(self.normal)
+        back = np.tile([-1.0, 0.0, 0.0], (len(pos), 1))
+        return (np.hstack([n, np.cross(pos, n)]), np.hstack([back, np.cross(pos, back)]))
+
+    def wrench(self, delta, nu_r):
+        q = float(nu_r[0] * abs(nu_r[0]))
+        d = np.asarray(delta, float)
+        CL, CD = self.columns()
+        return (self.cL * q * d) @ CL + (self.cD * q * d * d) @ CD
+
+    def reach(self, speed):
+        """Per axis: |wrench| with every surface at full deflection at ``speed`` (forward)."""
+        CL, _ = self.columns()
+        return np.abs(CL).T @ (self.cL * speed * speed * np.minimum(-np.asarray(self.lo), self.hi))
+
+    def mix(self, e, axes=(5,)):
+        """Stand-in surface mixer: each body effort axis in ``axes`` moves the surfaces that push it (sign from the
+        lift direction), full effort = full deflection; the parts add, then each is clipped to its range."""
+        CL, _ = self.columns()
+        lim = np.minimum(-np.asarray(self.lo), self.hi)
+        d = np.zeros(len(lim))
+        for i in axes:
+            col = CL[:, i]
+            big = np.abs(col).max()
+            if big < 1e-9 or e[i] == 0:
+                continue
+            use = np.abs(col) > 0.3 * big
+            d += np.where(use, lim * e[i] * col / big, 0.0)
+        return np.clip(d, self.lo, self.hi)
+
+
+@dataclass
 class BodyGain:
     Gp: np.ndarray                 # (6, 6) N (or N m) per unit positive effort, column = command axis
     Gn: np.ndarray                 # (6, 6) per unit negative effort (applied to the negative part)

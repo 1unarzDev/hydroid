@@ -48,7 +48,7 @@ def leakage(sp, ph, correction=None, level=0.6, mixer='thrust'):
     if correction is not None:
         mix.C, mix.Cn, mix.trim = correction
     ax = [i for i in (0, 1, 5) if i in mix.axes]                  # axes the mixer is asked to push
-    full = dict(zip((0, 1, 2, 3, 4, 5), ph.thr.reach()))
+    full = dict(zip((0, 1, 2, 3, 4, 5), ph.reach(sp.top_speed())))   # surfaces: at top speed
     rows = [k for k in (0, 1, 5) if full[k] > 1e-6]                # every planar axis any thruster can reach
     bias6 = np.zeros(6)
     bias6[[0, 1, 5]] = ph.bias
@@ -109,6 +109,8 @@ def predict_nrmse(sp, truth, fit, ds_seed=99, seconds=60.0):
             else:
                 from hydroid.model import planar as P
                 w = bg.wrench(e)
+                if ph.surf is not None:                  # surfaces from the measured deflection at the model speed
+                    w = w + ph.surf.wrench(tp.dl, mx[3:6])
                 nud = P.accel(ph.M, ph.theta(), mx[3:6], mx[2], w[list(PLANAR)], ph.bias, fit.current * 0)
                 mx[3:6] = mx[3:6] + 0.05 * nud
                 mv = mx[3:6]

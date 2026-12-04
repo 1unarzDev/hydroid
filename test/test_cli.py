@@ -18,10 +18,20 @@ def test_help_entries_follow_the_astro_schema():
             assert len(p['description'].split()) >= 6, (c['name'], p['name'])
 
 
-@pytest.mark.parametrize('name', ['diff_boat', 'omni_boat', 'pvc_sub', 'bluerov2_heavy'])
+@pytest.mark.parametrize('name', sorted(p.name for p in (ROOT / 'descriptions').iterdir() if p.is_dir()))
 def test_check_every_reference_vehicle(name, capsys):
     assert cli.main(['check', '--vehicle', str(ROOT / 'descriptions' / name)]) == 0
-    assert 'pushes' in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert 'pushes' in out and 'reads io.' in out
+
+
+def test_check_lists_each_kind_with_its_commands(capsys):
+    assert cli.main(['check', '--vehicle', str(ROOT / 'descriptions' / 'rudder_boat')]) == 0
+    out = capsys.readouterr().out
+    assert 'rudder     surface' in out and 'reads io.surfaces[0]' in out and 'yaw (at speed)' in out
+    assert 'io.surfaces     /rudder/angle  (needed by the fit' in out
+    assert cli.main(['check', '--vehicle', str(ROOT / 'descriptions' / 'azimuth_boat')]) == 0
+    assert 'io.steer[1] (measured angle' in capsys.readouterr().out
 
 
 def test_missing_vehicle_names_the_fix(monkeypatch, capsys):

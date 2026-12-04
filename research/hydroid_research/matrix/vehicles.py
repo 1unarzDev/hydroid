@@ -38,6 +38,8 @@ CONFIGS = {
 KINDS = {
     'table_boat': 'omni_boat hull, thrust law from a T200 16 V table (curve: table)',
     'azimuth_boat': 'twin stern azimuth thrusters (measured steer angles; sway only by steering)',
+    'rudder_boat': 'one stern thruster + rudder (yaw only at speed, measured deflection)',
+    'torpedo_fins': 'slender AUV: stern thruster + 4 cruciform fins',
 }
 
 

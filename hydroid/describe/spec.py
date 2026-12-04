@@ -28,14 +28,15 @@ from pathlib import Path
 import numpy as np
 
 from .. import yamlio as Y
-from ..actuate import thruster as KT
+from ..actuate import surface as KS, thruster as KT
 from ..actuate.thruster import KGF, T200, _vec  # noqa: F401  (stable names)
 from ..model.actuators import AXES, PLANAR, VERTICAL, Thrusters
 from . import urdf as U
 
 FLU_TO_FRD = np.diag([1.0, -1.0, -1.0])
-TOP_KEYS = ('name', 'urdf', 'root', 'hull', 'thrusters', 'io', 'arena', 'mass', 'cg', 'inertia', 'limits', 'prior',
-            'notes')
+TOP_KEYS = ('name', 'urdf', 'root', 'hull', 'thrusters', 'surfaces', 'io', 'arena', 'mass', 'cg', 'inertia', 'limits',
+            'prior', 'notes')
+TOP_SPEED = {'surface': 1.5, 'submerged': 0.9}     # m/s, as model.physical.SPEED (sizes surface authority)
 
 
 @dataclass
@@ -64,6 +65,7 @@ class VehicleSpec:
     prior: dict = field(default_factory=dict)
     cg_urdf: np.ndarray = None     # CG in the URDF root frame (FLU), for reports
     source: str = ''
+    surfaces: list = field(default_factory=list)   # control surfaces (hydroid.actuate.surface.Surface)
 
     @property
     def submerged(self):
@@ -138,12 +140,39 @@ class VehicleSpec:
                 out.append((j, touched))
         return out
 
+    def top_speed(self):
+        return float((self.prior or {}).get('top_speed', TOP_SPEED[self.hull]))
+
+    def surface_model(self):
+        """Nominal Surfaces (lift and drag priors from the areas), or None."""
+        if not self.surfaces:
+            return None
+        from ..actuate.surface import CL_ALPHA, RHO
+        from ..model.actuators import Surfaces
+        sf = self.surfaces
+        return Surfaces(np.array([x.pos for x in sf]), np.array([x.normal for x in sf]),
+                        np.array([0.5 * RHO * x.area * CL_ALPHA for x in sf]),
+                        np.array([0.5 * RHO * x.area for x in sf]), np.array([x.lo for x in sf]),
+                        np.array([x.hi for x in sf]), tuple(x.name for x in sf))
+
+    def surface_axes(self, tol=0.05):
+        """Axes the surfaces push (at speed): planar, plus vertical when submerged."""
+        if not self.surfaces:
+            return []
+        CL, _ = self.surface_model().columns()
+        rows = list(PLANAR) + (list(VERTICAL) if self.submerged else [])
+        big = np.abs(CL[:, rows]).max(axis=0)
+        return [AXES[r] for r, b in zip(rows, big) if b > tol * max(big.max(), 1e-9)]
+
     def max_wrench(self):
         """Per axis: the largest pure wrench the thrusters can make with every thruster at full (both signs averaged),
         a bound used to normalise efforts and size priors."""
         A = self.actuators().columns()           # a steered thruster: its envelope over angles
         k = np.array([(t.kf + t.kr) / 2 for t in self.thrusters])
-        return np.abs(A) @ k
+        W = np.abs(A) @ k
+        if self.surfaces:                          # surfaces at full deflection at the prior top speed
+            W = W + self.surface_model().reach(self.top_speed())
+        return W
 
 
 def load(path):
@@ -176,7 +205,8 @@ def load(path):
     if td is None:
         raise Y.ConfigError(f'{Y.where(m)}: thrusters: is required (match: or links:)')
     thrusters = KT.parse(td, u, cg_flu, FLU_TO_FRD)
+    surfaces = KS.parse(m['surfaces'], u, cg_flu, FLU_TO_FRD) if m.get('surfaces') is not None else []
     io = dict(m.get('io', {}) or {})
     return VehicleSpec(m.get('name', u.name or path.parent.name), hull, mass, I_frd, thrusters, io,
                        dict(m.get('arena', {}) or {}), dict(m.get('limits', {}) or {}), dict(m.get('prior', {}) or {}),
-                       cg_flu, str(path))
+                       cg_flu, str(path), surfaces)

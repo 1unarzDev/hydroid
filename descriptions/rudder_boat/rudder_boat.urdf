@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<!-- rudder_boat: a small surface vehicle with one centreline stern thruster and a rudder behind it. Hand-authored
+     reference for hydroid's surface kind; not a real vehicle. Mass and inertia are a 40 kg box estimate. -->
+<robot name="rudder_boat">
+  <link name="base_link">
+    <inertial><origin xyz="0 0 0"/><mass value="40"/>
+      <inertia ixx="2.0" iyy="8.0" izz="9.0" ixy="0" ixz="0" iyz="0"/></inertial>
+    <collision><geometry><box size="2.0 0.6 0.4"/></geometry></collision>
+  </link>
+  <link name="main_thruster_link"/>
+  <joint name="main_thruster_joint" type="fixed">
+    <parent link="base_link"/><child link="main_thruster_link"/><origin xyz="-0.9 0 -0.1" rpy="0 0 0"/>
+  </joint>
+  <link name="rudder_link"/>
+  <joint name="rudder_joint" type="revolute">
+    <parent link="base_link"/><child link="rudder_link"/><origin xyz="-1.05 0 -0.15" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/><limit lower="-0.5" upper="0.5" effort="5" velocity="2"/>
+  </joint>
+</robot>

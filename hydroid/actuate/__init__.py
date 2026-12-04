@@ -58,16 +58,39 @@ class Kind:
     def excite(self, spec, tc, plan, levels=(), thrusters=False):
         return []
 
+    def describe(self, spec):
+        """Lines for ``hydroid check``: each actuator, the commands it reads and the axes it pushes."""
+        return []
+
 
 def groups(spec, prior, actuator, shape='linear', axes=()):
     """The kinds a fit on ``actuator`` commands uses for this vehicle, in a fixed order."""
+    extra = []
+    if getattr(spec, 'surfaces', None):
+        from .surface import SurfaceKind
+        extra.append(SurfaceKind(spec, prior))
     if actuator == 'body':
         from .body import BodyKind
-        return [BodyKind(spec, prior, shape, axes)]
+        return [BodyKind(spec, prior, shape, axes)] + extra
     from .thruster import ThrusterKind
-    return [ThrusterKind(spec, prior)]
+    return [ThrusterKind(spec, prior)] + extra
 
 
 def kinds(spec):
     """The physical actuator kinds of a vehicle (what plans excite and ``hydroid check`` lists)."""
     return groups(spec, None, 'thrusters')
+
+
+def pushes(col, spec, rows=None, tol=0.05):
+    """Axis names an actuator's wrench column (6,) touches, each marked '(coupled)' when the vehicle cannot push that
+    axis on its own (only together with others) and '(at speed)' for a surface-only axis."""
+    from ..model.actuators import AXES, PLANAR, VERTICAL
+    rows = rows or (list(PLANAR) + (list(VERTICAL) if spec.submerged else []))
+    col = np.abs(np.asarray(col, float))
+    big = col[rows].max() if len(rows) else 0.0
+    free = set(spec.axes())
+    out = []
+    for r in rows:
+        if col[r] > tol * max(big, 1e-9):
+            out.append(AXES[r] if AXES[r] in free else f'{AXES[r]} (coupled)')
+    return out

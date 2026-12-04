@@ -165,7 +165,7 @@ def gate(fit, ds, d, draws=100, seed=0, level=0.6):
                 w = lambda e, c, cn, t: through_gain(bg, e, c, cn, t)
             bias6 = np.zeros(6)
             bias6[[0, 1, 5]] = ph.bias
-            full = ph.thr.reach()
+            full = ph.reach(spec.top_speed())
             raw = leakage(lambda e: w(e, I6, I6, zero), bias6, full, axes, level)
             if has_dec:
                 dec.append(leakage(lambda e: w(e, C, Cn, zero), bias6, full, axes, level)[0] - raw[0])

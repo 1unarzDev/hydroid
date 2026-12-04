@@ -145,3 +145,52 @@ def test_steer_errors_name_sidecar_line(tmp_path, typ, ax, steer, match):
                            f"    c_thruster_link: {{steer: {steer}}}\n", extra=STEER_URDF.format(typ=typ, ax=ax))
     with pytest.raises(Y.ConfigError, match=match):
         S.load(p)
+
+
+# ------------------------------------------------------------------------------------------------ control surfaces
+@pytest.fixture(scope='module')
+def rudder():
+    from hydroid.io import LoopbackVehicle
+    from hydroid.plans import plans as PL, runner as R
+    sp = S.load(DESC / 'rudder_boat')
+    tr = L.truth(sp, seed=3, cg=[0, 0.02, 0], bias=[0, 0, 0.4])
+    pl = L.Plant(sp, tr, current=(0.03, 0.0), seed=3)
+    prims = PL.quick(sp)
+    return sp, tr, pl, prims, D.build(R.run(LoopbackVehicle(pl), prims, axes=sp.axes()))
+
+
+def test_rudder_plan_turns_at_speed(rudder):
+    sp, tr, pl, prims, ds = rudder
+    assert sp.axes() == ['surge'] and 'yaw' in sp.surface_axes()
+    turns = [p for p in prims if p.axis == 'yaw']
+    assert turns and all(p.phases[0][1][0] == pytest.approx(0.6) for p in turns)
+    assert ds.surfaces is not None and np.ptp(ds.surfaces) > 0.5
+
+
+def test_rudder_fit_recovers_lift_and_cg(rudder):
+    sp, tr, pl, prims, ds = rudder
+    f = F.fit(ds, sp, actuator='thrusters')
+    ph = f.physical()
+    assert ph.surf.cL[0] / tr.surf.cL[0] == pytest.approx(1.0, abs=0.1)
+    assert ph.surf.cD[0] / tr.surf.cD[0] == pytest.approx(1.0, abs=0.3)
+    assert abs(f.sol['cgy'] - 0.02) < 3 * max(f.sol.sd('cgy'), 0.003)
+    assert abs(ph.bias[2] - 0.4) < 0.1
+    fb = F.fit(ds, sp, actuator='body')                        # body gains for the thruster, the rudder as a kind
+    assert fb.physical().surf.cL[0] / tr.surf.cL[0] == pytest.approx(1.0, abs=0.15)
+    assert not [n for n in fb.sol.names if n[:2] in ('Gp', 'Gn') and n[3] == '5']   # yaw effort is the rudder's
+
+
+@pytest.mark.parametrize('entry,match', [
+    ('{joint: nope, area: 0.02}', r"hydroid\.yaml:4: no URDF joint 'nope'"),
+    ('{joint: r_joint}', r'hydroid\.yaml:4: area: .* is required'),
+    ('{joint: r_joint, area: 0.02, axis: [1, 0, 0]}', r'hydroid\.yaml:4: the hinge .* lies along the flow'),
+    ('{joint: r_joint, area: 0.02, range: [0.1, 0.5]}', r'hydroid\.yaml:4: range must be'),
+    ('{joint: r_joint, area: 0.02, chord: 0.1}', r"hydroid\.yaml:4: unknown key 'chord'"),
+])
+def test_surface_errors_name_sidecar_line(tmp_path, entry, match):
+    rud = ('<link name="r_link"/><joint name="r_joint" type="revolute"><parent link="base_link"/>'
+           '<child link="r_link"/><origin xyz="-0.6 0 0"/><axis xyz="0 0 1"/></joint>')
+    p = _vehicle(tmp_path, f"thrusters: {{links: [a_thruster_link, b_thruster_link], kf: 10}}\nsurfaces:\n"
+                           f"  - {entry}\n", extra=rud)
+    with pytest.raises(Y.ConfigError, match=match):
+        S.load(p)

@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import planar as P
-from .actuators import PLANAR, VERTICAL, Thrusters
+from .actuators import PLANAR, VERTICAL, Surfaces, Thrusters
 from .vertical import Vertical
 
 G = 9.80665
@@ -33,6 +33,7 @@ class Physical:
     extra: dict = field(default_factory=dict)                       # coupled Theta entries {(row, basis): coef}
     delay: float = 0.05            # s, command to thruster
     vertical: Vertical = None
+    surf: Surfaces = None          # control surfaces, if any
 
     def theta(self):
         th = P.theta_from_damping(self.lin, self.quad, self.extra)
@@ -40,7 +41,18 @@ class Physical:
 
     def wrench(self, st, nu_r=None):
         """Body wrench (6,) of every actuator from its stream's state (``st``: stream -> array, e.g. 'thr')."""
-        return self.thr.wrench(st['thr'], st.get('steer'))
+        w = self.thr.wrench(st['thr'], st.get('steer'))
+        if self.surf is not None and st.get('surfaces') is not None:
+            w = w + self.surf.wrench(st['surfaces'], nu_r)
+        return w
+
+    def reach(self, speed=None):
+        """Per axis: the wrench with every actuator helping at full (thrusters both signs averaged; surfaces at full
+        deflection at ``speed``, the vehicle's top speed): what leakage is measured against."""
+        w = self.thr.reach()
+        if self.surf is not None and speed:
+            w = w + self.surf.reach(speed)
+        return w
 
     def copy(self):
         return copy.deepcopy(self)
@@ -75,4 +87,4 @@ def nominal(spec, prior=None):
         vert = Vertical(m_w=m * (1 + fr[3]), d1_w=0.2 * Fz / Uz, d2_w=0.8 * Fz / Uz ** 2, F_net=0.0,
                         I_p=I_p, d1_p=2 * 0.4 * np.sqrt(k * I_p), k_p=k, L_0=0.0,
                         I_q=I_q, d1_q=2 * 0.4 * np.sqrt(k * I_q), k_q=k, M_0=0.0)
-    return Physical(M, lin, quad, thr, delay=float(pr.get('delay', 0.05)), vertical=vert)
+    return Physical(M, lin, quad, thr, delay=float(pr.get('delay', 0.05)), vertical=vert, surf=spec.surface_model())

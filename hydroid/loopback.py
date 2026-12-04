@@ -47,6 +47,11 @@ def truth(spec, seed=0, level=0.3, asym=None, dead=None, cg=None, bias=None, buo
     ph.thr = Thrusters(A, kf, kr, [t.deadband for t in spec.thrusters], np.full(spec.n, 0.05) * f(spec.n),
                        ph.thr.names, ph.thr.table, shift_steer(ph.thr.steer, cg))
     ph.delay = 0.05 * float(f())
+    if ph.surf is not None:                        # lift and drag around the area rule; a CG offset moves the arms
+        ph.surf.cL = ph.surf.cL * f(len(ph.surf.cL)) ** 0.5
+        ph.surf.cD = ph.surf.cD * f(len(ph.surf.cD)) ** 0.5
+        if cg is not None:
+            ph.surf.pos = ph.surf.pos - np.asarray(cg, float)
     if bias is not None:
         ph.bias = np.asarray(bias, float)
     if ph.vertical is not None:
@@ -98,16 +103,23 @@ class Plant:
         self.ang = np.zeros(self.n_steer)          # steered thrusters' angles (rate limited towards ang_cmd)
         self.ang_cmd = np.zeros(self.n_steer)
         self.steer_rate = 1.5                      # rad/s
+        self.surf_nom = spec.surface_model()       # the stand-in stack's surface mixer uses the nominal geometry
+        self.surf_axes = (5,) + ((4, 2) if spec.submerged else ())
+        self.n_surf = 0 if self.surf_nom is None else len(self.surf_nom.cL)
+        self.dl = np.zeros(self.n_surf)            # surface deflections (rate limited towards dl_cmd)
+        self.dl_cmd = np.zeros(self.n_surf)
+        self.surf_rate = 2.0                       # rad/s
         self.queue = deque()                       # (t_effective, cmd, steer angles or None)
         self.hist = deque()                        # measurement history for latency
 
     # -------------------------------------------------------------- inputs
-    def send_thrusters(self, a, ang=None):
+    def send_thrusters(self, a, ang=None, dl=None):
         a = np.clip(np.asarray(a, float), -1, 1)
-        self.queue.append((self.t + self.ph.delay, a, ang))
+        self.queue.append((self.t + self.ph.delay, a, ang, dl))
 
     def send_body(self, e):
-        self.send_thrusters(*self.mix(e))
+        dl = self.surf_nom.mix(np.asarray(e, float), self.surf_axes) if self.n_surf else None
+        self.send_thrusters(*self.mix(e), dl=dl)
 
     def mix(self, e):
         """The stand-in mixer's output for body effort e: (thruster commands, steered angles or None)."""
@@ -119,12 +131,15 @@ class Plant:
         st = {'thr': a}
         if self.n_steer:
             st['steer'] = self.ang
+        if self.n_surf:
+            w = self.ph.wrench(st, nu_r) * scale
+            return w + self.ph.surf.wrench(self.dl, nu_r)   # surfaces do not sag with the battery
         return self.ph.wrench(st, nu_r) * scale
 
     def _deriv(self, x, vz, a):
         ph = self.ph
-        w = self._wrench(a)
         nu = x[3:6]
+        w = self._wrench(a, nu - P.body_current(x[2], self.cur) if self.n_surf else None)
         nud = P.accel(ph.M, ph.theta(), nu, x[2], w[list(PLANAR)], ph.bias, self.cur)
         c, s = np.cos(x[2]), np.sin(x[2])
         dx = np.concatenate([[c * nu[0] - s * nu[1], s * nu[0] + c * nu[1], nu[2]], nud])
@@ -141,11 +156,15 @@ class Plant:
         while self.t < end - 1e-12:
             h = min(self.dt, end - self.t)
             while self.queue and self.queue[0][0] <= self.t:
-                _, self.cmd, ang = self.queue.popleft()
+                _, self.cmd, ang, dl = self.queue.popleft()
                 if ang is not None:
                     self.ang_cmd = np.asarray(ang, float)
+                if dl is not None:
+                    self.dl_cmd = np.asarray(dl, float)
             if self.n_steer:
                 self.ang = self.ang + np.clip(self.ang_cmd - self.ang, -self.steer_rate * h, self.steer_rate * h)
+            if self.n_surf:
+                self.dl = self.dl + np.clip(self.dl_cmd - self.dl, -self.surf_rate * h, self.surf_rate * h)
             lag = self.ph.thr.lag
             a0 = self.a
             a1 = self.cmd + (a0 - self.cmd) * np.exp(-h / lag)
@@ -160,17 +179,18 @@ class Plant:
                 self.vz[0], self.vz[3] = 0.0, max(self.vz[3], 0.0)
             self.a = a1
             self.t += h
-            self.hist.append((self.t, self.x.copy(), self.vz.copy(), self.cmd.copy(), self.ang.copy()))
+            self.hist.append((self.t, self.x.copy(), self.vz.copy(), self.cmd.copy(), self.ang.copy(),
+                              self.dl.copy()))
             while self.hist and self.hist[0][0] < self.t - self.sen.latency - 0.5:
                 self.hist.popleft()
 
     # -------------------------------------------------------------- outputs
     def measure(self):
         tq = self.t - self.sen.latency
-        x, vz, cmd, ang = self.x, self.vz, self.cmd, self.ang
-        for t, xx, vv, cc, aa in self.hist:
+        x, vz, cmd, ang, dl = self.x, self.vz, self.cmd, self.ang, self.dl
+        for t, xx, vv, cc, aa, dd in self.hist:
             if t >= tq:
-                x, vz, cmd, ang = xx, vv, cc, aa
+                x, vz, cmd, ang, dl = xx, vv, cc, aa, dd
                 break
         n = self.rng.normal
         s = self.sen
@@ -184,6 +204,8 @@ class Plant:
             out['depth'] = dict(z=np.array(vz[0] + n(0, s.depth)))
         if self.n_steer:                           # the measured steer angles (io.steer)
             out['steer'] = dict(a=ang.copy())
+        if self.n_surf:                            # the measured surface deflections (io.surfaces)
+            out['surfaces'] = dict(a=dl.copy())
         return out
 
     def place(self, x=0.0, y=0.0, psi=0.0, z=None):

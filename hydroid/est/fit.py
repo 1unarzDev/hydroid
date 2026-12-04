@@ -398,6 +398,10 @@ def fit(ds: Dataset, spec, actuator='auto', cls='diagonal', shape='auto', prior=
     if actuator == 'body':
         axes = tuple(j for j in range(6) if np.any(np.abs(cmd[:, j]) > 0.05)
                      and (j in PLANAR or (vertical and spec.submerged and j in VERTICAL)))
+        if getattr(spec, 'surfaces', None):
+            # surfaces are their own kind (measured deflections); body gains model only what the thrusters push
+            from ..model.actuators import AXES
+            axes = tuple(j for j in axes if AXES[j] in spec.axes())
     if ds.volt is not None and np.all(np.isfinite(ds.volt)) and np.median(ds.volt) > 1:
         vs = (np.clip(ds.volt, 1, None) / np.median(ds.volt)) ** 1.2
     else:
