@@ -6,6 +6,9 @@ Each equation of motion predicts an acceleration:
     heave:      w_dot     = ( d1 w + d2 w|w| + F_net + tau_z ) / M_w            (d1, d2 are force coefficients < 0)
     roll:       p_dot     = ( d1 p - k sin(phi) + L_0 + tau_k ) / I_p           (pitch alike)
 
+A slender hull couples sway and yaw through the added mass m26: those two are solved together,
+[sway_dot, yaw_dot] = [[M_22, m26], [m26, M_66]]^-1 (f_sway, f_yaw), so the accelerations stay on the left.
+
 Written this way the measurement noise (in the differentiated velocity) is only on the left, and the force scale
 is a flat direction of the likelihood: multiplying every mass, coefficient, gain and bias by the same factor changes
 no prediction. The priors set it (datasheet thrust, an optional bollard pull, added-mass rules of thumb), and its
@@ -68,6 +71,7 @@ class Eq:
     cols: dict                     # linear force terms: param -> column
     cor: dict = field(default_factory=dict)   # Coriolis force linear in masses: mass param -> column
     scale: float = 1.0             # typical force, for the first noise guess
+    cross: dict = field(default_factory=dict)  # off-diagonal mass param -> the other equation's acceleration
 
 
 @dataclass
@@ -76,6 +80,7 @@ class Model:
     masses: dict = field(default_factory=dict)     # name -> (mu, sd)
     eqs: list = field(default_factory=list)
     extra: list = field(default_factory=list)      # pseudo-observations: (coefs {param: c}, value, sd)
+    pair: tuple = None                             # (sway, yaw) equation indices solved through the 2x2 block
 
     def param(self, name, mu, sd):
         self.params.setdefault(name, (float(mu), max(float(sd), 1e-9)))
@@ -91,6 +96,10 @@ def _assemble(ds, spec, pr, msk, st, groups, cls, cur, vs, gains, vertical):
     M0 = np.diag(pr.M)
     for i in range(3):
         md.masses[f'M{i}'] = (M0[i], max(0.5 * (M0[i] - mrb[i]), 0.1 * mrb[i]))
+    slender = bool(getattr(spec, 'slender', False))
+    if slender:
+        from ..model.physical import strip_m26
+        md.masses['M26'] = (float(pr.M[1, 2]), strip_m26(spec)[1])
     th0 = P.theta_from_damping(pr.lin, pr.quad)
     for (r, b) in P.CLASSES[cls]:
         mu = th0[r, P.IDX[b]]
@@ -109,6 +118,9 @@ def _assemble(ds, spec, pr, msk, st, groups, cls, cur, vs, gains, vertical):
     if all(g.ties_masses for g in groups):
         # one physical body: the Coriolis/Munk forces follow the masses exactly
         cor = [{'M1': vr * r}, {'M0': -ur * r}, {'M1': -ur * vr, 'M0': ur * vr}]
+        if slender:
+            cor[0]['M26'] = r * r
+            cor[2]['M26'] = -ur * r
     else:
         # body gains: each row's scale is its own, so cross-row ties would carry one row's prior into another
         # (e.g. a mis-set sway added mass fixing the yaw Munk moment); the Coriolis coefficients are free instead
@@ -120,6 +132,9 @@ def _assemble(ds, spec, pr, msk, st, groups, cls, cur, vs, gains, vertical):
     for i in range(3):
         cols[i][f'b{i}'] = np.ones(len(ur))
     eqs = [Eq(n, acc[i], f'M{i}', cols[i], cor[i], 0.05 * Wp[i]) for i, n in enumerate(('surge', 'sway', 'yaw'))]
+    if slender:
+        eqs[1].cross, eqs[2].cross = {'M26': acc[2]}, {'M26': acc[1]}
+        md.pair = (1, 2)
     if vertical and spec.submerged and ds.vert is not None and pr.vertical is not None:
         eqs += _vertical_eqs(md, ds, spec, pr, msk)
     # relative velocity on every sample (actuator regressors are built before smoothing and masking)
@@ -202,6 +217,8 @@ def _linear(md, masses=None, iters=2, ess=1.0):
         prob.param(n, mu, sd)
     for e in md.eqs:
         cor = sum(col * Mv[k] for k, col in e.cor.items()) if e.cor else 0.0
+        if e.cross:                                 # inverse-dynamics form, for profiling only (masses fixed)
+            cor = cor - sum(col * Mv[k] for k, col in e.cross.items())
         prob.block(e.name, Mv[e.mass] * e.acc - cor, e.cols, sigma=e.scale)
     return prob.solve(iters=iters, ess=ess)
 
@@ -266,11 +283,34 @@ def _nonlinear(md, x0_lin, iters=3, ess=1.0):
         return x[:len(pnames)], {n: x[im[n]] for n in mnames}
 
     ess_eq = [float(ess)] * len(md.eqs)
+    pair = md.pair
+
+    def force(i, th, Mv):
+        e = md.eqs[i]
+        cor = sum(col * Mv[k] for k, col in e.cor.items()) if e.cor else 0.0
+        return X[i] @ th + cor
+
+    def coupled(th, Mv):
+        """Sway and yaw through the 2x2 block: (f_v, f_r, pred_v, pred_r, det)."""
+        iv, ir = pair
+        fv, fr = force(iv, th, Mv), force(ir, th, Mv)
+        m22, m66, m26 = Mv[md.eqs[iv].mass], Mv[md.eqs[ir].mass], Mv['M26']
+        D = m22 * m66 - m26 * m26
+        return fv, fr, (m66 * fv - m26 * fr) / D, (m22 * fr - m26 * fv) / D, D
+
+    def predict(i, th, Mv, cp):
+        if pair and i in pair:
+            return cp[2] if i == pair[0] else cp[3]
+        return force(i, th, Mv) / Mv[md.eqs[i].mass]
 
     def resid(x, sig):
         th, Mv = split(x)
         out = []
-        for e, Xe, s, q in zip(md.eqs, X, sig, ess_eq):
+        cp = coupled(th, Mv) if pair else None
+        for i, (e, Xe, s, q) in enumerate(zip(md.eqs, X, sig, ess_eq)):
+            if pair and i in pair:
+                out.append((e.acc - predict(i, th, Mv, cp)) / (s * np.sqrt(q)))
+                continue
             cor = sum(col * Mv[k] for k, col in e.cor.items()) if e.cor else 0.0
             out.append((e.acc - (Xe @ th + cor) / Mv[e.mass]) / (s * np.sqrt(q)))
         out.append((x - mu) / sd)
@@ -281,8 +321,12 @@ def _nonlinear(md, x0_lin, iters=3, ess=1.0):
     def jac(x, sig):
         th, Mv = split(x)
         J = []
-        for e, Xe, s, q in zip(md.eqs, X, sig, ess_eq):
+        cp = coupled(th, Mv) if pair else None
+        for i, (e, Xe, s, q) in enumerate(zip(md.eqs, X, sig, ess_eq)):
             w = 1.0 / (s * np.sqrt(q))
+            if pair and i in pair:
+                J.append(_pair_jac(md, X, pair, i, Mv, cp, w, len(pnames), names, im))
+                continue
             Me = Mv[e.mass]
             cor = sum(col * Mv[k] for k, col in e.cor.items()) if e.cor else 0.0
             rhs = Xe @ th + cor
@@ -304,20 +348,29 @@ def _nonlinear(md, x0_lin, iters=3, ess=1.0):
     # changes no prediction, c < 0 included: an unbounded solver can step across M = 0 into that mirror (negative
     # masses and gains, seen on a sub's quick plan). Masses stay positive.
     lo = np.full(len(names), -np.inf)
+    hi = np.full(len(names), np.inf)
     for n in mnames:
         lo[im[n]] = 0.05 * abs(md.masses[n][0])
-    bounds = (lo, np.full(len(names), np.inf))
+    if 'M26' in md.masses:      # the block stays positive definite: |m26| < sqrt(m22 m66) (90 % of the priors')
+        lim = 0.9 * np.sqrt(md.masses['M1'][0] * md.masses['M2'][0])
+        lo[im['M26']], hi[im['M26']] = -lim, lim
+    bounds = (lo, hi)
     x = np.array(x0, float)
     for n in mnames:
-        x[im[n]] = max(x[im[n]], 1.01 * lo[im[n]])
+        x[im[n]] = max(x[im[n]], 1.01 * lo[im[n]]) if n != 'M26' else float(np.clip(x[im[n]], 0.99 * lo[im[n]],
+                                                                                    0.99 * hi[im[n]]))
     for _ in range(iters):
         res = least_squares(resid, x, jac=jac, args=(sig,), method='trf', x_scale=sd, max_nfev=200, bounds=bounds)
         x = res.x
         th, Mv = split(x)
         new = []
+        cp = coupled(th, Mv) if pair else None
         for i, (e, Xe) in enumerate(zip(md.eqs, X)):
-            cor = sum(col * Mv[k] for k, col in e.cor.items()) if e.cor else 0.0
-            r = e.acc - (Xe @ th + cor) / Mv[e.mass]
+            if pair and i in pair:
+                r = e.acc - predict(i, th, Mv, cp)
+            else:
+                cor = sum(col * Mv[k] for k, col in e.cor.items()) if e.cor else 0.0
+                r = e.acc - (Xe @ th + cor) / Mv[e.mass]
             new.append(max(float(np.sqrt(np.mean(r * r))), 1e-9))
             ess_eq[i] = max(float(ess), tau_int(r))          # data-driven: never below the smoothing floor
         sig = new
@@ -327,6 +380,31 @@ def _nonlinear(md, x0_lin, iters=3, ess=1.0):
     sol = Solution(names, x, 0.5 * (cov + cov.T), {e.name: s for e, s in zip(md.eqs, sig)}, nll)
     sol.tau = {e.name: q for e, q in zip(md.eqs, ess_eq)}
     return sol
+
+
+def _pair_jac(md, X, pair, i, Mv, cp, w, npar, names, im):
+    """Jacobian rows of the sway (i = pair[0]) or yaw residual through the 2x2 mass block."""
+    iv, ir = pair
+    ev, er = md.eqs[iv], md.eqs[ir]
+    fv, fr, pv, pr, D = cp
+    m22, m66, m26 = Mv[ev.mass], Mv[er.mass], Mv['M26']
+    sway = i == iv
+    p = pv if sway else pr
+    J = np.zeros((len(p), len(names)))
+    # d pred / d theta and through the Coriolis columns: (m66 dfv - m26 dfr) / D, or (m22 dfr - m26 dfv) / D
+    a_v, a_r = (m66 / D, -m26 / D) if sway else (-m26 / D, m22 / D)
+    J[:, :npar] = -w * (a_v * X[iv] + a_r * X[ir])
+    for k in set(ev.cor) | set(er.cor):
+        J[:, im[k]] += -w * (a_v * ev.cor.get(k, 0.0) + a_r * er.cor.get(k, 0.0))
+    # the block itself
+    if sway:
+        dm22, dm66, dm26 = -pv * m66 / D, (fv - pv * m22) / D, (-fr + 2 * m26 * pv) / D
+    else:
+        dm22, dm66, dm26 = (fr - pr * m66) / D, -pr * m22 / D, (-fv + 2 * m26 * pr) / D
+    J[:, im[ev.mass]] += -w * dm22
+    J[:, im[er.mass]] += -w * dm66
+    J[:, im['M26']] += -w * dm26
+    return J
 
 
 # ------------------------------------------------------------------------------------------------- result
@@ -349,6 +427,8 @@ class Fit:
         """The MAP model as a Physical. A body fit keeps the nominal thrusters; its gains are in ``body_gain()``."""
         s, ph = self.sol, self.prior.copy()
         ph.M = np.diag([s['M0'], s['M1'], s['M2']])
+        if 'M26' in s.names:
+            ph.M[1, 2] = ph.M[2, 1] = s['M26']
         th = np.zeros((3, P.K))
         for (r, b), nm in TH_NAMES.items():
             if nm in s.names:

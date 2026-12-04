@@ -25,7 +25,7 @@ SPEED = {'surface': dict(top_speed=1.5, yaw_rate=1.0, heave_speed=0.0),
 
 @dataclass
 class Physical:
-    M: np.ndarray                  # (3,3) planar mass incl. added mass (diagonal)
+    M: np.ndarray                  # (3,3) planar mass incl. added mass (diagonal, or with the sway-yaw m26)
     lin: np.ndarray                # (3,) linear damping, positive
     quad: np.ndarray               # (3,) quadratic damping, positive
     thr: Thrusters
@@ -37,7 +37,7 @@ class Physical:
 
     def theta(self):
         th = P.theta_from_damping(self.lin, self.quad, self.extra)
-        return th + P.coriolis_theta(self.M[0, 0], self.M[1, 1])
+        return th + P.coriolis_theta(self.M[0, 0], self.M[1, 1], self.M[1, 2])
 
     def wrench(self, st, nu_r=None):
         """Body wrench (6,) of every actuator from its stream's state (``st``: stream -> array, e.g. 'thr')."""
@@ -58,6 +58,20 @@ class Physical:
         return copy.deepcopy(self)
 
 
+def strip_m26(spec, rho=1000.0):
+    """Slender-body strip rule for the sway-yaw added mass m26 = int x m_a(x) dx with a uniform section
+    m_a = rho pi (beam/2)^2 over the hull's length (x from the CG): (prior mean, prior sd). The sd is wide (a quarter of
+    sqrt(m22 m66)): fins, a tapered nose and a free surface move it, and the sign is what matters most."""
+    m, Iz = spec.mass, spec.inertia[2, 2]
+    fr = ADDED[spec.hull]
+    scale = 0.25 * np.sqrt(m * (1 + fr[1]) * Iz * (1 + fr[2]))
+    if spec.hull_box is None:
+        return 0.0, scale
+    xa, xf, beam = spec.hull_box
+    ma = rho * np.pi * (beam / 2) ** 2 * (0.5 if spec.hull == 'surface' else 1.0)   # half a section at the surface
+    return float(ma * (xf * xf - xa * xa) / 2), float(scale)
+
+
 def nominal(spec, prior=None):
     pr = dict(SPEED[spec.hull])
     pr.update(spec.prior or {})
@@ -66,6 +80,8 @@ def nominal(spec, prior=None):
     Iz = spec.inertia[2, 2]
     fr = ADDED[spec.hull]
     M = np.diag([m * (1 + fr[0]), m * (1 + fr[1]), Iz * (1 + fr[2])])
+    if getattr(spec, 'slender', False):
+        M[1, 2] = M[2, 1] = strip_m26(spec)[0]
     thr = spec.actuators()
     W = spec.max_wrench()                          # per axis, every thruster helping
     U, R = float(pr['top_speed']), float(pr['yaw_rate'])

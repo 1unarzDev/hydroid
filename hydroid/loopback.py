@@ -22,7 +22,7 @@ from .model.physical import Physical, nominal
 
 
 def truth(spec, seed=0, level=0.3, asym=None, dead=None, cg=None, bias=None, buoyancy=None, trim=None,
-          coupled=True):
+          coupled=True, m26=None):
     """A random 'true' vehicle around the nominal model plus explicit faults."""
     rng = np.random.default_rng(seed)
     f = lambda n=None: np.exp(rng.uniform(-1, 1, n) * np.log1p(level))
@@ -54,6 +54,11 @@ def truth(spec, seed=0, level=0.3, asym=None, dead=None, cg=None, bias=None, buo
             ph.surf.pos = ph.surf.pos - np.asarray(cg, float)
     if bias is not None:
         ph.bias = np.asarray(bias, float)
+    if getattr(spec, 'slender', False):            # sway-yaw added mass around the strip rule (or as given)
+        from .model.physical import strip_m26
+        mu, sd = strip_m26(spec)
+        m26v = float(m26) if m26 is not None else mu + 0.5 * sd * rng.uniform(-1, 1)
+        ph.M[1, 2] = ph.M[2, 1] = m26v
     if ph.vertical is not None:
         v = ph.vertical
         v.m_w *= f()

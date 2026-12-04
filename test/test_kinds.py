@@ -194,3 +194,32 @@ def test_surface_errors_name_sidecar_line(tmp_path, entry, match):
                            f"  - {entry}\n", extra=rud)
     with pytest.raises(Y.ConfigError, match=match):
         S.load(p)
+
+
+# ------------------------------------------------------------------------------------------------ sway-yaw added mass
+def test_slender_is_auto_from_the_urdf_and_can_be_set(tmp_path):
+    assert S.load(DESC / 'torpedo_fins').slender                 # 1.6 m x 0.2 m collision cylinder
+    assert not any(S.load(DESC / v).slender for v in ('omni_boat', 'pvc_sub', 'bluerov2_heavy', 'diff_boat'))
+    p = _vehicle(tmp_path, "hull: {type: submerged, slender: true}\nthrusters: {match: '*_thruster_link', kf: 10}\n")
+    sp = S.load(p)
+    assert sp.slender and sp.submerged and F.nominal(sp).M[1, 2] == 0.0   # no collision shapes: strip rule gives 0
+    p = _vehicle(tmp_path, "hull: {type: submerged, slender: maybe}\nthrusters: {match: '*_thruster_link', kf: 10}\n")
+    with pytest.raises(Y.ConfigError, match=r'hydroid\.yaml:2: slender must be true or false'):
+        S.load(p)
+
+
+def test_m26_recovered_through_the_block():
+    from hydroid.io import LoopbackVehicle
+    from hydroid.plans import plans as PL, runner as R
+    sp = S.load(DESC / 'torpedo_fins')
+    tr = L.truth(sp, seed=4, m26=-3.0, bias=[0, 0, 0.2])
+    pl = L.Plant(sp, tr, current=(0.02, 0.0), seed=4)
+    ds = D.build(R.run(LoopbackVehicle(pl), PL.quick(sp), axes=sp.axes()))
+    f = F.fit(ds, sp, actuator='thrusters')
+    ph = f.physical()
+    scale = np.median(np.diag(ph.M) / np.diag(tr.M))              # the force-scale gauge
+    assert abs(f.sol['M26'] - scale * -3.0) < 3 * f.sol.sd('M26') and f.sol['M26'] < 0
+    assert ph.M[1, 2] == ph.M[2, 1] == f.sol['M26']
+    from hydroid.export import derive as X
+    sc = X.speed_curves(ph, np.eye(6) * 10, np.eye(6) * 10, ['sway', 'yaw'])
+    assert all(np.isfinite(v['t95']) for v in sc.values())

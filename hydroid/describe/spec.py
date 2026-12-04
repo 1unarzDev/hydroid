@@ -3,7 +3,9 @@
     name: my_boat
     urdf: my_boat.urdf               # or .xacro (needs the xacro tool); relative to this file
     root: base_link                  # optional: the body link when the tree starts at a footprint/world link
-    hull: surface                    # surface | submerged (submerged adds the vertical channel)
+    hull: surface                    # surface | submerged (submerged adds the vertical channel); or
+                                     # {type: submerged, slender: true} for the sway-yaw added-mass coupling (auto
+                                     # when the URDF collision shapes are > 4 times longer than wide)
     thrusters:
       match: '*_thruster_link'       # or links: [FL_thruster_link, ...] (the order of per-thruster arrays)
       axis: [1, 0, 0]                # thrust direction in the thruster link frame for a forward command
@@ -66,6 +68,8 @@ class VehicleSpec:
     cg_urdf: np.ndarray = None     # CG in the URDF root frame (FLU), for reports
     source: str = ''
     surfaces: list = field(default_factory=list)   # control surfaces (hydroid.actuate.surface.Surface)
+    slender: bool = False          # model the sway-yaw added mass m26 (a slender hull)
+    hull_box: tuple = None         # (x_aft, x_fwd, beam) m of the collision shapes, x from the CG; None if unknown
 
     @property
     def submerged(self):
@@ -175,6 +179,18 @@ class VehicleSpec:
         return W
 
 
+def _slender(u, cg_flu, given):
+    """(slender, hull_box): as given, else auto when the collision shapes are more than 4 times longer than wide."""
+    ext = u.extent()
+    box = None
+    if ext is not None:
+        lo, hi = ext
+        box = (float(lo[0] - cg_flu[0]), float(hi[0] - cg_flu[0]), float(hi[1] - lo[1]))
+    if given is not None:
+        return bool(given), box
+    return bool(box is not None and box[2] > 0 and (box[1] - box[0]) / box[2] > 4.0), box
+
+
 def load(path):
     """Read a sidecar (and its URDF) into a VehicleSpec."""
     path = Path(path).expanduser()
@@ -187,9 +203,15 @@ def load(path):
     u = U.load((path.parent / m['urdf']).expanduser())
     if m.get('root'):
         u = U.reroot(u, m['root'])
-    hull = m.get('hull', 'surface')
+    hull, slender = m.get('hull', 'surface'), None
+    if isinstance(hull, dict):
+        Y.check_keys(hull, ('type', 'slender'), 'hull')
+        slender = hull.get('slender')
+        if slender is not None and not isinstance(slender, bool):
+            raise Y.ConfigError(f'{Y.where(hull)}: slender must be true or false')
+        hull = hull.get('type', 'surface')
     if hull not in ('surface', 'submerged'):
-        raise Y.ConfigError(f'{Y.where(m)}: hull must be surface or submerged')
+        raise Y.ConfigError(f'{Y.where(m)}: hull must be surface or submerged (or {{type: ..., slender: ...}})')
     mass_u, cg_u, I_u = u.rigid_body(min_mass=0.01)
     mass = float(m.get('mass', mass_u))
     if mass <= 0:
@@ -209,4 +231,4 @@ def load(path):
     io = dict(m.get('io', {}) or {})
     return VehicleSpec(m.get('name', u.name or path.parent.name), hull, mass, I_frd, thrusters, io,
                        dict(m.get('arena', {}) or {}), dict(m.get('limits', {}) or {}), dict(m.get('prior', {}) or {}),
-                       cg_flu, str(path), surfaces)
+                       cg_flu, str(path), surfaces, *_slender(u, cg_flu, slender))

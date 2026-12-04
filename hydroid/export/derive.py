@@ -236,7 +236,10 @@ def speed_curves(ph, Gp, Gn, axes, efforts=(0.2, 0.4, 0.6, 0.8, 1.0)):
     """Per signed planar axis: steady speed at each effort (pure axis), top speed, t95 (rise from rest to 95 % at
     0.6 effort) and the acceleration limit 3 v / t95 (the same definition as the astro ladder)."""
     out = {}
-    M = np.diag(ph.M)
+    # the mass a pure sway or yaw push accelerates: with a slender hull's m26 the other one moves too (Schur
+    # complement of the 2x2 block); diagonal M: the diagonal itself
+    Mf = np.asarray(ph.M, float)
+    M = np.array([Mf[0, 0], Mf[1, 1] - Mf[1, 2] ** 2 / Mf[2, 2], Mf[2, 2] - Mf[1, 2] ** 2 / Mf[1, 1]])
     for a in axes:
         i = {'surge': 0, 'sway': 1, 'yaw': 2}.get(a)
         if i is None:

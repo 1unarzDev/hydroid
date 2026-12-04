@@ -49,6 +49,10 @@ it. Command delay, actuator lag and the water current are profiled; the masses a
 
 - **Per-thruster readback available:** per-thruster forward/reverse gains plus a CG offset term (a lever-arm
   error). The effort-to-wrench map through the vehicle's own mixer is then measured from steady single-axis samples.
+- **Slender hulls** (`hull: {type: ..., slender: true}`, or automatically when the URDF collision shapes are more
+  than 4 times longer than wide): sway and yaw share the added mass m26 and are solved together through the 2x2 block
+  (accelerations stay on the left); m26 is fitted in the joint MAP only, with a strip-rule prior; Coriolis and the
+  speed curves use the full block. Off otherwise, and diagonal vehicles are unchanged.
 - **Body effort only:** a sign-split body gain matrix. Multi-axis samples are left out when there is enough
   single-axis data, because a mixer's forward/reverse split depends on the command combination.
 
@@ -62,6 +66,5 @@ it. Command delay, actuator lag and the water current are profiled; the masses a
 
 ## What it does not do yet
 
-- Slender-hull sway-yaw added-mass coupling.
 - The study's validation-flight refit (the `optimized` plan).
 - A command-free fit (decays only) when no command can be tapped.
