@@ -11,7 +11,7 @@ SEED=${SEED:-3}
 PLAN=${PLAN:-quick}
 T=${T:-/tmp/hyd-int}
 # every process this script started carries MHSEALS_HARDWARE_CONFIG=$T/hardware.yaml: these are exactly ours
-mine() { for p in $(pgrep -f "$1"); do tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -qx "MHSEALS_HARDWARE_CONFIG=$T/hardware.yaml" && echo "$p"; done; }
+mine() { for p in $(pgrep -f "$1"); do tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -qx "MHSEALS_HARDWARE_CONFIG=$T/hardware.yaml" && echo "$p"; done; return 0; }
 rm -rf "$T"; mkdir -p "$T/locks"
 set +u; source /opt/ros/jazzy/setup.bash; source "$HOME/roboboat_ws/install/setup.bash"; set -u
 export ROS_DOMAIN_ID=${HYD_DOMAIN:-77} TETHER_LOCKS="$T/locks" MHSEALS_SIM=false   # own domain, always
