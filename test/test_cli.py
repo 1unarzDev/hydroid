@@ -39,5 +39,7 @@ def test_run_quick_loopback_writes_card_and_result(tmp_path, monkeypatch, capsys
     card = next(tmp_path.rglob('card.yaml'))
     assert cli.main(['card', 'show', str(card)]) == 0
     assert cli.main(['export', 'astro', str(card)]) == 0
-    assert cli.main(['export', 'ros', str(card)]) == 0
-    assert (card.parent / 'diff_boat.hydroid.params.yaml').exists()
+    assert cli.main(['export', 'ros', str(card)]) == 0 and cli.main(['export', 'crane', str(card)]) == 0
+    out = capsys.readouterr().out
+    assert 'envelope.sway' in next(line for line in out.splitlines() if line.startswith('prior ('))   # cannot push sway
+    assert (card.parent / 'diff_boat.crane.json').exists() and (card.parent / 'diff_boat.hydroid.params.yaml').exists()

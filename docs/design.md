@@ -31,8 +31,9 @@ emergency stops stay inside the vehicle. A missing optional topic only removes t
 | `est/` | dataset (Savitzky-Golay, regressors filtered like the acceleration), Bayesian fit (below) |
 | `plans/` | bounded primitives with pessimistic footprints; quick / standard plans; runner with gentle returns |
 | `drive/` | the drive screen: pure state machine, coverage and prompts, a curses view |
-| `export/` | derive corrections with posterior intervals; card; astro result |
-| `ros/` | the Vehicle interface over ROS 2; all frame conversions in one file |
+| `export/` | derive corrections with posterior intervals; the export gate; card; exporters (`registry.py`: astro result, ROS 2 params, crane sim profile), each `write(card, spec, out_dir, **opts)` and one `hydroid export NAME` command |
+| `ros/` | the Vehicle interface over ROS 2 |
+| `frames.py` | every FRD <-> FLU conversion, in one file (ROS, astro and crane exports) |
 | `loopback.py` | an in-process test plant behind the same interface (tests and the validation matrix; not a simulator) |
 
 ## The fit

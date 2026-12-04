@@ -12,9 +12,9 @@ correction the gate withheld is never written (see export/gate.py).
 """
 from __future__ import annotations
 
-from . import astro, ros
+from . import astro, crane, ros
 
-EXPORTERS = (astro, ros)
+EXPORTERS = (astro, ros, crane)
 
 
 def get(name):

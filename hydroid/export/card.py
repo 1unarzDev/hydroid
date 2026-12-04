@@ -70,7 +70,7 @@ def build(fit, derived, plan='', log_path='', meta=None):
 
 def write(card, path):
     with open(path, 'w') as f:
-        f.write('# hydroid card: model + corrections with uncertainty. Export: hydroid export astro|ros THIS\n')
+        f.write('# hydroid card: model + corrections with uncertainty. Export: hydroid export astro|ros|crane THIS\n')
         f.write(Y.dump(card))
     return path
 
