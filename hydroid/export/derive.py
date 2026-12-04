@@ -67,21 +67,29 @@ def mixer_model(fit, ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
     steady = np.abs(e - lagged).max(axis=1) < wobble
     mag = np.abs(e)
     main = mag.max(axis=1)
-    m = ok & steady & (main > 0.15) & (np.sort(mag, axis=1)[:, -2] < xtalk * main)
+    unsat = np.all(np.abs(np.nan_to_num(ds.thr)) < 0.98, axis=1)     # a desaturated command is scaled by its peak
+    m = ok & steady & unsat & (main > 0.15) & (np.sort(mag, axis=1)[:, -2] < xtalk * main)
     if m.sum() < 30:
         return None
     a = ds.thr[m]
     E = e[m]
-    X = np.hstack([np.maximum(E, 0), np.minimum(E, 0)])
-    used = np.concatenate([np.any(mag[m] > 0.15, axis=0)] * 2)
+    T = a * np.abs(a)
+    # Both families are linear in T = a|a| (per-axis parts add in T): thrust space T = M_s e, effort space
+    # T = sum_k (M_s e_k)|M_s e_k| = sum_k S_s e_k|e_k| with S = M|M|. Fitting this structural form keeps a person's
+    # stick crosstalk (off-axis effort in a fixed ratio to the main one within a hold) from being folded into the
+    # main axis's column; a column is only fitted for an axis that was the main one in enough samples.
+    arg = np.argmax(mag[m], axis=1)
+    main_axes = np.array([np.sum(arg == k) >= 10 for k in range(6)])
+    used = np.concatenate([main_axes] * 2)
     best = None
-    for space, target in (('effort', a), ('thrust', a * np.abs(a))):
-        sol, *_ = np.linalg.lstsq(X[:, used], target, rcond=None)
+    for space, F in (('effort', E * np.abs(E)), ('thrust', E)):
+        X = np.hstack([np.maximum(F, 0), np.minimum(F, 0)])
+        sol, *_ = np.linalg.lstsq(X[:, used], T, rcond=None)
         pred = X[:, used] @ sol
-        pa = pred if space == 'effort' else np.sign(pred) * np.sqrt(np.abs(pred))
+        pa = np.sign(pred) * np.sqrt(np.abs(pred))
         rss = float(np.sum((pa - a) ** 2))
         full = np.zeros((12, a.shape[1]))
-        full[used] = sol
+        full[used] = sol if space == 'thrust' else np.sign(sol) * np.sqrt(np.abs(sol))
         if best is None or rss < best['rss']:
             best = dict(space=space, Mp=full[:6].T.copy(), Mn=full[6:].T.copy(), rss=rss, n=int(m.sum()))
     return best
