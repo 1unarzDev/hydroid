@@ -55,7 +55,7 @@ def gain_from_readback(fit, ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
 
 def mixer_model(fit, ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
     """The vehicle's own mixer, measured from the per-thruster readback on steady single-axis samples:
-    thruster command a = f(M_s e_k) per axis k and sign s, with f = identity ('effort' space: mhseals-style, the
+    thruster command a = f(M_s e_k) per axis k and sign s, with f = identity ('effort' space: per-axis effort mixing, the
     mixer works on efforts and thrust follows a|a|) or a = sgn sqrt(|M_s e_k|) ('thrust' space: the mixer allocates
     thrust). Both are fitted; the one with the smaller residual is kept. Returns dict(space, Mp, Mn (n x 6)) or None."""
     if ds.body is None or ds.thr is None:

@@ -11,7 +11,7 @@ commands:
     seconds for each io topic and says which quantities a missing optional topic costs.
   params:
   - {name: --vehicle, type: path, default: auto, description: 'The vehicle folder (URDF + hydroid.yaml); auto uses $HYDROID_VEHICLE,
-      e.g. ~/boats/blastoise.', required: false}
+      e.g. ~/boats/my_boat.', required: false}
   - {name: --topics, type: bool, default: false, description: Also wait for each configured topic to publish (needs ROS sourced).,
     required: false}
   examples: [hydroid check --vehicle descriptions/omni_boat]
@@ -24,7 +24,7 @@ commands:
     on quit fits a card and writes an astro result.
   params:
   - {name: --vehicle, type: path, default: auto, description: 'The vehicle folder (URDF + hydroid.yaml); auto uses $HYDROID_VEHICLE,
-      e.g. ~/boats/blastoise.', required: false}
+      e.g. ~/boats/my_boat.', required: false}
   - {name: --loopback, type: bool, default: false, description: 'Run against a simulated copy of the vehicle instead of the
       real one, to try things out.', required: false}
   - {name: --seed, type: int, default: 0, description: 'Loopback only: which random faults the simulated vehicle gets, e.g.
@@ -44,7 +44,7 @@ commands:
     and an astro result under $HYDROID_DATA (~/.local/share/hydroid).
   params:
   - {name: --vehicle, type: path, default: auto, description: 'The vehicle folder (URDF + hydroid.yaml); auto uses $HYDROID_VEHICLE,
-      e.g. ~/boats/blastoise.', required: false}
+      e.g. ~/boats/my_boat.', required: false}
   - {name: --loopback, type: bool, default: false, description: 'Run against a simulated copy of the vehicle instead of the
       real one, to try things out.', required: false}
   - {name: --seed, type: int, default: 0, description: 'Loopback only: which random faults the simulated vehicle gets, e.g.
@@ -58,7 +58,7 @@ commands:
   notes: About twice as long as quick; finds weak or reversed thrusters when a per-thruster output exists.
   params:
   - {name: --vehicle, type: path, default: auto, description: 'The vehicle folder (URDF + hydroid.yaml); auto uses $HYDROID_VEHICLE,
-      e.g. ~/boats/blastoise.', required: false}
+      e.g. ~/boats/my_boat.', required: false}
   - {name: --loopback, type: bool, default: false, description: 'Run against a simulated copy of the vehicle instead of the
       real one, to try things out.', required: false}
   - {name: --seed, type: int, default: 0, description: 'Loopback only: which random faults the simulated vehicle gets, e.g.
@@ -75,7 +75,7 @@ commands:
     coverage and prompts; on quit fits a card.
   params:
   - {name: --vehicle, type: path, default: auto, description: 'The vehicle folder (URDF + hydroid.yaml); auto uses $HYDROID_VEHICLE,
-      e.g. ~/boats/blastoise.', required: false}
+      e.g. ~/boats/my_boat.', required: false}
   - {name: --loopback, type: bool, default: false, description: 'Run against a simulated copy of the vehicle instead of the
       real one, to try things out.', required: false}
   - {name: --seed, type: int, default: 0, description: 'Loopback only: which random faults the simulated vehicle gets, e.g.
@@ -91,7 +91,7 @@ commands:
   params:
   - {name: log, type: path, description: 'A log.npz from drive/run/watch, or a bag, e.g. ~/astro_dock/bags/boat_20261203_101500.'}
   - {name: --vehicle, type: path, default: auto, description: 'The vehicle folder (URDF + hydroid.yaml); auto uses $HYDROID_VEHICLE,
-      e.g. ~/boats/blastoise.', required: false}
+      e.g. ~/boats/my_boat.', required: false}
   - name: --actuator
     type: str
     default: auto
@@ -105,7 +105,7 @@ commands:
   run: ros2 run hydroid hydroid card show
   summary: 'Show a card: the corrections in plain words, each with its 90 % interval.'
   params:
-  - {name: card, type: path, description: 'The card a drive, run, watch or fit wrote, e.g. ~/.local/share/hydroid/2026-12-03/blastoise-101500/card.yaml.'}
+  - {name: card, type: path, description: 'The card a drive, run, watch or fit wrote, e.g. ~/.local/share/hydroid/2026-12-03/my_boat-101500/card.yaml.'}
   examples: [hydroid card show card.yaml]
 - name: hydroid export astro
   run: ros2 run hydroid hydroid export astro
@@ -115,5 +115,5 @@ commands:
   params:
   - {name: card, type: path, description: 'The card whose corrections to export, e.g. card.yaml.'}
   - {name: --current, type: path, default: '', description: 'The hardware.yaml the data were taken with (to compose decoupling),
-      e.g. ~/.config/mhseals/hardware.yaml.', required: false}
+      e.g. ~/.config/my_stack/hardware.yaml.', required: false}
   examples: [hydroid export astro card.yaml && astro apply RESULT]

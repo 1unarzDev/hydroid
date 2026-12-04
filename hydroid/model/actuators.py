@@ -89,7 +89,7 @@ class Mixer:
     Cn: np.ndarray = None          # decoupling for the negative part of the effort (None: same as C)
     trim: np.ndarray = None        # constant effort added after decoupling (a bias correction)
     space: str = 'thrust'          # thrust: pinv in thrust space, a = sgn sqrt(T/k) | effort: a = M (C e), the
-                                   # mhseals_hardware way (per column; thrust then goes as a|a|)
+                                   # per-axis effort mixing (per column; thrust then goes as a|a|)
 
     def __post_init__(self):
         # only axes the thrusters can actually push (a mixer that also tried to hold an unactuated axis at zero
@@ -118,7 +118,7 @@ class Mixer:
         e = np.asarray(e, dtype=float)
         Cn = self.C if self.Cn is None else self.Cn
         if self.space == 'effort':
-            # mhseals_hardware._mix: each axis decoupled alone and mixed in effort space; the per-axis thrusts add
+            # effort-space mixing: each axis decoupled alone and mixed in effort space; the per-axis thrusts add
             T = np.zeros(self.A.shape[1])
             for j in self.axes:
                 if e[j] == 0:

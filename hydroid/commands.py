@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 VEHICLE = dict(name='--vehicle', type='path', default='auto', required=False,
-               description='The vehicle folder (URDF + hydroid.yaml); auto uses $HYDROID_VEHICLE, e.g. ~/boats/blastoise.',
+               description='The vehicle folder (URDF + hydroid.yaml); auto uses $HYDROID_VEHICLE, e.g. ~/boats/my_boat.',
                details='Defaults to $HYDROID_VEHICLE (set by the astro profile).')
 LOOPBACK = dict(name='--loopback', type='bool', default=False, required=False,
                 description='Run against a simulated copy of the vehicle instead of the real one, to try things out.')
@@ -67,7 +67,7 @@ COMMANDS = [
     dict(name='card show', handler='hydroid.cli:cmd_card_show', level='core', words=['card', 'show'],
          summary='Show a card: the corrections in plain words, each with its 90 % interval.',
          params=[dict(name='card', type='path', description='The card a drive, run, watch or fit wrote, e.g. '
-                                                            '~/.local/share/hydroid/2026-12-03/blastoise-101500/card.yaml.')],
+                                                            '~/.local/share/hydroid/2026-12-03/my_boat-101500/card.yaml.')],
          examples=['hydroid card show card.yaml']),
     dict(name='export astro', handler='hydroid.cli:cmd_export_astro', level='core', words=['export', 'astro'],
          summary='Write a card\'s corrections as an astro result, so astro apply puts them into the vehicle config.',
@@ -76,7 +76,7 @@ COMMANDS = [
          params=[dict(name='card', type='path', description='The card whose corrections to export, e.g. card.yaml.'),
                  dict(name='--current', type='path', default='', required=False,
                       description='The hardware.yaml the data were taken with (to compose decoupling), e.g. '
-                                  '~/.config/mhseals/hardware.yaml.')],
+                                  '~/.config/my_stack/hardware.yaml.')],
          examples=['hydroid export astro card.yaml && astro apply RESULT']),
 ]
 
