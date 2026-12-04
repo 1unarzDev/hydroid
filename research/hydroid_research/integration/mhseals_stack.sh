@@ -12,17 +12,21 @@ PLAN=${PLAN:-quick}
 T=${T:-/tmp/hyd-int}
 rm -rf "$T"; mkdir -p "$T/locks"
 set +u; source /opt/ros/jazzy/setup.bash; source "$HOME/roboboat_ws/install/setup.bash"; set -u
-export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-77} TETHER_LOCKS="$T/locks" MHSEALS_SIM=false
+export ROS_DOMAIN_ID=${HYD_DOMAIN:-77} TETHER_LOCKS="$T/locks" MHSEALS_SIM=false   # own domain, always
 export TETHER_MAP="$DOCK/profiles/blastoise/pins.yaml:$DOCK/profiles/sim/pins.yaml"
 export ASTRO_NETWORK_ENV="$DOCK/profiles/sim/network.env"
 export MHSEALS_HARDWARE_CONFIG="$T/hardware.yaml" PYTHONPATH="$W:$W/research:${PYTHONPATH:-}" HYDROID_DATA="$T/data"
 unset ASTRO_DATA
 echo 'hardware_epoch: 0' > "$T/hardware.yaml"
+left=$(mine "thruster_pwm_node|command_mux|plant_node")
+[ -n "$left" ] && { echo "leftover test nodes from an earlier run: $left (kill them first)"; exit 1; }
 pids=()
-cleanup() { for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done; pkill -f "config_file:=$T" 2>/dev/null || true; }
+# every process this script started carries MHSEALS_HARDWARE_CONFIG=$T/hardware.yaml: kill exactly those
+mine() { for p in $(pgrep -f "$1"); do tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -qx "MHSEALS_HARDWARE_CONFIG=$T/hardware.yaml" && echo "$p"; done; }
+cleanup() { for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done; for p in $(mine "thruster_pwm_node|command_mux|plant_node|measure_leak|drive.launch"); do kill "$p" 2>/dev/null || true; done; }
 trap cleanup EXIT
 start_drive() { ros2 launch mhseals_hardware drive.launch.py config_file:="$T/hardware.yaml" > "$T/drive-$1.log" 2>&1 & pids+=($!); sleep 6; }
-stop_drive() { pkill -f "config_file:=$T" 2>/dev/null || true; pkill -f thruster_pwm_node 2>/dev/null || true; pkill -f command_mux 2>/dev/null || true; sleep 2; }
+stop_drive() { for p in $(mine "thruster_pwm_node|command_mux|drive.launch"); do kill "$p" 2>/dev/null || true; done; sleep 3; }
 
 python3 -m hydroid_research.integration.plant_node --vehicle "$VEH" --seed "$SEED" > "$T/plant.log" 2>&1 & pids+=($!)
 start_drive before
