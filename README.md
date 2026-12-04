@@ -26,6 +26,12 @@ io: {command: /cmd_vel_effort, odom: /odom/local}
 arena: {x: 30, y: 15}                 # m of clear water: every manoeuvre's footprint fits inside it
 ```
 
+By default hydroid publishes body effort on `io.command` and the vehicle mixes it. `io.sink` sends commands elsewhere:
+`thrusters` (per-thruster topic), `tether` (a bare vehicle's pins, `io.tether: {group: thrusters}`; needs the tether
+package) or `mavros_rc` (RC overrides for ArduSub through mavros, `io.rc`; needs `mavros_msgs`). With a
+per-thruster sink hydroid mixes with the description's geometry and says so in the log. See
+[docs/design.md](docs/design.md#sinks-where-commands-go).
+
 Thrusters are URDF links: any number, any pose and direction. A thruster that can only push coupled axes (a
 torpedo's bow tunnel thruster) gets its own manoeuvres. Reference descriptions are in `descriptions/`: a
 diff-thrust boat, an omni (X) boat, a PVC sub and a BlueROV2 Heavy.
@@ -46,6 +52,9 @@ hydroid export astro CARD             # a result for astro apply (decoupling, sp
 `--loopback` on drive and run tries any of it on a simulated copy of the vehicle with random faults, no robot needed.
 In drive, keys step levels (w/s surge, a/d sway, q/e yaw, r/f heave; space stops), so it behaves the same in any
 terminal; in kitty, keys drive while held.
+
+From a launch file: `ros2 launch hydroid hydroid.launch.py vehicle:=~/boats/my_boat plan:=quick` (plan: quick,
+standard, optimized, watch, verify with `card:=`); it runs the same CLI as one process.
 
 Design and safety: [docs/design.md](docs/design.md). Validation: [docs/validation.md](docs/validation.md).
 The study that produced the method is in `research/` and `docs/research/`; the tool never imports it.

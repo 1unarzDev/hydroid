@@ -1,7 +1,8 @@
-"""The Vehicle interface over ROS 2: the two-topic contract plus optional taps, from the sidecar's ``io:``.
+"""The Vehicle interface over ROS 2: one source (odometry plus optional taps) and one sink (where commands go),
+both from the sidecar's ``io:``.
 
     io:
-      command: /cmd_vel_effort        # geometry_msgs/Twist, body effort in [-1, 1] (FLU)   [needed to drive]
+      command: /cmd_vel_effort        # geometry_msgs/Twist, body effort in [-1, 1] (FLU)   [needed to drive, twist]
       odom: /odom/local               # nav_msgs/Odometry                                    [needed]
       thrusters: {topic: /thrusters/pwm, type: pwm, neutral: 1500, span: 400}   # readback after the mixer
       thrusters_out: {topic: /hydroid/thrusters}   # std_msgs/Float64MultiArray per-thruster commands (optional)
@@ -10,6 +11,16 @@
       imu: /imu/data                  # sensor_msgs/Imu (optional)
       depth: {topic: /depth, type: float}          # std_msgs/Float64 (m, down) or type: pressure (FluidPressure)
       battery: /battery               # sensor_msgs/BatteryState (optional)
+      sink: twist                     # where commands go (default twist); see hydroid.io.sinks
+      tether: {group: thrusters}      # sink tether: the pin group, one pin per thruster in the sidecar order
+                                      #   (map: PATH, else $TETHER_MAP)
+      rc: {channels: {pitch: 1, roll: 2, heave: 3, yaw: 4, surge: 5, sway: 6}, neutral: 1500, span: 400,
+           topic: /mavros/rc/override}   # sink mavros_rc (these are the defaults; reversed: [axis, ...] flips)
+
+Sinks: ``twist`` (io.command, plus io.thrusters_out when set: the vehicle mixes), ``thrusters`` (io.thrusters_out
+only), ``tether`` (a bare vehicle's pins; 0.5 s deadman, always closed safe) and ``mavros_rc`` (RC overrides for an
+ArduSub-style autopilot; 20 Hz refresh, released on close, needs odometry flowing). The per-thruster sinks mix body
+effort with hydroid's own mixer and record it in the log meta (``mixer: {owner: hydroid, ...}``).
 
 Topics are subscribed with sensor-data QoS. Commands go out at the caller's tick (hydroid ticks at 20 Hz while it
 drives) and stop() publishes neutral several times. Time is the node clock, so use_sim_time works with crane.
@@ -21,46 +32,26 @@ import time
 
 import numpy as np
 
+from ..io import sinks as SK
 from . import convert as CV
+from . import sinks as RS
 
 
-class RosVehicle:
-    realtime = True
+class RosSource:
+    """Odometry plus the optional taps, latest value per stream (behaviour as before the sink split)."""
 
-    def __init__(self, spec, node_name='hydroid', observe=False, use_sim_time=None):
-        import rclpy
-        from rclpy.executors import SingleThreadedExecutor
+    def __init__(self, node, spec, observe=False):
         from rclpy.qos import qos_profile_sensor_data
-        from geometry_msgs.msg import Twist
         from nav_msgs.msg import Odometry
-        from std_msgs.msg import Float64MultiArray
-        if not rclpy.ok():
-            rclpy.init()
         self.io = dict(spec.io or {})
-        self.spec, self.observe = spec, observe
-        params = [] if use_sim_time is None else [rclpy.parameter.Parameter('use_sim_time', value=bool(use_sim_time))]
-        self.node = rclpy.create_node(node_name, parameter_overrides=params)
+        self.node, self.spec, self.observe = node, spec, observe
         self._lock = threading.Lock()
         self._latest = {}
-        self._Twist, self._F64 = Twist, Float64MultiArray
+        self._odom_t = None
         if 'odom' not in self.io:
             raise ValueError(f'{spec.source}: io.odom is required (the odometry topic)')
-        self.node.create_subscription(Odometry, self.io['odom'], self._on_odom, qos_profile_sensor_data)
-        self.cmd_pub = None
-        if not observe:
-            if 'command' not in self.io:
-                raise ValueError(f'{spec.source}: io.command is required to drive (or use watch)')
-            self.cmd_pub = self.node.create_publisher(Twist, self.io['command'], 10)
-        thr_out = self.io.get('thrusters_out')
-        self.thr_pub = None
-        if thr_out and not observe:
-            self.thr_pub = self.node.create_publisher(Float64MultiArray, thr_out['topic'] if isinstance(thr_out, dict)
-                                                      else thr_out, 10)
+        node.create_subscription(Odometry, self.io['odom'], self._on_odom, qos_profile_sensor_data)
         self._optional(qos_profile_sensor_data)
-        self.exec = SingleThreadedExecutor()
-        self.exec.add_node(self.node)
-        self._spin = threading.Thread(target=self.exec.spin, daemon=True)
-        self._spin.start()
 
     # ------------------------------------------------------------------ subscriptions
     def _optional(self, qos):
@@ -117,10 +108,50 @@ class RosVehicle:
         self._put('odom', **CV.odom_to_frd((p.x, p.y, p.z), (q.x, q.y, q.z, q.w),
                                            (tw.linear.x, tw.linear.y, tw.linear.z),
                                            (tw.angular.x, tw.angular.y, tw.angular.z)))
+        self._odom_t = time.monotonic()
+
+    def odom_age(self):
+        """Wall seconds since the last odometry message (inf before the first)."""
+        return np.inf if self._odom_t is None else time.monotonic() - self._odom_t
 
     def _put(self, name, **fields):
         with self._lock:
             self._latest[name] = fields
+
+    def sample(self):
+        with self._lock:
+            return {k: dict(v) for k, v in self._latest.items()}
+
+
+class RosVehicle:
+    """One RosSource and one sink (io.sink) on one node; plans, drive and verify see only the Vehicle interface."""
+    realtime = True
+
+    def __init__(self, spec, node_name='hydroid', observe=False, use_sim_time=None):
+        import rclpy
+        from rclpy.executors import SingleThreadedExecutor
+        if not rclpy.ok():
+            rclpy.init()
+        self.spec, self.observe = spec, observe
+        self.io = dict(spec.io or {})
+        params = [] if use_sim_time is None else [rclpy.parameter.Parameter('use_sim_time', value=bool(use_sim_time))]
+        self.node = rclpy.create_node(node_name, parameter_overrides=params)
+        self.exec = None
+        try:
+            self.source = RosSource(self.node, spec, observe)
+            self.exec = SingleThreadedExecutor()
+            self.exec.add_node(self.node)
+            self._spin = threading.Thread(target=self.exec.spin, daemon=True)
+            self._spin.start()
+            self.sink = RS.make(self.node, spec, self.io, self.source.odom_age, observe)   # after spin: odom flows
+        except BaseException:
+            self._shutdown()
+            raise
+        self.meta = dict(io_sink=SK.kind(self.io, observe), **self.sink.meta)
+
+    @property
+    def caps(self):
+        return self.sink.caps
 
     # ------------------------------------------------------------------ Vehicle interface
     def now(self):
@@ -132,27 +163,18 @@ class RosVehicle:
             time.sleep(min(0.005, max(dt / 10, 0.001)))
 
     def sample(self):
-        with self._lock:
-            return {k: dict(v) for k, v in self._latest.items()}
+        out = self.sink.sample()            # what a mixing sink wrote; a real readback tap wins
+        out.update(self.source.sample())
+        return out
 
     def send_body(self, e):
-        if self.cmd_pub is None:
-            return
-        lin, ang = CV.effort_to_twist(np.clip(e, -1, 1))
-        m = self._Twist()
-        m.linear.x, m.linear.y, m.linear.z = map(float, lin)
-        m.angular.x, m.angular.y, m.angular.z = map(float, ang)
-        self.cmd_pub.publish(m)
+        self.sink.send_body(e)
 
     def send_thrusters(self, a):
-        if self.thr_pub is None:
-            raise RuntimeError('no per-thruster output: set io.thrusters_out in hydroid.yaml')
-        self.thr_pub.publish(self._F64(data=[float(x) for x in np.clip(a, -1, 1)]))
+        self.sink.send_thrusters(a)
 
     def stop(self):
-        self.send_body(np.zeros(6))
-        if self.thr_pub is not None:
-            self.thr_pub.publish(self._F64(data=[0.0] * self.spec.n))
+        self.sink.stop()
 
     def close(self):
         try:
@@ -160,5 +182,12 @@ class RosVehicle:
                 self.stop()
                 time.sleep(0.02)
         finally:
+            try:
+                self.sink.close()
+            finally:
+                self._shutdown()
+
+    def _shutdown(self):
+        if self.exec is not None:
             self.exec.shutdown()
-            self.node.destroy_node()
+        self.node.destroy_node()

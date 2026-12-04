@@ -16,7 +16,8 @@ class Session:
     def __init__(self, vehicle, spec, state: DriveState = None, meta=None, observe=False):
         self.veh, self.spec = vehicle, spec
         self.state = state or DriveState(spec.axes(), spec.n, tuple(t.name for t in spec.thrusters))
-        self.rec = Recorder(dict(meta or {}, vehicle=spec.name, driver='hydroid drive' if not observe else 'watch'))
+        self.rec = Recorder({**(getattr(vehicle, 'meta', None) or {}), **(meta or {}),   # the vehicle's: its mixer
+                             'vehicle': spec.name, 'driver': 'hydroid drive' if not observe else 'watch'})
         self.cov = Coverage(spec.axes(), dt=TICK)
         self.observe = observe              # watch: never send anything; the coverage uses the observed command
         self.last = {}

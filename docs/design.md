@@ -22,6 +22,37 @@ fixed to 4-thruster X boats, fitted per axis without uncertainty, trimmed by eye
 hydroid assumes nothing about the vehicle's mux, modes, e-stop or controllers: arbitration, RC authority and
 emergency stops stay inside the vehicle. A missing optional topic only removes the quantities that need it.
 
+## Sinks: where commands go
+
+`io.sink` picks one (default `twist`, the contract above). The odometry source never changes.
+
+| Sink | Writes | Mixer | Notes |
+|---|---|---|---|
+| `twist` | `io.command` Twist (+ `io.thrusters_out` when set) | the vehicle's | identified by the fit |
+| `thrusters` | `io.thrusters_out` Float64MultiArray | hydroid's | |
+| `tether` | a tether pin group (`io.tether: {group: thrusters}`, one pin per thruster in sidecar order) | hydroid's | for a bare vehicle with no driver; 0.5 s deadman thread, `close()` always runs (atexit, SIGTERM/SIGHUP) |
+| `mavros_rc` | `mavros_msgs/OverrideRCIn` (`io.rc`) | the autopilot's | ArduSub RCMAP defaults (1 pitch, 2 roll, 3 throttle, 4 yaw, 5 forward, 6 lateral; 1500 +- 400 us); 20 Hz refresh, neutral after 0.5 s silence, release (0) on close; refuses to start without odometry |
+
+A per-thruster sink mixes body effort with hydroid's own `Mixer` (thrust space, the nominal geometry) and records
+it in the log meta (`mixer: {owner: hydroid, space, axes, A, k}`) along with the commands it wrote (the `thrusters`
+stream), so a fit sees the exact per-thruster commands instead of identifying an unknown mixer.
+
+RC sign convention (ArduPilot's, body FRD except throttle): above neutral is forward, right, up, roll right, nose
+up, yaw right. hydroid's FRD heave (+Z down) is therefore the one axis that flips. `io.rc.reversed: [axis]` flips
+others for an autopilot that differs; check each axis with a small effort before a run.
+
+### Adding a sink
+
+1. A class with `send_body(e6)`, `send_thrusters(a)`, `stop()`, `close()`, `caps` and `meta` (subclass
+   `hydroid.io.sinks.Sink`; subclass `MixingSink` and write `_write(a)` when the outputs are per thruster).
+   Commands are FRD effort in [-1, 1]; convert at the edge.
+2. Import its package inside `__init__`, never at module level (`test/test_layering.py` checks), and turn a missing
+   package or busy device into a `ValueError` with the fix in it (the CLI prints it).
+3. If it owns hardware with no deadman of its own, keep one (`Ticker`) and make `close()` idempotent and safe.
+4. Add its name to `SINKS`, its sidecar keys and checks to `check_io` (file:line errors), and a branch in
+   `hydroid.ros.sinks.make`.
+5. Tests: the pure mapping without ROS; the ROS side with `pytest.importorskip('rclpy')`.
+
 ## Pieces
 
 | Module | Role |
@@ -32,7 +63,8 @@ emergency stops stay inside the vehicle. A missing optional topic only removes t
 | `plans/` | bounded primitives with pessimistic footprints; quick / standard plans; runner with gentle returns |
 | `drive/` | the drive screen: pure state machine, coverage and prompts, a curses view |
 | `export/` | derive corrections with posterior intervals; card; astro result |
-| `ros/` | the Vehicle interface over ROS 2; all frame conversions in one file |
+| `io/` | the Vehicle interface, the loopback vehicle, and the sinks (validation, RC map, hydroid-mixed outputs) |
+| `ros/` | the Vehicle interface over ROS 2: one source (odometry, taps) and one sink; all frame conversions in one file |
 | `loopback.py` | an in-process test plant behind the same interface (tests and the validation matrix; not a simulator) |
 
 ## The fit

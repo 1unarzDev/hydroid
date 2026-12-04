@@ -11,9 +11,10 @@
       kr: 40.2                       # N at full reverse
       deadband: 0.0                  # command fraction with no thrust
       per: {RL_thruster_link: {axis: [-1, 0, 0]}}   # optional per-link overrides
-    io:                              # the two-topic contract; see hydroid.io
+    io:                              # the two-topic contract; see hydroid.ros.vehicle (checked strictly)
       command: /cmd_vel_effort
       odom: /odom/local
+      sink: twist                    # where commands go: twist | thrusters | tether | mavros_rc (hydroid.io.sinks)
     arena: {x: 20, y: 10, depth: 3}  # m of clear water around the start (bounds every manoeuvre's footprint)
     mass: 31.0                       # optional: overrides the URDF composite (a weighed mass is better)
 
@@ -28,6 +29,7 @@ from pathlib import Path
 import numpy as np
 
 from .. import yamlio as Y
+from ..io.sinks import check_io as io_check
 from ..model.actuators import AXES, PLANAR, VERTICAL, Thrusters
 from . import urdf as U
 
@@ -204,6 +206,7 @@ def load(path):
         thrusters.append(Thruster(link.replace('_thruster_link', '').replace('_link', ''),
                                   FLU_TO_FRD @ (T[:3, 3] - cg_flu), FLU_TO_FRD @ dir_flu, kf, kr,
                                   float(d.get('deadband', 0.0)), float(d.get('lag', 0.05))))
+    io_check(m.get('io'), 'io')
     io = dict(m.get('io', {}) or {})
     return VehicleSpec(m.get('name', u.name or path.parent.name), hull, mass, I_frd, thrusters, io,
                        dict(m.get('arena', {}) or {}), dict(m.get('limits', {}) or {}), dict(m.get('prior', {}) or {}),

@@ -97,7 +97,7 @@ def reset(veh, rec, seg_id, home, axes, seconds=40.0, tol=0.8, abort=None, on_ti
 def run(veh, prims, meta=None, axes=('surge', 'sway', 'yaw'), do_reset=True, abort=None, on_tick=None,
         on_segment=None):
     """Run a list of primitives. Returns the Log (meta['segments'] describes every segment id)."""
-    rec = Recorder(dict(meta or {}))
+    rec = Recorder({**(getattr(veh, 'meta', None) or {}), **(meta or {})})   # the vehicle's (e.g. its mixer)
     segs = []
     od = None
     for _ in range(40):
