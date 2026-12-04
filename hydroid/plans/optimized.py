@@ -347,6 +347,7 @@ class Result:
     validation: dict
     validation_log: object
     meta: dict = field(default_factory=dict)
+    log_standard: object = None    # the standard part alone (what fit_standard saw)
 
 
 def run(veh, spec, minutes=20.0, thrusters=False, refit=None, actuator='auto', say=print, on_segment=None,
@@ -430,4 +431,4 @@ def run(veh, spec, minutes=20.0, thrusters=False, refit=None, actuator='auto', s
                                candidates=len(cands), clid=clid),
                 validation=dict(verdict=val['verdict'], reasons=val['reasons'], outside=val.get('outside', []),
                                 misses=val.get('misses', 0), checks=len(val['checks'])))
-    return Result(log, f, f_std, val, lval, meta)
+    return Result(log, f, f_std, val, lval, meta, log0)

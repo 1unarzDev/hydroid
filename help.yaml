@@ -68,8 +68,7 @@ commands:
   examples: [hydroid run standard --thrusters]
 - name: hydroid run optimized
   run: ros2 run hydroid hydroid run optimized
-  summary: 'Characterize automatically until the corrections are pinned: standard, then the most informative manoeuvres, then
-    held-out validation flights.'
+  summary: 'Characterize until the corrections are pinned: standard, the most informative manoeuvres, a check.'
   notes: Standard first; then rounds of the manoeuvres that shrink the corrections' uncertainty most per second, until it
     stops shrinking or --minutes of water is used; then fresh straight runs the fit never saw. The card says ready or not
     ready, and why.

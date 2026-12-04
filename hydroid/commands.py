@@ -47,8 +47,7 @@ COMMANDS = [
                                                description='Also pulse each thruster alone (needs io.thrusters_out).')],
          examples=['hydroid run standard --thrusters']),
     dict(name='run optimized', handler='hydroid.cli:cmd_run', level='core', words=['run', 'optimized'],
-         summary='Characterize automatically until the corrections are pinned: standard, then the most informative '
-                 'manoeuvres, then held-out validation flights.',
+         summary='Characterize until the corrections are pinned: standard, the most informative manoeuvres, a check.',
          notes='Standard first; then rounds of the manoeuvres that shrink the corrections\' uncertainty most per '
                'second, until it stops shrinking or --minutes of water is used; then fresh straight runs the fit never '
                'saw. The card says ready or not ready, and why.',
