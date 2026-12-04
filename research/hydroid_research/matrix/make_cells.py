@@ -3,6 +3,8 @@
 dev      seeds 1000-1009: every vehicle x plan x path x mixer family with no ablation (+ the astro ladder baseline),
          and every ablation on quick x both paths at seeds 1000-1004 (mixer family alternating by seed). Used to calibrate uncertainty and find failures.
 confirm  seeds 2000-2029, the same layout, analysed once, by the pre-registered rules (docs/validation.md).
+dev4, confirm2   (added 2026-12-04 after the fixes) dev + kinds layouts together with G10 verify cells on quick;
+         dev4 seeds 1000+, confirm2 seeds 3000+ (never used before), scored once against G1-G10.
 kinds_dev, kinds_confirm
          the same layout over the actuator-kind vehicles (vehicles.KINDS), plus the no_command ablation (a
          command-free fit) on every vehicle, kept apart so the pre-registered dev and confirm waves do not change.
@@ -24,6 +26,17 @@ MIXERS = ['thrust', 'effort']     # how the vehicle's own stack mixes: thrust-sp
 
 
 def cells(wave):
+    if wave in ('dev4', 'confirm2'):
+        # after the 2026-12-04 fixes: everything (main + kinds vehicles), verify cells for G10 on quick/no ablation;
+        # confirm2 uses seeds never used before (3000+)
+        b = 1000 if wave == 'dev4' else 3000
+        out = cells('dev' if wave == 'dev4' else 'confirm') + cells('kinds_dev' if wave == 'dev4' else 'kinds_confirm')
+        shift = b - (1000 if wave == 'dev4' else 2000)
+        for c in out:
+            c['seed'] += shift
+            if c['plan'] == 'quick' and c['ablation'] == 'none':
+                c['verify'] = True
+        return out
     base = {'dev': 1000, 'confirm': 2000, 'kinds_dev': 1000, 'kinds_confirm': 2000}[wave]
     n_main, n_abl = (10, 5) if wave.endswith('dev') else (30, 15)
     vehicles = KIND_VEHICLES if wave.startswith('kinds') else VEHICLES

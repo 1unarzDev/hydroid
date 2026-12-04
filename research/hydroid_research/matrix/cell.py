@@ -180,6 +180,22 @@ def run(cell):
     out['mixer_found'] = d.get('mixer')
     out['notes'] = d.get('notes')
     out['gate'] = d.get('gate')
+    if cell.get('verify'):              # G10: does hydroid verify decide right on the truth?
+        from hydroid import verify as V
+        from hydroid.export import card as XC
+        card = XC.build(fit, d)
+        bad = np.eye(6)
+        bad[5, 0] = bad[5, 1] = bad[1, 5] = 0.3   # pre-registered wrong decoupling (validation.md G10)
+
+        def vrun(c):
+            p2 = L.Plant(sp, truth, current=cur, sensors=sen, seed=cell['seed'] + 7)
+            p2.mixer.space = mixer
+            if c is not None:
+                p2.mixer.C, p2.mixer.Cn, p2.mixer.trim = c
+            return V.measure(R.run(LoopbackVehicle(p2), V.plan(sp), axes=sp.axes()), card)
+        before = vrun(None)
+        out['verify_good'] = V.verdict(before, vrun(corr))['verdict']
+        out['verify_bad'] = V.verdict(before, vrun((bad, bad, np.zeros(6))))['verdict']
     if cell.get('baseline'):
         from .baseline import ladder
         lc, lw, rep = ladder(sp, truth, cur, seed=cell['seed'], mixer=mixer)

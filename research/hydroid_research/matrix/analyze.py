@@ -86,6 +86,29 @@ def table(rows):
         allr = [x for v in per.values() for x in v]
         worst = max(per.items(), key=lambda kv: med(kv[1]))
         out.append(f'| {a} | {pa} | {len(allr)} | {med(allr):.2f} | {worst[0]} {med(worst[1]):.2f} |')
+    # G9 never worse after the gate: per group, share of cells raising leakage by > 0.02, and the worst rise
+    out += ['', '## Never worse after the gate (G9): share of cells raising leakage by > 0.02 (cross or still)', '',
+            '| vehicle | plan | path | mixer | ablation | n | share > 0.02 | worst rise |', '|---|---|---|---|---|---|---|---|']
+    grp = defaultdict(list)
+    for r in ok:
+        rise = max(r['leak_hyd'][0] - r['leak_raw'][0], r['leak_hyd'][1] - r['leak_raw'][1])
+        grp[(r['vehicle'], r['plan'], r['path'], r.get('mixer', '-'), r.get('ablation', 'none'))].append(rise)
+    for k, v in sorted(grp.items()):
+        v = np.array(v)
+        if np.any(v > 0.02):
+            out.append(f'| {" | ".join(k)} | {len(v)} | {np.mean(v > 0.02):.2f} | {v.max():+.3f} |')
+    allr = np.array([x for v in grp.values() for x in v])
+    out.append(f'\nall cells: {len(allr)}, share > 0.02: {np.mean(allr > 0.02):.3f}, worst rise {allr.max():+.3f}')
+    # G10 verify
+    vg = [r for r in ok if 'verify_good' in r]
+    if vg:
+        bad_rev = np.mean([r['verify_bad'] == 'revert' for r in vg])
+        good_rev = np.mean([r['verify_good'] == 'revert' for r in vg])
+        helped = [r for r in vg if r['leak_raw'][0] - r['leak_hyd'][0] >= 0.02]
+        keep = np.mean([r['verify_good'] == 'keep' for r in helped]) if helped else float('nan')
+        out += ['', '## Verify decides (G10)', '', f'cells {len(vg)}: wrong decoupling -> revert {bad_rev:.2f} '
+                f'(gate >= 0.95); exported -> revert {good_rev:.2f} (gate 0); exported that lowers true leakage by '
+                f'>= 0.02 ({len(helped)} cells) -> keep {keep:.2f} (gate >= 0.90)']
     return '\n'.join(out)
 
 
