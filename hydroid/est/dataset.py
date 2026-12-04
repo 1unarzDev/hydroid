@@ -71,7 +71,9 @@ def build(log, dt=0.05, smooth_s=0.6, max_gap=0.3, settle_s=3.0):
     nud = _sg(nu_raw, win, dt, deriv=1)
     valid = _gap_mask(od.t, t, max_gap)
     thr = log.interp('thrusters', 'a', t, hold=True) if 'thrusters' in log else None
-    body = log.interp('body', 'e', t, hold=True) if 'body' in log else None
+    # the vehicle's own applied command (e.g. a mux output) beats what was asked of it, when tapped
+    src = 'body_applied' if 'body_applied' in log else 'body'
+    body = log.interp(src, 'e', t, hold=True) if src in log else None
     seg = np.round(log.interp('marks', 'id', t, hold=True)).astype(int) if 'marks' in log else np.full(len(t), -1)
     # (segment changes are NOT masked: command steps are where delay, lag and added mass show)
     # 'still': no command for settle_s

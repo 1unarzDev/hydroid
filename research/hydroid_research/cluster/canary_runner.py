@@ -22,9 +22,12 @@ def main(argv=None):
     raw = json.load(open(a.cells))
     cells = raw.get("jobs") if isinstance(raw, dict) else raw
     cell = cells[a.job] if a.job < len(cells) else {}
+    if isinstance(cell, list):                 # packed jobs (a list of cells per job): the canary needs no cell
+        cell = {}
     import numpy as np
     import scipy, numba, cvxpy, clarabel, scs, jax  # noqa: F401  (the box environment must import all of them)
     from hydroid_research import planar
+    import hydroid.est.fit, hydroid.plans.plans  # noqa: F401  (the tool package ships too)
     t_imp = time.time() - t0
 
     rng = np.random.default_rng(int(cell.get("seed", a.job)))

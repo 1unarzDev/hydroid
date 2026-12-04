@@ -5,7 +5,8 @@
       odom: /odom/local               # nav_msgs/Odometry                                    [needed]
       thrusters: {topic: /thrusters/pwm, type: pwm, neutral: 1500, span: 400}   # readback after the mixer
       thrusters_out: {topic: /hydroid/thrusters}   # std_msgs/Float64MultiArray per-thruster commands (optional)
-      observed: /cmd_vel/manual       # the team's own teleop Twist, for watch (optional)
+      observed: /cmd_vel/applied      # the stack's own command Twist: watch uses it as the command; while hydroid
+                                      # drives it is recorded as what the stack actually applied (optional)
       imu: /imu/data                  # sensor_msgs/Imu (optional)
       depth: {topic: /depth, type: float}          # std_msgs/Float64 (m, down) or type: pressure (FluidPressure)
       battery: /battery               # sensor_msgs/BatteryState (optional)
@@ -84,9 +85,11 @@ class RosVehicle:
         if io.get('observed'):
             from geometry_msgs.msg import Twist
 
+            name = 'body' if self.observe else 'body_applied'   # while hydroid drives: what the stack applied
+
             def on_obs(msg):
-                self._put('body', e=CV.twist_to_effort((msg.linear.x, msg.linear.y, msg.linear.z),
-                                                       (msg.angular.x, msg.angular.y, msg.angular.z)))
+                self._put(name, e=CV.twist_to_effort((msg.linear.x, msg.linear.y, msg.linear.z),
+                                                     (msg.angular.x, msg.angular.y, msg.angular.z)))
             self.node.create_subscription(Twist, io['observed'], on_obs, qos)
         if io.get('battery'):
             from sensor_msgs.msg import BatteryState

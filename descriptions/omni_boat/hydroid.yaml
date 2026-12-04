@@ -10,6 +10,7 @@ io:                                   # mhseals topics
   command: /cmd_vel_effort            # normalised effort (surge, sway, yaw) in [-1, 1] into the hardware mixer
   odom: /odom/local                   # local EKF odometry (nav_msgs/Odometry)
   thrusters: {topic: /thrusters/pwm, type: pwm, neutral: 1500, span: 400}   # per-thruster readback (UInt16MultiArray, FL FR RR RL, us); above 1500 = positive effort unless hardware.yaml reversed[] is set
+  observed: /cmd_vel/applied         # the mux's output (Twist): what the stack actually applied
 arena: {x: 30, y: 15}                 # m of clear water around the start
 mass: 31.0                            # kg, weighed/corpus-fit (planar.py catamaran); the URDF sums to 30.0 (not weighed)
 notes: >-                             # provenance and assumptions
