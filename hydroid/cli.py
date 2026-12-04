@@ -112,7 +112,7 @@ def finish(log, spec, plan, d, actuator='auto', bollard=None, save_log=True):
     card = XC.build(f, der, plan=plan, log_path=str(d / 'log.npz'))
     XC.write(card, d / 'card.yaml')
     res = XA.result(der, spec, plan=plan)
-    rpath = XA.write(res, os.environ.get('ASTRO_DATA') or str(d))
+    rpath = XA.write_result(res, os.environ.get('ASTRO_DATA') or str(d))
     print(f'{spec.name}: {plan} fitted on {f.actuator} commands ({f.n} samples)')
     for w in words(card):
         print('  ' + w)
@@ -287,19 +287,22 @@ def cmd_card_show(a):
     return 0
 
 
-def cmd_export_astro(a):
-    from .export import astro as XA, card as XC
+def cmd_export(a):
+    """hydroid export NAME CARD: the exporter from the registry (hydroid/export/registry.py)."""
+    from .export import card as XC, registry as XR
+    m = XR.get(a.words[-1])
     c = XC.load(a.card)
     sp = vehicle(c['source'])
-    cur = curn = None
-    if a.current:
-        hw = Y.load(a.current)
-        cur, curn = hw.get('decoupling'), hw.get('decoupling_negative')
-    res = XA.result(XC.derived_from(c), sp, cur, curn, plan=c.get('plan') or 'card')
-    path = XA.write(res, os.environ.get('ASTRO_DATA') or str(Path(a.card).resolve().parent))
-    for n in res['notes']:
-        print('note: ' + n)
-    print(f'{path}\nnext: astro apply {path}')
+    opts = {k: getattr(a, k) for k in (p['name'].lstrip('-').replace('-', '_') for p in m.PARAMS) if k != 'card'}
+    out = opts.pop('out', None) or str(Path(a.card).resolve().parent)
+    try:
+        paths = m.write(c, sp, out, card_path=a.card, say=print, **opts)
+    except ValueError as e:
+        raise Fail(str(e)) from None
+    print('\n'.join(str(p) for p in paths))
+    nxt = getattr(m, 'NEXT', None)
+    if nxt and paths:
+        print('next: ' + (nxt(paths) if callable(nxt) else nxt.format(path=paths[0])))
     return 0
 
 

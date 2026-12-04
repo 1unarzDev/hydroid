@@ -1,7 +1,9 @@
 """The one registry of hydroid's commands. argparse, ``hydroid --help``, and help.yaml (astro's help browser and
 ``astro hydroid ...``) are generated from it; ``hydroid help --check`` fails when help.yaml has drifted and
-``hydroid help --write`` regenerates it."""
+``hydroid help --write`` regenerates it. The ``export NAME`` commands come from the exporter registry."""
 from __future__ import annotations
+
+from .export import registry as XR
 
 VEHICLE = dict(name='--vehicle', type='path', default='auto', required=False,
                description='The vehicle folder (URDF + hydroid.yaml); auto uses $HYDROID_VEHICLE, e.g. ~/boats/my_boat.',
@@ -83,16 +85,7 @@ COMMANDS = [
          params=[dict(name='card', type='path', description='The card a drive, run, watch or fit wrote, e.g. '
                                                             '~/.local/share/hydroid/2026-12-03/my_boat-101500/card.yaml.')],
          examples=['hydroid card show card.yaml']),
-    dict(name='export astro', handler='hydroid.cli:cmd_export_astro', level='core', words=['export', 'astro'],
-         summary='Write a card\'s corrections as an astro result, so astro apply puts them into the vehicle config.',
-         details='Keys: decoupling, decoupling_negative, characterization.speed_curves, motion_limits, t95, '
-                 'mechanical_bias. FRD->FLU converted; composed with the matrices the data were taken through.',
-         params=[dict(name='card', type='path', description='The card whose corrections to export, e.g. card.yaml.'),
-                 dict(name='--current', type='path', default='', required=False,
-                      description='The hardware.yaml the data were taken with (to compose decoupling), e.g. '
-                                  '~/.config/my_stack/hardware.yaml.')],
-         examples=['hydroid export astro card.yaml && astro apply RESULT']),
-]
+] + XR.commands()                 # export NAME: one per exporter (hydroid/export/registry.py)
 
 
 def find(argv):
