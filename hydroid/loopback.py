@@ -90,6 +90,8 @@ class Plant:
         if ph.vertical is not None:
             self.vz[1:3] = ph.vertical.trim()
             self.vz[1:3] = np.nan_to_num(self.vz[1:3])
+        if spec.submerged:                         # start at mid-depth, clear of the surface and the bottom
+            self.vz[0] = 0.5 * float((spec.arena or {}).get('depth', 3.0))
         self.a = np.zeros(spec.n)                  # thruster states (after lag)
         self.cmd = np.zeros(spec.n)                # what the thrusters were last told
         self.queue = deque()                       # (t_effective, cmd)

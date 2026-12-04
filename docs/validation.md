@@ -17,5 +17,10 @@ for subs net buoyancy and trim), one plan, one estimator path (`thrusters` = per
 | G5 manual | G1 and G2 on the manual and manual_hh plans | same thresholds as G1/G2 |
 | G6 robustness | G1 per ablation | < 0.7 x uncorrected for every ablation (dead_thruster: no gate, reported) |
 | G7 no crash | cells that raise | 0 |
+| G8 never worse | body path on effort-space mixers (no readback: hydroid exports no decoupling or trim there, by design) | median leakage ratio <= 1.02 |
+
+Mixer families: every no-ablation cell runs with the vehicle's stack mixing in thrust space and in effort space
+(mhseals_hardware mixes efforts). G1/G2 apply to the thrusters path on both families and to the body path on
+thrust-space mixers; G8 covers the body path on effort-space mixers.
 
 Results go to `docs/validation_results.md` with the commit, the campaign names and per-gate tables.

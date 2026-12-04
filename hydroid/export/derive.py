@@ -125,6 +125,43 @@ def decoupling_numeric(ph, mm, axes, level=0.6):
     return out
 
 
+def trim_numeric(ph, mm, bias, axes, start=None):
+    """Constant body effort whose wrench through the measured mixer cancels the bias on the actuated planar axes.
+    In an effort-space mixer the trim is mixed as its own part (thrust ~ (M t)|M t|), so a linear solve would be
+    far too small; solved on the model instead."""
+    from scipy.optimize import least_squares
+    idx = [AX[a] for a in axes if AX[a] in PLANAR]
+    if not idx:
+        return np.zeros(6)
+    b6 = np.zeros(6)
+    b6[[0, 1, 5]] = bias
+    full = np.abs(ph.thr.A) @ ((ph.thr.kf + ph.thr.kr) / 2)
+
+    def wrench(t):
+        e = np.zeros(6)
+        e[idx] = t
+        Mt = np.where(e >= 0, 1, 0)[None, :] * mm['Mp'] + np.where(e < 0, 1, 0)[None, :] * mm['Mn']
+        if mm['space'] == 'effort':
+            a = Mt @ e
+        else:
+            T = Mt @ e
+            a = np.sign(T) * np.sqrt(np.abs(T))
+        return ph.thr.wrench(np.clip(a, -1, 1))
+
+    f = lambda t: (wrench(t) + b6)[idx] / np.maximum(full[idx], 1e-9)
+    # a|a| has zero slope at zero effort, so never start there: start from the linear solution and its signed root
+    s0 = np.zeros(len(idx)) if start is None else np.asarray(start, float)[idx]
+    best = None
+    for x0 in (np.sign(s0) * np.sqrt(np.abs(s0)), s0, -0.05 * np.sign(b6[idx] + 1e-12)):
+        x0 = np.clip(np.where(np.abs(x0) < 1e-4, 1e-3, x0), -1, 1)
+        r = least_squares(f, x0, bounds=(-1.0, 1.0))
+        if best is None or r.cost < best.cost:
+            best = r
+    out = np.zeros(6)
+    out[idx] = best.x
+    return out
+
+
 def decoupling(Gp, Gn, axes):
     """C, C- (6x6, identity outside the actuated axes) with G C = diag(G) on ``axes``."""
     idx = [AX[a] for a in axes]
@@ -238,7 +275,15 @@ def derive(fit, ds=None):
                      'has no per-thruster readback; add io.thrusters (e.g. the driver\'s PWM readback) to measure it')
     else:
         C, Cn = decoupling(Gp, Gn, dec_axes)
-    trim = trim_effort(Gp, Gn, ph.bias, axes)
+    if fit.actuator == 'thrusters' and mm is not None:
+        trim = trim_numeric(ph, mm, ph.bias, axes, start=trim_effort(Gp, Gn, ph.bias, axes))
+    elif fit.actuator == 'body' and fit.shape == 'quadratic':
+        # an effort-space mixer mixes a multi-axis trim inside one square: without the mixer (a readback) the trim's
+        # effect cannot be predicted, so none is given (the bias velocity below still serves velocity controllers)
+        trim = np.zeros(6)
+        notes.append('trim effort not derived: effort-space mixer without a per-thruster readback (io.thrusters)')
+    else:
+        trim = trim_effort(Gp, Gn, ph.bias, axes)
     bias_v = np.array([steady_speed(ph.lin[i], ph.quad[i], ph.bias[i]) for i in range(3)])
     out = dict(gain_source=src, Gp=Gp, Gn=Gn, decoupling=C, decoupling_negative=Cn, trim_effort=trim,
                bias_force=ph.bias, bias_velocity=bias_v, current=np.asarray(fit.current),
