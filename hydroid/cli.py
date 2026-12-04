@@ -368,6 +368,9 @@ def main(argv=None):
     except KeyboardInterrupt:
         print('stopped (the vehicle was sent neutral)', file=sys.stderr)
         return 130
+    except RuntimeError as e:                 # e.g. the runner refusing to move without odometry
+        print(f'hydroid {c["name"]}: {e}', file=sys.stderr)
+        return 1
     except Fail as e:
         print(f'hydroid {c["name"]}: {e}', file=sys.stderr)
         return 1
