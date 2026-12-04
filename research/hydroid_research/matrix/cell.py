@@ -38,12 +38,13 @@ def draw_faults(sp, rng):
     return f, cur
 
 
-def leakage(sp, ph, correction=None, level=0.6):
+def leakage(sp, ph, correction=None, level=0.6, mixer='thrust'):
     """Effort-equivalent leakage through the vehicle's (corrected) mixer, from the TRUE wrench: for each actuated
     planar axis pushed at +-level, the largest other-axis wrench divided by that axis's own full-effort gain; and at
     zero command, the bias (plus trim) the same way. 0.05 = 'pure surge leaks 5 % of a full yaw command'."""
     pl = L.Plant(sp, ph)
     mix = pl.mixer
+    mix.space = mixer
     if correction is not None:
         mix.C, mix.Cn, mix.trim = correction
     ax = [i for i in (0, 1, 5) if i in mix.axes]                  # axes the mixer is asked to push
@@ -63,8 +64,9 @@ def leakage(sp, ph, correction=None, level=0.6):
     return float(cross), float(still)
 
 
-def straight_run(sp, ph, correction=None, seconds=8.0, effort=0.6):
+def straight_run(sp, ph, correction=None, seconds=8.0, effort=0.6, mixer='thrust'):
     pl = L.Plant(sp, ph, current=(0.0, 0.0), sensors=L.Sensors(0, 0, 0, 0, 0), seed=0)
+    pl.mixer.space = mixer
     if correction is not None:
         pl.mixer.C, pl.mixer.Cn, pl.mixer.trim = correction
     e = np.zeros(6)
@@ -131,6 +133,8 @@ def run(cell):
     if cell.get('ablation') == 'latency':
         sen.latency = 0.2
     pl = L.Plant(sp, truth, current=cur, sensors=sen, seed=cell['seed'], sag=0.15 if cell.get('ablation') == 'sag' else 0.0)
+    mixer = cell.get('mixer', 'thrust')
+    pl.mixer.space = mixer
     thr = cell['path'] == 'thrusters'
     if cell['plan'].startswith('manual'):
         # a person drives the quick plan's prompts by hand; hydroid only listens
@@ -152,15 +156,17 @@ def run(cell):
     d = X.derive(fit, ds)
     out = dict(cell, water_s=water, fit_s=0.0, gain_source=d['gain_source'])
     corr = (d['decoupling'], d['decoupling_negative'], d['trim_effort'])
-    out['leak_raw'] = leakage(sp, truth)
-    out['leak_hyd'] = leakage(sp, truth, corr)
-    out['drift_raw'] = straight_run(sp, truth)
-    out['drift_hyd'] = straight_run(sp, truth, corr)
+    out['leak_raw'] = leakage(sp, truth, mixer=mixer)
+    out['leak_hyd'] = leakage(sp, truth, corr, mixer=mixer)
+    out['drift_raw'] = straight_run(sp, truth, mixer=mixer)
+    out['drift_hyd'] = straight_run(sp, truth, corr, mixer=mixer)
+    out['mixer_found'] = d.get('mixer')
+    out['notes'] = d.get('notes')
     if cell.get('baseline'):
         from .baseline import ladder
-        lc, lw, rep = ladder(sp, truth, cur, seed=cell['seed'])
-        out['leak_ladder'] = leakage(sp, truth, lc)
-        out['drift_ladder'] = straight_run(sp, truth, lc)
+        lc, lw, rep = ladder(sp, truth, cur, seed=cell['seed'], mixer=mixer)
+        out['leak_ladder'] = leakage(sp, truth, lc, mixer=mixer)
+        out['drift_ladder'] = straight_run(sp, truth, lc, mixer=mixer)
         out['water_ladder_s'] = lw
         out['ladder_converged'] = sum(1 for r in rep if r.get('converged')) / max(len(rep), 1)
     out['pred_nrmse'] = predict_nrmse(sp, truth, fit)

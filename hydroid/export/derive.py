@@ -53,6 +53,78 @@ def gain_from_readback(fit, ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
     return full[:6].T.copy(), full[6:].T.copy()
 
 
+def mixer_model(fit, ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
+    """The vehicle's own mixer, measured from the per-thruster readback on steady single-axis samples:
+    thruster command a = f(M_s e_k) per axis k and sign s, with f = identity ('effort' space: mhseals-style, the
+    mixer works on efforts and thrust follows a|a|) or a = sgn sqrt(|M_s e_k|) ('thrust' space: the mixer allocates
+    thrust). Both are fitted; the one with the smaller residual is kept. Returns dict(space, Mp, Mn (n x 6)) or None."""
+    if ds.body is None or ds.thr is None:
+        return None
+    e = np.nan_to_num(ds.body)
+    ok = np.all(np.isfinite(ds.body), axis=1) & np.all(np.isfinite(ds.thr), axis=1)
+    k = max(1, int(round(settle_s / ds.dt)))
+    lagged = np.vstack([np.repeat(e[:1], k, 0), e[:-k]])
+    steady = np.abs(e - lagged).max(axis=1) < wobble
+    mag = np.abs(e)
+    main = mag.max(axis=1)
+    m = ok & steady & (main > 0.15) & (np.sort(mag, axis=1)[:, -2] < xtalk * main)
+    if m.sum() < 30:
+        return None
+    a = ds.thr[m]
+    E = e[m]
+    X = np.hstack([np.maximum(E, 0), np.minimum(E, 0)])
+    used = np.concatenate([np.any(mag[m] > 0.15, axis=0)] * 2)
+    best = None
+    for space, target in (('effort', a), ('thrust', a * np.abs(a))):
+        sol, *_ = np.linalg.lstsq(X[:, used], target, rcond=None)
+        pred = X[:, used] @ sol
+        pa = pred if space == 'effort' else np.sign(pred) * np.sqrt(np.abs(pred))
+        rss = float(np.sum((pa - a) ** 2))
+        full = np.zeros((12, a.shape[1]))
+        full[used] = sol
+        if best is None or rss < best['rss']:
+            best = dict(space=space, Mp=full[:6].T.copy(), Mn=full[6:].T.copy(), rss=rss, n=int(m.sum()))
+    return best
+
+
+def _mixed_wrench(ph, mm, e_axis, k, level):
+    """Wrench of a single-axis effort ``e_axis`` (6, the decoupled column times the effort) through the identified
+    mixer: effort space mixes the column's components linearly then thrust ~ a|a|; thrust space adds thrusts."""
+    M = mm['Mp'] if level > 0 else mm['Mn']
+    if mm['space'] == 'effort':
+        a = M @ e_axis
+    else:
+        T = M @ e_axis
+        a = np.sign(T) * np.sqrt(np.abs(T))
+    peak = np.max(np.abs(a)) if a.size else 0.0
+    a = a / peak if peak > 1.0 else a
+    return ph.thr.wrench(a)
+
+
+def decoupling_numeric(ph, mm, axes, level=0.6):
+    """C, C- (6x6) whose columns make a single-axis effort push only its axis through the measured mixer and the
+    identified thrusters (what the astro couple test searches for on the water, solved on the model instead)."""
+    from scipy.optimize import least_squares
+    idx = [AX[a] for a in axes]
+    full = np.abs(ph.thr.A) @ ((ph.thr.kf + ph.thr.kr) / 2)
+    out = []
+    for sgn in (1, -1):
+        C = np.eye(6)
+        for k in idx:
+            others = [j for j in idx if j != k]
+
+            def resid(c):
+                col = np.zeros(6)
+                col[k] = 1.0
+                col[others] = c
+                w = _mixed_wrench(ph, mm, col * sgn * level, k, sgn)
+                return np.array([w[j] / max(full[j], 1e-9) for j in others])
+            r = least_squares(resid, np.zeros(len(others)), bounds=(-1.0, 1.0))
+            C[others, k] = r.x
+        out.append(C)
+    return out
+
+
 def decoupling(Gp, Gn, axes):
     """C, C- (6x6, identity outside the actuated axes) with G C = diag(G) on ``axes``."""
     idx = [AX[a] for a in axes]
@@ -139,11 +211,13 @@ def derive(fit, ds=None):
     spec = fit.spec
     ph = fit.physical()
     axes = [a for a in spec.axes()]
+    mm = None
     if fit.actuator == 'body':
         bg = fit.body_gain()
         Gp, Gn, src = bg.Gp, bg.Gn, 'body fit'
     else:
         g = gain_from_readback(fit, ds) if ds is not None else None
+        mm = mixer_model(fit, ds) if ds is not None else None
         if g is None:
             from ..est.fit import nominal_body_gain
             Gp, Gn = nominal_body_gain(spec, ph)
@@ -151,12 +225,25 @@ def derive(fit, ds=None):
         else:
             Gp, Gn = g
             src = 'thrusters fit + observed mixer'
-    C, Cn = decoupling(Gp, Gn, [a for a in axes if a in ('surge', 'sway', 'yaw', 'heave')])
+    dec_axes = [a for a in axes if a in ('surge', 'sway', 'yaw', 'heave')]
+    notes = []
+    if fit.actuator == 'thrusters' and mm is not None:
+        C, Cn = decoupling_numeric(ph, mm, dec_axes)
+        src += f' ({mm["space"]}-space, {mm["n"]} samples)'
+    elif fit.actuator == 'body' and fit.shape == 'quadratic':
+        # thrust ~ effort^2 per axis: an effort-space mixer, where cross terms act inside the square and a linear
+        # rule overshoots; without a per-thruster readback the correct matrix cannot be measured, so none is given
+        C, Cn = np.eye(6), np.eye(6)
+        notes.append('decoupling not derived: this vehicle mixes in effort space (thrust ~ effort^2) and the log '
+                     'has no per-thruster readback; add io.thrusters (e.g. the driver\'s PWM readback) to measure it')
+    else:
+        C, Cn = decoupling(Gp, Gn, dec_axes)
     trim = trim_effort(Gp, Gn, ph.bias, axes)
     bias_v = np.array([steady_speed(ph.lin[i], ph.quad[i], ph.bias[i]) for i in range(3)])
     out = dict(gain_source=src, Gp=Gp, Gn=Gn, decoupling=C, decoupling_negative=Cn, trim_effort=trim,
                bias_force=ph.bias, bias_velocity=bias_v, current=np.asarray(fit.current),
-               speed=speed_curves(ph, Gp, Gn, axes), delay=fit.delay, lag=fit.lag)
+               speed=speed_curves(ph, Gp, Gn, axes), delay=fit.delay, lag=fit.lag, notes=notes,
+               mixer=None if mm is None else mm['space'])
     if fit.actuator == 'thrusters':
         out['cg_offset'] = np.array([fit.sol.get('cgx'), fit.sol.get('cgy')])
         out['thruster_gain'] = dict(zip(ph.thr.names, (ph.thr.kf / np.median(ph.thr.kf)).tolist()))

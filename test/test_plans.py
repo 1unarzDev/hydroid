@@ -52,3 +52,16 @@ def test_quick_plan_fits_the_arena_on_every_reference_vehicle():
         ps = PL.quick(sp)
         half = 0.5 * min(sp.arena['x'], sp.arena['y'])
         assert len(ps) > 6 and all(p.footprint <= half for p in ps), name
+
+
+def test_sparse_streams_do_not_narrow_the_dataset():
+    from hydroid.log import Recorder
+    from hydroid.est import dataset as D
+    rec = Recorder()
+    for k in range(400):
+        t = k * 0.05
+        rec.add('odom', t, pos=[0, 0, 0], rpy=[0, 0, 0], lin=[0, 0, 0], ang=[0, 0, 0])
+        rec.add('body', t, e=np.zeros(6))
+        if k > 350:
+            rec.add('thrusters_cmd', t, a=[0.5, 0])
+    assert len(D.build(rec.log())) > 380

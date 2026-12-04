@@ -52,6 +52,11 @@ class Log:
         return self.streams[name]
 
     def span(self):
+        """The odometry's time range (sparse streams, e.g. commands that exist only during some manoeuvres, must
+        not narrow it); without odometry, the intersection of all streams."""
+        if 'odom' in self:
+            t = self.streams['odom'].t
+            return float(t[0]), float(t[-1])
         ts = [s.t for s in self.streams.values() if s.t.size]
         return (max(t[0] for t in ts), min(t[-1] for t in ts)) if ts else (0.0, 0.0)
 

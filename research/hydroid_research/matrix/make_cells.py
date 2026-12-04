@@ -1,7 +1,7 @@
 """Build cells.json for a matrix wave.  python -m hydroid_research.matrix.make_cells WAVE OUT.json
 
-dev      seeds 1000-1009: every vehicle x plan x path with no ablation (+ the astro ladder baseline), and every
-         ablation on quick x both paths at seeds 1000-1004. Used to calibrate uncertainty and find failures.
+dev      seeds 1000-1009: every vehicle x plan x path x mixer family with no ablation (+ the astro ladder baseline),
+         and every ablation on quick x both paths at seeds 1000-1004 (mixer family alternating by seed). Used to calibrate uncertainty and find failures.
 confirm  seeds 2000-2029, the same layout, analysed once, by the pre-registered rules (docs/validation.md).
 """
 from __future__ import annotations
@@ -15,6 +15,9 @@ PATHS = ['thrusters', 'body']
 ABLATIONS = ['noisy', 'latency', 'sag', 'dead_thruster', 'no_current', 'bollard', 'no_volt']
 
 
+MIXERS = ['thrust', 'effort']     # how the vehicle's own stack mixes: thrust-space or effort-space (mhseals)
+
+
 def cells(wave):
     base = {'dev': 1000, 'confirm': 2000}[wave]
     n_main, n_abl = (10, 5) if wave == 'dev' else (30, 15)
@@ -23,13 +26,16 @@ def cells(wave):
         for s in range(base, base + n_main):
             for plan in PLANS:
                 for path in PATHS:
-                    out.append(dict(vehicle=v, plan=plan, path=path, seed=s, ablation='none', baseline=plan == 'quick'))
+                    for mx in MIXERS:
+                        out.append(dict(vehicle=v, plan=plan, path=path, seed=s, ablation='none', mixer=mx,
+                                        baseline=plan == 'quick'))
         for s in range(base, base + n_abl):
             for ab in ABLATIONS:
                 for path in PATHS:
                     if ab == 'bollard' and path == 'body':
                         continue
-                    out.append(dict(vehicle=v, plan='quick', path=path, seed=s, ablation=ab, baseline=False))
+                    out.append(dict(vehicle=v, plan='quick', path=path, seed=s, ablation=ab,
+                                    mixer=MIXERS[s % 2], baseline=False))
     return out
 
 

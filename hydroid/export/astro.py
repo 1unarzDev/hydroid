@@ -53,10 +53,12 @@ def result(d, spec, current=None, current_negative=None, plan='hydroid', commit=
     newp, newn = Cc @ Cp, Ccn @ Cn
     axes = [a for a in AXES3 if a in spec.axes()]
     changes, notes = [], []
-    if set(axes) == set(AXES3):
+    notes += list(d.get('notes') or [])
+    identity = np.allclose(d['decoupling'], np.eye(6)) and np.allclose(d['decoupling_negative'], np.eye(6))
+    if set(axes) == set(AXES3) and not identity:
         changes += [dict(key='decoupling', value=[round(float(x), 5) for x in newp.reshape(-1)]),
                     dict(key='decoupling_negative', value=[round(float(x), 5) for x in newn.reshape(-1)])]
-    else:
+    elif set(axes) != set(AXES3):
         notes.append(f'decoupling not written: the vehicle cannot push {", ".join(set(AXES3) - set(axes))} '
                      'on its own (the mhseals mixer expects three actuated axes)')
     vel, acc, t95 = {}, {}, {}

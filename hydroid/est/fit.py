@@ -230,6 +230,26 @@ class Solution:
         return self[name] if name in self.names else default
 
 
+def tau_int(r, max_lag=400):
+    """Integrated autocorrelation time of a residual series (samples): 1 + 2 sum of autocorrelations, summed in
+    pairs until a pair turns negative (Geyer's initial positive sequence). Correlated residuals (smoothing, and
+    systematic model error) carry less information than their count; the covariance is scaled by this."""
+    r = np.asarray(r, float) - np.mean(r)
+    n = len(r)
+    if n < 20:
+        return 1.0
+    f = np.fft.rfft(r, 2 * n)
+    ac = np.fft.irfft(f * np.conj(f))[:min(n, max_lag)]
+    ac = ac / ac[0]
+    t = 1.0
+    for k in range(1, len(ac) - 1, 2):
+        pair = ac[k] + ac[k + 1]
+        if pair < 0:
+            break
+        t += 2 * pair
+    return float(max(t, 1.0))
+
+
 def _nonlinear(md, x0_lin, iters=3, ess=1.0):
     pnames = list(md.params)
     mnames = list(md.masses)
@@ -250,12 +270,14 @@ def _nonlinear(md, x0_lin, iters=3, ess=1.0):
     def split(x):
         return x[:len(pnames)], {n: x[im[n]] for n in mnames}
 
+    ess_eq = [float(ess)] * len(md.eqs)
+
     def resid(x, sig):
         th, Mv = split(x)
         out = []
-        for e, Xe, s in zip(md.eqs, X, sig):
+        for e, Xe, s, q in zip(md.eqs, X, sig, ess_eq):
             cor = sum(col * Mv[k] for k, col in e.cor.items()) if e.cor else 0.0
-            out.append((e.acc - (Xe @ th + cor) / Mv[e.mass]) / (s * np.sqrt(ess)))
+            out.append((e.acc - (Xe @ th + cor) / Mv[e.mass]) / (s * np.sqrt(q)))
         out.append((x - mu) / sd)
         for coefs, val, s in md.extra:
             out.append(np.array([(sum(c * x[names.index(k)] for k, c in coefs.items()) - val) / s]))
@@ -264,8 +286,8 @@ def _nonlinear(md, x0_lin, iters=3, ess=1.0):
     def jac(x, sig):
         th, Mv = split(x)
         J = []
-        for e, Xe, s in zip(md.eqs, X, sig):
-            w = 1.0 / (s * np.sqrt(ess))
+        for e, Xe, s, q in zip(md.eqs, X, sig, ess_eq):
+            w = 1.0 / (s * np.sqrt(q))
             Me = Mv[e.mass]
             cor = sum(col * Mv[k] for k, col in e.cor.items()) if e.cor else 0.0
             rhs = Xe @ th + cor
@@ -289,15 +311,18 @@ def _nonlinear(md, x0_lin, iters=3, ess=1.0):
         x = res.x
         th, Mv = split(x)
         new = []
-        for e, Xe in zip(md.eqs, X):
+        for i, (e, Xe) in enumerate(zip(md.eqs, X)):
             cor = sum(col * Mv[k] for k, col in e.cor.items()) if e.cor else 0.0
             r = e.acc - (Xe @ th + cor) / Mv[e.mass]
             new.append(max(float(np.sqrt(np.mean(r * r))), 1e-9))
+            ess_eq[i] = max(float(ess), tau_int(r))          # data-driven: never below the smoothing floor
         sig = new
     J = jac(x, sig)
     cov = np.linalg.pinv(J.T @ J)
     nll = sum(len(e.acc) * np.log(s) for e, s in zip(md.eqs, sig))
-    return Solution(names, x, 0.5 * (cov + cov.T), {e.name: s for e, s in zip(md.eqs, sig)}, nll)
+    sol = Solution(names, x, 0.5 * (cov + cov.T), {e.name: s for e, s in zip(md.eqs, sig)}, nll)
+    sol.tau = {e.name: q for e, q in zip(md.eqs, ess_eq)}
+    return sol
 
 
 # ------------------------------------------------------------------------------------------------- result
@@ -419,4 +444,4 @@ def fit(ds: Dataset, spec, actuator='auto', cls='diagonal', shape='auto', prior=
     lin = _linear(md, ess=ess)
     sol = _nonlinear(md, lin.mean, ess=ess)
     return Fit(sol, actuator, shp, axes, d, lg, np.asarray(cur), cls, spec, pr, int(msk.sum()),
-               dict(sigma=sol.sigma, dropped_multi_axis=dropped, bollard=bollard))
+               dict(sigma=sol.sigma, tau=getattr(sol, 'tau', {}), dropped_multi_axis=dropped, bollard=bollard))

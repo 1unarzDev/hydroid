@@ -1,0 +1,67 @@
+# hydroid design
+
+## What it is for
+
+A vehicle drifts when a "pure" command is not pure: surge also yaws (a CG off the thrust line, a weak thruster),
+the hull creeps with no command (a mis-trimmed ESC, a bent mount), a sub sinks or hangs nose-down. hydroid measures
+this on any marine vehicle, with uncertainty, and writes corrections the vehicle's own stack applies. It replaces
+the astro ladder (`still`, `couple-*`, `speed-*`, `watch`) and the keyboard trim with one tool. That tooling was
+fixed to 4-thruster X boats, fitted per axis without uncertainty, trimmed by eye and never corrected bias.
+
+## Integration contract: two topics
+
+| Topic | Type | Needed |
+|---|---|---|
+| `io.command` | `geometry_msgs/Twist`, body effort in [-1, 1] (FLU; linear xyz, angular xyz) | to drive |
+| `io.odom` | `nav_msgs/Odometry` | always |
+| `io.thrusters` | per-thruster readback after the mixer: `UInt16MultiArray` PWM or `Float64MultiArray` | optional: exact commands, per-thruster gains, CG offset |
+| `io.observed` | the stack's applied/teleop `Twist` | optional: watch; preferred body command while driving |
+| `io.thrusters_out` | `Float64MultiArray` per-thruster commands | optional: per-thruster pulses |
+| `io.depth`, `io.imu`, `io.battery` | `Float64`/`FluidPressure`, `Imu`, `BatteryState` | optional |
+
+hydroid assumes nothing about the vehicle's mux, modes, e-stop or controllers: arbitration, RC authority and
+emergency stops stay inside the vehicle. A missing optional topic only removes the quantities that need it.
+
+## Pieces
+
+| Module | Role |
+|---|---|
+| `describe/` | URDF (stdlib XML, joint-tree poses, composite rigid body) + strict `hydroid.yaml` -> `VehicleSpec` (FRD about the CG) |
+| `model/` | planar 3-DOF (Fossen form, linear in parameters), decoupled vertical channel, thruster and body-gain actuator models |
+| `est/` | dataset (Savitzky-Golay, regressors filtered like the acceleration), Bayesian fit (below) |
+| `plans/` | bounded primitives with pessimistic footprints; quick / standard plans; runner with gentle returns |
+| `drive/` | the drive screen: pure state machine, coverage and prompts, a curses view |
+| `export/` | derive corrections with posterior intervals; card; astro result |
+| `ros/` | the Vehicle interface over ROS 2; all frame conversions in one file |
+| `loopback.py` | an in-process test plant behind the same interface (tests and the validation matrix; not a simulator) |
+
+## The fit
+
+Each equation predicts an acceleration, a = (Coriolis(M) + Theta phi(nu_r) + tau + b) / M. Noise is then only in
+the measured acceleration, and the force scale (all of M, Theta, gains and b times one factor) is a flat direction
+of the likelihood. Priors set it: the datasheet thrust (15 %), a bollard pull when given (5 %), and added-mass rules
+of thumb. Its uncertainty flows into every absolute number; ratios (decoupling, trim, speed curves) do not depend on
+it. Command delay, actuator lag and the water current are profiled; the masses and coefficients are a joint MAP
+(scipy least_squares, analytic Jacobian), and their covariance is the Gauss-Newton one.
+
+- **Per-thruster readback available:** per-thruster forward/reverse gains plus a CG offset term (a lever-arm
+  error). The effort-to-wrench map through the vehicle's own mixer is then measured from steady single-axis samples.
+- **Body effort only:** a sign-split body gain matrix. Multi-axis samples are left out when there is enough
+  single-axis data, because a mixer's forward/reverse split depends on the command combination.
+
+## Safety
+
+- Every manoeuvre is bounded: its footprint under pessimistic variants of the prior must fit the arena with a
+  margin. Holds shrink until they fit; a manoeuvre that still cannot fit is dropped.
+- A return to the start runs between manoeuvres.
+- Any exception, Ctrl-C or key stops the vehicle with neutral commands, sent several times.
+- hydroid never publishes in watch.
+
+## What it does not do yet
+
+- Control surfaces (rudders, fins).
+- Steerable thrusters.
+- Slender-hull sway-yaw added-mass coupling.
+- Thrust curves from a table.
+- The study's validation-flight refit (the `optimized` plan).
+- A command-free fit (decays only) when no command can be tapped.

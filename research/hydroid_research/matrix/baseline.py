@@ -43,10 +43,11 @@ def _rows(pl, seconds, e, dt=0.05):
     return rows
 
 
-def ladder(sp, truth, current, seed=0, amplitude=0.5):
+def ladder(sp, truth, current, seed=0, amplitude=0.5, mixer='thrust'):
     """Run couple-{surge,sway,yaw} on a copy of the vehicle; returns ((C, C-, None), water seconds, report)."""
     fit = astro_fit()
     pl = L.Plant(sp, truth, current=current, seed=seed + 7)
+    pl.mixer.space = mixer
     axes = [a for a in ('surge', 'sway', 'yaw') if a in sp.axes()]
     n = 3
     mats = {1: np.eye(3), -1: np.eye(3)}

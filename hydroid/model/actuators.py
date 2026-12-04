@@ -88,6 +88,8 @@ class Mixer:
     axes: tuple = PLANAR
     Cn: np.ndarray = None          # decoupling for the negative part of the effort (None: same as C)
     trim: np.ndarray = None        # constant effort added after decoupling (a bias correction)
+    space: str = 'thrust'          # thrust: pinv in thrust space, a = sgn sqrt(T/k) | effort: a = M (C e), the
+                                   # mhseals_hardware way (per column; thrust then goes as a|a|)
 
     def __post_init__(self):
         # only axes the thrusters can actually push (a mixer that also tried to hold an unactuated axis at zero
@@ -104,12 +106,32 @@ class Mixer:
         Ar = self.A[list(self.axes)]
         self.full = np.abs(Ar) @ self.k              # per axis: wrench with every thruster helping at full thrust
         self.pinv = np.linalg.pinv(Ar)
+        # effort-space mixing matrix (thrusters x axes): the pinv direction per axis, scaled so the largest |entry|
+        # of each column is 1 (one axis at full effort drives its strongest thruster at full), like an X-boat's
+        # +-1 matrix
+        P = self.pinv * self.full[None, :]
+        self.M_eff = P / np.maximum(np.abs(P).max(axis=0, keepdims=True), 1e-9)
         if self.C is None:
             self.C = np.eye(6)
 
     def __call__(self, e):
         e = np.asarray(e, dtype=float)
         Cn = self.C if self.Cn is None else self.Cn
+        if self.space == 'effort':
+            # mhseals_hardware._mix: each axis decoupled alone and mixed in effort space; the per-axis thrusts add
+            T = np.zeros(self.A.shape[1])
+            for j in self.axes:
+                if e[j] == 0:
+                    continue
+                col = (self.C if e[j] > 0 else Cn)[:, j] * e[j]
+                a_ax = self.M_eff @ np.array([col[i] for i in self.axes])
+                T += a_ax * np.abs(a_ax)
+            if self.trim is not None:
+                a_t = self.M_eff @ np.array([self.trim[i] for i in self.axes])
+                T += a_t * np.abs(a_t)
+            a = np.sign(T) * np.sqrt(np.abs(T))
+            peak = np.max(np.abs(a)) if a.size else 0.0
+            return a / peak if peak > 1.0 else a
         e = self.C @ np.maximum(e, 0) + Cn @ np.minimum(e, 0)
         if self.trim is not None:
             e = e + self.trim
