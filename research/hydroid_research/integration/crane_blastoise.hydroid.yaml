@@ -1,0 +1,19 @@
+# hydroid vehicle file for crane's blastoise twin (crane_boat.sh copies crane_ml's blastoise.urdf next to it).
+name: blastoise_crane
+urdf: blastoise.urdf                  # crane_ml Assets/Robot Descriptions/blastoise/blastoise.urdf, unchanged
+hull: surface                         # planar channel only (surge, sway, yaw)
+thrusters:                            # 4 x T200 in an X at 45 deg
+  links: [front_left_thruster_link, front_right_thruster_link, rear_right_thruster_link, rear_left_thruster_link]   # FL FR RR RL: mhseals' and crane's /thrusters/pwm order
+  axis: [0, 0, -1]                    # thrust along link -z for a positive effort (mhseals thruster_mixer layout)
+  curve: t200
+  voltage: 16
+io:                                   # mhseals topics; crane T1 --odom truth publishes /odom/local itself
+  command: /cmd_vel_effort
+  odom: /odom/local
+  thrusters: {topic: /thrusters/pwm, type: pwm, neutral: 1500, span: 400}   # mhseals driver readback = crane's input
+  observed: /cmd_vel/applied
+arena: {x: 30, y: 15}                 # T1 course world: open water, no walls
+notes: >-
+  The W8 crane-in-the-loop vehicle: crane's own URDF (mass 30 kg from its links, no weighed mass), so the prior
+  is what a team would start from. Thruster poses are the URDF's (x 0.263/-0.269, y +-0.343); crane's twin
+  profile puts them at +-0.27, +-0.34 about its CG.

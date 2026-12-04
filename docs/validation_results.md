@@ -18,6 +18,67 @@ hydroid used only `/cmd_vel_effort` + `/odom/local`, plus the `/thrusters/pwm` a
 An earlier run, before mixer identification, made the leakage worse (4.6 % -> 5.6 %): a linear decoupling rule
 derived for a thrust-space mixer overshoots on an effort-space one. That is why hydroid now measures the mixer.
 
+## crane T1 through the real mhseals stack (2026-12-04, research/hydroid_research/integration/crane_boat.sh)
+
+hydroid against crane's T1 world (the Python `ProfilePlant`, no Unity; crane instance 7, ROS domain 94, `--odom
+truth --current 0`) with mhseals_hardware's real `command_mux` + `thruster_pwm_node` from the `hydroid-supersede`
+branch in between. hydroid used only `/cmd_vel_effort` + `/odom/local`, plus the `/thrusters/pwm` and
+`/cmd_vel/applied` taps. The vehicle file is crane's own `blastoise.urdf` (30 kg from its links) with
+`integration/crane_blastoise.hydroid.yaml`. Truth: crane's `blastoise-twin` profile with front_right
+kForward/kReverse -15 %, rear_left +10 % and the CG 2 cm to port (`comPort 0.02`).
+
+crane T1's `ProfilePlant` ignores `comBow`/`comPort` (only the Unity plant moves its CG). So the T1 copy of every
+profile (truth and identified) has its CG offset moved into the thruster lever arms (`crane_boat.py fold`:
+thruster y - 0.02 m), which is the same physics in the plane.
+
+| Step | Result |
+|---|---|
+| `hydroid run quick` (20 manoeuvres, ~4 min) | fitted on the per-thruster readback |
+| front_left gain fwd / rev (/ median), true / found | 1.016 / 1.016 vs **1.020 / 1.000** |
+| front_right (the -15 % thruster) | 0.836 / 0.836 vs **0.826 / 0.875** ("17 % weaker than the median") |
+| rear_right | 0.984 / 0.984 vs **0.980 / 1.000** |
+| rear_left (the +10 % thruster) | 1.118 / 1.118 vs **1.148 / 1.082** ("15 % stronger") |
+| CG to port of the thrust line, true / found | 2.0 cm vs **0.9 cm (90 %: -1.4 to +3.6)**: inside the interval, not resolved from zero |
+| Export gate | decoupling **withheld** (better in 86 % of draws, needs 95 %; median change -2.2 %, q95 +0.8 %); trim **withheld** (76 %) |
+| `export astro --auto-trim` + `astro apply` (branch `config_check` as the gate) | speed curves, motion limits, t95, mechanical_bias written; no decoupling, `command_mux.auto_trim` unchanged; `config_check`: ok |
+| `hydroid verify`, cross leakage before / after | 5.3 % / 5.3 % (8 holds each; change 0.0 %, 90 %: -3.4 to +3.4) |
+| still yaw drift before / after | +0.91 / +0.86 deg/s |
+| Verdict | **inconclusive**, as it should be: nothing on the effort lane changed |
+| Round trip (`export crane`, same 60 s multi-axis open-loop sequence through the stack) NRMSE u / v / r | **0.045 / 0.022 / 0.010** |
+| Final position error, identified vs truth profile | 3.2 m after a 21.6 m path (heading error integrated over 60 s open loop) |
+
+The exported profile's absolute numbers are about half the truth's (thrust 26 vs 52 N, added mass a11 18 vs 69 kg,
+damping about half). That is the fit's flat force-scale direction (no bollard pull given), and the trajectories
+still agree because thrust, damping and effective mass scale together.
+
+Findings:
+- The gains are found within 3 % of the truth on the forward side. The CG offset is inside its interval but
+  not resolved: `quick` has no excitation that separates it.
+- The gate withheld decoupling and trim, so this run cannot show a correction that helps. The verify verdict
+  (inconclusive, 0.0 % change) is right for an unchanged effort lane.
+- `export astro` still wrote `characterization.mechanical_bias = {surge 0.059, sway -0.010, yaw 0.002}`, but the
+  truth has no bias and no current. The trim gate withholds the trim effort but not the bias velocity it comes
+  from. The velocity controller would then cancel a bias that does not exist (W1 follow-up).
+- The still segments show +0.9 deg/s of yaw with no command, while the truth holds still at rest. This is most
+  likely residual motion from the return before the still. The verify still should wait for rest.
+- The old astro ladder on the same truth (crane's `crane run --astro-test`, in-process `ProfileVessel` with a
+  linear mixer, no ROS stack; astro_dock's current `tests.yaml` minus its `watch` test, which crane's copy refuses):
+  couple-surge cross [sway, yaw] = [0.24, -0.30] (+) / [0.30, 0.36] (-), couple-sway [-0.30, -0.98] /
+  [-0.25, 1.07], couple-yaw ~0.01. crane's ladder copy measures the first hold only and writes no decoupling,
+  so the two corrections cannot be compared. It cannot name a thruster or the CG either.
+
+Commands (host; everything ROS runs in the capped container `hydroid-w8-7`, 1 GB, and crane's `crane_sim_ros_7`,
+capped at 512 MB):
+```
+research/hydroid_research/integration/crane_boat.sh          # R=... INST=7 PLAN=quick
+#  = crane sim up --tier T1 --stack bridge --instance 7 --card R/truth.t1.json --odom truth --current 0
+#    hydroid run quick --vehicle R/veh ; hydroid verify CARD --before
+#    hydroid export astro CARD --auto-trim --current R/hardware.yaml ; astro.engine.apply.apply(... check=config_check)
+#    (restart driver + mux) ; hydroid verify CARD ; hydroid export crane CARD --out R
+#    crane_boat seq on R/truth.t1.json and on R/ident.t1.json (crane sim down/up between) ; crane_boat compare
+crane run --domain boat --tier T1 --astro-test ladder --tests tests.noWatch.yaml --card R/truth.t1.json --out OUT
+```
+
 ## Simulation matrix
 
 See the dev and confirm sections (added when the waves finish).
