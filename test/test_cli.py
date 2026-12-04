@@ -39,3 +39,5 @@ def test_run_quick_loopback_writes_card_and_result(tmp_path, monkeypatch, capsys
     card = next(tmp_path.rglob('card.yaml'))
     assert cli.main(['card', 'show', str(card)]) == 0
     assert cli.main(['export', 'astro', str(card)]) == 0
+    assert cli.main(['export', 'ros', str(card)]) == 0
+    assert (card.parent / 'diff_boat.hydroid.params.yaml').exists()

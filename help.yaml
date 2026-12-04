@@ -136,3 +136,14 @@ commands:
   - {name: --current, type: path, default: '', description: 'The hardware.yaml the data were taken with (to compose decoupling),
       e.g. ~/.config/my_stack/hardware.yaml.', required: false}
   examples: [hydroid export astro card.yaml && astro apply RESULT]
+- name: hydroid export ros
+  run: ros2 run hydroid hydroid export ros
+  summary: Write a card as a ROS 2 parameter file (model, gated corrections, 90 % intervals) for any node.
+  details: '<vehicle>.hydroid.params.yaml under /**: ros__parameters, so any node takes it with --params-file: hydroid.model.*,
+    hydroid.corrections.* and hydroid.gate.*, in FLU (REP-103). Matrices row-major with a _shape param; intervals as _ci90_lo/_ci90_hi.
+    Corrections the export gate withheld are not written.'
+  params:
+  - {name: card, type: path, description: 'The card to export, e.g. card.yaml.'}
+  - {name: --out, type: path, default: '', description: 'Folder to write into (default: beside the card), e.g. ~/my_ws/src/my_pkg/config.',
+    required: false}
+  examples: [hydroid export ros card.yaml, ros2 run my_pkg my_node --ros-args --params-file my_boat.hydroid.params.yaml]
