@@ -114,6 +114,17 @@ def _draw(scr, sess, utf, acc, kitty):
     scr.refresh()
 
 
+def _terminal_alive():
+    """A hung-up terminal (closed window, dropped ssh link) gives curses no keys and no error: the loop would keep
+    driving at the last level. A hung-up tty fails tcgetattr (EIO) and the process is reparented when its terminal's
+    session ends, so either stops the vehicle like Ctrl-C."""
+    import termios
+    try:
+        termios.tcgetattr(sys.stdin.fileno())
+    except (termios.error, OSError, ValueError):
+        raise KeyboardInterrupt('terminal closed') from None
+
+
 def run(sess):
     """Drive until Esc. Returns the session (log in sess.log())."""
     def main(scr):
@@ -127,8 +138,12 @@ def run(sess):
             sess.state.hold = True
         buf = ''
         next_t = time.monotonic()
+        last_check = 0.0
         try:
             while not sess.state.quit:
+                if time.monotonic() - last_check > 0.5:
+                    last_check = time.monotonic()
+                    _terminal_alive()
                 try:
                     while True:
                         ch = scr.get_wch()
@@ -148,5 +163,11 @@ def run(sess):
             if kitty:
                 sys.stdout.write(KITTY_OFF + FOCUS_OFF)
                 sys.stdout.flush()
-    curses.wrapper(main)
+    try:
+        curses.wrapper(main)
+    except curses.error:
+        # restoring a hung-up terminal fails after the vehicle was already stopped (main's finally): report the
+        # stop, not the cosmetic error
+        _terminal_alive()
+        raise
     return sess

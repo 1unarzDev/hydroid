@@ -319,6 +319,20 @@ def parser_for(c):
     return ap
 
 
+def _stop_on_hangup():
+    """A closed terminal or ssh link (SIGHUP) or a kill (SIGTERM) must stop the vehicle like Ctrl-C does: turn them
+    into KeyboardInterrupt so every neutral-on-exit path (drive's finally, the runner, the sinks' close) runs."""
+    import signal
+
+    def stop(signum, frame):
+        raise KeyboardInterrupt(f'signal {signum}')
+    for sig in (signal.SIGHUP, signal.SIGTERM):
+        try:
+            signal.signal(sig, stop)
+        except (ValueError, OSError):          # not the main thread (e.g. embedded): leave the default
+            pass
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] in ('-h', '--help'):
@@ -347,8 +361,12 @@ def main(argv=None):
     a.words = c.get('words') or c['name'].split()
     mod, fn = c['handler'].split(':')
     import importlib
+    _stop_on_hangup()
     try:
         return getattr(importlib.import_module(mod), fn)(a) or 0
+    except KeyboardInterrupt:
+        print('stopped (the vehicle was sent neutral)', file=sys.stderr)
+        return 130
     except Fail as e:
         print(f'hydroid {c["name"]}: {e}', file=sys.stderr)
         return 1
