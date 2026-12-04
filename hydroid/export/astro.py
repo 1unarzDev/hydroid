@@ -41,7 +41,9 @@ def result(d, spec, current=None, current_negative=None, plan='hydroid', commit=
     """d: hydroid.export.derive output. current*: the vehicle's decoupling matrices when the data were taken
     (row-major 9 numbers or 3x3; identity when unknown). auto_trim: the vehicle's mux adds a trim effort on its auto
     lane (command_mux.auto_trim): write the trim there and zero mechanical_bias, since the bias is then cancelled
-    physically and a velocity controller's feed-forward must not cancel it a second time."""
+    physically and a velocity controller's feed-forward must not cancel it a second time. The vehicle file's
+    export.astro.live list (the stack's live parameters: node, param, key) is passed on for the keys this result
+    changes, so astro apply sets them on the running nodes; hydroid itself names no node."""
     Cp, Cn = _flu_matrices(d['decoupling'], d['decoupling_negative'])
     Cc = np.eye(3) if current is None else np.asarray(current, float).reshape(3, 3)
     Ccn = Cc if current_negative is None else np.asarray(current_negative, float).reshape(3, 3)
@@ -98,7 +100,9 @@ def result(d, spec, current=None, current_negative=None, plan='hydroid', commit=
                 summary=summary, software=dict(hydroid=commit),
                 upstream=dict(decoupling=[float(x) for x in Cc.reshape(-1)],
                               decoupling_negative=[float(x) for x in Ccn.reshape(-1)]),
-                changes=changes, notes=notes)
+                changes=changes, notes=notes,
+                live=[dict(i) for i in ((getattr(spec, 'export', {}) or {}).get('astro') or {}).get('live') or []
+                      if i['key'] in {c['key'] for c in changes}])
 
 
 def write_result(res, data_root=None, now=None):

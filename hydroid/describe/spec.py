@@ -39,7 +39,8 @@ from ..model.actuators import AXES, PLANAR, VERTICAL, Thrusters
 from . import urdf as U
 
 TOP_KEYS = ('name', 'urdf', 'root', 'hull', 'thrusters', 'surfaces', 'io', 'arena', 'mass', 'cg', 'inertia', 'limits',
-            'prior', 'notes')
+            'prior', 'export', 'notes')
+LIVE_KEYS = ('node', 'param', 'key', 'fallback')
 TOP_SPEED = {'surface': 1.5, 'submerged': 0.9}     # m/s, as model.physical.SPEED (sizes surface authority)
 
 
@@ -72,6 +73,7 @@ class VehicleSpec:
     surfaces: list = field(default_factory=list)   # control surfaces (hydroid.actuate.surface.Surface)
     slender: bool = False          # model the sway-yaw added mass m26 (a slender hull)
     hull_box: tuple = None         # (x_aft, x_fwd, beam) m of the collision shapes, x from the CG; None if unknown
+    export: dict = field(default_factory=dict)     # per-exporter settings, e.g. astro.live (the stack's live params)
 
     @property
     def submerged(self):
@@ -232,6 +234,16 @@ def load(path):
     surfaces = KS.parse(m['surfaces'], u, cg_flu, FLU_TO_FRD) if m.get('surfaces') is not None else []
     io_check(m.get('io'), 'io')
     io = dict(m.get('io', {}) or {})
-    return VehicleSpec(m.get('name', u.name or path.parent.name), hull, mass, I_frd, thrusters, io,
+    ex = m.get('export') or {}
+    Y.check_keys(ex, ('astro',), 'export')
+    for item in ((ex.get('astro') or {}).get('live') or []):
+        Y.check_keys(item, LIVE_KEYS, 'export.astro.live[]')
+        if not all(k in item for k in ('node', 'param', 'key')):
+            raise Y.ConfigError(f'{Y.where(item)}: export.astro.live entries need node, param and key')
+    if ex.get('astro'):
+        Y.check_keys(ex['astro'], ('live',), 'export.astro')
+    spec = VehicleSpec(m.get('name', u.name or path.parent.name), hull, mass, I_frd, thrusters, io,
                        dict(m.get('arena', {}) or {}), dict(m.get('limits', {}) or {}), dict(m.get('prior', {}) or {}),
                        cg_flu, str(path), surfaces, *_slender(u, cg_flu, slender))
+    spec.export = dict(ex)
+    return spec

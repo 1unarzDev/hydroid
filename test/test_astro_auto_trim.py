@@ -27,3 +27,11 @@ def test_default_keeps_mechanical_bias_and_no_mux_key():
     ch = {c['key']: c['value'] for c in XA.result(_d([0.02, 0.01, 0, 0, 0, -0.04]), sp)['changes']}
     assert 'command_mux.auto_trim' not in ch
     assert ch['characterization.mechanical_bias']['sway'] == -0.02
+
+
+def test_live_entries_come_from_the_vehicle_file_for_changed_keys():
+    sp = S.load(DESC / 'omni_boat')
+    sp.export = {'astro': {'live': [{'node': '/mixer', 'param': 'auto_trim', 'key': 'command_mux.auto_trim'},
+                                    {'node': '/mixer', 'param': 'decoupling', 'key': 'decoupling'}]}}
+    res = XA.result(_d([0.02, 0.01, 0, 0, 0, -0.04]), sp, auto_trim=True)
+    assert res['live'] == [{'node': '/mixer', 'param': 'auto_trim', 'key': 'command_mux.auto_trim'}]  # C unchanged
