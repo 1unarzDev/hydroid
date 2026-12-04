@@ -18,9 +18,17 @@ for subs net buoyancy and trim), one plan, one estimator path (`thrusters` = per
 | G6 robustness | G1 per ablation | < 0.7 x uncorrected for every ablation (dead_thruster: no gate, reported) |
 | G7 no crash | cells that raise | 0 |
 | G8 never worse | body path on effort-space mixers (no readback: hydroid exports no decoupling or trim there, by design) | median leakage ratio <= 1.02 |
+| G9 never worse after the gate (added 2026-12-04, before dev-4) | per vehicle x plan x path x mixer x ablation group: share of cells whose exported (gated) correction raises leakage (cross or still) by more than 0.02 of full effort over the uncorrected vehicle; and the largest such rise in any cell | share <= 1/30 and no cell above 0.05 |
+| G10 verify decides (added 2026-12-04, before dev-4) | `hydroid verify` on the loopback truth, before = uncorrected, after = (a) the exported correction, (b) a wrong decoupling (off-diagonals +0.3 on yaw<-surge, yaw<-sway, sway<-yaw) | (b) says revert in >= 95 % of cells; (a) never says revert, and says keep in >= 90 % of the cells whose true leakage the correction lowers by >= 0.02 |
 
 Mixer families: every no-ablation cell runs with the vehicle's stack mixing in thrust space and in effort space
 (mhseals_hardware mixes efforts). G1/G2 apply to the thrusters path on both families and to the body path on
 thrust-space mixers; G8 covers the body path on effort-space mixers.
+
+G9 band rationale: 0.02 of full effort is just above the astro ladder's own couple tolerance for cross terms
+(0.015, `research/hydroid_research/matrix/baseline.py` TESTS), i.e. a change the existing tooling could not resolve;
+the 1/30 allowance is one cell in a confirm group of 30 seeds. G9 and G10 were written after the dev-3 results and the
+fixes they prompted (structural mixer fit, export gate, positive masses, verify), and before any dev-4 or confirm-2
+cell ran.
 
 Results go to `docs/validation_results.md` with the commit, the campaign names and per-gate tables.
