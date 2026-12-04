@@ -5,8 +5,9 @@ quick      still, then single-axis steps at three levels per actuated axis (both
            at speed for surfaces, roll/pitch doublets on a sub). ~10 minutes on a boat.
 standard   quick plus doublets (fast transients: added mass, lag), longer steps up to full effort, and, when a
            per-thruster output exists, one pulse per thruster (asymmetry, dead or reversed thrusters).
-optimized  standard plus closed-loop validation flights and the validation-driven refit (from the study, where it
-           was the method that made models ready; proven there on simulated ROV step tasks only). Not built yet.
+optimized  not a fixed list (plans/optimized.py): standard, then rounds of the manoeuvres that shrink the corrections'
+           uncertainty most per second of water until it plateaus or the budget ends, then held-out validation
+           flights and a ready / not ready verdict; the study's validation-flight refit (CLID) only behind a flag.
 """
 from __future__ import annotations
 

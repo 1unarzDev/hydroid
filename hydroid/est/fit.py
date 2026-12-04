@@ -328,15 +328,7 @@ def _nonlinear(md, x0_lin, iters=3, ess=1.0):
             if pair and i in pair:
                 J.append(_pair_jac(md, X, pair, i, Mv, cp, w, len(pnames), names, im))
                 continue
-            Me = Mv[e.mass]
-            cor = sum(col * Mv[k] for k, col in e.cor.items()) if e.cor else 0.0
-            rhs = Xe @ th + cor
-            Je = np.zeros((len(e.acc), len(names)))
-            Je[:, :len(pnames)] = -Xe * (w / Me)
-            Je[:, im[e.mass]] += rhs * (w / Me ** 2)
-            for k, col in e.cor.items():
-                Je[:, im[k]] += -col * (w / Me)
-            J.append(Je)
+            J.append(_eq_jac(e, Xe, th, Mv, w, len(pnames), len(names), im))
         J.append(np.diag(1.0 / sd))
         for coefs, val, s in md.extra:
             row = np.zeros(len(names))
@@ -381,6 +373,19 @@ def _nonlinear(md, x0_lin, iters=3, ess=1.0):
     sol = Solution(names, x, 0.5 * (cov + cov.T), {e.name: s for e, s in zip(md.eqs, sig)}, nll)
     sol.tau = {e.name: q for e, q in zip(md.eqs, ess_eq)}
     return sol
+
+
+def _eq_jac(e, Xe, th, Mv, w, npar, nall, im):
+    """Jacobian rows of one (diagonal-mass) equation's weighted residual: -(X th + cor(M)) / M."""
+    Me = Mv[e.mass]
+    cor = sum(col * Mv[k] for k, col in e.cor.items()) if e.cor else 0.0
+    rhs = Xe @ th + cor
+    Je = np.zeros((len(e.acc), nall))
+    Je[:, :npar] = -Xe * (w / Me)
+    Je[:, im[e.mass]] += rhs * (w / Me ** 2)
+    for k, col in e.cor.items():
+        Je[:, im[k]] += -col * (w / Me)
+    return Je
 
 
 def _pair_jac(md, X, pair, i, Mv, cp, w, npar, names, im):
@@ -468,26 +473,10 @@ class Fit:
         return BodyGain(Gp, Gn, self.shape, self.lag)
 
 
-def fit(ds: Dataset, spec, actuator='auto', cls='diagonal', shape='auto', prior=None, gains='per',
-        current='auto', delays=DELAYS, lags=LAGS, ess=None, vertical=True, bollard=None, body_mixed='drop'):
-    """Fit the model. ``bollard``: measured total forward thrust (N) at full surge command, if you have one (it
-    pins the force scale far tighter than the datasheet)."""
-    pr = prior or nominal(spec)
-    if actuator == 'none':
-        return _fit_none(ds, spec, pr, cls, current, ess, vertical)
-    if actuator == 'auto':
-        actuator = 'thrusters' if ds.thr is not None and np.any(np.abs(ds.thr) > 0.05) else 'body'
-    cmd = ds.thr if actuator == 'thrusters' else ds.body
-    if cmd is None:
-        raise ValueError(f'actuator={actuator}: the log has no {actuator} command stream')
-    axes = ()
-    if actuator == 'body':
-        axes = tuple(j for j in range(6) if np.any(np.abs(cmd[:, j]) > 0.05)
-                     and (j in PLANAR or (vertical and spec.submerged and j in VERTICAL)))
-        if getattr(spec, 'surfaces', None):
-            # surfaces are their own kind (measured deflections); body gains model only what the thrusters push
-            from ..model.actuators import AXES
-            axes = tuple(j for j in axes if AXES[j] in spec.axes())
+def _inputs(ds, spec, pr, actuator, axes, cmd, body_mixed='drop'):
+    """The command streams a fit on ``actuator`` reads, the usable-sample mask, the battery-voltage thrust scale and
+    how many multi-axis body samples were left out. Shared by the fit and by ``assemble`` (the information of new
+    data under an existing fit)."""
     if ds.volt is not None and np.all(np.isfinite(ds.volt)) and np.median(ds.volt) > 1:
         vs = (np.clip(ds.volt, 1, None) / np.median(ds.volt)) ** 1.2
     else:
@@ -512,6 +501,119 @@ def fit(ds: Dataset, spec, actuator='auto', cls='diagonal', shape='auto', prior=
         if np.sum(msk & ~multi) > 0.5 * np.sum(msk):
             dropped = int(np.sum(msk & multi))
             msk &= ~multi
+    return streams, msk, vs, dropped
+
+
+def _build(ds, spec, pr, actuator, axes, streams, delay, lag, cur, shp, rows, cls, vs, gains, vertical, bollard):
+    gs = A.groups(spec, pr, actuator, shp, axes)
+    st = {}
+    for g in gs:
+        for name, measured in g.streams.items():
+            if name not in st:
+                raw = streams[name]
+                st[name] = raw if measured else actuator_state(raw, ds.dt, delay, lag)
+    md = _assemble(ds, spec, pr, rows, st, gs, cls, cur, vs, gains, vertical)
+    if bollard is not None:
+        coefs = {}
+        for g in gs:
+            coefs.update(g.bollard(gains))
+        md.extra.append((coefs, float(bollard), GAIN_SD['bollard'] * float(bollard)))
+    return md
+
+
+def assemble(f, ds):
+    """The fit's equations (``Model``) on another dataset ``ds`` under an existing fit ``f``: the same command
+    streams, delay, lag, current, actuator shape and axes, so the regressor rows are exactly the ones the fit would
+    add if ``ds`` were part of its data. None when ``ds`` has no command stream for this fit or no usable sample."""
+    cmd = ds.thr if f.actuator == 'thrusters' else ds.body
+    if f.actuator == 'none' or cmd is None:
+        return None
+    try:
+        streams, msk, vs, _ = _inputs(ds, f.spec, f.prior, f.actuator, f.axes, cmd)
+    except ValueError:
+        return None
+    if f.actuator == 'body' and f.axes and f.diag.get('dropped_multi_axis'):
+        multi = np.sum(np.abs(np.nan_to_num(cmd)[:, list(f.axes)]) > 0.1, axis=1) > 1
+        msk &= ~multi
+    if msk.sum() < 5:
+        return None
+    return _build(ds, f.spec, f.prior, f.actuator, f.axes, streams, f.delay, f.lag, f.current, f.shape, msk, f.cls,
+                  vs, 'per', True, None)
+
+
+def information(f, ds):
+    """Linearised (Gauss-Newton) information ``ds`` would add to the fit ``f``'s parameters, at its MAP, with its
+    residual noise levels and correlation times: J^T J in ``f.sol.names`` order, before the interval calibration
+    (``INTERVAL_SCALE``; divide the fit's covariance by its square to compare). Parameters the new data do not
+    touch get zero rows; parameters only the new data have (a channel the fit never saw) are ignored."""
+    names = f.sol.names
+    out = np.zeros((len(names), len(names)))
+    md = assemble(f, ds)
+    if md is None:
+        return out
+    pnames, mnames = list(md.params), list(md.masses)
+    allm = pnames + mnames
+    im = {n: len(pnames) + i for i, n in enumerate(mnames)}
+    x = np.array([f.sol.get(n, md.params[n][0]) for n in pnames] + [f.sol.get(n, md.masses[n][0]) for n in mnames])
+    th, Mv = x[:len(pnames)], {n: x[im[n]] for n in mnames}
+    ip = {n: i for i, n in enumerate(pnames)}
+    X = []
+    for e in md.eqs:
+        Xe = np.zeros((len(e.acc), len(pnames)))
+        for k, col in e.cols.items():
+            Xe[:, ip[k]] = col
+        X.append(Xe)
+    tau = getattr(f.sol, 'tau', {}) or {}
+    rows = []
+    cp = None
+    if md.pair:
+        iv, ir = md.pair
+        fv = X[iv] @ th + (sum(col * Mv[k] for k, col in md.eqs[iv].cor.items()) if md.eqs[iv].cor else 0.0)
+        fr = X[ir] @ th + (sum(col * Mv[k] for k, col in md.eqs[ir].cor.items()) if md.eqs[ir].cor else 0.0)
+        m22, m66, m26 = Mv[md.eqs[iv].mass], Mv[md.eqs[ir].mass], Mv['M26']
+        D = m22 * m66 - m26 * m26
+        cp = (fv, fr, (m66 * fv - m26 * fr) / D, (m22 * fr - m26 * fv) / D, D)
+    for i, (e, Xe) in enumerate(zip(md.eqs, X)):
+        s = f.sol.sigma.get(e.name)
+        if s is None:                               # an equation the fit did not have
+            continue
+        w = 1.0 / (s * np.sqrt(max(float(tau.get(e.name, 1.0)), 1.0)))
+        if md.pair and i in md.pair:
+            rows.append(_pair_jac(md, X, md.pair, i, Mv, cp, w, len(pnames), allm, im))
+        else:
+            rows.append(_eq_jac(e, Xe, th, Mv, w, len(pnames), len(allm), im))
+    if not rows:
+        return out
+    J = np.vstack(rows)
+    idx = {n: i for i, n in enumerate(names)}
+    keep = [j for j, n in enumerate(allm) if n in idx]
+    J = J[:, keep]
+    at = [idx[allm[j]] for j in keep]
+    out[np.ix_(at, at)] = J.T @ J
+    return out
+
+
+def fit(ds: Dataset, spec, actuator='auto', cls='diagonal', shape='auto', prior=None, gains='per',
+        current='auto', delays=DELAYS, lags=LAGS, ess=None, vertical=True, bollard=None, body_mixed='drop'):
+    """Fit the model. ``bollard``: measured total forward thrust (N) at full surge command, if you have one (it
+    pins the force scale far tighter than the datasheet)."""
+    pr = prior or nominal(spec)
+    if actuator == 'none':
+        return _fit_none(ds, spec, pr, cls, current, ess, vertical)
+    if actuator == 'auto':
+        actuator = 'thrusters' if ds.thr is not None and np.any(np.abs(ds.thr) > 0.05) else 'body'
+    cmd = ds.thr if actuator == 'thrusters' else ds.body
+    if cmd is None:
+        raise ValueError(f'actuator={actuator}: the log has no {actuator} command stream')
+    axes = ()
+    if actuator == 'body':
+        axes = tuple(j for j in range(6) if np.any(np.abs(cmd[:, j]) > 0.05)
+                     and (j in PLANAR or (vertical and spec.submerged and j in VERTICAL)))
+        if getattr(spec, 'surfaces', None):
+            # surfaces are their own kind (measured deflections); body gains model only what the thrusters push
+            from ..model.actuators import AXES
+            axes = tuple(j for j in axes if AXES[j] in spec.axes())
+    streams, msk, vs, dropped = _inputs(ds, spec, pr, actuator, axes, cmd, body_mixed)
     ess = ess if ess is not None else max(1.0, 0.3 / ds.dt)
     shapes = ('linear', 'quadratic') if (actuator == 'body' and shape == 'auto') else (
         (shape if shape != 'auto' else 'linear'),)
@@ -520,20 +622,8 @@ def fit(ds: Dataset, spec, actuator='auto', cls='diagonal', shape='auto', prior=
     sub[::3] = True
 
     def build(delay, lag, cur, shp, rows):
-        gs = A.groups(spec, pr, actuator, shp, axes)
-        st = {}
-        for g in gs:
-            for name, measured in g.streams.items():
-                if name not in st:
-                    raw = streams[name]
-                    st[name] = raw if measured else actuator_state(raw, ds.dt, delay, lag)
-        md = _assemble(ds, spec, pr, rows, st, gs, cls, cur, vs, gains, vertical)
-        if bollard is not None:
-            coefs = {}
-            for g in gs:
-                coefs.update(g.bollard(gains))
-            md.extra.append((coefs, float(bollard), GAIN_SD['bollard'] * float(bollard)))
-        return md
+        return _build(ds, spec, pr, actuator, axes, streams, delay, lag, cur, shp, rows, cls, vs, gains, vertical,
+                      bollard)
 
     best = None
     for shp in shapes:

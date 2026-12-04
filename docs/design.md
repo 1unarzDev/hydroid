@@ -102,6 +102,22 @@ it. Command delay, actuator lag and the water current are profiled; the masses a
 - Any exception, Ctrl-C or key stops the vehicle with neutral commands, sent several times.
 - hydroid never publishes in watch.
 
-## What it does not do yet
+## The optimized plan
 
-- The study's validation-flight refit (the `optimized` plan).
+`hydroid run optimized` (`plans/optimized.py`): standard, then an adaptive step, then validation flights.
+
+- **Adaptive step.** Candidates are every axis's and actuator kind's primitives at several levels and holds that fit
+  the arena. Each is simulated once on the standard fit's MAP model and turned into regressor rows by the fit's own
+  assembly (`est.fit.information`: J^T J at the MAP, with the fit's noise levels and correlation times). Its score
+  is the drop in the log-determinant of the posterior covariance of the correction quantities per second of water
+  (return included). Those are scale-free: gains, bias, CG offset and net buoyancy divided by the mean gain, static
+  roll/pitch moments by their restoring coefficient, because the force scale is set by the priors alone and the
+  corrections follow ratios. A greedy batch of four runs, everything is refitted, and the loop stops when the
+  correction width shrinks by under 10 % over two rounds (the study's plateau rule) or `--minutes` of water ends.
+- **Validation flights**, never fitted: a still and +-60 % holds per planar axis. The off-axis drift of each (mean
+  body velocities over the second half of the hold) is predicted by 40 posterior draws driven by the recorded
+  commands from the measured start state. Ready when the measured drift is inside the predicted 90 % interval (plus
+  a sensor floor of 0.01 m/s, 0.005 rad/s) on all but one in ten checks.
+- **`--refit clid`** (`est/clid.py`, jax, off by default): the study's validation-flight refit of the planar masses,
+  damping and bias (and body-path row gains) on a first set of flights, judged on a second fresh set. The intervals
+  stay the least-squares ones.

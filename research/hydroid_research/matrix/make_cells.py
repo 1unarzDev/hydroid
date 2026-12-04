@@ -8,6 +8,10 @@ dev4, confirm2   (added 2026-12-04 after the fixes) dev + kinds layouts together
 kinds_dev, kinds_confirm
          the same layout over the actuator-kind vehicles (vehicles.KINDS), plus the no_command ablation (a
          command-free fit) on every vehicle, kept apart so the pre-registered dev and confirm waves do not change.
+opt_dev, opt_confirm
+         hydroid run optimized beside standard on the same seeds (OPT_PLANS), every vehicle x path x mixer, no
+         ablations; new waves only (dev and confirm above are unchanged). cell.py needs an 'optimized' branch
+         (hydroid.plans.optimized.run on the loopback vehicle) before these can run.
 """
 from __future__ import annotations
 
@@ -19,7 +23,8 @@ PLANS = ['quick', 'standard', 'manual', 'manual_hh']
 PATHS = ['thrusters', 'body']
 ABLATIONS = ['noisy', 'latency', 'sag', 'dead_thruster', 'no_current', 'bollard', 'no_volt']
 KIND_VEHICLES = ['table_boat', 'azimuth_boat', 'rudder_boat', 'torpedo_fins']
-KIND_ABLATIONS = ['no_command']   # kinds waves only: a command-free fit (coasts only) on every vehicle
+KIND_ABLATIONS = ['no_command']
+OPT_PLANS = ['standard', 'optimized']   # opt waves only   # kinds waves only: a command-free fit (coasts only) on every vehicle
 
 
 MIXERS = ['thrust', 'effort']     # how the vehicle's own stack mixes: thrust-space or effort-space (mhseals)
@@ -31,16 +36,27 @@ def cells(wave):
         # confirm2 uses seeds never used before (3000+)
         b = 1000 if wave == 'dev4' else 3000
         out = cells('dev' if wave == 'dev4' else 'confirm') + cells('kinds_dev' if wave == 'dev4' else 'kinds_confirm')
+        out += [c for c in cells('opt_dev' if wave == 'dev4' else 'opt_confirm') if c['plan'] == 'optimized']
         shift = b - (1000 if wave == 'dev4' else 2000)
         for c in out:
             c['seed'] += shift
             if c['plan'] == 'quick' and c['ablation'] == 'none':
                 c['verify'] = True
         return out
-    base = {'dev': 1000, 'confirm': 2000, 'kinds_dev': 1000, 'kinds_confirm': 2000}[wave]
+    base = {'dev': 1000, 'confirm': 2000, 'kinds_dev': 1000, 'kinds_confirm': 2000, 'opt_dev': 1000,
+            'opt_confirm': 2000}[wave]
     n_main, n_abl = (10, 5) if wave.endswith('dev') else (30, 15)
     vehicles = KIND_VEHICLES if wave.startswith('kinds') else VEHICLES
     out = []
+    if wave.startswith('opt'):
+        for v in vehicles:
+            for s in range(base, base + n_main):
+                for plan in OPT_PLANS:
+                    for path in PATHS:
+                        for mx in MIXERS:
+                            out.append(dict(vehicle=v, plan=plan, path=path, seed=s, ablation='none', mixer=mx,
+                                            baseline=False))
+        return out
     for v in vehicles:
         for s in range(base, base + n_main):
             for plan in PLANS:

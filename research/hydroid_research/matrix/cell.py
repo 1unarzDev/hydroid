@@ -148,6 +148,11 @@ def run(cell):
         from .operator import drive
         prims = PL.quick(sp)
         log = drive(pl, prims, np.random.default_rng(cell['seed'] + 1), heading_hold=cell['plan'] == 'manual_hh')
+    elif cell['plan'] == 'optimized':
+        # standard + adaptive rounds (the validation flights are not fitted); the cell fits the fitted part itself
+        from hydroid.plans import optimized as OPT
+        res = OPT.run(LoopbackVehicle(pl), sp, thrusters=thr, actuator=cell['path'], say=None, seed=int(cell['seed']))
+        log = res.log
     else:
         prims = PL.PLANS[cell['plan']](sp, thrusters=thr)
         log = R.run(LoopbackVehicle(pl), prims, axes=sp.axes())

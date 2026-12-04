@@ -66,6 +66,34 @@ commands:
   - {name: --thrusters, type: bool, default: false, description: Also pulse each thruster alone (needs io.thrusters_out).,
     required: false}
   examples: [hydroid run standard --thrusters]
+- name: hydroid run optimized
+  run: ros2 run hydroid hydroid run optimized
+  summary: 'Characterize until the corrections are pinned: standard, the most informative manoeuvres, a check.'
+  notes: Standard first; then rounds of the manoeuvres that shrink the corrections' uncertainty most per second, until it
+    stops shrinking or --minutes of water is used; then fresh straight runs the fit never saw. The card says ready or not
+    ready, and why.
+  details: 'Candidates: every axis and actuator kind at several levels and holds that fit the arena, scored by the linearised
+    posterior of the decoupling gains, trim, CG offset and net buoyancy (scale-free). Stops when that width shrinks under
+    10 % over two rounds. Ready when the validation flights drift inside the predicted 90 % intervals. Writes log.npz, validation.npz,
+    card.yaml and an astro result.'
+  params:
+  - {name: --vehicle, type: path, default: auto, description: 'The vehicle folder (URDF + hydroid.yaml); auto uses $HYDROID_VEHICLE,
+      e.g. ~/boats/my_boat.', required: false}
+  - {name: --loopback, type: bool, default: false, description: 'Run against a simulated copy of the vehicle instead of the
+      real one, to try things out.', required: false}
+  - {name: --seed, type: int, default: 0, description: 'Loopback only: which random faults the simulated vehicle gets, e.g.
+      3.', required: false}
+  - {name: --minutes, type: float, default: 20.0, description: 'Water time for the adaptive manoeuvres (standard and validation
+      come on top), e.g. 20.', required: false}
+  - name: --refit
+    type: str
+    default: none
+    choices: [none, clid]
+    description: 'clid: also refit on extra validation flights (needs jax; helped only step tasks in the study).'
+    required: false
+  - {name: --thrusters, type: bool, default: false, description: Pulse each thruster alone (automatic when the vehicle takes
+      per-thruster commands)., required: false}
+  examples: [hydroid run optimized, hydroid run optimized --loopback --vehicle descriptions/pvc_sub --minutes 10]
 - name: hydroid watch
   run: ros2 run hydroid hydroid watch
   summary: Characterize while someone drives with their own controller; hydroid only listens and prompts.
