@@ -35,6 +35,11 @@ LAGS = (0.02, 0.06, 0.12, 0.25)
 TH_NAMES = {(r, b): f'th{r}_{b}' for r in range(3) for b in P.BASIS}
 EQ_ROW = {'surge': 0, 'sway': 1, 'yaw': 5, 'heave': 2, 'roll': 3, 'pitch': 4}
 GAIN_SD = {'datasheet': 0.15, 'bollard': 0.05}
+# Interval width calibration per estimator path: the posterior sd is multiplied by this to cover model-form error
+# the noise model does not see (a body fit cannot represent the vehicle's mixer exactly). Calibrated on the
+# validation matrix's dev seeds (docs/validation.md: 90 % intervals should hold the truth ~90 % of the time) and
+# checked on the confirm seeds; 1.0 = uncalibrated.
+INTERVAL_SCALE = {'thrusters': 1.0, 'body': 1.0}
 
 
 def actuator_state(cmd, dt, delay, lag):
@@ -443,5 +448,6 @@ def fit(ds: Dataset, spec, actuator='auto', cls='diagonal', shape='auto', prior=
     md = build(d, lg, cur, shp, msk)
     lin = _linear(md, ess=ess)
     sol = _nonlinear(md, lin.mean, ess=ess)
+    sol.cov = sol.cov * INTERVAL_SCALE.get(actuator, 1.0) ** 2
     return Fit(sol, actuator, shp, axes, d, lg, np.asarray(cur), cls, spec, pr, int(msk.sum()),
                dict(sigma=sol.sigma, tau=getattr(sol, 'tau', {}), dropped_multi_axis=dropped, bollard=bollard))
