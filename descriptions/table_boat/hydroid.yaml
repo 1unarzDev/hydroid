@@ -1,0 +1,13 @@
+name: table_boat                      # the omni_boat hull with its thrust law from a table instead of a|a|
+urdf: ../omni_boat/omni_boat.urdf     # same robot description: only this sidecar differs
+hull: surface
+thrusters:
+  links: [front_left_thruster_link, front_right_thruster_link, rear_right_thruster_link, rear_left_thruster_link]
+  axis: [0, 0, -1]                    # thrust along link -z for a positive effort
+  curve: table                        # piecewise-linear shape per sign; kf/kr default to the table's ends
+  table: t200_16v.csv                 # command, N (approximate T200 16 V curve, deadband included)
+io:
+  command: /cmd_vel_effort
+  odom: /odom/local
+arena: {x: 30, y: 15}
+mass: 31.0

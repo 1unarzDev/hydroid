@@ -45,7 +45,7 @@ def truth(spec, seed=0, level=0.3, asym=None, dead=None, cg=None, bias=None, buo
     if dead is not None:
         kf[dead] = kr[dead] = 0.0
     ph.thr = Thrusters(A, kf, kr, [t.deadband for t in spec.thrusters], np.full(spec.n, 0.05) * f(spec.n),
-                       ph.thr.names)
+                       ph.thr.names, ph.thr.table)
     ph.delay = 0.05 * float(f())
     if bias is not None:
         ph.bias = np.asarray(bias, float)

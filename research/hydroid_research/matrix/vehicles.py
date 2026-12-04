@@ -1,4 +1,8 @@
-"""Extra vehicle configurations for the matrix, generated as URDF + hydroid.yaml (test-only; not shipped)."""
+"""Extra vehicle configurations for the matrix, generated as URDF + hydroid.yaml (test-only; not shipped).
+
+Vehicles for the actuator kinds and model additions are reference descriptions (descriptions/<name>, resolved by
+``make``), since their sidecars are also the integration-cost check (<= 20 lines each):
+"""
 from __future__ import annotations
 
 import math
@@ -29,6 +33,10 @@ CONFIGS = {
                            thr=[('fl', (0.6, 0.4, -0.1), -math.pi / 4), ('fr', (0.6, -0.4, -0.1), math.pi / 4),
                                 ('rl', (-0.6, 0.4, -0.1), math.pi / 4), ('rr', (-0.6, -0.4, -0.1), -math.pi / 4),
                                 ('sl', (-0.8, 0.2, -0.1)), ('sr', (-0.8, -0.2, -0.1))]),
+}
+
+KINDS = {
+    'table_boat': 'omni_boat hull, thrust law from a T200 16 V table (curve: table)',
 }
 
 

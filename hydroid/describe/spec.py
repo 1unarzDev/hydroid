@@ -7,7 +7,8 @@
     thrusters:
       match: '*_thruster_link'       # or links: [FL_thruster_link, ...] (the order of per-thruster arrays)
       axis: [1, 0, 0]                # thrust direction in the thruster link frame for a forward command
-      kf: 51.5                       # N at full forward; or curve: t200 (with voltage: 16)
+      kf: 51.5                       # N at full forward; or curve: t200 (with voltage: 16); or curve: table with
+                                     # table: [[cmd, N], ...] or table: thrust.csv (monotone, covering -1..1)
       kr: 40.2                       # N at full reverse
       deadband: 0.0                  # command fraction with no thrust
       per: {RL_thruster_link: {axis: [-1, 0, 0]}}   # optional per-link overrides
@@ -46,6 +47,7 @@ class Thruster:
     kr: float
     deadband: float = 0.0
     lag: float = 0.05
+    table: tuple = None            # (cmd, shape) normalised thrust table, or None for the propeller law
 
 
 @dataclass
@@ -79,9 +81,10 @@ class VehicleSpec:
         return A
 
     def actuators(self):
+        tables = tuple(t.table for t in self.thrusters)
         return Thrusters(self.allocation(), [t.kf for t in self.thrusters], [t.kr for t in self.thrusters],
                          [t.deadband for t in self.thrusters], [t.lag for t in self.thrusters],
-                         tuple(t.name for t in self.thrusters))
+                         tuple(t.name for t in self.thrusters), tables if any(x is not None for x in tables) else None)
 
     def axes(self, tol=1e-6):
         """Which body axes the thrusters can push on their own (planar always; vertical only when submerged).

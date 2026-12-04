@@ -6,8 +6,9 @@ The planar model uses rows PLANAR = (0, 1, 5); the vertical channel uses VERTICA
 Two models, picked by which command hydroid can see:
 
 * ``Thrusters``: per-thruster commands a in [-1, 1] (what the thrusters were actually told). Thrust per thruster
-  T = k * s(a), with k = kf forward / kr reverse and s(a) = a|a| outside a deadband (propeller law); the wrench is
-  A @ T with A (6, n) from the thruster poses (hydroid.describe). This is the exact model when a per-thruster tap
+  T = k * s(a), with k = kf forward / kr reverse and s(a) = a|a| outside a deadband (propeller law), or a measured
+  thrust table normalised to 1 at full command per sign; the wrench is A @ T with A (6, n) from the thruster poses
+  (hydroid.describe). This is the exact model when a per-thruster tap
   exists (a PWM readback after the vehicle's mixer).
 * ``BodyGain``: body effort e (6,) in [-1, 1] given to the vehicle's own mixer (the two-topic contract). The mixer is
   unknown, so its effect is identified: tau = Gp @ s(e+) + Gn @ s(e-), with sign-split gain matrices (6, 6) and
@@ -42,6 +43,7 @@ class Thrusters:
     deadband: np.ndarray = None    # (n,) command fraction
     lag: np.ndarray = None         # (n,) s, first-order
     names: tuple = ()
+    table: tuple = None            # per thruster None or (cmd, shape): a thrust table, shape +-1 at full command
 
     def __post_init__(self):
         n = self.A.shape[1]
@@ -55,8 +57,19 @@ class Thrusters:
     def n(self):
         return self.A.shape[1]
 
-    def thrust(self, a):
+    def shape(self, a):
+        """s(a) per thruster (last axis): the propeller law, or the thruster's table where it has one."""
         s = prop_shape(a, self.deadband)
+        if self.table is not None and any(t is not None for t in self.table):
+            a = np.asarray(a, float)
+            s = np.array(s, dtype=float, copy=True)
+            for j, t in enumerate(self.table):
+                if t is not None:
+                    s[..., j] = np.interp(a[..., j], t[0], t[1])
+        return s
+
+    def thrust(self, a):
+        s = self.shape(a)
         return np.where(s >= 0, self.kf, self.kr) * s
 
     def wrench(self, a):

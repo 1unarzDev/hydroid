@@ -2,22 +2,28 @@
 
 Sidecar section ``thrusters:`` (see hydroid.describe.spec). Thrust T = k s(a) per thruster, k = kf forward / kr reverse,
 s the propeller law a|a| outside a deadband (hydroid.model.actuators.prop_shape); the wrench is A @ T.
+
+``curve: table`` replaces the propeller law by a measured thrust table (``table: [[cmd, N], ...]`` or a csv with two
+columns, relative to the sidecar): piecewise linear, monotone, covering -1..1. Only its *shape* is kept (normalised to
+1 at full command per sign); kf and kr default to the table's ends and are identified like any thruster's, so a
+bench table from another voltage or prop still helps.
 """
 from __future__ import annotations
 
 import fnmatch
+from pathlib import Path
 
 import numpy as np
 
 from .. import yamlio as Y
-from ..model.actuators import Thrusters, prop_shape
+from ..model.actuators import Thrusters
 from . import Block, Kind
 
 KGF = 9.80665
 # Blue Robotics T200 datasheet maxima (kgf) by supply voltage: forward, reverse.
 T200 = {10: (2.92, 2.24), 12: (3.71, 2.92), 14: (4.52, 3.52), 16: (5.25, 4.10), 18: (6.70, 5.05), 20: (6.70, 5.05)}
-KEYS = ('match', 'links', 'axis', 'kf', 'kr', 'curve', 'voltage', 'deadband', 'lag', 'per')
-PER_KEYS = ('axis', 'kf', 'kr', 'deadband', 'lag')
+KEYS = ('match', 'links', 'axis', 'kf', 'kr', 'curve', 'table', 'voltage', 'deadband', 'lag', 'per')
+PER_KEYS = ('axis', 'kf', 'kr', 'curve', 'table', 'voltage', 'deadband', 'lag')
 DATASHEET_SD = 0.15                # relative prior sd of a datasheet thrust
 
 
@@ -28,10 +34,73 @@ def _vec(v, what, n=3):
     return a
 
 
+def _read_csv(path):
+    rows = []
+    for i, line in enumerate(path.read_text().splitlines(), 1):
+        f = [x.strip() for x in line.replace(';', ',').split(',') if x.strip()]
+        if not f or f[0].startswith('#'):
+            continue
+        try:
+            rows.append((float(f[0]), float(f[1]), i))
+        except (ValueError, IndexError):
+            if rows:
+                raise Y.ConfigError(f'{path}:{i}: expected two numbers (command, N), got {line.strip()!r}')
+    if not rows:
+        raise Y.ConfigError(f'{path}:1: no (command, N) rows')
+    return rows
+
+
+def table(v, base, what):
+    """A thrust table -> (cmd, shape): validated (monotone, covering -1..1, no thrust against the command) and
+    normalised to +-1 at full command per sign. Errors name the file and line."""
+    if isinstance(v, str):
+        path = (base / v).expanduser()
+        if not path.exists():
+            raise Y.ConfigError(f'{what}: table file {v!r} not found (relative to the vehicle file)')
+        rows = _read_csv(path)
+        src = lambda k: f'{path}:{rows[k][2]}'
+    else:
+        try:
+            rows = [(float(c), float(n), 0) for c, n in v]
+        except (TypeError, ValueError):
+            raise Y.ConfigError(f'{what}: table must be [[cmd, N], ...] or a csv file name, got {v!r}') from None
+        src = lambda k: f'{what} (row {k + 1})'
+    cmd = np.array([r[0] for r in rows])
+    N = np.array([r[1] for r in rows])
+    for k in range(1, len(rows)):
+        if cmd[k] <= cmd[k - 1]:
+            raise Y.ConfigError(f'{src(k)}: table commands must increase ({cmd[k - 1]:g} then {cmd[k]:g})')
+        if N[k] < N[k - 1]:
+            raise Y.ConfigError(f'{src(k)}: table thrust must not fall as the command rises '
+                                f'({N[k - 1]:g} N then {N[k]:g} N)')
+    if cmd[0] > -1 or cmd[-1] < 1:
+        raise Y.ConfigError(f'{src(0 if cmd[0] > -1 else len(rows) - 1)}: the table must cover commands -1..1 '
+                            f'(it spans {cmd[0]:g}..{cmd[-1]:g})')
+    for k in range(len(rows)):
+        if cmd[k] == 0 and N[k] != 0:
+            raise Y.ConfigError(f'{src(k)}: thrust {N[k]:g} N at zero command (a constant push is a bias, which '
+                                f'hydroid measures; the table is the thruster alone)')
+        if cmd[k] * N[k] < 0:
+            raise Y.ConfigError(f'{src(k)}: thrust {N[k]:g} N against the command {cmd[k]:g}')
+    kf, kr = float(np.interp(1.0, cmd, N)), float(-np.interp(-1.0, cmd, N))
+    if kf <= 0 or kr <= 0:
+        raise Y.ConfigError(f'{src(0)}: the table needs thrust at full forward and full reverse')
+    # zero thrust at zero command, then the shape per sign
+    c = np.concatenate([cmd[cmd < 0], [0.0], cmd[cmd > 0]])
+    n = np.concatenate([N[cmd < 0], [0.0], N[cmd > 0]])
+    shape = np.where(n >= 0, n / kf, n / kr)
+    keep = (c >= -1) & (c <= 1)
+    c, shape = np.concatenate([[-1.0], c[keep], [1.0]]), np.concatenate([[-1.0], shape[keep], [1.0]])
+    c, i = np.unique(c, return_index=True)
+    return (c, shape[i]), kf, kr
+
+
 def _gains(d, what):
     if 'curve' in d:
+        if d['curve'] == 'table':
+            raise Y.ConfigError(f'{what}: internal: table gains come from the table')
         if d['curve'] != 't200':
-            raise Y.ConfigError(f'{what}: curve must be t200 (or give kf and kr in N)')
+            raise Y.ConfigError(f'{what}: curve must be t200 or table (or give kf and kr in N)')
         v = int(round(float(d.get('voltage', 16)) / 2) * 2)
         f, r = T200.get(min(max(v, 10), 20))
         return f * KGF, r * KGF
@@ -68,10 +137,22 @@ def parse(td, u, cg_flu, frd):
         T = u.poses[link]
         axis = _vec(d.get('axis', [1, 0, 0]), f'{Y.where(td)}: axis')
         dir_flu = T[:3, :3] @ (axis / np.linalg.norm(axis))
-        kf, kr = _gains(d, f'{Y.where(td)}: thrusters')
+        what = f'{Y.where(per[link] if link in per else td)}: thrusters'
+        tab = None
+        if d.get('curve') == 'table' or ('table' in d and 'curve' not in d):
+            if 'table' not in d:
+                raise Y.ConfigError(f'{what}: curve: table needs table: [[cmd, N], ...] or a csv file name')
+            if d.get('deadband'):
+                raise Y.ConfigError(f'{what}: give the deadband inside the table (zero-thrust rows), not deadband:')
+            tab, kf, kr = table(d['table'], Path(getattr(td, 'path', '') or '.').parent, what)
+            kf, kr = float(d.get('kf', kf)), float(d.get('kr', d.get('kf', kr)))
+        else:
+            if 'table' in d:
+                raise Y.ConfigError(f'{what}: table: needs curve: table')
+            kf, kr = _gains(d, what)
         out.append(Thruster(link.replace('_thruster_link', '').replace('_link', ''),
                             frd @ (T[:3, 3] - cg_flu), frd @ dir_flu, kf, kr,
-                            float(d.get('deadband', 0.0)), float(d.get('lag', 0.05))))
+                            float(d.get('deadband', 0.0)), float(d.get('lag', 0.05)), tab))
     return out
 
 
@@ -82,7 +163,7 @@ class ThrusterKind(Kind):
     def __init__(self, spec, prior=None):
         self.spec = spec
         self.A = spec.allocation()
-        self.db = np.array([t.deadband for t in spec.thrusters])
+        self.shaper = spec.actuators()
         thr = prior.thr if prior is not None else spec.actuators()
         self.kf0, self.kr0 = thr.kf, thr.kr
 
@@ -97,7 +178,7 @@ class ThrusterKind(Kind):
         return out
 
     def _shape(self, st, vs):
-        return prop_shape(st, self.db) * vs[:, None]
+        return self.shaper.shape(st) * vs[:, None]
 
     def blocks(self, st, nu_r, vs, gains, rows):
         spf = self._shape(st, vs)
@@ -123,7 +204,7 @@ class ThrusterKind(Kind):
         A = self.spec.allocation()
         for j in range(n):
             A[3:, j] = np.cross(np.array(self.spec.thrusters[j].pos) - d, A[:3, j])
-        ph.thr = Thrusters(A, kf, kr, ph.thr.deadband, np.full(n, max(lag, 1e-3)), ph.thr.names)
+        ph.thr = Thrusters(A, kf, kr, ph.thr.deadband, np.full(n, max(lag, 1e-3)), ph.thr.names, ph.thr.table)
 
     def excite(self, spec, tc, plan, levels=(), thrusters=False):
         """quick: a step ladder per thruster that pushes only coupled axes (no single body axis excites it alone);

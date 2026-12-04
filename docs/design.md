@@ -63,6 +63,5 @@ it. Command delay, actuator lag and the water current are profiled; the masses a
 - Control surfaces (rudders, fins).
 - Steerable thrusters.
 - Slender-hull sway-yaw added-mass coupling.
-- Thrust curves from a table.
 - The study's validation-flight refit (the `optimized` plan).
 - A command-free fit (decays only) when no command can be tapped.
