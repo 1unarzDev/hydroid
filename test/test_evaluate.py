@@ -54,6 +54,18 @@ def test_characterize_is_the_whole_tool_in_one_call():
 
 def test_describe_without_a_urdf_matches_the_description():
     sp = api.load(DESC / 'omni_boat')
-    d = api.describe(sp.name, sp.hull, sp.mass, np.diag(sp.inertia),
+    d = api.describe_vehicle(sp.name, sp.hull, sp.mass, np.diag(sp.inertia),
                      [dict(name=t.name, position=t.pos, direction=t.dir, kf=t.kf, kr=t.kr) for t in sp.thrusters])
     assert np.allclose(d.allocation(), sp.allocation()) and d.axes() == sp.axes()
+
+
+def test_compare_handles_a_subs_vertical_correction():
+    sp, a = loop_card('pvc_sub', seed=4)
+    c = PD.compare(a['thrusters'], a['thrusters'])
+    assert c.get('vertical[0]') is not None and all(r.overlap for r in c.rows)
+
+
+def test_describe_vehicle_is_not_shadowed_by_the_describe_package():
+    import hydroid
+    import hydroid.describe.spec  # noqa: F401  (the subpackage named like the old function)
+    assert callable(hydroid.describe_vehicle) and callable(hydroid.characterize)

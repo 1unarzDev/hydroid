@@ -1,7 +1,7 @@
 """hydroid as a library: describe a vehicle, characterize it, predict and compare.
 
     import hydroid
-    spec = hydroid.describe(name='boat', hull='surface', mass=31.0, inertia=[2.1, 2.4, 3.9],
+    spec = hydroid.describe_vehicle(name='boat', hull='surface', mass=31.0, inertia=[2.1, 2.4, 3.9],
                             thrusters=[dict(name='FL', position=[0.4, -0.3, 0.1], direction=[1, 0, 0], kf=51.5,
                                             kr=40.2), ...])          # FRD about the CG; or hydroid.load('dir/')
     res = hydroid.characterize(vehicle, spec, plan='standard')         # -> Result(card, log, fit, derived, meta)
@@ -30,7 +30,7 @@ def load(path):
     return S.load(path)
 
 
-def describe(name, hull, mass, inertia, thrusters, io=None, arena=None, limits=None, prior=None):
+def describe_vehicle(name, hull, mass, inertia, thrusters, io=None, arena=None, limits=None, prior=None):
     """A vehicle without a URDF. ``inertia``: [Ixx, Iyy, Izz] or 3x3 (kg m^2, FRD about the CG). ``thrusters``: one
     dict per thruster: name, position (m, FRD from the CG), direction (FRD thrust direction for a positive command),
     and kf, kr (N at full forward/reverse) or curve: t200 (voltage) or table: [[cmd, N], ...]; optional deadband
@@ -60,7 +60,7 @@ def describe(name, hull, mass, inertia, thrusters, io=None, arena=None, limits=N
     from .io.sinks import check_io
     check_io(io, 'io')
     return VehicleSpec(name, hull, float(mass), I, out, dict(io or {}), dict(arena or {}), dict(limits or {}),
-                       dict(prior or {}), source='hydroid.describe')
+                       dict(prior or {}), source='hydroid.describe_vehicle')
 
 
 # ---------------------------------------------------------------------------------------------- characterize

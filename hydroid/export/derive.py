@@ -367,6 +367,13 @@ def derive(fit, ds=None):
     return out
 
 
+def vertical_vector(v):
+    """The vertical correction as the vector its 90 % interval covers: net buoyancy (N; or the sink acceleration when
+    the force scale is unknown), roll0 (deg), pitch0 (deg)."""
+    return [v.get('net_buoyancy_N', v.get('sink_acceleration', np.nan)), v.get('roll0_deg', np.nan),
+            v.get('pitch0_deg', np.nan)]
+
+
 def with_uncertainty(fit, ds=None, draws=200, seed=0, keys=('trim_effort', 'bias_velocity', 'cg_offset',
                                                                'bias_force')):
     """Point values plus 90 % intervals of the listed vector quantities, by sampling the posterior; then the export
@@ -389,9 +396,7 @@ def with_uncertainty(fit, ds=None, draws=200, seed=0, keys=('trim_effort', 'bias
         for k in keys:
             samples[k].append(np.asarray(d[k], float))
         if d['vertical']:
-            vert.append([d['vertical'].get('net_buoyancy_N', d['vertical'].get('sink_acceleration', np.nan)),
-                         d['vertical']['roll0_deg'],
-                         d['vertical']['pitch0_deg']])
+            vert.append(vertical_vector(d['vertical']))
     ci = {k: (np.percentile(v, 5, axis=0), np.percentile(v, 95, axis=0)) for k, v in samples.items() if v}
     if vert:
         vert = np.array(vert)

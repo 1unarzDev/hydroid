@@ -130,6 +130,9 @@ def _quantities(card):
     for key, ci in (card.get('ci90') or {}).items():
         lo, hi = np.atleast_1d(np.asarray(ci['lo'], float)), np.atleast_1d(np.asarray(ci['hi'], float))
         val = card['corrections'].get(key)
+        if isinstance(val, dict):                  # the vertical correction: compared as its interval's vector
+            from .export.derive import vertical_vector
+            val = vertical_vector(val)
         v = np.atleast_1d(np.asarray(val, float)) if val is not None else (lo + hi) / 2
         if v.shape != lo.shape:
             continue

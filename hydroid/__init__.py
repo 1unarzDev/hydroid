@@ -7,7 +7,8 @@ The core is numpy, scipy and pyyaml; ROS lives in hydroid.ros and is imported on
 __version__ = '0.1.0'
 
 # the library API (hydroid.api, hydroid.evaluate), imported on first use so ``import hydroid`` stays light
-_API = {'load': 'api', 'describe': 'api', 'run': 'api', 'identify': 'api', 'characterize': 'api', 'Result': 'api',
+_API = {'load': 'api', 'describe_vehicle': 'api', 'run': 'api', 'identify': 'api', 'characterize': 'api',
+        'Result': 'api',
         'predict': 'evaluate', 'compare': 'evaluate', 'fit_of': 'evaluate'}
 __all__ = sorted(_API)
 

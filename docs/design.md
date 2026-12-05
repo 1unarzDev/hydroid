@@ -139,7 +139,7 @@ it. Command delay, actuator lag and the water current are profiled; the masses a
 
 ```python
 import hydroid
-spec = hydroid.load('descriptions/omni_boat')          # or hydroid.describe(...) without a URDF
+spec = hydroid.load('descriptions/omni_boat')          # or hydroid.describe_vehicle(...) without a URDF
 res = hydroid.characterize(vehicle, spec, plan='standard')
 res.card                                               # the card dict; hydroid.export.card.write(res.card, path)
 hydroid.compare(card_a, card_b).table()                # per quantity, 90 % intervals, overlap
