@@ -14,3 +14,13 @@ Start each with `hydroid drive --loopback --vehicle descriptions/omni_boat`.
 | 5 | plain terminal (not kitty) | press `w` three times | level keys: surge 30 %, stays there; space stops |
 
 Record the date and anything odd in docs/STATUS.md.
+
+## On the vehicles (the owner; each tightens what hydroid can claim)
+
+| # | Vehicle | Do | Why |
+|---|---|---|---|
+| 6 | every vehicle | `hydroid check --spin` in clear water (each thruster alone, +-40 % for 2 s) | the sign check: every thruster pushes and reads back as the vehicle file says, or the line to change is printed |
+| 7 | BlueROV2 Heavy | ArduSub motor test, then `MOT_n_DIRECTION` per motor | the description's directions are checked against ArduSub's frame factors (test_rov_signs.py), not against the props fitted |
+| 8 | BlueROV2 Heavy | small RC override per axis through the `mavros_rc` sink, watch the motion | the RC channel signs are ArduSub defaults (documented, not measured on this vehicle) |
+| 9 | Blastoise | weigh it | the description's 31.0 kg is a corpus/URDF figure; hydroid identifies effective masses relative to it |
+| 10 | every vehicle | one bollard pull (`hydroid run ... --bollard N`) | without it every absolute force is scaled by the thrust prior (the crane run exported a twin at about half the true scale) |

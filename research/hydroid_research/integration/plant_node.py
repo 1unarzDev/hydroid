@@ -28,7 +28,7 @@ def main(argv=None):
     from std_msgs.msg import Float64MultiArray, UInt16MultiArray
     from hydroid import loopback as L
     from hydroid.describe import spec as S
-    from hydroid.ros.convert import pwm_to_effort
+    from hydroid.io.pwm import PwmMap
     sp = S.load(a.vehicle)
     pl = L.faulty(sp, a.seed)
     rclpy.init()
@@ -38,7 +38,7 @@ def main(argv=None):
     state = dict(last=None)
 
     def on_pwm(msg):
-        pl.send_thrusters(pwm_to_effort(np.asarray(msg.data, float)))
+        pl.send_thrusters(PwmMap().to_effort(np.asarray(msg.data, float)))
     node.create_subscription(UInt16MultiArray, a.pwm, on_pwm, 10)
     dt = 1.0 / a.rate
 

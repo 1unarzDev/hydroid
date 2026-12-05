@@ -19,6 +19,7 @@ The words hydroid's code, cards and docs use, each with one meaning.
 | **maxStep** | The largest stable integration step of an identified model, written into the crane card. crane's plant substeps by it, so `/clock` and topic rates stay standard for every vehicle. |
 | **mixer** | What turns body effort into per-thruster commands. There is the vehicle's own (identified from the readback), hydroid's stand-in (`VehicleSpec.mixer()`: loopback and hydroid-owned sinks) and a measured one (`mixing.measured(mm)`). One law covers all of them: `hydroid/model/mixing.py`. |
 | **mixer family** | *Thrust space*: the whole corrected effort is turned into thrust and allocated. *Effort space*: each axis is mixed alone in effort, and the parts add in thrust (mhseals mixes this way). Both are identified from the readback; the smaller residual wins (ADR 0003). |
+| **plant** | What a simulator steps: hydroid's loopback plant in its own tests, crane's `Plant` (planar or marine6 kernel built from a crane vehicle card) behind the same Vehicle interface for the twin check. |
 | **plan** | A list of bounded manoeuvres (primitives): quick, standard, optimized (standard plus adaptive manoeuvres chosen by expected information), spin (the sign check) and verify. |
 | **primitive** | One manoeuvre: phases of constant command followed by a coast, with a footprint (`hydroid/plans/primitives.py`). |
 | **PWM map** | The one PWM ↔ effort conversion, `effort = ±(pwm − neutral) / span` (`hydroid/io/pwm.py`). A deadband belongs to the thrust curve, not to this map. |

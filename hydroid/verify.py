@@ -233,14 +233,16 @@ def report(v, level):
     pct = lambda x: f'{100 * x:.1f} %'
     lines = ['# hydroid verify', '',
              f'Cross-axis leakage at {level:.0%} effort (worst axis and sign, mean over its holds, '
-             f'effort-equivalent): before {pct(v["before_median"])} ({v["holds_before"]} holds), after {pct(v["after_median"])} '
+             f'effort-equivalent): before {pct(v["before_median"])} ({v["holds_before"]} holds), '
+             f'after {pct(v["after_median"])} '
              f'({v["holds_after"]} holds).']
     if 'change_ci90' in v:
         lo, hi = v['change_ci90']
         lines.append(f'Change {pct(v["change_median"])} (90 %: {pct(lo)} to {pct(hi)}).')
     yb, ya = v.get('yaw_still_before'), v.get('yaw_still_after')
     if yb is not None and ya is not None and np.isfinite(yb) and np.isfinite(ya):
-        lines.append(f'Yaw drift with no command: before {np.degrees(yb):+.2f} deg/s, after {np.degrees(ya):+.2f} deg/s.')
+        lines.append(f'Yaw drift with no command: before {np.degrees(yb):+.2f} deg/s, '
+                     f'after {np.degrees(ya):+.2f} deg/s.')
         lines.append(f'Trim (yaw drift with no command): {v.get("trim_verdict", "inconclusive")}.')
     say = {'keep': 'keep the correction: it measurably lowers the leakage.',
            'revert': 'revert the correction: the vehicle leaks more with it than without it.',

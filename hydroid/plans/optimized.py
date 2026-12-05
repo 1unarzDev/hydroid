@@ -363,7 +363,8 @@ class Result:
 def run(veh, spec, minutes=20.0, thrusters=False, refit=None, actuator='auto', say=print, on_segment=None,
         draws=DRAWS, seed=0, unsaturate=True):
     """Run the optimized plan on ``veh``. ``minutes``: water-time budget of the adaptive step (standard and the
-    validation flights come on top). ``unsaturate``: as runner.run (re-run a saturated step lower). Returns a Result; the card meta is in ``result.meta``."""
+    validation flights come on top). ``unsaturate``: as runner.run (re-run a saturated step lower). Returns a
+    Result; the card meta is in ``result.meta``."""
     from ..est import dataset as D, fit as F
     from ..log import merge
     out = say or (lambda *a, **k: None)

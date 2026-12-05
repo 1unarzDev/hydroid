@@ -26,5 +26,7 @@ def test_odom_flu_to_frd():
 
 
 def test_pwm_readback():
-    a = CV.pwm_to_effort([1500, 1900, 1100, 1700], reversed_=[False, False, False, True])
-    assert np.allclose(a, [0, 1, -1, -0.5])
+    from hydroid.io.pwm import PwmMap
+    m = PwmMap(reversed=(False, False, False, True))
+    assert np.allclose(m.readback([1500, 1900, 1100, 1700]), [0, 1, -1, -0.5])
+    assert np.allclose(m.readback([0.0, 1.0, -1.0, 0.5], kind='float'), [0, 1, -1, -0.5])   # efforts: same sign

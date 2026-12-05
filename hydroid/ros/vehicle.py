@@ -35,6 +35,7 @@ import time
 import numpy as np
 
 from ..io import sinks as SK
+from ..io.pwm import PwmMap
 from . import convert as CV
 from . import sinks as RS
 
@@ -66,14 +67,10 @@ class RosSource:
                 from std_msgs.msg import UInt16MultiArray as M
             else:
                 from std_msgs.msg import Float64MultiArray as M
-            neutral = float(t.get('neutral', 1500)) if isinstance(t, dict) else 1500.0
-            span = float(t.get('span', 400)) if isinstance(t, dict) else 400.0
-            rev = t.get('reversed') if isinstance(t, dict) else None
+            pm = PwmMap.of(t)
 
             def on_thr(msg):
-                a = np.asarray(msg.data, float)
-                a = CV.pwm_to_effort(a, neutral, span, rev) if kind == 'pwm' else np.clip(a, -1, 1)
-                self._put('thrusters', a=a)
+                self._put('thrusters', a=pm.readback(msg.data, kind))
             self.node.create_subscription(M, topic, on_thr, qos)
         if io.get('observed'):
             from geometry_msgs.msg import Twist

@@ -5,7 +5,8 @@ Two families of vehicle mixer exist (docs/GLOSSARY.md "mixer family"):
   thrust space   the whole (corrected) effort is turned into thrust and allocated: T = part(C e+ + C- e- + trim),
                  command a = sgn(T) sqrt(|T| / k).
   effort space   each axis is decoupled alone and mixed in effort space, then the parts add in thrust:
-                 T = sum_j p_j|p_j| with p_j = part((C or C-)[:, j] e_j), the trim is its own part; a = sgn(T) sqrt(|T|).
+                 T = sum_j p_j|p_j| with p_j = part((C or C-)[:, j] e_j), the trim is its own part;
+                 a = sgn(T) sqrt(|T|).
 
 ``part`` is the mixer's linear map from a 6-vector to per-(virtual) thruster values. Which map is a property of
 the mixer, not of the law:

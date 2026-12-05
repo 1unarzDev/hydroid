@@ -15,6 +15,7 @@ import struct
 import numpy as np
 
 from .log import Log, Stream
+from .io.pwm import PwmMap
 from .ros import convert as CV
 
 MAGIC = b"\x89MCAP0\r\n"
@@ -240,9 +241,7 @@ def to_log(path, spec):
             t = io["thrusters"]
             kind = t.get("type", "pwm") if isinstance(t, dict) else "pwm"
             dec = [dec_multiarray(d, "H", 2) if kind == "pwm" else dec_multiarray(d, "d", 8) for _, d in m]
-            a = np.array([d["data"] for d in dec], float)
-            if kind == "pwm":
-                a = CV.pwm_to_effort(a, float(t.get("neutral", 1500)), float(t.get("span", 400)), t.get("reversed"))
+            a = PwmMap.of(t).readback(np.array([d["data"] for d in dec], float), kind)
             streams["thrusters"] = Stream(_times(m, dec), {"a": a})
         elif role in ("observed", "command"):
             dec = [dec_twist(d) for _, d in m]

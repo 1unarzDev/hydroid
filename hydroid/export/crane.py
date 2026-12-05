@@ -156,7 +156,8 @@ def build(card, spec, card_path=None):
         st = ('identified' if a >= 0 else 'provisional') if ok else 'prior'
         return cite(f'addedMass.{key}', max(a, 0.0), CARD if ok else PRIOR,
                     f'{loc} - description rigid {rig:.6g}' + ('' if a >= 0 else ' (negative: clamped to 0)'), st)
-    am = dict(u=added('u', Me[0], m, 'model.mass[0]', 'M0' in post), v=added('v', Me[1], m, 'model.mass[1]', 'M1' in post),
+    am = dict(u=added('u', Me[0], m, 'model.mass[0]', 'M0' in post),
+              v=added('v', Me[1], m, 'model.mass[1]', 'M1' in post),
               r=added('r', Me[2], I[2, 2], 'model.mass[2]', 'M2' in post))
     if 'M26' in post:
         po = card['posterior']
@@ -184,7 +185,8 @@ def build(card, spec, card_path=None):
             quad[key] = cite(f'damping.quadratic.{key}', 0.0, PRIOR, 'hydroid\'s roll/pitch model is linear in rate',
                              'prior')
         am['w'] = added('w', v.get('heave_mass', m), m, 'model.vertical.heave_mass', 'Mw' in post)
-        am['p'] = added('p', v['roll']['inertia'] if v else I[0, 0], I[0, 0], 'model.vertical.roll.inertia', 'Ip' in post)
+        am['p'] = added('p', v['roll']['inertia'] if v else I[0, 0], I[0, 0], 'model.vertical.roll.inertia',
+                        'Ip' in post)
         am['q'] = added('q', v['pitch']['inertia'] if v else I[1, 1], I[1, 1], 'model.vertical.pitch.inertia',
                         'Iq' in post)
     else:
@@ -272,8 +274,9 @@ def build(card, spec, card_path=None):
     meff = [m + am['u']['value'], m + am['v']['value'], I[2, 2] + am['r']['value']]
     dt = _max_step(meff, {k: {a: (lin if k == 'linear' else quad)[a]['value'] for a in AX}
                           for k in ('linear', 'quadratic')}, envelope)
-    rigid['maxStep'] = cite('maxStep', dt, PRIOR, 'largest 5 ms step with dt J(1.5 v_max) / M_eff <= 0.5 per axis',
-                            'prior', 'from the identified damping\'s stiffness')
+    rigid['maxStep'] = cite('maxStep', dt, CARD if planar else PRIOR,
+                            'largest 5 ms step with dt J(1.5 v_max) / M_eff <= 0.5 per axis',
+                            'identified' if planar else 'prior', 'from the damping\'s stiffness and the masses')
     n_id = len(prov.names('identified'))
     doc = dict(
         schema=SCHEMA,

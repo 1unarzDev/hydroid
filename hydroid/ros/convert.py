@@ -40,10 +40,5 @@ def twist_to_effort(linear, angular):
     return F.six([*linear, *angular])
 
 
-def pwm_to_effort(pwm, neutral=1500.0, span=400.0, reversed_=None):
-    from ..io.pwm import PwmMap
-    return PwmMap(neutral, span, None if reversed_ is None else tuple(bool(x) for x in reversed_)).to_effort(pwm)
-
-
 def depth_from_pressure(pa, surface=101325.0, rho=1000.0):
     return (float(pa) - surface) / (rho * 9.80665)

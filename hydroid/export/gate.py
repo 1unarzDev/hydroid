@@ -122,7 +122,8 @@ def gate(fit, ds, d, draws=100, seed=0, level=0.6):
         d['notes'].append('decoupling withheld: the log has no body command beside the per-thruster readback, so '
                           'the vehicle\'s own mixer was not measured; record io.observed or drive with hydroid')
         has_dec = False
-    ens = mixer_ensemble(ds, 30, seed, fit.physical().thr) if (ds is not None and fit.actuator == 'thrusters' and d.get('mixer')) else []
+    measured_mixer = ds is not None and fit.actuator == 'thrusters' and d.get('mixer')
+    ens = mixer_ensemble(ds, 30, seed, fit.physical().thr) if measured_mixer else []
     rng = np.random.default_rng(seed)
     Lc = np.linalg.cholesky(fit.sol.cov + 1e-12 * np.eye(len(fit.sol.mean)))
     dec, trm, raw_c, raw_s = [], [], [], []

@@ -70,3 +70,15 @@ def test_no_cluster_or_team_names_in_the_core():
                 if m.group(0).lower() not in allowed:
                     bad.append(f'{rel}:{i}: {m.group(0)!r}: {line.strip()[:100]}')
     assert not bad, '\n'.join(bad)
+
+
+def test_the_library_api_pulls_no_ros_terminal_ui_or_jax():
+    """``import hydroid`` and the library API (characterize, predict, compare, check_signs) stay light: a crane
+    install (the field extra) gets the core, never rclpy, curses or jax (ADR 0008)."""
+    code = (f'import sys\nsys.path.insert(0, {str(ROOT)!r})\nimport hydroid\n'
+            'for n in ("characterize", "describe_vehicle", "predict", "compare", "check_signs"): getattr(hydroid, n)\n'
+            'bad = sorted(m for m in sys.modules if m.split(".")[0] in ("rclpy", "curses", "jax", "tether", "mavros"))\n'
+            'print(",".join(bad))\n')
+    out = subprocess.run([sys.executable, '-I', '-c', code], cwd=ROOT, capture_output=True, text=True, timeout=120)
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.strip() == '', out.stdout

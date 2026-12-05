@@ -20,7 +20,6 @@ import numpy as np
 
 from . import yamlio as Y
 
-PLANS = ('quick', 'standard', 'optimized')
 
 
 # ---------------------------------------------------------------------------------------------- describe
@@ -86,7 +85,7 @@ def run(vehicle, spec, plan='quick', thrusters=False, minutes=20.0, refit=None, 
                    say=say or (lambda *a, **k: None), on_segment=on_segment)
         return r.log, r.fit, dict(r.meta), {'validation': r.validation_log}
     if plan not in PL.PLANS:
-        raise ValueError(f'plan must be one of {", ".join(PLANS)}')
+        raise ValueError(f'plan must be one of {", ".join(list(PL.PLANS) + ["optimized"])}')
     prims = prims if prims is not None else PL.PLANS[plan](spec, thrusters=thrusters)
     log = R.run(vehicle, prims, meta=dict(plan=plan), axes=spec.axes(), on_segment=on_segment, unsaturate=True)
     return log, None, {}, {}
@@ -103,6 +102,11 @@ def identify(log, spec, plan='fit', actuator='auto', bollard=None, fit=None, met
     if fit is None:
         fit = F.fit(ds, spec, actuator=actuator, bollard=bollard or None)
     der = X.with_uncertainty(fit, ds, draws=draws, seed=seed)
+    unsure = [r.name for r in signs if r.thrust == 'inconclusive']
+    if unsure:                                     # direction not confirmed: say so, never call it 'weak'
+        der['notes'] = list(der.get('notes') or []) + [
+            f'thrust direction not confirmed for {", ".join(unsure)} (too little motion in its pulses): its gain is '
+            f'not evidence of a weak thruster; run hydroid check --spin with clear water to confirm it']
     meta = dict(meta or {})
     log_path = meta.pop('log_path', '')
     checked = [r for r in signs if r.thrust != 'unknown']

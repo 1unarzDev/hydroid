@@ -44,6 +44,14 @@ class PwmMap:
         p = np.asarray(pwm, float)
         return np.clip(self.sign(p.shape[-1]) * (p - self.neutral) / self.span, -1.0, 1.0)
 
+    def readback(self, values, kind='pwm'):
+        """A per-thruster readback in thrust-intent space: PWM pulses through the map, or efforts (``kind`` float)
+        with the same per-channel sign (a stack that reads back efforts after its own wiring flip needs it too)."""
+        v = np.asarray(values, float)
+        if kind == 'pwm':
+            return self.to_effort(v)
+        return np.clip(self.sign(v.shape[-1]) * v, -1.0, 1.0)
+
     def to_pwm(self, effort):
         e = np.clip(np.nan_to_num(np.asarray(effort, float)), -1.0, 1.0)
         return self.neutral + self.sign(e.shape[-1]) * self.span * e

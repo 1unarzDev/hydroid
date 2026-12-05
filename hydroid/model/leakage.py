@@ -17,7 +17,7 @@ from typing import Callable, Sequence
 
 import numpy as np
 
-PLANAR_ROWS = (0, 1, 5)
+from .actuators import PLANAR as PLANAR_ROWS
 
 
 def cross_of(w, pushed: int, full, rows: Sequence[int]) -> float:

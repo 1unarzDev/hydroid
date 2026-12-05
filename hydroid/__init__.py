@@ -9,7 +9,7 @@ __version__ = '0.1.0'
 # the library API (hydroid.api, hydroid.evaluate), imported on first use so ``import hydroid`` stays light
 _API = {'load': 'api', 'describe_vehicle': 'api', 'run': 'api', 'identify': 'api', 'characterize': 'api',
         'Result': 'api',
-        'predict': 'evaluate', 'compare': 'evaluate', 'fit_of': 'evaluate'}
+        'predict': 'evaluate', 'compare': 'evaluate', 'fit_of': 'evaluate', 'check_signs': 'est.signs'}
 __all__ = sorted(_API)
 
 
