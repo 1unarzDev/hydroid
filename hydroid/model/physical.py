@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import planar as P
-from .actuators import PLANAR, VERTICAL, Surfaces, Thrusters
+from .actuators import Surfaces, Thrusters
 from .vertical import Vertical
 
 G = 9.80665

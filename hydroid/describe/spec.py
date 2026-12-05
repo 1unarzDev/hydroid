@@ -35,7 +35,7 @@ from ..actuate import surface as KS, thruster as KT
 from ..actuate.thruster import KGF, T200, _vec  # noqa: F401  (stable names)
 from ..frames import FLU_TO_FRD
 from ..io.sinks import check_io as io_check
-from ..model.actuators import AXES, PLANAR, VERTICAL, Thrusters
+from ..model.actuators import AXES, PLANAR, VERTICAL, Mixer, Thrusters
 from . import urdf as U
 
 TOP_KEYS = ('name', 'urdf', 'root', 'hull', 'thrusters', 'surfaces', 'io', 'arena', 'mass', 'cg', 'inertia', 'limits',
@@ -107,6 +107,13 @@ class VehicleSpec:
                          [t.deadband for t in self.thrusters], [t.lag for t in self.thrusters],
                          tuple(t.name for t in self.thrusters), tables if any(x is not None for x in tables) else None,
                          self.steer())
+
+    def mixer(self, C=None):
+        """hydroid's stand-in mixer for this vehicle (thrust space, nominal geometry; steered thrusters allocated with
+        their angles): the loopback plant's, and the one hydroid drives through when it owns the thrusters."""
+        nom = self.actuators()
+        axes = PLANAR + (VERTICAL if self.submerged else ())
+        return Mixer(nom.A, (nom.kf + nom.kr) / 2, C, axes=tuple(sorted(axes)), steer=nom.steer)
 
     def virtual(self):
         """(6, m) allocation with each steered thruster also as a second thruster at +90 deg (what it can reach)."""

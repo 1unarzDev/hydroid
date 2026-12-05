@@ -18,7 +18,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..model.actuators import AXES, PLANAR, VERTICAL, prop_shape
+from ..model import mixing as MX
+from ..model.actuators import AXES, PLANAR
 from ..model.physical import G as GRAV
 
 AX = {a: i for i, a in enumerate(AXES)}
@@ -109,37 +110,27 @@ def mixer_model(fit, ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
     return mixer_fit(np.nan_to_num(ds.body)[m], ds.thr[m])
 
 
-def _mixed_wrench(ph, mm, e_axis, k, level):
-    """Wrench of a single-axis effort ``e_axis`` (6, the decoupled column times the effort) through the identified
-    mixer: effort space mixes the column's components linearly then thrust ~ a|a|; thrust space adds thrusts."""
-    M = mm['Mp'] if level > 0 else mm['Mn']
-    if mm['space'] == 'effort':
-        a = M @ e_axis
-    else:
-        T = M @ e_axis
-        a = np.sign(T) * np.sqrt(np.abs(T))
-    peak = np.max(np.abs(a)) if a.size else 0.0
-    a = a / peak if peak > 1.0 else a
-    return ph.thr.wrench(a)
-
-
 def decoupling_numeric(ph, mm, axes, level=0.6):
     """C, C- (6x6) whose columns make a single-axis effort push only its axis through the measured mixer and the
     identified thrusters (what the astro couple test searches for on the water, solved on the model instead)."""
     from scipy.optimize import least_squares
     idx = [AX[a] for a in axes]
     full = ph.thr.reach()
+    law = MX.measured(mm)
     out = []
     for sgn in (1, -1):
         C = np.eye(6)
         for k in idx:
             others = [j for j in idx if j != k]
 
+            e = np.zeros(6)
+            e[k] = sgn * level
+
             def resid(c):
-                col = np.zeros(6)
-                col[k] = 1.0
-                col[others] = c
-                w = _mixed_wrench(ph, mm, col * sgn * level, k, sgn)
+                Ck = np.eye(6)
+                Ck[others, k] = c
+                a, _ = MX.mix(law, e, Ck, Ck)
+                w = ph.thr.wrench(a)
                 return np.array([w[j] / max(full[j], 1e-9) for j in others])
             r = least_squares(resid, np.zeros(len(others)), bounds=(-1.0, 1.0))
             C[others, k] = r.x
@@ -159,16 +150,13 @@ def trim_numeric(ph, mm, bias, axes, start=None):
     b6[[0, 1, 5]] = bias
     full = ph.thr.reach()
 
+    law = MX.measured(mm)
+
     def wrench(t):
-        e = np.zeros(6)
-        e[idx] = t
-        Mt = np.where(e >= 0, 1, 0)[None, :] * mm['Mp'] + np.where(e < 0, 1, 0)[None, :] * mm['Mn']
-        if mm['space'] == 'effort':
-            a = Mt @ e
-        else:
-            T = Mt @ e
-            a = np.sign(T) * np.sqrt(np.abs(T))
-        return ph.thr.wrench(np.clip(a, -1, 1))
+        trim = np.zeros(6)
+        trim[idx] = t
+        a, _ = MX.mix(law, np.zeros(6), trim=trim)
+        return ph.thr.wrench(a)
 
     f = lambda t: (wrench(t) + b6)[idx] / np.maximum(full[idx], 1e-9)
     # a|a| has zero slope at zero effort, so never start there: start from the linear solution and its signed root

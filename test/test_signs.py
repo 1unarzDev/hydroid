@@ -1,7 +1,6 @@
 """Reversed thrusters and flipped readbacks are caught before a fit (hydroid.est.signs)."""
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 from hydroid import loopback as L
@@ -38,7 +37,7 @@ def test_reversed_prop_is_caught_and_named(name, j):
     sp, log = _spin_log(name, flip_prop=j)
     res = SG.check_signs(log, sp)
     assert res[j].thrust == 'reversed' and res[j].bad
-    assert sp.thrusters[j].name in res[j].fix and 'reversed[' in res[j].fix
+    assert sp.thrusters[j].name in res[j].fix and 'reversed flag' in res[j].fix
     assert all(r.thrust == 'ok' for k, r in enumerate(res) if k != j), SG.words(res)
 
 

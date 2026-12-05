@@ -159,7 +159,7 @@ def test_tether_body_effort_goes_through_hydroids_mixer(tether):
         assert sink.caps == {'body', 'thrusters'} and _safe(sink.group) and sink.group.powered
         e = np.array([0.5, 0, 0, 0, 0, 0.2])
         sink.send_body(e)
-        a = SK.own_mixer(sp)(e)
+        a = sp.mixer()(e)
         want = [m.kind.effort(x, m.params) for m, x in zip(sink.group.members, a)]
         assert [m.value for m in sink.group.members] == want and not _safe(sink.group)
         assert tether.LINES['main/1'].value == sink.group.members[0].level

@@ -12,12 +12,12 @@ run), level (log-spread of the random truth perturbation around the nominal mode
 from __future__ import annotations
 
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import numpy as np
 
 from .model import planar as P
-from .model.actuators import PLANAR, Mixer, Thrusters, shift_steer
+from .model.actuators import PLANAR, Thrusters, shift_steer
 from .model.physical import Physical, nominal
 
 
@@ -90,9 +90,7 @@ class Plant:
         self.cur = np.asarray(current, float)
         self.sen = sensors or Sensors()
         self.rng = np.random.default_rng(seed + 1000)
-        nom = spec.actuators()
-        axes = PLANAR + ((2, 3, 4) if spec.submerged else ())
-        self.mixer = Mixer(nom.A, (nom.kf + nom.kr) / 2, mixer_C, axes=tuple(sorted(axes)), steer=nom.steer)
+        self.mixer = spec.mixer(mixer_C)
         self.dt, self.sag = dt, sag
         self.t = 0.0
         self.x = np.zeros(6)                       # x, y, psi, u, v, r
@@ -104,7 +102,7 @@ class Plant:
             self.vz[0] = 0.5 * float((spec.arena or {}).get('depth', 3.0))
         self.a = np.zeros(spec.n)                  # thruster states (after lag)
         self.cmd = np.zeros(spec.n)                # what the thrusters were last told
-        self.n_steer = len(nom.steered)
+        self.n_steer = len(spec.steered)
         self.ang = np.zeros(self.n_steer)          # steered thrusters' angles (rate limited towards ang_cmd)
         self.ang_cmd = np.zeros(self.n_steer)
         self.steer_rate = 1.5                      # rad/s

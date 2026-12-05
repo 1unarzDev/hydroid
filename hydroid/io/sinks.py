@@ -20,7 +20,7 @@ import time
 import numpy as np
 
 from .. import yamlio as Y
-from ..model.actuators import AXES, PLANAR, VERTICAL, Mixer
+from ..model.actuators import AXES
 from .pwm import PwmMap
 
 SINKS = ('twist', 'thrusters', 'tether', 'mavros_rc')
@@ -180,13 +180,6 @@ class NullSink(Sink):
         pass
 
 
-def own_mixer(spec):
-    """hydroid's own mixer for a vehicle that has none (thrust space, the nominal geometry from the description)."""
-    nom = spec.actuators()
-    axes = PLANAR + (VERTICAL if spec.submerged else ())
-    return Mixer(nom.A, (nom.kf + nom.kr) / 2, axes=tuple(sorted(axes)))
-
-
 class MixingSink(Sink):
     """A per-thruster sink: body effort goes through hydroid's own Mixer, and the log meta says so (the fit and the
     derive step then use this mixer exactly instead of identifying an unknown one). Subclasses write ``_write(a)``.
@@ -195,7 +188,7 @@ class MixingSink(Sink):
 
     def __init__(self, spec):
         self.spec = spec
-        self.mixer = own_mixer(spec)
+        self.mixer = spec.mixer()
         self._lock = threading.Lock()
         self._a = None
         self.meta = dict(mixer=dict(owner='hydroid', space='thrust', axes=list(self.mixer.axes),

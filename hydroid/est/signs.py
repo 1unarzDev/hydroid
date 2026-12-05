@@ -4,7 +4,7 @@ Two independent questions per thruster:
 
   readback  When hydroid commands thruster j alone (thrust-intent space, ``io.thrusters_out``), does the per-thruster
             readback (``io.thrusters``) move the same way? A mismatch means ``io.thrusters.reversed`` disagrees with
-            the stack's net wiring flip (mhseals ``reversed[]`` and the tether pin's ``invert``), so every readback
+            the stack's net wiring flip (its driver's reversed list and any pin-level invert), so every readback
             sample of that thruster has the wrong sign.
   thrust    Does the vehicle accelerate the way the description's axis predicts? Over the pulse samples, the measured
             acceleration minus what the prior model gives without that thruster (damping, Coriolis, current,
@@ -127,9 +127,9 @@ def _fix(r, spec, rev):
     if r.thrust == 'reversed':
         ax = -np.asarray(spec.thrusters[r.index].dir)
         return (f'{r.name}: pushes the opposite way to the description (measured {r.gain:+.2f} x the described push, '
-                f'z {r.z:+.1f}). If the thruster is wired backwards, flip it in the stack (e.g. mhseals hardware.yaml '
-                f'reversed[{r.index}]); if the description is wrong (propeller handedness or mounting), negate its '
-                f'axis in the vehicle file (thrusters.per.{r.name}.axis), so a positive command pushes FRD '
+                f'z {r.z:+.1f}). If the thruster is wired backwards, flip it in the stack (the driver\'s reversed '
+                f'flag for thruster {r.index}); if the description is wrong (propeller handedness or mounting), '
+                f'negate its axis in the vehicle file (thrusters.per.{r.name}.axis), so a positive command pushes FRD '
                 f'[{", ".join(f"{v:+.3g}" for v in ax)}]')
     if r.thrust == 'inconclusive':
         return f'{r.name}: too little motion to tell its direction (z {r.z:+.1f}); run longer or stronger pulses'

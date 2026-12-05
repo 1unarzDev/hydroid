@@ -9,7 +9,6 @@ import math
 import os
 import tempfile
 
-import numpy as np
 
 TEMPLATE = '<robot name="{name}"><link name="base_link"><inertial><origin xyz="0 0 0"/><mass value="{m}"/>' \
            '<inertia ixx="{ixx}" iyy="{iyy}" izz="{izz}" ixy="0" ixz="0" iyz="0"/></inertial></link>{body}</robot>'
