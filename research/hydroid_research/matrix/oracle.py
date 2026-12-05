@@ -89,10 +89,10 @@ def pack(corr, ax):
 def best(sp, ph, mixer, level=0.6, restarts=2, seed=0, also=(), still_band=NEVER_WORSE, trim_lowers_still=False):
     """(cross_best, still_at_best, (C, C-, trim), cross_search) over the mixer's expressible correction space on the
     truth ``ph``: the best known correction (``also`` included) and what the oracle's own search reached without them.
-    ``also``: corrections to start from as well (the cell passes hydroid's, so the oracle is never above it: a local
+    ``also``: corrections to start from as well (the cell passes hydroid's, so with the default band the oracle is never above it: a local
     search alone can stall in a corner of a 15-dimensional space). ``still_band``: the most a still row may rise
-    (the cross rows' band is NEVER_WORSE; OP-422 sets 0 for the re-anchored vehicles). ``trim_lowers_still``: the
-    candidate rule OP-444 (i), awaiting the owner: a correction with a trim is admissible only if that trim, applied
+    (the cross rows' band is NEVER_WORSE; OP-422 sets 0 for the re-anchored vehicles). ``trim_lowers_still``: rule
+    (i) (OP-444; of record with OP-422 by OP-450): a correction with a trim is admissible only if that trim, applied
     alone, lowers the still maximum below uncorrected (what a trim is for). With ``still_band`` below the 0.02 hydroid
     is held to, hydroid's own correction (in ``also``) may be inadmissible, so the oracle can then sit above it."""
     from scipy.optimize import differential_evolution, minimize
