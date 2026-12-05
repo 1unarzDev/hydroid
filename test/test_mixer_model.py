@@ -133,3 +133,14 @@ def test_no_correction_through_an_unmeasured_mixer_sign(space):
     for sgn, C in zip((1, -1), X.decoupling_numeric(ph, mm, ['surge', 'sway', 'yaw'])):
         for k in (1, 5):          # surge added to a sway/yaw effort of this sign must stay on the measured side
             assert C[0, k] * sgn >= -1e-9, (sgn, k, C[0, k])
+
+
+def test_a_wandering_command_is_not_held():
+    """A closed-loop command that wanders and comes back within the settle window is not a held command, though it
+    ends where it was 0.5 s before (on dev-4 noisy cells such samples from the return to start dominated the mixer
+    fit's residual and flipped its family in the gate's bootstrap)."""
+    e = np.zeros((40, 6))
+    e[:, 5] = 0.25
+    e[25:29, 5] = 0.15                          # a dip and back, inside the last 0.5 s of sample 32
+    h = X.held(e, DT)
+    assert h[20] and not h[32] and h[39]

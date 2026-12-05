@@ -9,7 +9,7 @@
    that block of the linearised posterior covariance. The best few (a greedy batch, each pick conditioned on the
    ones before it) run on the water, the fit is redone on everything, and the loop repeats until the block's width
    stops shrinking (``Plateau``: under 10 % over two rounds) or the water-time budget is spent.
-3. **Validation flights**, never fitted: a still and straight holds per planar axis at 60 % (``verify.plan``). The
+3. **Validation flights**, never fitted: a still and straight holds per planar axis at 60 % (``validation_plan``). The
    off-axis drift each one shows (mean body velocities over the settled half of the hold) is predicted from the
    fit's posterior (draws of the model driven with the recorded commands, from the measured start state) and
    compared with what was measured. Ready when the measured drift is inside the predicted 90 % interval (plus a
@@ -205,9 +205,17 @@ def choose(f, infos, cost_s, k=BATCH, budget_s=float('inf')):
 
 # ------------------------------------------------------------------------------------------------- validation
 def validation_plan(spec, prior=None, level=0.6):
-    """Fresh straight runs, never fitted: a still, then each actuated planar axis held at +-level once."""
-    from .. import verify as V
-    return V.plan(spec, prior, level=level, reps=1)
+    """Fresh straight runs, never fitted: a still, then each actuated planar axis held at +-level once (steps, each
+    from rest: ``windows`` judges a step's settled half; verify's doublets serve a different estimator)."""
+    prior = prior or nominal(spec)
+    tc = PL._time_constants(spec, prior)
+    prims = [PR.still(20.0)]
+    for a in PL._axes(spec):
+        if a in ('surge', 'sway', 'yaw'):
+            for sgn in (1, -1):
+                prims.append(PR.step(a, sgn * level, hold=max(2 * tc[a], 6.0), coast=tc[a]))
+    prims.append(PR.still(10.0))
+    return PL._fit(prims, spec, prior, spec.arena or {})
 
 
 def _predict(f, ph, bg, act, ds, i0, i1, vs):

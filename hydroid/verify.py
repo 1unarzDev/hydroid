@@ -1,18 +1,27 @@
 """Verify a correction on the vehicle: the same short test before and after it is applied, measured from odometry.
 
-The test: a still, then each actuated planar axis held at +-level (default 0.6, twice each), bounded by the arena like
-every plan. From each hold's steady part the force the vehicle needs to sustain its measured velocity is computed
-with the card's model (damping and Coriolis); the off-axis part of it, as a fraction of that axis's full-effort gain,
-is the hold's **cross leakage** (the validation matrix's metric, measured instead of predicted). Velocities are taken
-relative to the session's still drift, so a water current (and any constant push) does not count as leakage.
+The test: a still, then each actuated planar axis as doublets at +-level (default 0.6: one half each way, so every
+doublet gives both signs and the second half brakes the first, which lets a half last longer inside the arena than a
+step and its coast). Each half is as long as the arena allows, up to the axis's settling time; an axis whose halves
+are short gets more doublets, so every axis and sign has about ``HOLD_S`` seconds of holds. Order alternates
+(+ then -, - then +), so each sign is seen both from rest and from the other sign's motion.
+
+Each hold is measured by inverse dynamics with the card's model (mass, damping, Coriolis): the planar force that
+explains the hold's velocity history, fitted as the slope of ``M nu_r(t) - integral(theta phi(nu_r))`` over the
+hold (an integral form, so no differentiated odometry). A hold need not reach steady state; short holds still count.
+Velocities are taken relative to the session's still drift, so a water current (and any constant push) does not
+count as leakage. The off-axis force, divided by that axis's effort gain from the card, is the hold's signed
+off-axis effort; ``hydroid.model.leakage.cross_of`` of the mean over an axis-and-sign's holds is that group's cross
+leakage, and the session's leakage is the worst group, the same max over axes and signs the matrix and the export
+gate use. Averaging signed forces before taking the magnitude keeps sensor noise from inflating the small values.
 
 The zero-command drift is judged on the still's yaw rate only: rotation has no current, translation does, so the
 still's translation is reported but not judged.
 
 ``before``: a ``hydroid verify CARD --before`` run saved beside the card (best: same water, same day), else the holds
-of the card's own log at a level within 0.15 of the test level. Verdict per correction (bootstrap over holds):
-keep (after lower in >= 90 % of resamples), revert (after higher by more than ``worse`` in >= 90 %), else
-inconclusive.
+of the card's own log at a level within 0.15 of the test level. Verdict per correction (bootstrap over holds within
+each axis and sign): keep (after lower in >= 90 % of resamples), revert (after higher by more than ``worse`` in
+>= 90 %), else inconclusive.
 """
 from __future__ import annotations
 
@@ -22,25 +31,47 @@ import numpy as np
 
 from .est import dataset as D
 from .model import planar as P
+from .model.leakage import cross_of
 from .plans import plans as PL, primitives as PR
 
 PLANAR3 = {'surge': 0, 'sway': 1, 'yaw': 5}
 ROW = {0: 0, 1: 1, 5: 2}
+HOLD_S = 12.0           # s of holds wanted per axis and sign
+MAX_REPS = 6
+MIN_HALF = 1.0          # s: a shorter half leaves too little after the settle to measure
 
 
-def plan(spec, prior=None, level=0.6, reps=2):
+def _longest_half(spec, axis, level, tc, var, arena):
+    """Longest doublet half (s) up to the axis's settling time whose pessimistic footprint fits, or None."""
+    h = max(2 * tc[axis], 6.0)
+    while h >= MIN_HALF:
+        if PR.footprints([PR.doublet(axis, level, h, tc[axis])], spec, var, arena):
+            return h
+        h *= 0.8
+    return None
+
+
+def plan(spec, prior=None, level=0.6, reps=None):
+    """The verify test. ``reps`` fixes the doublets per axis; default: enough for ``HOLD_S`` s per sign (2..6)."""
     from .model.physical import nominal
     prior = prior or nominal(spec)
     tc = PL._time_constants(spec, prior)
+    arena = spec.arena or {}
+    var = PR.variants(spec, prior)
+    per = {}
+    for a in PL._axes(spec):
+        if a not in PLANAR3:
+            continue
+        h = _longest_half(spec, a, level, tc, var, arena)
+        if h is not None:
+            per[a] = (h, reps or int(np.clip(np.ceil(HOLD_S / h), 2, MAX_REPS)))
     prims = [PR.still(20.0)]
-    for _ in range(reps):
-        for a in PL._axes(spec):
-            if a not in PLANAR3:
-                continue
-            for sgn in (1, -1):
-                prims.append(PR.step(a, sgn * level, hold=max(2 * tc[a], 6.0), coast=tc[a]))
+    for r in range(max([n for _, n in per.values()], default=0)):
+        for a, (h, n) in per.items():
+            if r < n:
+                prims.append(PR.doublet(a, level if r % 2 == 0 else -level, h, tc[a]))
     prims.append(PR.still(10.0))
-    return PL._fit(prims, spec, prior, spec.arena or {})
+    return PL._fit(prims, spec, prior, arena)
 
 
 def _model(card):
@@ -51,7 +82,7 @@ def _model(card):
     Gp = np.asarray(card['corrections']['Gp'], float)
     Gn = np.asarray(card['corrections']['Gn'], float)
     full = np.array([(abs(Gp[i, i]) + abs(Gn[i, i])) / 2 for i in (0, 1, 5)])
-    return th, full
+    return M, th, full
 
 
 def _runs(mask):
@@ -61,10 +92,21 @@ def _runs(mask):
     return np.split(idx, np.flatnonzero(np.diff(idx) > 1) + 1)
 
 
-def measure(log, card, level=0.6, tol=0.15, settle=0.5):
-    """Per-hold cross leakage and the still's yaw rate from a log (a hydroid log or a Log-like object)."""
+def hold_force(t, nu_r, M, th):
+    """Planar force (3,) that explains a hold's relative velocity history under the model ``M nu_r' = theta phi(nu_r)
+    + tau``: the least-squares slope of ``M nu_r(t) - integral theta phi(nu_r) dt`` against t."""
+    g = P.phi(nu_r) @ th.T
+    integ = np.vstack([np.zeros(3), np.cumsum(0.5 * (g[1:] + g[:-1]) * np.diff(t)[:, None], axis=0)])
+    y = nu_r @ M.T - integ
+    tc = t - t.mean()
+    return (tc @ (y - y.mean(axis=0))) / (tc @ tc)
+
+
+def measure(log, card, level=0.6, tol=0.15, settle=0.4, tail=0.3, min_s=0.6):
+    """Per-hold signed off-axis effort and cross leakage, and the still's yaw rate, from a log (a hydroid log or a
+    Log-like object). ``settle``/``tail`` s are dropped at each hold's start and end (thruster lag, smoothing)."""
     ds = D.build(log)
-    th, full = _model(card)
+    M, th, full = _model(card)
     body = np.nan_to_num(ds.body) if ds.body is not None else np.zeros((len(ds), 6))
     # zero BODY command for 3 s (a trim keeps the thrusters running at zero command, so the fit's 'still', which
     # means quiet thrusters, would never see the corrected vehicle at rest)
@@ -84,45 +126,86 @@ def measure(log, card, level=0.6, tol=0.15, settle=0.5):
         yaw_still = float(np.mean(ds.nu[still, 2]))
     else:
         drift_w, yaw_still = np.zeros(2), float('nan')
-    out = dict(cross=[], axis=[], yaw_still=yaw_still, drift_world=drift_w.tolist())
+    out = dict(cross=[], axis=[], sign=[], off=[], yaw_still=yaw_still, drift_world=drift_w.tolist())
+    judged = np.array([full[r] > 1e-6 for r in range(3)])
     mag = np.abs(body)
     main = np.argmax(mag, axis=1)
     lvl = mag[np.arange(len(body)), main]
     single = (np.sort(mag, axis=1)[:, -2] < 0.05) & (np.abs(lvl - level) <= tol) & np.isin(main, list(ROW))
     key = np.where(single, main * 2 + (body[np.arange(len(body)), main] > 0), -1)
+    n0, n1 = int(round(settle / ds.dt)), int(round(tail / ds.dt))
     for run in _runs(single):
         for part in np.split(run, np.flatnonzero(np.diff(key[run]) != 0) + 1):
-            if len(part) * ds.dt < 3.0:
+            w = part[n0:len(part) - n1]
+            if not len(w):
                 continue
-            w = part[int(len(part) * settle):]
-            w = w[ds.valid[w]]
-            if len(w) < 10:
+            ok = _runs(ds.valid[w])                         # the longest stretch with odometry
+            w = w[max(ok, key=len)] if ok else w[:0]
+            if len(w) * ds.dt < min_s:
                 continue
             k = int(main[part[0]])
             c, s = np.cos(ds.psi[w]), np.sin(ds.psi[w])
-            nu_c = np.column_stack([c * drift_w[0] + s * drift_w[1], -s * drift_w[0] + c * drift_w[1]])
             nur = ds.nu[w].copy()
-            nur[:, :2] -= nu_c
-            tau = -(P.phi(nur.mean(axis=0)) @ th.T)          # force that sustains the steady relative velocity
-            off = [abs(tau[ROW[j]]) / max(full[ROW[j]], 1e-9) for j in ROW if j != k and full[ROW[j]] > 1e-6]
-            if off:
-                out['cross'].append(float(max(off)))
-                out['axis'].append(k)
+            nur[:, 0] -= c * drift_w[0] + s * drift_w[1]
+            nur[:, 1] -= -s * drift_w[0] + c * drift_w[1]
+            tau = hold_force(ds.t[w], nur, M, th)
+            off = np.where(judged, tau / np.where(judged, full, 1.0), 0.0)
+            off[ROW[k]] = 0.0
+            out['off'].append(off.tolist())
+            out['cross'].append(_cross(off, k))
+            out['axis'].append(k)
+            out['sign'].append(1 if body[part[0], k] > 0 else -1)
     return out
 
 
+def _cross(off3, pushed):
+    """cross_of on a planar (3,) effort-equivalent off-axis vector (already normalised: full = 1)."""
+    w = np.zeros(6)
+    w[[0, 1, 5]] = off3
+    return cross_of(w, pushed, np.ones(6), [k for k in ROW])
+
+
+def _groups(m):
+    g = {}
+    for k, s, off in zip(m['axis'], m.get('sign', [0] * len(m['axis'])), m.get('off', [])):
+        g.setdefault((int(k), int(s)), []).append(off)
+    return {key: np.asarray(v, float) for key, v in g.items()}
+
+
+def leak(groups, keys):
+    """Session leakage: the worst axis-and-sign group's cross leakage of its mean off-axis effort."""
+    return max(_cross(groups[key].mean(axis=0), key[0]) for key in keys)
+
+
+def _boot(groups, keys, n, rng):
+    """(n,) bootstrap draws of ``leak``: holds resampled within each group."""
+    worst = np.zeros(n)
+    for key in keys:
+        X = groups[key]
+        mean = X[rng.integers(0, len(X), (n, len(X)))].mean(axis=1)        # (n, 3)
+        worst = np.maximum(worst, [_cross(m, key[0]) for m in mean])
+    return worst
+
+
 def verdict(before, after, worse=0.005, n=2000, seed=0):
-    """keep / revert / inconclusive for the cross leakage (bootstrap of the median difference over holds), and the
-    still yaw rate change."""
-    b, a = np.asarray(before['cross'], float), np.asarray(after['cross'], float)
-    res = dict(before_median=float(np.median(b)) if len(b) else float('nan'),
-               after_median=float(np.median(a)) if len(a) else float('nan'), holds_before=len(b), holds_after=len(a))
-    if len(b) < 3 or len(a) < 3:
-        res.update(verdict='inconclusive', reason='fewer than 3 usable holds on one side',
-                   trim_verdict=trim_verdict(before.get('yaw_still'), after.get('yaw_still')))
+    """keep / revert / inconclusive for the cross leakage (bootstrap over holds within each axis and sign of the
+    worst group's leakage), and the still yaw rate change."""
+    gb, ga = _groups(before), _groups(after)
+    keys = sorted(set(gb) & set(ga))
+    res = dict(before_median=leak(gb, keys) if keys else float('nan'),
+               after_median=leak(ga, keys) if keys else float('nan'),
+               holds_before=len(before['cross']), holds_after=len(after['cross']))
+    yb, ya = before.get('yaw_still'), after.get('yaw_still')
+    res['yaw_still_before'], res['yaw_still_after'] = yb, ya
+    res['trim_verdict'] = trim_verdict(yb, ya)
+    if 'off' not in before or 'off' not in after:
+        res.update(verdict='inconclusive', reason='a measurement from an older hydroid: run verify --before again')
+        return res
+    if sum(len(gb[k]) for k in keys) < 3 or sum(len(ga[k]) for k in keys) < 3:
+        res.update(verdict='inconclusive', reason='fewer than 3 usable holds on one side')
         return res
     rng = np.random.default_rng(seed)
-    d = np.array([np.median(rng.choice(a, len(a))) - np.median(rng.choice(b, len(b))) for _ in range(n)])
+    d = _boot(ga, keys, n, rng) - _boot(gb, keys, n, rng)
     res.update(change_median=float(np.median(d)), change_ci90=[float(np.percentile(d, 5)),
                                                              float(np.percentile(d, 95))])
     if np.mean(d < 0) >= 0.9:
@@ -131,9 +214,6 @@ def verdict(before, after, worse=0.005, n=2000, seed=0):
         res['verdict'] = 'revert'
     else:
         res['verdict'] = 'inconclusive'
-    yb, ya = before.get('yaw_still'), after.get('yaw_still')
-    res['yaw_still_before'], res['yaw_still_after'] = yb, ya
-    res['trim_verdict'] = trim_verdict(yb, ya)
     return res
 
 
@@ -152,8 +232,8 @@ def trim_verdict(yb, ya, margin=0.003):
 def report(v, level):
     pct = lambda x: f'{100 * x:.1f} %'
     lines = ['# hydroid verify', '',
-             f'Cross-axis leakage at {level:.0%} effort (median over holds, effort-equivalent): before '
-             f'{pct(v["before_median"])} ({v["holds_before"]} holds), after {pct(v["after_median"])} '
+             f'Cross-axis leakage at {level:.0%} effort (worst axis and sign, mean over its holds, '
+             f'effort-equivalent): before {pct(v["before_median"])} ({v["holds_before"]} holds), after {pct(v["after_median"])} '
              f'({v["holds_after"]} holds).']
     if 'change_ci90' in v:
         lo, hi = v['change_ci90']

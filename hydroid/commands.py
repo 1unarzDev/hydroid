@@ -96,9 +96,10 @@ COMMANDS = [
          summary='Check on the water that an applied correction helps: the same short test before and after.',
          notes='Run with --before first, apply the correction (e.g. astro apply), then run again. Exit code 3 means '
                'revert.',
-         details='A still, then each axis held at +-60 % twice; the off-axis force each hold needs (from the card\'s '
-                 'model, relative to the still drift so current does not count) is the cross-axis leakage. Writes '
-                 'verify.md beside the card: keep, revert or inconclusive.',
+         details='A still, then each axis as +-60 % doublets, as long as the arena allows; the off-axis force each '
+                 'hold needed (inverse dynamics with the card\'s model, relative to the still drift so current does '
+                 'not count) is the cross-axis leakage, worst axis and sign. Writes verify.md beside the card: keep, '
+                 'revert or inconclusive.',
          params=[dict(name='card', type='path', description='The card whose correction was applied, e.g. card.yaml.'),
                  VEHICLE, LOOPBACK, SEED,
                  dict(name='--before', type='bool', default=False, required=False,

@@ -27,7 +27,7 @@ from . import derive as X
 PLANAR3 = {'surge': 0, 'sway': 1, 'yaw': 5}
 KEEP_SHARE = 0.95
 LEVEL_BIN = 0.05          # effort: holds within one bin are repeats of one design level
-MIN_HOLD_S = 1.0          # s: shorter runs of mixer samples are fragments, not holds (mixer_ensemble)
+MIN_HOLD_S = 1.0          # s: a shorter steady single-axis run is a fragment, not a hold the bootstrap resamples
 
 
 def holds(ds, mask):
@@ -42,30 +42,34 @@ def holds(ds, mask):
     return [(int(key[p[0]]), idx[p]) for p in np.split(np.arange(len(idx)), br)]
 
 
-def mixer_ensemble(ds, n=30, seed=0, thr=None):
+def mixer_ensemble(ds, n=30, seed=0, thr=None, min_hold_s=MIN_HOLD_S):
     """Mixer fits on hold-bootstrap resamples, stratified by main axis, sign and level (the plan's design: a resample
     that lost a level could no longer tell the two mixer families apart, which is data lost to resampling, not
-    uncertainty about the vehicle); ``thr`` names the steered thrusters whose measured angles are part of the mixer."""
+    uncertainty about the vehicle); ``thr`` names the steered thrusters whose measured angles are part of the mixer.
+
+    Only holds of at least ``min_hold_s`` are resampled: they are the plan's repeatable manoeuvres. Shorter runs (a
+    few samples of a closed-loop return that pass the steady single-axis test) are in every resample: as units they
+    would let a resample replace an axis's only real hold with a handful of fragments, a mixer no re-run of the plan
+    could produce."""
     m = X.mixer_samples(ds)
     if m is None or m.sum() < 30:
         return []
     steer = X.steer_ranges(thr) if thr is not None and thr.steered else None
     if steer and ds.steer is None:
         return []
-    H = holds(ds, m)
-    groups = {}
     E = np.nan_to_num(ds.body)
-    for key, ix in H:
-        lvl = int(round(np.median(np.abs(E[ix]).max(axis=1)) / LEVEL_BIN))
-        groups.setdefault((key, lvl), []).append(ix)
-    # a run of a few samples (a return to start crossing the mask, a wobble at a hold's edge) is not a hold: drawn as
-    # often as a real one it would make whole resamples out of fragments; keep it only if its group has nothing else
-    short = max(1, int(round(MIN_HOLD_S / ds.dt)))
-    groups = {k: [ix for ix in g if len(ix) >= short] or g for k, g in groups.items()}
+    groups, fixed = {}, [np.zeros(0, int)]
+    for key, ix in holds(ds, m):
+        if len(ix) * ds.dt >= min_hold_s:
+            lvl = int(round(np.median(np.abs(E[ix]).max(axis=1)) / LEVEL_BIN))
+            groups.setdefault((key, lvl), []).append(ix)
+        else:
+            fixed.append(ix)
+    fixed = np.concatenate(fixed)
     rng = np.random.default_rng(seed)
     out = []
     for _ in range(n):
-        pick = np.concatenate([g[i] for g in groups.values() for i in rng.integers(0, len(g), len(g))])
+        pick = np.concatenate([fixed] + [g[i] for g in groups.values() for i in rng.integers(0, len(g), len(g))])
         mm = X.mixer_fit(E[pick], ds.thr[pick], ds.steer[pick] if steer else None, steer)
         if mm is not None:
             out.append(mm)

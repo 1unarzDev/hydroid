@@ -25,6 +25,16 @@ from ..model.physical import G as GRAV
 AX = {a: i for i, a in enumerate(AXES)}
 
 
+def held(e, dt, settle_s=0.5, wobble=0.05):
+    """Samples whose command (N, 6) has stayed within ``wobble`` over the whole last ``settle_s`` (so a readback
+    reflects it). The whole window counts, not only its first sample: a closed-loop command that wanders and comes
+    back (a return to start on noisy odometry) is not one the thrusters have settled on."""
+    k = max(1, int(round(settle_s / dt)))
+    pad = np.vstack([np.repeat(e[:1], k, 0), e])
+    win = np.lib.stride_tricks.sliding_window_view(pad, k + 1, axis=0)       # (N, 6, k+1)
+    return (win.max(axis=2) - win.min(axis=2)).max(axis=1) < wobble
+
+
 def gain_from_readback(fit, ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
     """Effort -> wrench gains (Gp, Gn) for a thrusters fit, through the vehicle's observed mixer: the modelled wrench
     at the readback thruster commands, regressed on sign-split efforts using only samples where one axis dominates
@@ -36,9 +46,7 @@ def gain_from_readback(fit, ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
     ph = fit.physical()
     e = np.nan_to_num(ds.body)
     ok = np.all(np.isfinite(ds.body), axis=1) & np.all(np.isfinite(ds.thr), axis=1)
-    k = max(1, int(round(settle_s / ds.dt)))
-    lagged = np.vstack([np.repeat(e[:1], k, 0), e[:-k]])
-    steady = np.abs(e - lagged).max(axis=1) < wobble
+    steady = held(e, ds.dt, settle_s, wobble)
     mag = np.abs(e)
     main = mag.max(axis=1)
     dominant = (main > 0.15) & (np.sort(mag, axis=1)[:, -2] < xtalk * main)
@@ -63,14 +71,11 @@ def mixer_samples(ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
         return None
     e = np.nan_to_num(ds.body)
     ok = np.all(np.isfinite(ds.body), axis=1) & np.all(np.isfinite(ds.thr), axis=1)
-    k = max(1, int(round(settle_s / ds.dt)))
-    lagged = np.vstack([np.repeat(e[:1], k, 0), e[:-k]])
-    steady = np.abs(e - lagged).max(axis=1) < wobble
+    steady = held(e, ds.dt, settle_s, wobble)
     steer = getattr(ds, 'steer', None)
     if steer is not None:                 # an azimuth turns at a finite rate: its angle must have arrived too
         ok &= np.all(np.isfinite(steer), axis=1)
-        g = np.nan_to_num(steer)
-        steady &= np.abs(g - np.vstack([np.repeat(g[:1], k, 0), g[:-k]])).max(axis=1) < wobble
+        steady &= held(np.nan_to_num(steer), ds.dt, settle_s, wobble)
     mag = np.abs(e)
     main = mag.max(axis=1)
     unsat = np.all(np.abs(np.nan_to_num(ds.thr)) < 0.98, axis=1)
