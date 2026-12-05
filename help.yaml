@@ -186,11 +186,11 @@ commands:
   examples: [hydroid export ros card.yaml, ros2 run my_pkg my_node --ros-args --params-file my_boat.hydroid.params.yaml]
 - name: hydroid export crane
   run: ros2 run hydroid hydroid export crane
-  summary: 'Write a card as a crane sim model: a boat profile for crane sim up --card, or a sub vehicle profile.'
-  details: 'A sim model, not a correction. Boats: the planar profile JSON (FLU at the CG); subs: crane.underwater.vehicle_profile/v1
-    (FRD, every number cited to the card). Effective masses are split into the description''s rigid mass and added mass. Fields
-    hydroid did not identify (a26, per-thruster gains on a body fit, a boat''s vertical terms) come from the prior and are
-    listed in the profile''s provenance as prior.'
+  summary: Write a card as a crane vehicle card (crane.vehicle/1), the sim model crane sim up --card takes.
+  details: 'A sim model, not a correction: one card for boats and subs (FRD about the CG, every number cited to the hydroid
+    card, the description or the prior). Effective masses are split into the description''s rigid mass and added mass. What
+    hydroid did not identify (a boat''s vertical terms, per-thruster gains on a body fit) comes from the prior and is listed
+    in the card''s provenance as prior.'
   params:
   - {name: card, type: path, description: 'The card whose model to export, e.g. card.yaml.'}
   - {name: --out, type: path, default: '', description: 'Folder to write into (default: beside the card), e.g. ~/sim/profiles.',
