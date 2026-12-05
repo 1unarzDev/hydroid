@@ -85,10 +85,10 @@ def best(sp, ph, mixer, level=0.6, restarts=2, seed=0, also=()):
     from .cell import leakage
     ax = _space(sp, ph)
     n = 2 * len(ax) * (len(ax) - 1) + len(ax)
+    raw_rows = np.concatenate(leakage(sp, ph, None, level, mixer, rows=True))
     if n == 0:
         raw = leakage(sp, ph, None, level, mixer)
         return raw[0], raw[1], (np.eye(6), np.eye(6), np.zeros(6)), raw[0]
-    raw_rows = np.concatenate(leakage(sp, ph, None, level, mixer, rows=True))
 
     def f(x):
         """Cross leakage, under the same per-axis never-worse rule hydroid is held to: a correction that raises any
@@ -104,7 +104,6 @@ def best(sp, ph, mixer, level=0.6, restarts=2, seed=0, also=()):
         tc = None
     own = [np.clip(pack(c, ax), -BOUND, BOUND) for c in ([tc] if tc is not None else [])]
     given = [np.clip(pack(c, ax), -BOUND, BOUND) for c in also]
-    top = None
     # a global search first (a weak oracle would sit near hydroid's own result and make the re-anchored bound
     # vacuous), then local polishing from it and from every start
     de = differential_evolution(f, [(-BOUND, BOUND)] * n, seed=int(seed), maxiter=60, popsize=12, tol=1e-6,
@@ -112,64 +111,81 @@ def best(sp, ph, mixer, level=0.6, restarts=2, seed=0, also=()):
     starts += [de.x] + own
 
     def polish(xs):
-        top = None
-        for x0 in xs:
-            r = minimize(f, x0, method='Powell', bounds=[(-BOUND, BOUND)] * n,
-                         options=dict(xtol=1e-3, ftol=1e-5, maxfev=4000))
-            if top is None or r.fun < top.fun:
-                top = r
-        return top
-    top = polish(starts)
-    search = float(leakage(sp, ph, unpack(np.clip(top.x, -BOUND, BOUND), ax), level, mixer)[0]) if top.fun < 1.0 \
-        else float('inf')                    # the oracle's own search: what proves (or not) a physical limit
-    if given:
-        g = polish(given)
-        top = g if g.fun < top.fun else top
-    corr = unpack(np.clip(top.x, -BOUND, BOUND), ax)
-    lb = leakage(sp, ph, corr, level, mixer)
-    for c in also:                           # anything the stack accepts is in its space, packed or not
-        lc = leakage(sp, ph, c, level, mixer)
+        return [minimize(f, x0, method='Powell', bounds=[(-BOUND, BOUND)] * n,
+                         options=dict(xtol=1e-3, ftol=1e-5, maxfev=4000)).x for x0 in xs]
+
+    def admissible(c):
+        """(cross, still) of correction ``c`` if it obeys the per-axis never-worse rule exactly, else None: the
+        penalty only steers the search; the answer must satisfy the rule (no axis above uncorrected + 0.02)."""
         rows = np.concatenate(leakage(sp, ph, c, level, mixer, rows=True))
-        if lc[0] < lb[0] and np.max(rows - raw_rows) <= NEVER_WORSE:
-            lb, corr = lc, tuple(np.asarray(x, float) for x in c)
-    raw = leakage(sp, ph, None, level, mixer)
-    search = min(search, raw[0])
-    if raw[0] < lb[0]:                       # the identity is in the space: never report worse than no correction
-        return raw[0], raw[1], (np.eye(6), np.eye(6), np.zeros(6)), search
-    return lb[0], lb[1], corr, search
+        if np.max(rows - raw_rows) > NEVER_WORSE:
+            return None
+        return float(rows[:3].max()), float(rows[3:].max())
+
+    def pick(cands):
+        top = ((float('inf'), 0.0), None)
+        for c in cands:
+            lk = admissible(c)
+            if lk is not None and lk[0] < top[0][0]:
+                top = (lk, c)
+        return top
+    identity = (np.eye(6), np.eye(6), np.zeros(6))      # always admissible (it changes nothing)
+    found = [unpack(np.clip(x, -BOUND, BOUND), ax) for x in polish(starts) + [de.x]] + [identity]
+    (s_cross, _), _ = pick(found)
+    search = s_cross                         # the oracle's own search (information: never decides the anchor)
+    known = found + [unpack(np.clip(x, -BOUND, BOUND), ax) for x in polish(given)]
+    known += [tuple(np.asarray(x, float) for x in c) for c in also]   # as given: anything the stack accepts
+    (lb, lbs), corr = pick(known)
+    return lb, lbs, corr, search
 
 
 FIXED = np.eye(6)
 FIXED[5, 0] = FIXED[5, 1] = FIXED[1, 5] = 0.3     # G10(b) pre-registered wrong decoupling
 
 
+TARGET = 0.05       # G10(b): the smallest rise a rule-based harmful perturbation is scaled to
+
+
+def _smallest(make, rise, hi, target=TARGET, grid=16, iters=20):
+    """(scale, correction, rise) for the smallest scale in (0, hi] whose correction ``make(scale)`` raises the true
+    leakage by >= ``target`` (a coarse grid, then bisection between the last miss and the first hit); None if none."""
+    prev = 0.0
+    for k in np.linspace(hi / grid, hi, grid):
+        if rise(make(k)) >= target:
+            lo, up = prev, k
+            for _ in range(iters):
+                mid = 0.5 * (lo + up)
+                lo, up = (lo, mid) if rise(make(mid)) >= target else (mid, up)
+            return up, make(up), rise(make(up))
+        prev = k
+    return None
+
+
 def harmful(sp, ph, mixer, raw, oracle_corr, level=0.6):
     """The G10(b) perturbation: (kind, (C, C-, trim) or None, true rise). The fixed +0.3 off-diagonals when they raise
-    the true leakage (cross or still) by >= 0.02; else the oracle's correction with its sign flipped, scaled 1, 2, 4,
-    8 x until the rise is >= 0.05; else the most harmful correction the space expresses if it rises >= 0.05; else
-    none (no harmful correction is expressible: reported per vehicle, see validation.md)."""
+    the true leakage (cross or still) by >= 0.02 (pre-registered, unscaled); else the oracle's correction with its sign
+    flipped, I - k (C - I), at the smallest k in (0, 8] that raises the leakage by >= 0.05; else the most harmful
+    direction the same space expresses, scaled to the smallest size that does; else none. The two fallbacks sit at the
+    0.05 margin, so a revert there says verify sees a harm of that size, not only a gross one."""
+    from scipy.optimize import differential_evolution
     from .cell import leakage
     rise = lambda c: max(a - b for a, b in zip(leakage(sp, ph, c, level, mixer), raw))
     fixed = (FIXED, FIXED, np.zeros(6))
     r = rise(fixed)
     if r >= 0.02:
         return 'offdiag', fixed, r
-    C, Cn, trim = oracle_corr
+    C, Cn, trim = (np.asarray(x, float) for x in oracle_corr)
     I6 = np.eye(6)
-    for k in (1.0, 2.0, 4.0, 8.0):
-        c = (I6 - k * (C - I6), I6 - k * (Cn - I6), -k * np.asarray(trim, float))
-        r = rise(c)
-        if r >= 0.05:
-            return f'flipped x{k:g}', c, r
-    # the vehicle's correction is (nearly) the identity, so flipping it harms nothing: the most harmful correction
-    # the same space can express instead (a bounded search maximising the rise; reviewer finding, 2026-12-05)
-    from scipy.optimize import differential_evolution
+    hit = _smallest(lambda k: (I6 - k * (C - I6), I6 - k * (Cn - I6), -k * trim), rise, 8.0)
+    if hit is not None:
+        return f'flipped k={hit[0]:.2f}', hit[1], hit[2]
     ax = _space(sp, ph)
     n = 2 * len(ax) * (len(ax) - 1) + len(ax)
     if n:
         de = differential_evolution(lambda x: -rise(unpack(x, ax)), [(-BOUND, BOUND)] * n, seed=0, maxiter=40,
                                     popsize=10, tol=1e-6, polish=False, init='sobol')
-        if -de.fun >= 0.05:
-            return 'max-harm', unpack(de.x, ax), float(-de.fun)
+        hit = _smallest(lambda a: unpack(a * de.x, ax), rise, 1.0)
+        if hit is not None:
+            return f'max-harm a={hit[0]:.2f}', hit[1], hit[2]
         r = max(r, float(-de.fun))
     return 'none', None, r

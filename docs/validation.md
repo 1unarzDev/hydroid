@@ -47,26 +47,35 @@ in the space.
 - L_best is the minimum over a multi-start search seeded with every known correction (owner proxy OP-180): a seeded
   differential evolution over the whole bounded space, then bounded Powell from it, from the identity, from two
   seeded random starts, from the correction hydroid's solvers derive on the true model with an exactly measured
-  mixer, and from hydroid's own correction (also scored as given). Every candidate must satisfy the per-axis
-  never-worse rule hydroid is held to (no axis, cross or still, more than 0.02 above uncorrected), so the oracle
-  cannot reach a low cross leakage by moving the leak into another axis. A group may be re-anchored only under this
-  strengthened search.
-- Where L_best <= 0.5 x L_uncorrected, or the vehicle is outside the scope, the original G1 holds unchanged
-  (< 0.5 x uncorrected, <= the ladder).
-- Where L_best > 0.5 x L_uncorrected (no known correction halves the leakage), the group passes if
+  mixer, and from hydroid's own correction (also scored as given). The answer must satisfy the per-axis
+  never-worse rule exactly (no planar row, cross or still, more than 0.02 above uncorrected; the same rows, baseline,
+  metric function and constant as hydroid's rule below): a penalty steers the search, and every candidate is then
+  checked and dropped if it breaks the rule (the identity always passes). So the oracle cannot reach a low cross
+  leakage by moving the leak into another axis. The oracle holds each candidate to the rule while hydroid is allowed
+  1 cell in 30 above 0.02 per group; that asymmetry makes the oracle stricter (L_best higher, the bound looser) by at
+  most a cell or two of a group median, and is accepted.
+- Which vehicles are re-anchored is decided once, on the dev-8 cells, and frozen (decision rule below,
+  `research/hydroid_research/matrix/g1_anchor.json`, written by `analyze RESULTS --freeze-g1` and committed before
+  any confirm-2 cell runs); scoring confirm-2 reads that file and never re-decides it. Without the file every vehicle
+  is on the original G1.
+- A vehicle not re-anchored, or outside the scope: the original G1 holds unchanged (< 0.5 x uncorrected, <= the
+  ladder).
+- A re-anchored vehicle: each of its groups passes if
   L_hydroid <= L_best + 0.5 x (L_uncorrected - L_best), i.e. hydroid captures >= 50 % of the achievable reduction,
   and L_hydroid <= the ladder where it runs. What the search reached without hydroid's correction is reported beside
   it (information only).
-- In both cases never-worse holds per axis: the share of cells where hydroid's correction raises any planar row's
-  leakage (X, Y or N; cross or still) by > 0.02 is <= 1/30, and no cell raises any row by > 0.05 (the G9 band
+- In both cases never-worse holds per axis, per group: the share of the group's cells where hydroid's correction
+  raises any planar row's leakage (X, Y or N; cross or still) by > 0.02 is <= 1/30, and no cell raises any row by > 0.05 (the G9 band
   applied to each axis; "any row" is the stricter reading).
-- Decision rule, frozen before dev-8 is read (owner proxy OP-185): if the dev-8 medians give L_best > 0.5 x
-  L_uncorrected on BOTH rudder_boat and torpedo_fins, both fall under this re-anchor. If either gives <= 0.5 (an
-  achievable reduction exists), the original G1 stands for that vehicle, and a failure analysis
+- Decision rule, frozen before dev-8 is read (owner proxy OP-185): per vehicle, the medians of L_best and
+  L_uncorrected over all its G1 cells in dev-8 (no ablation, driven plans, not the body path on effort-space mixers).
+  Both vehicles are re-anchored only if BOTH have L_best > 0.5 x L_uncorrected; otherwise NEITHER is (both stay on
+  the original G1). For every vehicle with L_best <= 0.5 x L_uncorrected (an achievable reduction exists) a failure
+  analysis
   (docs/FAILURE_G1_FINS.md: measured root cause, 2-3 method-level fixes, a $0 dev-seed diagnostic that tells them
   apart, a kill rule; written by a fresh agent plus a red-team) is required before confirm-2 runs on it.
 - Wording for any claim: these vehicles are "limited under the per-axis never-worse constraint (best achievable
-  correction ~ 0)", not limited by physics alone: the constraint is part of the gate's design.
+  reduction <number from dev-8>)", not limited by physics alone: the constraint is part of the gate's design.
 - Physics note: the metric takes the worst axis and sign. A vehicle whose only sway/yaw actuator is a stern surface
   or a single bow tunnel cannot cancel a yaw moment without a sway push in a fixed ratio set by the lever arm, so no
   pre-matrix or trim can halve the maximum without raising another axis by more than the never-worse band. Measured on dev seed 1000 with the per-axis
@@ -79,9 +88,12 @@ in the space.
   (cross or still) by >= 0.02;
 - otherwise (the mixer cannot express them, e.g. rudder and torpedo vehicles, or they lower the leakage, e.g.
   azimuth_boat) the vehicle's own expressible correction is used with its sign flipped: the oracle's (C, C-, trim)
-  becomes I - k (C - I), I - k (C- - I), -k trim, with k the first of 1, 2, 4, 8 that raises the true leakage by >= 0.05;
-- if that cannot reach 0.05 either (the vehicle's correction is close to the identity), the most harmful correction
-  the same space expresses is used (a bounded search maximising the rise) when it reaches >= 0.05;
+  becomes I - k (C - I), I - k (C- - I), -k trim, with k the smallest in (0, 8] that raises the true leakage (cross
+  or still) by >= 0.05 (a grid, then bisection);
+- if that cannot reach 0.05 (the vehicle's correction is close to the identity), the most harmful direction the same
+  space expresses (a bounded search maximising the rise), scaled down to the smallest size that raises the leakage
+  by >= 0.05. Both fallbacks sit at the 0.05 margin, so a revert says verify sees a harm of that size, not only a
+  gross one; the rise of every perturbation is recorded;
 - if nothing expressible harms, the cell is not a G10(b) cell. Every vehicle's harmful share is reported; a vehicle
   with fewer than 90 % harmful verify cells is escalated to the owner rather than silently unscored.
 - Gate: verify says revert in >= 95 % of the harmful cells, pooled and for every vehicle with harmful cells. G10(a)

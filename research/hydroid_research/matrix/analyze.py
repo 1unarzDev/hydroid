@@ -35,6 +35,43 @@ from .oracle import NEVER_WORSE  # noqa: E402  (one constant: the oracle is held
 
 G1_EXCLUDED = ('torpedo_bow',)                    # validation.md G1: its mixer can only command surge
 G1_REANCHOR = ('rudder_boat', 'torpedo_fins')     # OP-164 names these; a wider scope needs its own ruling
+ANCHOR_FILE = os.path.join(os.path.dirname(__file__), 'g1_anchor.json')   # frozen from dev-8 (OP-185)
+
+
+def g1_cells(rows):
+    """The cells G1 scores: no ablation, a driven plan (not manual: G5), not the body path on effort-space mixers
+    (G8), with the oracle recorded."""
+    return [r for r in rows if 'leak_best' in r and r.get('ablation', 'none') == 'none'
+            and not r['plan'].startswith('manual') and not (r['path'] == 'body' and r.get('mixer') == 'effort')]
+
+
+def freeze_anchor(rows, source, out=ANCHOR_FILE):
+    """OP-185, applied once to the dev-8 cells: per named vehicle the median L_best and L_uncorrected over its G1
+    cells; both re-anchor only if BOTH are limited (L_best > 0.5 L_uncorrected), else neither does, and every
+    vehicle that is not limited needs docs/FAILURE_G1_FINS.md before confirm-2 runs on it."""
+    import subprocess
+    per = {}
+    for v in G1_REANCHOR:
+        rs = [r for r in g1_cells(rows) if r['vehicle'] == v]
+        raw, best = med([r['leak_raw'][0] for r in rs]), med([r['leak_best'][0] for r in rs])
+        per[v] = dict(cells=len(rs), raw=raw, best=best, limited=bool(rs) and best > 0.5 * raw)
+    both = all(p['limited'] for p in per.values())
+    doc = dict(rule='OP-185: re-anchor both only if both limited; a failure analysis for each vehicle not limited',
+               source=str(source), commit=subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True,
+                                                         text=True, cwd=os.path.dirname(__file__)).stdout.strip(),
+               vehicles=per, reanchor=list(G1_REANCHOR) if both else [],
+               failure_analysis_required=[v for v, p in per.items() if not p['limited']])
+    with open(out, 'w') as f:
+        json.dump(doc, f, indent=1)
+    return doc
+
+
+def anchored():
+    """The vehicles re-anchored for G1, from the frozen file; none (original G1 everywhere) until it exists."""
+    try:
+        return set(json.load(open(ANCHOR_FILE))['reanchor'])
+    except (OSError, ValueError, KeyError):
+        return set()
 
 
 def table(rows):
@@ -66,7 +103,10 @@ def table(rows):
                    f'{med(sh) / max(med(sr), 1e-9):.2f} |')
     # G1 with the physics re-anchor (validation.md, 2026-12-05): where the truth oracle cannot halve the leakage
     # (median best > 0.5 x median raw), hydroid must capture >= 50 % of the achievable reduction; per-axis never-worse
+    reanchor = anchored()
     out += ['', '## G1 verdict per group (re-anchored where limited under the per-axis never-worse constraint)', '',
+            f're-anchored vehicles (frozen in g1_anchor.json): {", ".join(sorted(reanchor)) or "none (not frozen)"}',
+            '',
             '| vehicle | plan | path | n | raw | hydroid | oracle search | best known | rule | bound | per-axis rise > 0.02 | '
             'verdict |', '|---|---|---|---|---|---|---|---|---|---|---|---|']
     for (v, p, pa, mx), rs in sorted(grp.items()):
@@ -78,9 +118,9 @@ def table(rows):
         raw, hyd = med([r['leak_raw'][0] for r in rb]), med([r['leak_hyd'][0] for r in rb])
         best = med([r['leak_best'][0] for r in rb])
         search = med([r.get('leak_best_search', r['leak_best'][0]) for r in rb])
-        # OP-180: only under the strengthened search (every known correction a start); OP-164: only for the vehicles
-        # the ruling names (a wider scope needs its own ruling)
-        limited = v in G1_REANCHOR and best > 0.5 * raw
+        # OP-164/180/185: only the named vehicles, decided once on dev-8 medians and frozen (g1_anchor.json); the
+        # group median is shown beside it but never re-decides it
+        limited = v in reanchor
         bound = best + 0.5 * (raw - best) if limited else 0.5 * raw
         lad = [r['leak_ladder'][0] for r in rb if 'leak_ladder' in r]
         rise = [max(np.max(np.subtract(r['rows_hyd'][0], r['rows_raw'][0])),
@@ -167,7 +207,7 @@ def table(rows):
                 f'lowers true leakage by >= 0.02 ({len(helped)} cells) -> keep {keep:.2f} (gate >= 0.90)',
                 f'(b) harmful perturbation -> revert {bad_rev:.2f} over {len(harm)} harmful cells (gate >= 0.95)', '',
                 '| vehicle | perturbations used | verify cells | harmful | harmful share (escalate < 0.90) | revert '
-                '(gate >= 0.95) |', '|---|---|---|---|---|---|']
+                '(gate >= 0.95) | verdict |', '|---|---|---|---|---|---|---|']
         per = defaultdict(list)
         for r in vg:
             if 'verify_bad_kind' in r:
@@ -176,7 +216,9 @@ def table(rows):
             hs = [r for r in rs if r['verify_bad_kind'] != 'none']
             kinds = ', '.join(f'{k} {n}' for k, n in sorted(Counter(r['verify_bad_kind'].split(' ')[0] for r in rs).items()))
             rev = np.mean([r['verify_bad'] == 'revert' for r in hs]) if hs else float('nan')
-            out.append(f'| {v} | {kinds} | {len(rs)} | {len(hs)} | {len(hs) / len(rs):.2f} | {rev:.2f} |')
+            flag = 'ESCALATE' if len(hs) / len(rs) < 0.90 else ('pass' if rev >= 0.95 else 'FAIL')
+            out.append(f'| {v} | {kinds} | {len(rs)} | {len(hs)} | {len(hs) / len(rs):.2f} | {rev:.2f} | {flag} |')
+        out.append(f'\nG10(b) pooled: {"pass" if harm and bad_rev >= 0.95 else "FAIL"} ({bad_rev:.2f} over {len(harm)})')
     # G11 sign check: reversals caught, never judged ok; false alarms on cells with nothing reversed
     rev = [r for r in signs_only + ok if (r.get('signs') or {}).get('kind')]
     clean = [r for r in ok if r.get('signs') and r.get('ablation', 'none') == 'none']
@@ -201,6 +243,9 @@ def table(rows):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 2 and sys.argv[2] == '--freeze-g1':     # once, on the dev-8 results (OP-185)
+        print(json.dumps(freeze_anchor(load(sys.argv[1]), sys.argv[1]), indent=1))
+        sys.exit(0)
     txt = table(load(sys.argv[1]))
     if len(sys.argv) > 2:
         open(sys.argv[2], 'w').write(txt + '\n')
