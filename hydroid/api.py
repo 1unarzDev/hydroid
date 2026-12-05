@@ -5,7 +5,7 @@
                             thrusters=[dict(name='FL', position=[0.4, -0.3, 0.1], direction=[1, 0, 0], kf=51.5,
                                             kr=40.2), ...])          # FRD about the CG; or hydroid.load('dir/')
     res = hydroid.characterize(vehicle, spec, plan='standard')         # -> Result(card, log, fit, derived, meta)
-    pred = hydroid.predict(res.card, other_log)                        # open-loop replay of a log's commands
+    pred = hydroid.predict(res.card, other_log, spec)                  # open-loop replay of a log's commands
     cmp = hydroid.compare(card_a, card_b)                              # per quantity, with 90 % intervals
 
 ``vehicle`` is anything with the Vehicle interface (hydroid.io): ``now() sleep(dt) sample() send_body(e6)

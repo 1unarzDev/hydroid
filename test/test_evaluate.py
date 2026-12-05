@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 
 from helpers import loop_card
-from hydroid import api, loopback as L, predict as PD
+from hydroid import api, evaluate as PD, loopback as L
 from hydroid.io import LoopbackVehicle
 from hydroid.plans import plans as PL, runner as R
 

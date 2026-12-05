@@ -15,7 +15,7 @@ setup(
         *[(f'share/{package_name}/descriptions/{d.split("/")[-2]}', glob(d + '*'))
           for d in glob('descriptions/*/')],
     ],
-    install_requires=['setuptools'],
+    install_requires=['setuptools', 'numpy', 'scipy', 'pyyaml'],   # the core; ROS, curses, jax are optional, imported lazily
     zip_safe=True,
     maintainer='1unarzDev',
     maintainer_email='lunarzdev@outlook.com',
