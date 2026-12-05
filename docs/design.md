@@ -81,7 +81,12 @@ it. Command delay, actuator lag and the water current are profiled; the masses a
 (scipy least_squares, analytic Jacobian), and their covariance is the Gauss-Newton one.
 
 - **Per-thruster readback available:** per-thruster forward/reverse gains plus a CG offset term (a lever-arm
-  error). The effort-to-wrench map through the vehicle's own mixer is then measured from steady single-axis samples.
+  error), with the hull's coupled damping (N_v, Y_r: without it a sway hold's N_v v reads as a CG offset). The
+  effort-to-wrench map through the vehicle's own mixer is then measured from steady single-axis samples, per axis
+  and sign (a sign never driven gets no column, and no correction uses it); an azimuth thruster's measured angle
+  is part of it (virtual thrusts along the zero-angle and +90 deg directions, `mixing.turn`). A single-axis step
+  whose readback saturated is repeated at 60 % of its level (`runner.unsaturated_step`), since a saturated hold
+  shows only the direction of the mixer's column.
 - **Slender hulls** (`hull: {type: ..., slender: true}`, or automatically when the URDF collision shapes are more
   than 4 times longer than wide): sway and yaw share the added mass m26 and are solved together through the 2x2 block
   (accelerations stay on the left); m26 is fitted in the joint MAP only, with a strip-rule prior; Coriolis and the
