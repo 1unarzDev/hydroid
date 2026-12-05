@@ -20,12 +20,15 @@ import numpy as np
 
 from hydroid import loopback as L
 from hydroid.describe import spec as S
-from hydroid.est import dataset as D, fit as F
+from hydroid.est import dataset as D, fit as F, signs as SG
 from hydroid.export import derive as X, gate as G
 from hydroid.io import LoopbackVehicle
 from hydroid.model import leakage as LK
 from hydroid.model.actuators import PLANAR
 from hydroid.plans import plans as PL, runner as R
+
+
+REVERSALS = ('reversed_thruster', 'reversed_readback')   # G11 ablations (validation.md)
 
 
 def draw_faults(sp, rng):
@@ -124,12 +127,23 @@ def run(cell):
     if cell.get('ablation') == 'dead_thruster':
         faults['dead'] = int(rng.integers(sp.n))
     truth = L.truth(sp, seed=cell['seed'], level=cell.get('level', 0.3), **faults)
+    flip = int(rng.integers(sp.n)) if cell.get('ablation') in REVERSALS else None
+    if cell.get('ablation') == 'reversed_thruster':      # G11: the propeller pushes the other way (handedness/wiring)
+        truth.thr.A[:, flip] *= -1
     sen = L.Sensors()
     if cell.get('ablation') == 'noisy':
         sen = L.Sensors(pos=0.3, yaw=0.02, vel=0.05, rate=0.02, depth=0.05)
     if cell.get('ablation') == 'latency':
         sen.latency = 0.2
     pl = L.Plant(sp, truth, current=cur, sensors=sen, seed=cell['seed'], sag=0.15 if cell.get('ablation') == 'sag' else 0.0)
+    if cell.get('ablation') == 'reversed_readback':      # G11: the stack reads this thruster back with the other sign
+        measure = pl.measure
+
+        def flipped():
+            m = measure()
+            m['thrusters']['a'][flip] *= -1
+            return m
+        pl.measure = flipped
     mixer = cell.get('mixer', 'thrust')
     pl.mixer.space = mixer
     thr = cell['path'] == 'thrusters'
@@ -147,6 +161,17 @@ def run(cell):
         prims = PL.PLANS[cell['plan']](sp, thrusters=thr)
         log = R.run(LoopbackVehicle(pl), prims, axes=sp.axes())
     water = float(pl.t)
+    signs = SG.check_signs(log, sp)
+    if any(r.thrust != 'unknown' for r in signs):        # G11: the sign check on every log with single-thruster pulses
+        sg = dict(flagged=[r.index for r in signs if r.bad],
+                  thrust=[r.thrust for r in signs], readback=[r.readback for r in signs])
+        if flip is not None:
+            r = signs[flip]
+            sg.update(flipped=flip, kind=cell['ablation'],
+                      caught=r.thrust == 'reversed' if cell['ablation'] == 'reversed_thruster' else r.readback == 'flipped',
+                      judged_ok=r.thrust == 'ok' if cell['ablation'] == 'reversed_thruster' else r.readback == 'ok')
+        if flip is not None:                              # hydroid stops here (it fits nothing); so does the cell
+            return dict(cell, water_s=water, signs=sg, run_s=time.time() - t0)
     ds = D.build(log)
     kw = {}
     if cell.get('ablation') == 'bollard':
@@ -161,6 +186,8 @@ def run(cell):
     if not cell.get('ungated'):               # what hydroid exports: corrections that pass the export gate
         d = G.gate(fit, ds, d, draws=60, seed=int(cell['seed']))
     out = dict(cell, water_s=water, fit_s=0.0, gain_source=d['gain_source'])
+    if any(r.thrust != 'unknown' for r in signs):
+        out['signs'] = sg
     corr = (d.get('decoupling', np.eye(6)), d.get('decoupling_negative', np.eye(6)), d.get('trim_effort', np.zeros(6)))
     if fit.actuator == 'none':                # the pass rule: nothing command-dependent exported
         out['exported_command_numbers'] = sorted(k for k in ('Gp', 'Gn', 'decoupling', 'decoupling_negative',

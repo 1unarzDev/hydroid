@@ -128,6 +128,26 @@ def table(rows):
         out += ['', '## Verify decides (G10)', '', f'cells {len(vg)}: wrong decoupling -> revert {bad_rev:.2f} '
                 f'(gate >= 0.95); exported -> revert {good_rev:.2f} (gate 0); exported that lowers true leakage by '
                 f'>= 0.02 ({len(helped)} cells) -> keep {keep:.2f} (gate >= 0.90)']
+    # G11 sign check: reversals caught, never judged ok; false alarms on cells with nothing reversed
+    rev = [r for r in ok if (r.get('signs') or {}).get('kind')]
+    clean = [r for r in ok if r.get('signs') and r.get('ablation', 'none') == 'none']
+    if rev or clean:
+        out += ['', '## Sign check (G11): reversals caught (gate >= 0.95 per kind), judged ok (gate 0), false alarms on '
+                'clean cells (gate <= 0.01)', '', '| kind | n | caught | judged ok |', '|---|---|---|---|']
+        for kind in ('reversed_thruster', 'reversed_readback'):
+            rs = [r['signs'] for r in rev if r['signs']['kind'] == kind]
+            if rs:
+                out.append(f'| {kind} | {len(rs)} | {np.mean([x["caught"] for x in rs]):.3f} | '
+                           f'{int(sum(x["judged_ok"] for x in rs))} |')
+        worst = defaultdict(list)
+        for r in rev:
+            worst[r['vehicle']].append(r['signs']['caught'])
+        if worst:
+            out.append('\nlowest catch rate by vehicle: ' + ', '.join(
+                f'{v} {np.mean(c):.2f}' for v, c in sorted(worst.items(), key=lambda kv: np.mean(kv[1]))[:3]))
+        if clean:
+            fa = [bool(r['signs']['flagged']) for r in clean]
+            out.append(f'\nfalse alarms: {sum(fa)} of {len(clean)} clean cells ({np.mean(fa):.3f})')
     return '\n'.join(out)
 
 

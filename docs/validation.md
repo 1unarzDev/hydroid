@@ -20,6 +20,7 @@ for subs net buoyancy and trim), one plan, one estimator path (`thrusters` = per
 | G8 never worse | body path on effort-space mixers (no readback: hydroid exports no decoupling or trim there, by design) | median leakage ratio <= 1.02 |
 | G9 never worse after the gate (added 2026-12-04, before dev-4) | per vehicle x plan x path x mixer x ablation group: share of cells whose exported (gated) correction raises leakage (cross or still) by more than 0.02 of full effort over the uncorrected vehicle; and the largest such rise in any cell | share <= 1/30 and no cell above 0.05 |
 | G10 verify decides (added 2026-12-04, before dev-4) | `hydroid verify` on the loopback truth, before = uncorrected, after = (a) the exported correction, (b) a wrong decoupling (off-diagonals +0.3 on yaw<-surge, yaw<-sway, sway<-yaw) | (b) says revert in >= 95 % of cells; (a) never says revert, and says keep in >= 90 % of the cells whose true leakage the correction lowers by >= 0.02 |
+| G11 sign check (added 2026-12-04, before dev-5 and confirm-2) | `hydroid.est.signs` on the standard plan's single-thruster pulses (thrusters path): (a) one thruster's propeller reversed in the truth, (b) one thruster's readback reversed; and every no-ablation cell whose log has single-thruster pulses | per kind: caught in >= 95 % of cells; a reversed thruster or readback judged ok in 0 cells; false alarms (any thruster flagged with nothing reversed) in <= 1 % of clean cells |
 
 Mixer families: every no-ablation cell runs with the vehicle's stack mixing in thrust space and in effort space
 (mhseals_hardware mixes efforts). G1/G2 apply to the thrusters path on both families and to the body path on
@@ -29,6 +30,7 @@ G9 band rationale: 0.02 of full effort is just above the astro ladder's own coup
 (0.015, `research/hydroid_research/matrix/baseline.py` TESTS), i.e. a change the existing tooling could not resolve;
 the 1/30 allowance is one cell in a confirm group of 30 seeds. G9 and G10 were written after the dev-3 results and the
 fixes they prompted (structural mixer fit, export gate, positive masses, verify), and before any dev-4 or confirm-2
-cell ran.
+cell ran. G11 was written with the sign check (z threshold 3, fixed in code), before any dev-5 or confirm-2 cell ran;
+dev-5 (dev4 + the G11 cells) is where any G11 tuning happens.
 
 Results go to `docs/validation_results.md` with the commit, the campaign names and per-gate tables.
