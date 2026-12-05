@@ -119,12 +119,37 @@ def test_azimuth_needs_the_steer_stream(azimuth):
         F.fit(d2, sp, actuator='thrusters')
 
 
-def test_azimuth_thrusters_path_exports_no_unmeasured_correction(azimuth):
+def test_azimuth_thrusters_path_corrects_through_the_measured_angles(azimuth):
+    """The azimuth stack's mixer is measured through its commands and angles, so the per-thruster path derives a
+    decoupling and trim, and they lower the true leakage (the matrix's metric, through the true stand-in stack).
+    This stand-in saturates the thrusters at 30 % yaw, so the quick plan's lowest yaw step only measures its
+    direction: the runner repeats it lower (unsaturate), which is what makes the yaw column measurable."""
     from hydroid.export import derive as X
-    sp, tr, pl, ds = azimuth
+    from hydroid.io import LoopbackVehicle
+    from hydroid.model import leakage as LK
+    from hydroid.plans import plans as PL, runner as R
+    sp, tr, _, _ = azimuth
+    pl = L.Plant(sp, tr, current=(0.03, 0.0), seed=2)
+    log = R.run(LoopbackVehicle(pl), PL.quick(sp, thrusters=True), axes=sp.axes(), unsaturate=True)
+    assert any(s.get('label') == 'step yaw +18%' for s in log.meta['segments'])
+    ds = D.build(log)
     d = X.derive(F.fit(ds, sp, actuator='thrusters'), ds)
-    assert np.allclose(d['decoupling'], np.eye(6)) and not np.any(d['trim_effort'])
-    assert any('steers thrusters' in n for n in d['notes'])
+    assert d['mixer'] == 'thrust' and not any('steers thrusters' in n for n in d['notes'])
+    mix = L.Plant(sp, tr).mixer
+    full = tr.reach(sp.top_speed())
+    b6 = np.zeros(6)
+    b6[[0, 1, 5]] = tr.bias
+
+    def leak(C, Cn, trim):
+        mix.C, mix.Cn, mix.trim = C, Cn, trim
+
+        def push(e):
+            a, ang = mix.mix(e)
+            return tr.thr.wrench(a, ang), a
+        return LK.leakage(push, full, [0, 1, 5], b6)
+    raw = leak(np.eye(6), np.eye(6), None)
+    hyd = leak(d['decoupling'], d['decoupling_negative'], d['trim_effort'])
+    assert hyd[0] < 0.5 * raw[0] and hyd[1] <= raw[1] + 1e-3, (raw, hyd)
 
 
 STEER_URDF = ('<link name="s_link"/><joint name="s_joint" type="{typ}"><parent link="base_link"/>'

@@ -18,6 +18,9 @@ from ..log import Recorder
 from ..model.planar import wrap
 
 TICK = 0.05
+SAT = 0.98            # a readback this close to full means the vehicle's mixer scaled the command down
+SHRINK = 0.6          # a saturated step is repeated at this fraction of its level ...
+MIN_LEVEL = 0.16      # ... while it stays above this (just over the mixer measurement's 0.15 floor)
 
 
 class Aborted(Exception):
@@ -97,11 +100,45 @@ def reset(veh, rec, seg_id, home, axes, seconds=40.0, tol=0.8, abort=None, on_ti
             on_tick(None, 'reset', max(t_end - veh.now(), 0.0))
 
 
+def _saturated(rec, t0, hold, settle=0.5):
+    """True when the per-thruster readback was at full for most of a hold (None: no readback recorded)."""
+    a = rec.since('thrusters', 'a', t0 + settle)
+    if not len(a):
+        return None
+    a = np.atleast_2d(a)[: max(1, int(round((hold - settle) / TICK)))]
+    return bool(np.mean(np.nanmax(np.abs(a), axis=1) >= SAT) > 0.5)
+
+
+def unsaturated_step(p, rec, t0, clean):
+    """A single-axis step whose readback stayed at full measures only the direction of the vehicle's mixer column,
+    not its scale (the mixer scaled the command down), so the mixer and every correction through it miss that axis.
+    Return the same step at a lower level to run next (smaller, so its footprint fits too), or None. ``clean`` holds
+    the (axis, sign) pairs already measured unsaturated."""
+    if p.kind != 'step' or p.space != 'body' or p.meta.get('at_speed') or not p.level:
+        return None
+    key = (p.axis, p.level > 0)
+    sat = _saturated(rec, t0, p.phases[0][0])
+    if sat is None or key in clean:
+        return None
+    if not sat:
+        clean.add(key)
+        return None
+    lvl = p.level * SHRINK
+    if abs(lvl) < MIN_LEVEL:
+        return None
+    from .primitives import step
+    q = step(p.axis, lvl, hold=p.phases[0][0], coast=p.phases[1][0])
+    q.footprint = p.footprint
+    q.meta = dict(p.meta, unsaturated=True)
+    return q
+
+
 def run(veh, prims, meta=None, axes=('surge', 'sway', 'yaw'), do_reset=True, abort=None, on_tick=None,
-        on_segment=None, home=None):
+        on_segment=None, home=None, unsaturate=False):
     """Run a list of primitives. Returns the Log (meta['segments'] describes every segment id; meta['home'] the
-    start pose). ``home`` (x, y, psi, z) from an earlier run: return there first, so a plan run in several parts
-    (``hydroid run optimized``) keeps one start point."""
+    start pose). With ``unsaturate`` and a per-thruster readback, a single-axis step that saturated the thrusters is
+    followed by the same step at a lower level (``unsaturated_step``). ``home`` (x, y, psi, z) from an earlier run:
+    return there first, so a plan run in several parts (``hydroid run optimized``) keeps one start point."""
     rec = Recorder({**(getattr(veh, 'meta', None) or {}), **(meta or {})})   # the vehicle's (e.g. its mixer)
     segs = []
     od = None
@@ -124,14 +161,21 @@ def run(veh, prims, meta=None, axes=('surge', 'sway', 'yaw'), do_reset=True, abo
             segs.append(dict(id=sid, kind='reset', label='return to start', closed_loop=True, t0=veh.now()))
             reset(veh, rec, sid, home, axes, abort=abort, on_tick=on_tick)
             segs[-1]['t1'] = veh.now()
-        for i, p in enumerate(prims):
+        prims, clean, i = list(prims), set(), -1
+        while i + 1 < len(prims):
+            i += 1
+            p = prims[i]
             sid = len(segs)
             segs.append(dict(id=sid, kind=p.kind, label=p.label, axis=p.axis, level=p.level, space=p.space,
                              thruster=p.thruster, t0=veh.now()))
             if on_segment:
                 on_segment(i, p)
+            t0 = veh.now()
             run_primitive(veh, p, rec, sid, abort, on_tick)
             segs[-1]['t1'] = veh.now()
+            q = unsaturated_step(p, rec, t0, clean) if unsaturate else None
+            if q is not None:
+                prims.insert(i + 1, q)
             if do_reset and p.kind != 'still' and i < len(prims) - 1:
                 sid = len(segs)
                 segs.append(dict(id=sid, kind='reset', label='return to start', closed_loop=True, t0=veh.now()))

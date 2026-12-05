@@ -155,11 +155,13 @@ def run(cell):
     elif cell['plan'] == 'optimized':
         # standard + adaptive rounds (the validation flights are not fitted); the cell fits the fitted part itself
         from hydroid.plans import optimized as OPT
-        res = OPT.run(LoopbackVehicle(pl), sp, thrusters=thr, actuator=cell['path'], say=None, seed=int(cell['seed']))
+        res = OPT.run(LoopbackVehicle(pl), sp, thrusters=thr, actuator=cell['path'], say=None, seed=int(cell['seed']),
+                      unsaturate=thr)
         log = res.log
     else:
         prims = PL.PLANS[cell['plan']](sp, thrusters=thr)
-        log = R.run(LoopbackVehicle(pl), prims, axes=sp.axes())
+        # a body-path vehicle has no readback, so the runner cannot see a saturated step (unsaturate off)
+        log = R.run(LoopbackVehicle(pl), prims, axes=sp.axes(), unsaturate=thr)
     water = float(pl.t)
     signs = SG.check_signs(log, sp)
     if any(r.thrust != 'unknown' for r in signs):        # G11: the sign check on every log with single-thruster pulses

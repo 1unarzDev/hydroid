@@ -294,7 +294,7 @@ def cmd_run(a):
         prims = PL.PLANS[plan](sp, thrusters=thrusters)
         print(f'{sp.name}: {plan}, {len(prims)} manoeuvres, ~{sum(p.duration for p in prims) / 60:.0f} min plus '
               f'returns; Ctrl-C stops the vehicle')
-        seg = lambda i, p: print(f'  [{i + 1}/{len(prims)}] {p.label}', flush=True)
+        seg = lambda i, p: print(f'  [{i + 1}/{max(len(prims), i + 1)}] {p.label}', flush=True)
     try:
         log, f, meta, extra = api.run(veh, sp, plan, thrusters=thrusters, minutes=getattr(a, 'minutes', 20.0),
                                       refit=refit, on_segment=seg, say=print, prims=prims)

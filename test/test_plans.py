@@ -65,3 +65,21 @@ def test_sparse_streams_do_not_narrow_the_dataset():
         if k > 350:
             rec.add('thrusters_cmd', t, a=[0.5, 0])
     assert len(D.build(rec.log())) > 380
+
+
+
+def test_saturated_step_is_repeated_lower_only_with_a_readback():
+    """A single-axis step that drove the thrusters to full measures only the direction of the vehicle's mixer column:
+    with ``unsaturate`` the runner repeats it at 60 % of the level (once per axis and sign); an unsaturated step and
+    a run without the option are left alone."""
+    from pathlib import Path
+    from hydroid.plans import primitives as PR
+    sp = S.load(Path(__file__).resolve().parents[1] / 'descriptions' / 'azimuth_boat')
+    tr = L.truth(sp, seed=1, level=0.0)
+
+    def labels(prims, unsaturate):
+        log = R.run(LoopbackVehicle(L.Plant(sp, tr, seed=1)), prims, axes=sp.axes(), unsaturate=unsaturate)
+        return [s['label'] for s in log.meta['segments'] if s['kind'] != 'reset']
+    prims = [PR.step('yaw', 0.3, 3.0, 2.0), PR.step('yaw', 0.6, 3.0, 2.0), PR.step('surge', 0.3, 3.0, 2.0)]
+    assert labels(prims, True) == ['step yaw +30%', 'step yaw +18%', 'step yaw +60%', 'step surge +30%']
+    assert labels(prims, False) == ['step yaw +30%', 'step yaw +60%', 'step surge +30%']

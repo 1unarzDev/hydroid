@@ -237,26 +237,10 @@ class Mixer:
         return self.mix(e)[0]
 
     def _turn(self, T):
-        """Virtual thrusts -> per-thruster thrust and the steered thrusters' angles (reverse thrust when the angle
-        is out of range the other way round; else the nearest angle in range, its projection kept)."""
+        """Virtual thrusts -> per-thruster thrust and the steered thrusters' angles (mixing.turn)."""
         if not self.steered:
             return T, None
-        Tr, ang = T[:self.n].copy(), np.zeros(len(self.steered))
-        for k, j in enumerate(self.steered):
-            t0, t1 = T[j], T[self.n + k]
-            mag, th = float(np.hypot(t0, t1)), float(np.arctan2(t1, t0))
-            lo, hi = self.steer[j][3], self.steer[j][4]
-            if mag < 1e-12:
-                th = float(np.clip(0.0, lo, hi))
-            elif not lo <= th <= hi:
-                alt = th - np.pi * np.sign(th)
-                if lo <= alt <= hi:
-                    th, mag = float(alt), -mag
-                else:
-                    thc = float(np.clip(th, lo, hi))
-                    mag, th = mag * float(np.cos(th - thc)), thc
-            Tr[j], ang[k] = mag, th
-        return Tr, ang
+        return mixing.turn(T, self.n, self.steered, [(self.steer[j][3], self.steer[j][4]) for j in self.steered])
 
     def law(self):
         """This mixer as a mixing.Law (built per call: ``space`` may be switched after construction)."""
