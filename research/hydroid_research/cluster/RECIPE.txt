@@ -1,4 +1,6 @@
 hydroid on the research cluster (project crane, $30 envelope)  -- hydroid/cluster/, verified by hydroid-canary-1
+FOR THE TOOL WORKTREE (2026-12-05): run from ~/worktrees/hydroid-tool (not ~/hydroid); free workers only = --free-only
+(needs.tags ["cpu"], NO cloud-ok: rented boxes require cloud-ok, so they never take these jobs). Steps 3-4 below otherwise hold.
 ================================================================================================================
 1. Write a cell runner: a module in the hydroid package with main(argv) taking --job J --cells cells.json --out DIR.
    It runs cells[J] (cells.json = JSON list of dicts you design, one per job) and writes results into DIR

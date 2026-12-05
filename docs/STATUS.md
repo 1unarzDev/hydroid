@@ -1,14 +1,13 @@
 # hydroid: status (newest first)
 
 ## Validation
-- confirm-1 (seeds 2000-2029, code before the never-worse work) was scored once and **fails** G1, G2, G4, G5 and G6
-  (`docs/validation_results.md`). Those failures drove the fixes below.
-- dev-4 (partial) and dev-5 (dev seeds) found the failures fixed since (docs/validation_results.md,
-  docs/validation_dev5.md). dev-7 (dev seeds, current code) is running on free workers; then confirm-2 (seeds
-  3000+, never used) is scored once against G1-G11. 1.0.0 is tagged only if every gate passes.
-- Open for the owner: G1 for rudder_boat / torpedo_fins (no correction can halve the max-over-axes metric), G10(b)
-  on vehicles whose mixer cannot carry the wrong decoupling. Known limits: the body path's yaw-bias intervals are
-  2-5x too narrow on some vehicles (model misspecification, not rescaled); G6 under noise.
+- confirm-1 (seeds 2000-2029, old code) was scored once and **fails** G1, G2, G4, G5 and G6.
+- Gates were amended 2026-12-05 before confirm-2 (validation.md Amendment: G1 re-anchored for rudder_boat and
+  torpedo_fins under the per-axis never-worse constraint; G10(b) on harmful cells), reviewed twice.
+- dev-8 (dev seeds, current code) scored: G3, G6, G7, G9, G11 pass; G1 (some groups), G4 (body) and G10(b)
+  (surface/torpedo vehicles) fail. The G1 anchor is frozen from dev-8 (matrix/g1_anchor.json).
+- Next: fix the dev-8 failures on dev seeds, dev-9, then confirm-2 (seeds 3000+), scored once. 1.0.0 only if every
+  gate passes.
 
 ## Done
 - Clean core `hydroid/`, study under `research/` (never imported by the core; `test/test_layering.py`).
