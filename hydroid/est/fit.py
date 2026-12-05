@@ -47,7 +47,9 @@ GAIN_SD = {'datasheet': DATASHEET_SD, 'bollard': 0.05}
 # the noise model does not see (a body fit cannot represent the vehicle's mixer exactly). Calibrated on the
 # validation matrix's dev seeds (docs/validation.md: 90 % intervals should hold the truth ~90 % of the time) and
 # checked on the confirm seeds; 1.0 = uncalibrated.
-INTERVAL_SCALE = {'thrusters': 2.1, 'body': 3.2}   # dev wave hydroid-matrix-dev-3 (2026-12-04): q90(z)/1.645
+# q90(z) / 1.645 on the dev waves: body from dev-3 (2026-12-04); thrusters from dev-5 (2026-12-05: yaw bias 1.18, net
+# buoyancy 1.44, CG offset 1.58 needed; the largest, rounded up, so no calibrated quantity falls under 90 %)
+INTERVAL_SCALE = {'thrusters': 1.6, 'body': 3.2}
 INTERVAL_SCALE['none'] = INTERVAL_SCALE['body']    # not calibrated yet: the wider of the two
 
 

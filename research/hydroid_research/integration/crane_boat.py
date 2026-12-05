@@ -1,20 +1,16 @@
 """Helpers for crane_boat.sh (hydroid against crane T1 through the real mhseals stack). Not part of the tool.
 
-    python3 -m hydroid_research.integration.crane_boat truth BASE.json RUN      # faulted truth profile + facts
-    python3 -m hydroid_research.integration.crane_boat fold IN.json OUT.json     # comBow/comPort into thruster poses
+    python3 -m hydroid_research.integration.crane_boat truth BASE.json RUN      # faulted truth card + facts
     python3 -m hydroid_research.integration.crane_boat seq OUT.json              # ROS: the 60 s open-loop sequence
     python3 -m hydroid_research.integration.crane_boat compare TRUTH.json IDENT.json
     python3 -m hydroid_research.integration.crane_boat report RUN                # the result table (markdown)
 
-crane T1's ProfilePlant (Tools/Characterization/plant.py) does not read ``comBow``/``comPort`` (only the Unity plant
-moves its CG with them), so a profile run in T1 gets its CG offset folded into the thruster lever arms: a CG moved
-(b, p) (bow, port) puts every thruster at (x - b, y - p) about the new CG. ``fold`` does exactly that and zeroes the
-two keys; it is applied the same way to the truth and to hydroid's exported profile.
+Cards are crane's one vehicle card (``crane.vehicle/1``, FRD about CO with an explicit CG offset rG), which crane T1
+reads as Unity does: the CG offset needs no folding into the thruster lever arms any more.
 """
 from __future__ import annotations
 
 import argparse
-import copy
 import json
 import math
 import statistics
@@ -30,41 +26,32 @@ SEQUENCE = [(3, 13, 0.5, 0.0, 0.0), (13, 20, 0.5, 0.0, 0.3), (20, 28, 0.0, 0.5, 
 SEQ_S = 60.0
 
 
-def fold(profile):
-    """A copy of PROFILE with its CG offset moved into the thruster lever arms (for crane T1, which ignores it)."""
-    p = copy.deepcopy(profile)
-    b, q = float(p.get('comBow', 0.0)), float(p.get('comPort', 0.0))
-    for t in p['thrusters']:
-        t['x'], t['y'] = t['x'] - b, t['y'] - q
-    p['comBow'] = p['comPort'] = 0.0
-    p.setdefault('provenance', {})['t1_fold'] = (f'comBow {b:+.4f} m, comPort {q:+.4f} m moved into the thruster '
-                                                 'lever arms (crane T1 ProfilePlant ignores comBow/comPort)')
-    return p
-
-
 def truth(base, run):
+    """The faulted truth card (crane.vehicle/1) and the facts the report compares hydroid's card with."""
     run = Path(run)
     p = json.loads(Path(base).read_text())
+    if p.get('schema') != 'crane.vehicle/1':
+        raise SystemExit(f'{base}: not a crane.vehicle/1 card (convert it: crane card convert {base})')
     for t in p['thrusters']:
         f = FAULTS['gain'].get(t['name'], 0.0)
-        t['kForward'] *= 1 + f
-        t['kReverse'] *= 1 + f
-    p['comBow'], p['comPort'] = FAULTS['comBow'], FAULTS['comPort']
-    p['name'] = 'Twin-faulted'
+        for k in ('maxForwardN', 'maxReverseN'):
+            t[k]['value'] *= 1 + f
+    p['rigid']['rG']['value'] = [FAULTS['comBow'], -FAULTS['comPort'], 0.0]     # FRD: port is -y
+    p['rigid']['rG']['location'] = 'crane_boat.py FAULTS (injected CG offset)'
+    p['vehicle']['name'] = 'Twin-faulted'
     p.setdefault('provenance', {})['w8_faults'] = FAULTS
-    (run / 'truth.json').write_text(json.dumps(p, indent=1) + '\n')
-    (run / 'truth.t1.json').write_text(json.dumps(fold(p), indent=1) + '\n')
-    kf = [t['kForward'] for t in p['thrusters']]
-    kr = [t['kReverse'] for t in p['thrusters']]
+    (run / 'truth.t1.json').write_text(json.dumps(p, indent=1) + '\n')
+    kf = [t['maxForwardN']['value'] for t in p['thrusters']]
+    kr = [t['maxReverseN']['value'] for t in p['thrusters']]
     med = lambda v: sorted(v)[len(v) // 2 - 1: len(v) // 2 + 1] if len(v) % 2 == 0 else [sorted(v)[len(v) // 2]]
     mf, mr = (sum(med(kf)) / len(med(kf)), sum(med(kr)) / len(med(kr)))
-    # thruster centroid of the profile = the twin's CG before the offset; hydroid's cg_offset_m is FRD
-    cx = sum(t['x'] for t in p['thrusters']) / len(kf)
-    cy = sum(t['y'] for t in p['thrusters']) / len(kf)
+    # thruster centroid (FRD, about CO) -> the CG's offset from it, reported in FLU (port positive)
+    cx = sum(t['position']['value'][0] for t in p['thrusters']) / len(kf)
+    cy = sum(t['position']['value'][1] for t in p['thrusters']) / len(kf)
     facts = dict(faults=FAULTS, names=[t['name'] for t in p['thrusters']],
                  kf_rel={t['name']: k / mf for t, k in zip(p['thrusters'], kf)},
                  kr_rel={t['name']: k / mr for t, k in zip(p['thrusters'], kr)},
-                 kf=kf, kr=kr, cg_flu_from_thruster_centroid=[FAULTS['comBow'] - cx, FAULTS['comPort'] - cy])
+                 kf=kf, kr=kr, cg_flu_from_thruster_centroid=[FAULTS['comBow'] - cx, FAULTS['comPort'] + cy])
     (run / 'truth_facts.json').write_text(json.dumps(facts, indent=1) + '\n')
     print(json.dumps(facts, indent=1))
 
@@ -215,15 +202,12 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('truth'); p.add_argument('base'); p.add_argument('run')
-    p = sub.add_parser('fold'); p.add_argument('src'); p.add_argument('dst')
     p = sub.add_parser('seq'); p.add_argument('out')
     p = sub.add_parser('compare'); p.add_argument('truth'); p.add_argument('ident'); p.add_argument('--out')
     p = sub.add_parser('report'); p.add_argument('run')
     a = ap.parse_args(argv)
     if a.cmd == 'truth':
         truth(a.base, a.run)
-    elif a.cmd == 'fold':
-        Path(a.dst).write_text(json.dumps(fold(json.loads(Path(a.src).read_text())), indent=1) + '\n')
     elif a.cmd == 'seq':
         seq(a.out)
     elif a.cmd == 'compare':

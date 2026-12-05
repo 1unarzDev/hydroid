@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # hydroid against crane T1 (the blastoise twin with injected faults) through the real mhseals stack
-# (command_mux + thruster_pwm_node from the mhseals_hardware hydroid-supersede branch). Run on the host:
+# (command_mux + thruster_pwm_node from the mhseals_hardware hydroid-supersede branch). Needs a crane with the one
+# vehicle card (crane.vehicle/1; CRANE_ML at the t1-unified branch until it merges). Run on the host:
 #   research/hydroid_research/integration/crane_boat.sh            # everything; results in $R
 # It starts exactly two things and removes exactly those: crane T1 instance $INST (crane sim up/down --instance) and
 # one capped container $CT (the astro dev image) holding every ROS node of ours, on the instance's ROS domain.
@@ -82,7 +83,7 @@ PY
       echo "== hydroid export crane"
       $H export crane "$CARD" --out "$R" | tee "$R/export_crane.log"
       IDENT=$(grep -m1 '\.json$' "$R/export_crane.log")
-      python3 -m hydroid_research.integration.crane_boat fold "$IDENT" "$R/ident.t1.json"
+      cp "$IDENT" "$R/ident.t1.json"          # crane.vehicle/1: T1 reads the CG offset (rG) itself
       ;;
     seq)   # $3: output name; the stack with the original config, then the open-loop sequence
       stack_up "$R/hardware.orig.yaml" "seq-$3"
@@ -122,7 +123,7 @@ crane_up() {   # $1 card
 }
 crane_down() { crane sim down --instance "$INST"; started_crane=0; }
 
-# 1. truth: blastoise-twin + faults; the T1 copy has the CG offset in the lever arms (T1 ignores comPort)
+# 1. truth: blastoise-twin (a crane.vehicle/1 card: needs crane with the one vehicle card) + faults
 cd "$W/research"
 nice -n 15 python3 -m hydroid_research.integration.crane_boat truth "$CRANE/Tools/Characterization/profiles/blastoise-twin.json" "$R" > /dev/null
 cp "$CRANE/Assets/Robot Descriptions/blastoise/blastoise.urdf" "$R/veh/blastoise.urdf"
