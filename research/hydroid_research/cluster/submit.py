@@ -185,8 +185,9 @@ def main(argv=None):
                          "WHOLE box and each job holds one core slot, so more than 1 oversubscribes the box")
     ap.add_argument("--max-jobs", type=int, default=200, help="budget guard: refuse waves larger than this")
     ap.add_argument("--free-only", action="store_true",
-                    help="tag only 'cloud-ok': free workers take the jobs and the pool never rents a box for them "
-                         "(owner 2026-12-04: hydroid waves on free workers only)")
+                    help="REFUSED until fixed: tagging only 'cloud-ok' does NOT keep jobs off rented boxes (a box rented "
+                         "for another study's open envelope leases any cloud-ok job; dev-5, 2026-12-05). Owner rule: "
+                         "hydroid waves on free workers only")
     ap.add_argument("--rented-only", action="store_true",
                     help="add the 'vast' tag: only rented boxes take the jobs (default: free workers that advertise "
                          "cloud-ok/cpu/rented, e.g. harmony, take them first at no cost)")
@@ -228,9 +229,8 @@ def main(argv=None):
     if a.rented_only:
         tags.append("vast")
     if a.free_only:
-        if a.rented_only:
-            raise SystemExit("--free-only and --rented-only contradict each other")
-        tags = ["cloud-ok"]
+        raise SystemExit("--free-only is disabled: cloud-ok jobs can land on boxes rented for another study's open "
+                         "envelope; ask the push manager which tags reach only the free workers and set them here")
     purpose = a.purpose or f"hydroid {a.campaign}: {len(cells)} cells of {a.runner}"
     repos = [{"name": name, "url": push, "ref": sha}]
 
