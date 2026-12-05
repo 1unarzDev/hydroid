@@ -86,6 +86,25 @@ def table(rows):
         allr = [x for v in per.values() for x in v]
         worst = max(per.items(), key=lambda kv: med(kv[1]))
         out.append(f'| {a} | {pa} | {len(allr)} | {med(allr):.2f} | {worst[0]} {med(worst[1]):.2f} |')
+    # G7 no crash: failed cells per vehicle x plan x path (any ablation)
+    out += ['', f'## No crash (G7): {len(bad)} of {len(rows)} cells raised (gate 0)']
+    if bad:
+        g7 = defaultdict(int)
+        for r in bad:
+            g7[(r['vehicle'], r['plan'], r['path'])] += 1
+        out += ['', '| vehicle | plan | path | failed |', '|---|---|---|---|']
+        out += [f'| {v} | {p} | {pa} | {n} |' for (v, p, pa), n in sorted(g7.items())]
+    # G8 never worse: body path on effort-space mixers, no ablation: median leakage ratio (cross and still)
+    out += ['', '## Never worse, body path on effort-space mixers (G8): median leakage ratio (gate <= 1.02)', '',
+            '| vehicle | plan | n | cross ratio | still ratio |', '|---|---|---|---|---|']
+    g8 = defaultdict(list)
+    for r in ok:
+        if r['path'] == 'body' and r.get('mixer') == 'effort' and r.get('ablation', 'none') == 'none':
+            g8[(r['vehicle'], r['plan'])].append(r)
+    for (v, p), rs in sorted(g8.items()):
+        c = med([r['leak_hyd'][0] / max(r['leak_raw'][0], 1e-9) for r in rs])
+        s = med([r['leak_hyd'][1] / max(r['leak_raw'][1], 1e-9) for r in rs])
+        out.append(f'| {v} | {p} | {len(rs)} | {c:.2f} | {s:.2f} |')
     # G9 never worse after the gate: per group, share of cells raising leakage by > 0.02, and the worst rise
     out += ['', '## Never worse after the gate (G9): share of cells raising leakage by > 0.02 (cross or still)', '',
             '| vehicle | plan | path | mixer | ablation | n | share > 0.02 | worst rise |', '|---|---|---|---|---|---|---|---|']

@@ -81,4 +81,25 @@ crane run --domain boat --tier T1 --astro-test ladder --tests tests.noWatch.yaml
 
 ## Simulation matrix
 
-See the dev and confirm sections (added when the waves finish).
+### confirm-1 (`hydroid-matrix-confirm-1`, seeds 2000-2029, push 74257ee; scored once, 2026-12-04)
+
+Code before the never-worse work (structural mixer fit, export gate, verify), interval scale 2.1/3.2 as frozen.
+4725 cells, 0 failed. Full tables: `docs/validation_confirm.md`. Scored against G1-G8 as they stood when the wave was
+submitted (G9/G10 were added later; the G9 table there is for information only). **confirm-1 fails; 1.0.0 is not
+tagged on it.**
+
+| Gate | Result | Where it fails (median over 30 seeds) |
+|---|---|---|
+| G1 correction | **FAIL** | pvc_sub thrusters/thrust 0.60 (quick) and 0.58 (standard), thrusters/effort 0.96 and 0.62, body/thrust 0.70 and 0.67; bluerov2_heavy body/thrust 0.64 and 0.58. All other vehicle x path cells < 0.5 and <= the ladder |
+| G2 bias | **FAIL** | bluerov2_heavy body/thrust 0.87, thrusters/effort standard 0.34; pvc_sub body/thrust 0.67, thrusters/effort quick 0.33; twin_bow_boat thrusters/thrust 0.46 and 0.53 |
+| G3 prediction | pass | thrusters path max 0.23 (diff_boat v) |
+| G4 coverage | **FAIL** | fnet on the body path 1.00 (over-covered; band 0.80-0.97). bias_yaw 0.89/0.91, cgy 0.89, fnet thrusters 0.92 pass |
+| G5 manual | **FAIL** | thrusters/effort on every vehicle gets worse (ratios 1.0-3.0, e.g. omni_boat manual_hh 2.70): the crosstalk bug fixed after this wave (structural mixer fit) |
+| G6 robustness | **FAIL** | quick, per vehicle: pvc_sub thrusters 0.74-0.78 under latency, no_current, no_volt, sag (and none 0.74); bluerov2_heavy body latency 0.73 |
+| G7 no crash | pass | 0 of 4725 |
+| G8 never worse (body/effort) | pass | ratio 1.00 everywhere (nothing exported, by design) |
+
+What this changes: the G5 failure is the bug already fixed on `tool`; pvc_sub and the bluerov2 body path are the open
+limits dev-4 measures; G4 body fnet over-coverage means the body interval scale (3.2) is too wide for net buoyancy and
+is recalibrated on dev seeds only. Worst single-cell rises (G9 table): torpedo_bow manual_hh +0.84 and twin_bow_boat
+dead_thruster +0.72 -- both are checked in dev-4 under the export gate.
