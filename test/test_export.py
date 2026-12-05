@@ -39,9 +39,9 @@ def test_cli_writes_each_export(boat, tmp_path, monkeypatch, capsys):
     assert (tmp_path / 'omni_boat.hydroid.params.yaml').exists()
     assert cli.main(['export', 'crane', str(paths['body']), '--out', str(tmp_path)]) == 0
     out = capsys.readouterr().out
-    assert (tmp_path / 'omni_boat.crane.json').exists() and 'crane sim up --card' in out
+    assert (tmp_path / 'omni_boat.crane.json').exists() and 'crane sim up --tier T1 --card' in out
     prior = next(line for line in out.splitlines() if line.startswith('prior ('))
-    assert 'thrusters.front_left.kForward' in prior and 'addedMass.a26' in prior       # said, not hidden
+    assert 'front_left.maxForwardN' in prior and 'rG' in prior                          # said, not hidden
     assert cli.main(['export', 'astro', str(paths['thrusters'])]) == 0
     assert 'astro apply' in capsys.readouterr().out
 
@@ -134,45 +134,58 @@ def _card(cg=None, kf=None):
                 model=model, corrections=dict(speed={}), posterior=dict(names=names))
 
 
-def test_crane_frames_cg_to_starboard_is_negative_port_and_alpha_is_ccw():
+def _val(node):
+    """A cited crane card number's value."""
+    return node['value']
+
+
+def test_crane_card_is_frd_about_the_cg_with_the_identified_cg_offset():
     sp = _spec([Thruster('a', np.array([-0.3, 0.2, 0.1]), np.array([0.6, 0.8, 0.0]), 40.0, 30.0)])
-    prof, prov = XK.boat_profile(_card(cg=[0.01, 0.05], kf=36.0), sp)
-    assert np.isclose(prof['comBow'], 0.01) and np.isclose(prof['comPort'], -0.05)      # 5 cm starboard
-    t = prof['thrusters'][0]
-    assert np.allclose([t['x'], t['y'], t['z']], [-0.3, -0.2, -0.1])                  # FRD (stbd, down) -> FLU
-    assert np.isclose(t['alphaDeg'], math.degrees(math.atan2(-0.8, 0.6)))            # forward + starboard: -53.1
-    assert np.isclose(t['kForward'], 36.0) and np.isclose(t['kReverse'], 28.8)
-    assert {'comBow', 'comPort', 'thrusters.a.kForward'} <= set(prov.names('identified'))
+    doc, prov = XK.build(_card(cg=[0.01, 0.05], kf=36.0), sp)
+    assert doc['schema'] == 'crane.vehicle/1' and doc['vehicle']['family'] == 'surface'
+    assert np.allclose(_val(doc['rigid']['rG']), [0.01, 0.05, 0.0])        # FRD: 5 cm to starboard is +y
+    t = doc['thrusters'][0]
+    assert np.allclose(_val(t['position']), [-0.3, 0.2, 0.1]) and np.allclose(_val(t['direction']), [0.6, 0.8, 0.0])
+    assert np.isclose(_val(t['maxForwardN']), 36.0) and np.isclose(_val(t['maxReverseN']), 28.8)
+    assert _val(t['curve']) == dict(kind='quadratic')
+    assert {'rG', 'a.maxForwardN'} <= set(prov.names('identified'))
 
 
-def test_crane_splits_effective_mass_and_lists_priors():
+def test_crane_card_splits_effective_mass_and_lists_priors():
     sp = _spec([Thruster('a', np.zeros(3), np.array([1.0, 0.0, 0.0]), 40.0, 30.0)])
-    prof, prov = XK.boat_profile(_card(), sp)                       # body fit: no CG, no per-thruster gains
-    assert np.allclose([prof['addedMass'][k] for k in ('a11', 'a22', 'a66')], [4.0, 10.0, 1.0])
-    assert prof['addedMass']['a26'] == 0.0 and prof['comPort'] == 0.0
-    assert prof['thrusters'][0]['kForward'] == 40.0 and prof['thrusters'][0]['tauT'] == 0.1
-    assert prof['sway'] == dict(d1Pos=8.0, d1Neg=8.0, d2Pos=40.0, d2Neg=40.0)
+    doc, prov = XK.build(_card(), sp)                               # body fit: no CG, no per-thruster gains
+    assert np.allclose([_val(doc['addedMass'][k]) for k in ('u', 'v', 'r')], [4.0, 10.0, 1.0])
+    assert 'coupled' not in doc['addedMass'] and _val(doc['rigid']['rG']) == [0.0, 0.0, 0.0]
+    t = doc['thrusters'][0]
+    assert _val(t['maxForwardN']) == 40.0 and _val(t['timeConstantS']) == 0.1 and _val(t['deadTime']) == 0.04
+    assert _val(doc['damping']['linear']['v']) == 8.0 and _val(doc['damping']['quadratic']['v']) == 40.0
+    assert {k for k in ('w', 'p', 'q')} <= set(doc['damping']['linear'])
     prior = set(prov.names('prior'))
-    assert {'addedMass.a26', 'comBow', 'comPort', 'thrusters.a.kForward', 'heave', 'mass'} <= prior
+    assert {'rG', 'a.maxForwardN', 'damping.linear.w', 'massKg', 'submersionDepth'} <= prior
     assert not prior & set(prov.names('identified'))
-    assert prof['provenance']['parameters'] == prov.rows
+    assert doc['provenance']['parameters'] == prov.rows
+    assert all(set(n) >= {'value', 'source', 'location'} for n in (doc['rigid']['massKg'], t['pwm']['span']))
+    assert {n['source'] for n in (doc['rigid']['massKg'], doc['rigid']['maxStep'])} <= set(doc['sources'])
 
 
-def test_crane_reversed_esc_and_pwm_span():
+def test_crane_card_reversed_readback_and_pwm_map():
     io = dict(thrusters=dict(topic='/pwm', type='pwm', neutral=1490, span=200, reversed=[True]))
-    sp = _spec([Thruster('a', np.zeros(3), np.array([1.0, 0.0, 0.0]), 40.0, 30.0)], io)
-    t = XK.boat_profile(_card(), sp)[0]['thrusters'][0]
-    assert np.isclose(abs(t['alphaDeg']), 180.0)                    # above neutral it pushes backwards
-    assert np.isclose(t['kForward'], 30.0 * 4) and np.isclose(t['kReverse'], 40.0 * 4)   # (400 / 200)^2
-    assert t['offsetUs'] == -10.0
+    sp = _spec([Thruster('a', np.zeros(3), np.array([1.0, 0.0, 0.0]), 40.0, 30.0, deadband=0.05)], io)
+    t = XK.build(_card(), sp)[0]['thrusters'][0]
+    assert np.allclose(_val(t['direction']), [-1.0, 0.0, 0.0])      # above neutral it pushes backwards
+    assert _val(t['maxForwardN']) == 30.0 and _val(t['maxReverseN']) == 40.0
+    assert _val(t['pwm']['neutral']) == 1490 and _val(t['pwm']['span']) == 200
+    assert np.isclose(_val(t['pwm']['deadband']), 10.0)               # 0.05 of the 200 us span
 
 
-def test_crane_boat_from_a_real_card_writes_no_correction(boat, tmp_path):
+def test_crane_card_from_a_real_card_writes_no_correction(boat, tmp_path):
     sp, cards, paths = boat
     path, = XK.write(cards['thrusters'], sp, str(tmp_path), card_path=str(paths['thrusters']))
     import json
-    prof = json.load(open(path))
-    assert 'pairing' not in prof and 'decoupling' not in json.dumps(prof)
-    assert [t['name'] for t in prof['thrusters']] == [t.name for t in sp.thrusters]
-    assert prof['comPort'] < -0.02                                  # the truth's CG is 4 cm to starboard
-    assert prof['provenance']['inputs'][0]['sha256'] == XK.card_hash(None, str(paths['thrusters']))
+    doc = json.load(open(path))
+    assert 'pairing' not in json.dumps(doc) and 'decoupling' not in json.dumps(doc)
+    assert [t['name'] for t in doc['thrusters']] == [t.name for t in sp.thrusters]
+    assert _val(doc['rigid']['rG'])[1] > 0.02                        # the truth's CG is 4 cm to starboard (FRD +y)
+    src = [k for k in doc['sources'] if k.startswith('hydroid-card-')][0]
+    assert doc['sources'][src]['sha256'] == XK.card_hash(None, str(paths['thrusters']))
+    assert 'bias' in doc and len(_val(doc['bias']['moment'])) == 3
