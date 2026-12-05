@@ -63,3 +63,40 @@ def test_withheld_trim_withholds_the_bias_velocity_too(omni):
     g = G.gate(f, ds, d, draws=30)
     assert not g['gate']['trim']['kept']
     assert np.allclose(g['bias_velocity'], 0)
+
+
+def test_mixer_bootstrap_resamples_holds_not_fragments():
+    """An axis with one real hold and a few one-sample fragments (a closed-loop return grazing the steady test):
+    no resample may replace the real hold with fragments (a mixer no re-run of the plan could give)."""
+    from types import SimpleNamespace
+    rng = np.random.default_rng(0)
+    A = rng.normal(0, 0.5, (4, 6))
+    A[:, [2, 3, 4]] = 0
+    dt, E, bad = 0.05, [], []
+    def put(e, n, corrupt=False):
+        E.extend([e] * n)
+        bad.extend([corrupt] * n)
+    for k in (0, 1, 5):
+        for s in (1, -1):
+            for _ in range(1 if (k, s) == (0, -1) else 2):
+                e = np.zeros(6)
+                e[k] = 0.6 * s
+                put(np.zeros(6), 20)
+                put(e, 40)
+    for _ in range(3):                        # fragments: steady at -0.14 surge, one sample just over 0.15
+        e = np.zeros(6)
+        e[0] = -0.14
+        put(e, 12)
+        e = e.copy()
+        e[0] = -0.16
+        put(e, 1, True)
+        put(np.zeros(6), 20)
+    E = np.array(E)
+    T = (A @ E.T).T
+    a = np.sign(T) * np.sqrt(np.abs(T))
+    a[np.array(bad)] = 0.9 * np.sign(a[np.array(bad)])          # a readback far off the mixer
+    ds = SimpleNamespace(body=E, thr=a, dt=dt)
+    ens = G.mixer_ensemble(ds, 40, 0)
+    assert len(ens) == 40
+    worst = max(np.abs(m["Mn"][:, 0] - A[:, 0]).max() for m in ens)
+    assert worst < 0.15, worst

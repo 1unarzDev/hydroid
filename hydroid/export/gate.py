@@ -26,6 +26,7 @@ from . import derive as X
 
 PLANAR3 = {'surge': 0, 'sway': 1, 'yaw': 5}
 KEEP_SHARE = 0.95
+MIN_HOLD_S = 1.0        # s: a shorter steady single-axis run is a fragment, not a hold the bootstrap resamples
 
 
 def holds(ds, mask):
@@ -40,20 +41,29 @@ def holds(ds, mask):
     return [(int(key[p[0]]), idx[p]) for p in np.split(np.arange(len(idx)), br)]
 
 
-def mixer_ensemble(ds, n=30, seed=0):
-    """Mixer fits on hold-bootstrap resamples (stratified by main axis and sign, so no axis drops out)."""
+def mixer_ensemble(ds, n=30, seed=0, min_hold_s=MIN_HOLD_S):
+    """Mixer fits on hold-bootstrap resamples (stratified by main axis and sign, so no axis drops out).
+
+    Only holds of at least ``min_hold_s`` are resampled: they are the plan's repeatable manoeuvres. Shorter runs
+    (a few samples of a closed-loop return that happen to pass the steady single-axis test) are in every resample:
+    as units they would let a resample replace an axis's only real hold with a handful of fragments, a mixer no
+    re-run of the plan could produce, and the gate would judge the correction against it."""
     m = X.mixer_samples(ds)
     if m is None or m.sum() < 30:
         return []
     H = holds(ds, m)
-    groups = {}
+    groups, fixed = {}, [np.zeros(0, int)]
     for key, ix in H:
-        groups.setdefault(key, []).append(ix)
+        if len(ix) * ds.dt >= min_hold_s:
+            groups.setdefault(key, []).append(ix)
+        else:
+            fixed.append(ix)
+    fixed = np.concatenate(fixed)
     rng = np.random.default_rng(seed)
     E = np.nan_to_num(ds.body)
     out = []
     for _ in range(n):
-        pick = np.concatenate([g[i] for g in groups.values() for i in rng.integers(0, len(g), len(g))])
+        pick = np.concatenate([fixed] + [g[i] for g in groups.values() for i in rng.integers(0, len(g), len(g))])
         mm = X.mixer_fit(E[pick], ds.thr[pick])
         if mm is not None:
             out.append(mm)
