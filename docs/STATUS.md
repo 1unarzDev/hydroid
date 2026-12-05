@@ -22,6 +22,6 @@
 - Exporters: astro, ros, crane. Glossary and ADRs in `docs/`.
 
 ## Next
-- dev-7 -> confirm-2; merge to `main` when the study loop is idle.
+- dev-8 fixes -> dev-9 -> confirm-2; merge to `main` when the study loop is idle.
 - One open-loop replay: evaluate.predict, optimized._predict and the matrix's G3 code still each integrate the model
   (the first lacks surfaces and the vertical channel); merge after confirm-2 so G3 is not changed mid-validation.
