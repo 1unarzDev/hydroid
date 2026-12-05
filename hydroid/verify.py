@@ -232,8 +232,8 @@ def trim_verdict(yb, ya, margin=0.003):
 def report(v, level):
     pct = lambda x: f'{100 * x:.1f} %'
     lines = ['# hydroid verify', '',
-             f'Cross-axis leakage at {level:.0%} effort (worst axis and sign, mean over its holds, effort-equivalent): before '
-             f'{pct(v["before_median"])} ({v["holds_before"]} holds), after {pct(v["after_median"])} '
+             f'Cross-axis leakage at {level:.0%} effort (worst axis and sign, mean over its holds, '
+             f'effort-equivalent): before {pct(v["before_median"])} ({v["holds_before"]} holds), after {pct(v["after_median"])} '
              f'({v["holds_after"]} holds).']
     if 'change_ci90' in v:
         lo, hi = v['change_ci90']
