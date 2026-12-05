@@ -134,18 +134,22 @@ def readiness(card):
 
 
 def finish(log, spec, plan, d, actuator='auto', bollard=None, save_log=True, f=None, meta=None):
-    """Fit (unless ``f`` is given: the optimized plan brings its own), derive, gate, write the card and the astro
-    result. ``meta``: extra card sections (the optimized plan's rounds, water time and validation verdict)."""
-    from .est import dataset as D, fit as F
-    from .export import astro as XA, card as XC, derive as X
+    """Identify (hydroid.api.identify: sign check, fit unless ``f`` is given, derive, gate, card), then write the
+    card and the astro result. ``meta``: extra card sections (the optimized plan's rounds, water time, validation)."""
+    from . import api
+    from .est import signs as SG
+    from .export import astro as XA, card as XC
     if save_log:
         log.save(d / 'log.npz')
-    ds = D.build(log)
     if f is None:
         print(f'fitting ({actuator}) ...', flush=True)
-        f = F.fit(ds, spec, actuator=actuator, bollard=bollard or None)
-    der = X.with_uncertainty(f, ds, draws=100)
-    card = XC.build(f, der, plan=plan, log_path=str(d / 'log.npz'), meta=meta)
+    try:
+        res = api.identify(log, spec, plan=plan, actuator=actuator, bollard=bollard, fit=f,
+                           meta=dict(meta or {}, log_path=str(d / 'log.npz')))
+    except SG.SignError as e:
+        raise Fail('not fitted: a thruster does not push the way the vehicle file says\n  ' +
+                   str(e).replace('\n', '\n  ')) from None
+    f, der, card = res.fit, res.derived, res.card
     XC.write(card, d / 'card.yaml')
     if f.actuator == 'none':                      # nothing command-dependent to apply: no astro result
         print(f'{spec.name}: {plan} fitted without commands ({f.n} coasting samples)')
@@ -196,7 +200,35 @@ def cmd_check(a):
         for k in ('odom', 'thrusters', 'body', 'depth', 'battery', 'imu'):
             print(f'  {k:<10} {"publishing" if k in got else "silent"}')
         veh.close()
+    if a.spin:
+        return spin(sp, a)
     return 0
+
+
+def spin(sp, a):
+    """hydroid check --spin: each thruster alone, then the sign check (hydroid.est.signs)."""
+    from .est import signs as SG
+    from .plans import plans as PL, runner as R
+    veh = backend(sp, a.loopback, a.seed)
+    if 'thrusters' not in getattr(veh, 'caps', ('body', 'thrusters')):
+        raise Fail(f'{sp.source}: --spin drives single thrusters: set io.thrusters_out (or a thrusters sink)')
+    if not a.loopback and sys.stdin.isatty():
+        if input('--spin moves the vehicle (each thruster alone, 2 s). Clear water around it? [y/N] ').strip() != 'y':
+            veh.close() if hasattr(veh, 'close') else None
+            return 1
+    try:
+        log = R.run(veh, PL.spin(sp), meta=dict(plan='spin'), axes=sp.axes(),
+                    on_segment=lambda i, p: print(f'  - {p.label}', flush=True))
+    except KeyboardInterrupt:
+        print('stopped (the vehicle was sent neutral)')
+        return 130
+    finally:
+        if hasattr(veh, 'close'):
+            veh.close()
+    res = SG.check_signs(log, sp)
+    for w in SG.words(res):
+        print('  ' + w)
+    return 2 if any(r.bad for r in res) else 0
 
 
 def cmd_drive(a):
@@ -238,48 +270,34 @@ def _after(log, sp, plan, veh):
 
 
 def cmd_run(a):
-    from .plans import plans as PL, runner as R
+    from . import api
+    from .plans import plans as PL
     sp = vehicle(a.vehicle)
     plan = a.words[-1]
+    refit = None
     if plan == 'optimized':
-        return cmd_run_optimized(a, sp)
+        refit = None if a.refit in (None, 'none') else a.refit
+        if refit == 'clid':
+            from .est import clid
+            try:
+                clid.need_jax()
+            except ValueError as e:
+                raise Fail(str(e)) from None
     veh = backend(sp, a.loopback, a.seed)
-    prims = PL.PLANS[plan](sp, thrusters=a.thrusters)
-    total = sum(p.duration for p in prims)
-    print(f'{sp.name}: {plan}, {len(prims)} manoeuvres, ~{total / 60:.0f} min plus returns; Ctrl-C stops the vehicle')
-
-    def seg(i, p):
-        print(f'  [{i + 1}/{len(prims)}] {p.label}', flush=True)
+    if plan == 'optimized':
+        thrusters, prims = bool(a.thrusters) or 'thrusters' in getattr(veh, 'caps', ('body', 'thrusters')), None
+        print(f'{sp.name}: optimized (standard, then adaptive manoeuvres for up to {a.minutes:g} min of water, then '
+              f'validation flights); Ctrl-C stops the vehicle')
+        seg = lambda i, p: print(f'  - {p.label}', flush=True)
+    else:
+        thrusters = a.thrusters
+        prims = PL.PLANS[plan](sp, thrusters=thrusters)
+        print(f'{sp.name}: {plan}, {len(prims)} manoeuvres, ~{sum(p.duration for p in prims) / 60:.0f} min plus '
+              f'returns; Ctrl-C stops the vehicle')
+        seg = lambda i, p: print(f'  [{i + 1}/{len(prims)}] {p.label}', flush=True)
     try:
-        log = R.run(veh, prims, meta=dict(plan=plan), axes=sp.axes(), on_segment=seg)
-    except KeyboardInterrupt:
-        print('stopped (the vehicle was sent neutral)')
-        return 130
-    finally:
-        if hasattr(veh, 'close'):
-            veh.close()
-    finish(log, sp, plan, outdir(sp), actuator='auto')
-    return 0
-
-
-def cmd_run_optimized(a, sp):
-    from .plans import optimized as OP
-    refit = None if a.refit in (None, 'none') else a.refit
-    if refit == 'clid':
-        from .est import clid
-        try:
-            clid.need_jax()
-        except ValueError as e:
-            raise Fail(str(e)) from None
-    veh = backend(sp, a.loopback, a.seed)
-    thrusters = bool(a.thrusters) or 'thrusters' in getattr(veh, 'caps', ('body', 'thrusters'))
-    print(f'{sp.name}: optimized (standard, then adaptive manoeuvres for up to {a.minutes:g} min of water, then '
-          f'validation flights); Ctrl-C stops the vehicle')
-
-    def seg(i, p):
-        print(f'  - {p.label}', flush=True)
-    try:
-        res = OP.run(veh, sp, minutes=a.minutes, thrusters=thrusters, refit=refit, say=print, on_segment=seg)
+        log, f, meta, extra = api.run(veh, sp, plan, thrusters=thrusters, minutes=getattr(a, 'minutes', 20.0),
+                                      refit=refit, on_segment=seg, say=print, prims=prims)
     except KeyboardInterrupt:
         print('stopped (the vehicle was sent neutral)')
         return 130
@@ -287,9 +305,10 @@ def cmd_run_optimized(a, sp):
         if hasattr(veh, 'close'):
             veh.close()
     d = outdir(sp)
-    res.validation_log.save(d / 'validation.npz')
-    meta = dict(res.meta, validation_log=str(d / 'validation.npz'))
-    finish(res.log, sp, 'optimized', d, actuator=res.fit.actuator, f=res.fit, meta=meta)
+    if 'validation' in extra:
+        extra['validation'].save(d / 'validation.npz')
+        meta = dict(meta, validation_log=str(d / 'validation.npz'))
+    finish(log, sp, plan, d, actuator=f.actuator if f is not None else 'auto', f=f, meta=meta or None)
     return 0
 
 

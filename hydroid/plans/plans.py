@@ -98,4 +98,15 @@ def _fit(prims, spec, prior, arena):
     return out
 
 
+def spin(spec, prior=None, level=0.4, hold=2.0, coast=4.0, arena=None):
+    """The sign check's short plan (``hydroid check --spin``): a still, then each thruster alone at +-level."""
+    from ..model.physical import nominal
+    prior = prior or nominal(spec)
+    prims = [PR.still(10.0)]
+    for j, t in enumerate(spec.thrusters):
+        for sgn in (1, -1):
+            prims.append(PR.pulse(spec.n, j, sgn * level, hold=hold, coast=coast, name=t.name))
+    return _fit(prims, spec, prior, arena if arena is not None else (spec.arena or {}))
+
+
 PLANS = {'quick': quick, 'standard': standard}

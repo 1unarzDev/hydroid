@@ -6,15 +6,21 @@ commands:
 - name: hydroid check
   run: ros2 run hydroid hydroid check
   summary: 'Check a vehicle description: thrusters found, which axes it can push, and the topics it needs.'
-  notes: Run this first on a new vehicle. Nothing moves.
+  notes: Run this first on a new vehicle. Nothing moves unless --spin is given.
   details: Loads URDF + hydroid.yaml strictly (unknown keys refused with file:line). With ROS sourced it also waits a few
     seconds for each io topic and says which quantities a missing optional topic costs.
   params:
   - {name: --vehicle, type: path, default: auto, description: 'The vehicle folder (URDF + hydroid.yaml); auto uses $HYDROID_VEHICLE,
       e.g. ~/boats/my_boat.', required: false}
+  - {name: --loopback, type: bool, default: false, description: 'Run against a simulated copy of the vehicle instead of the
+      real one, to try things out.', required: false}
+  - {name: --seed, type: int, default: 0, description: 'Loopback only: which random faults the simulated vehicle gets, e.g.
+      3.', required: false}
   - {name: --topics, type: bool, default: false, description: Also wait for each configured topic to publish (needs ROS sourced).,
     required: false}
-  examples: [hydroid check --vehicle descriptions/omni_boat]
+  - {name: --spin, type: bool, default: false, description: 'Moves the vehicle: each thruster alone at +-40 % for 2 s, then
+      says whether each pushes (and reads back) the way the vehicle file says, with the line to change.', required: false}
+  examples: [hydroid check --vehicle descriptions/omni_boat, hydroid check --spin --loopback]
 - name: hydroid drive
   run: ros2 run hydroid hydroid drive
   summary: Drive the vehicle by hand with live speed, coverage and what to do next; quit to fit and export.

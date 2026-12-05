@@ -22,6 +22,8 @@ the final fit is the joint MAP over masses and coefficients (scipy least_squares
 """
 from __future__ import annotations
 
+import re
+
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -347,8 +349,14 @@ def _nonlinear(md, x0_lin, iters=3, ess=1.0):
     if 'M26' in md.masses:      # the block stays positive definite: |m26| < sqrt(m22 m66) (90 % of the priors')
         lim = 0.9 * np.sqrt(md.masses['M1'][0] * md.masses['M2'][0])
         lo[im['M26']], hi[im['M26']] = -lim, lim
+    # Thruster gains stay >= 0: a thruster that pushes the other way is caught before the fit (hydroid.est.signs),
+    # so a negative gain here could only be the solver trading a weak thruster's gain against its neighbours'.
+    for k, n in enumerate(names):
+        if re.fullmatch(r'k[fr]\d*', n):
+            lo[k] = 0.0
     bounds = (lo, hi)
     x = np.array(x0, float)
+    x = np.maximum(x, np.where(np.isfinite(lo), lo, -np.inf))
     for n in mnames:
         x[im[n]] = max(x[im[n]], 1.01 * lo[im[n]]) if n != 'M26' else float(np.clip(x[im[n]], 0.99 * lo[im[n]],
                                                                                     0.99 * hi[im[n]]))

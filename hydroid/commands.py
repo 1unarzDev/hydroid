@@ -16,12 +16,16 @@ SEED = dict(name='--seed', type='int', default=0, required=False,
 COMMANDS = [
     dict(name='check', handler='hydroid.cli:cmd_check', level='core',
          summary='Check a vehicle description: thrusters found, which axes it can push, and the topics it needs.',
-         notes='Run this first on a new vehicle. Nothing moves.',
+         notes='Run this first on a new vehicle. Nothing moves unless --spin is given.',
          details='Loads URDF + hydroid.yaml strictly (unknown keys refused with file:line). With ROS sourced it also '
                  'waits a few seconds for each io topic and says which quantities a missing optional topic costs.',
-         params=[VEHICLE, dict(name='--topics', type='bool', default=False, required=False,
-                               description='Also wait for each configured topic to publish (needs ROS sourced).')],
-         examples=['hydroid check --vehicle descriptions/omni_boat']),
+         params=[VEHICLE, LOOPBACK, SEED,
+                 dict(name='--topics', type='bool', default=False, required=False,
+                      description='Also wait for each configured topic to publish (needs ROS sourced).'),
+                 dict(name='--spin', type='bool', default=False, required=False,
+                      description='Moves the vehicle: each thruster alone at +-40 % for 2 s, then says whether each '
+                                  'pushes (and reads back) the way the vehicle file says, with the line to change.')],
+         examples=['hydroid check --vehicle descriptions/omni_boat', 'hydroid check --spin --loopback']),
     dict(name='drive', handler='hydroid.cli:cmd_drive', level='core', interactive=True,
          summary='Drive the vehicle by hand with live speed, coverage and what to do next; quit to fit and export.',
          notes='Keys step each axis (w/s surge, a/d sway, q/e yaw, r/f heave); space stops. g runs the next guided '
