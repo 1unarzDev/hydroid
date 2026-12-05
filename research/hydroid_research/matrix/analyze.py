@@ -50,6 +50,10 @@ def freeze_anchor(rows, source, out=ANCHOR_FILE):
     cells; both re-anchor only if BOTH are limited (L_best > 0.5 L_uncorrected), else neither does, and every
     vehicle that is not limited needs docs/FAILURE_G1_FINS.md before confirm-2 runs on it."""
     import subprocess
+    if os.path.exists(out):
+        raise SystemExit(f'{out} exists: the anchor is frozen once (OP-185); it is never re-decided')
+    if 'hydroid-matrix-dev-8' not in str(source):
+        raise SystemExit(f'{source}: the anchor is decided on the dev-8 results only (OP-185)')
     per = {}
     for v in G1_REANCHOR:
         rs = [r for r in g1_cells(rows) if r['vehicle'] == v]
