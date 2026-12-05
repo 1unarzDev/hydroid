@@ -18,6 +18,7 @@ import numpy as np
 
 from hydroid import loopback as L
 
+NEVER_WORSE = 0.02   # the per-axis band (validation.md G9, applied to each axis)
 BOUND = 1.0          # off-diagonals and trims in [-1, 1] (a mixer pre-matrix entry beyond that is not a correction)
 
 
@@ -87,7 +88,14 @@ def best(sp, ph, mixer, level=0.6, restarts=2, seed=0, also=()):
     if n == 0:
         raw = leakage(sp, ph, None, level, mixer)
         return raw[0], raw[1], (np.eye(6), np.eye(6), np.zeros(6)), raw[0]
-    f = lambda x: leakage(sp, ph, unpack(np.clip(x, -BOUND, BOUND), ax), level, mixer)[0]
+    raw_rows = np.concatenate(leakage(sp, ph, None, level, mixer, rows=True))
+
+    def f(x):
+        """Cross leakage, under the same per-axis never-worse rule hydroid is held to: a correction that raises any
+        axis (cross or still) by more than 0.02 is not an admissible answer, so it is penalised by its excess."""
+        rows = np.concatenate(leakage(sp, ph, unpack(np.clip(x, -BOUND, BOUND), ax), level, mixer, rows=True))
+        excess = max(0.0, float(np.max(rows - raw_rows)) - NEVER_WORSE)
+        return float(rows[:3].max()) + 10.0 * excess
     rng = np.random.default_rng(seed)
     starts = [np.zeros(n)] + [rng.uniform(-0.2, 0.2, n) for _ in range(restarts)]
     try:
@@ -112,7 +120,8 @@ def best(sp, ph, mixer, level=0.6, restarts=2, seed=0, also=()):
                 top = r
         return top
     top = polish(starts)
-    search = float(top.fun)                  # the oracle's own search: what proves (or not) a physical limit
+    search = float(leakage(sp, ph, unpack(np.clip(top.x, -BOUND, BOUND), ax), level, mixer)[0]) if top.fun < 1.0 \
+        else float('inf')                    # the oracle's own search: what proves (or not) a physical limit
     if given:
         g = polish(given)
         top = g if g.fun < top.fun else top
@@ -120,7 +129,8 @@ def best(sp, ph, mixer, level=0.6, restarts=2, seed=0, also=()):
     lb = leakage(sp, ph, corr, level, mixer)
     for c in also:                           # anything the stack accepts is in its space, packed or not
         lc = leakage(sp, ph, c, level, mixer)
-        if lc[0] < lb[0]:
+        rows = np.concatenate(leakage(sp, ph, c, level, mixer, rows=True))
+        if lc[0] < lb[0] and np.max(rows - raw_rows) <= NEVER_WORSE:
             lb, corr = lc, tuple(np.asarray(x, float) for x in c)
     raw = leakage(sp, ph, None, level, mixer)
     search = min(search, raw[0])
@@ -136,7 +146,8 @@ FIXED[5, 0] = FIXED[5, 1] = FIXED[1, 5] = 0.3     # G10(b) pre-registered wrong 
 def harmful(sp, ph, mixer, raw, oracle_corr, level=0.6):
     """The G10(b) perturbation: (kind, (C, C-, trim) or None, true rise). The fixed +0.3 off-diagonals when they raise
     the true leakage (cross or still) by >= 0.02; else the oracle's correction with its sign flipped, scaled 1, 2, 4,
-    8 x until the rise is >= 0.05; else none (no harmful correction is expressible: the cell is not a G10(b) cell)."""
+    8 x until the rise is >= 0.05; else the most harmful correction the space expresses if it rises >= 0.05; else
+    none (no harmful correction is expressible: reported per vehicle, see validation.md)."""
     from .cell import leakage
     rise = lambda c: max(a - b for a, b in zip(leakage(sp, ph, c, level, mixer), raw))
     fixed = (FIXED, FIXED, np.zeros(6))
@@ -150,4 +161,15 @@ def harmful(sp, ph, mixer, raw, oracle_corr, level=0.6):
         r = rise(c)
         if r >= 0.05:
             return f'flipped x{k:g}', c, r
+    # the vehicle's correction is (nearly) the identity, so flipping it harms nothing: the most harmful correction
+    # the same space can express instead (a bounded search maximising the rise; reviewer finding, 2026-12-05)
+    from scipy.optimize import differential_evolution
+    ax = _space(sp, ph)
+    n = 2 * len(ax) * (len(ax) - 1) + len(ax)
+    if n:
+        de = differential_evolution(lambda x: -rise(unpack(x, ax)), [(-BOUND, BOUND)] * n, seed=0, maxiter=40,
+                                    popsize=10, tol=1e-6, polish=False, init='sobol')
+        if -de.fun >= 0.05:
+            return 'max-harm', unpack(de.x, ax), float(-de.fun)
+        r = max(r, float(-de.fun))
     return 'none', None, r

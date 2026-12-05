@@ -37,30 +37,42 @@ Results go to `docs/validation_results.md` with the commit, the campaign names a
 
 ## Amendment 2026-12-05 (owner proxy ruling OP-164; written before any confirm-2 cell ran)
 
-**G1, re-anchored for physics-limited vehicles.** For each vehicle x plan x path x mixer group, the study computes on
-the loopback truth the oracle-best correction: a search over the whole space the vehicle's own stack can express
-(decoupling C and C- off-diagonals among the axes the mixer pushes, and a trim effort on them), minimising the same
-max-over-axes-and-signs cross leakage G1 scores (`research/hydroid_research/matrix/oracle.py`: a seeded differential
-evolution over the whole bounded space, then bounded Powell from it, the identity, two seeded random starts, the
-correction hydroid's solvers derive on the true model with an exactly measured mixer, and hydroid's own correction, so L_best <= L_hydroid by construction and a weak search cannot make the re-anchor vacuous;
-the identity is always in the space). Its median over the group is L_best.
-- The limit must be proven by the oracle's own search (L_search: the global search plus the true-model start, never
-  hydroid's correction); the bound uses the best known correction (L_best = min of the search and hydroid's own, so a
-  correction hydroid found and the search did not still counts as achievable).
-- Where L_search <= 0.5 x L_uncorrected the original G1 holds unchanged (< 0.5 x uncorrected, <= the ladder).
-- Where L_search > 0.5 x L_uncorrected (no correction the search can find halves the leakage), the group passes if L_hydroid <= L_best + 0.5 x (L_uncorrected - L_best), i.e. hydroid captures >= 50 % of the achievable
-  reduction, and L_hydroid <= the ladder where it runs.
-- In both cases never-worse holds per axis: per planar row (X, Y, N), cross or still, the share of cells where
-  hydroid's correction raises that row's leakage by > 0.02 is <= 1/30, and no cell raises any row by > 0.05 (the G9
-  band applied to each axis).
+**G1, re-anchored for vehicles limited under the per-axis never-worse constraint.** Scope: rudder_boat and torpedo_fins (the vehicles OP-164 names; a
+wider scope needs its own ruling); torpedo_bow stays excluded as in the table above. For each vehicle x plan x path
+x mixer group, the study computes on the loopback truth the oracle-best correction over the space the vehicle's own
+stack can express: decoupling C and C- off-diagonals among the axes the mixer pushes (diagonals fixed at 1, entries
+within +-1) and a trim effort on those axes (within +-1), minimising the same max-over-axes-and-signs cross leakage
+G1 scores (`research/hydroid_research/matrix/oracle.py`). Its median over the group is L_best; the identity is always
+in the space.
+- L_best is the minimum over a multi-start search seeded with every known correction (owner proxy OP-180): a seeded
+  differential evolution over the whole bounded space, then bounded Powell from it, from the identity, from two
+  seeded random starts, from the correction hydroid's solvers derive on the true model with an exactly measured
+  mixer, and from hydroid's own correction (also scored as given). Every candidate must satisfy the per-axis
+  never-worse rule hydroid is held to (no axis, cross or still, more than 0.02 above uncorrected), so the oracle
+  cannot reach a low cross leakage by moving the leak into another axis. A group may be re-anchored only under this
+  strengthened search.
+- Where L_best <= 0.5 x L_uncorrected, or the vehicle is outside the scope, the original G1 holds unchanged
+  (< 0.5 x uncorrected, <= the ladder).
+- Where L_best > 0.5 x L_uncorrected (no known correction halves the leakage), the group passes if
+  L_hydroid <= L_best + 0.5 x (L_uncorrected - L_best), i.e. hydroid captures >= 50 % of the achievable reduction,
+  and L_hydroid <= the ladder where it runs. What the search reached without hydroid's correction is reported beside
+  it (information only).
+- In both cases never-worse holds per axis: the share of cells where hydroid's correction raises any planar row's
+  leakage (X, Y or N; cross or still) by > 0.02 is <= 1/30, and no cell raises any row by > 0.05 (the G9 band
+  applied to each axis; "any row" is the stricter reading).
+- Decision rule, frozen before dev-8 is read (owner proxy OP-185): if the dev-8 medians give L_best > 0.5 x
+  L_uncorrected on BOTH rudder_boat and torpedo_fins, both fall under this re-anchor. If either gives <= 0.5 (an
+  achievable reduction exists), the original G1 stands for that vehicle, and a failure analysis
+  (docs/FAILURE_G1_FINS.md: measured root cause, 2-3 method-level fixes, a $0 dev-seed diagnostic that tells them
+  apart, a kill rule; written by a fresh agent plus a red-team) is required before confirm-2 runs on it.
+- Wording for any claim: these vehicles are "limited under the per-axis never-worse constraint (best achievable
+  correction ~ 0)", not limited by physics alone: the constraint is part of the gate's design.
 - Physics note: the metric takes the worst axis and sign. A vehicle whose only sway/yaw actuator is a stern surface
-  or a single bow tunnel cannot cancel a yaw moment without an equal sway push, so halving the maximum may be
-  impossible for any correction; the oracle measures how much is possible instead of assuming it. The original-metric
-  ratio is still reported for every group. On dev seed 1000 the oracle search reaches 0.42 (rudder_boat) and 0.43
-  (torpedo_fins) of the uncorrected leakage, so those two keep the original G1 unless the dev/confirm medians say
-  otherwise. Residual risk, stated: a search can miss a better correction (on azimuth_boat seed 1001 it reached 0.13
-  where hydroid's own correction reached 0.005), so a group could fall under the re-anchor without being truly
-  limited; both values are reported per group so a reader can see when that happens.
+  or a single bow tunnel cannot cancel a yaw moment without a sway push in a fixed ratio set by the lever arm, so no
+  pre-matrix or trim can halve the maximum without raising another axis by more than the never-worse band. Measured on dev seed 1000 with the per-axis
+  rule enforced, the oracle reaches 0.99 of the uncorrected leakage on rudder_boat and torpedo_fins (without that rule
+  it reached 0.42-0.43 by moving the leak into the surge still term, which hydroid would not be allowed to do). The
+  original-metric ratio is still reported for every group.
 
 **G10(b), harmful cells only.** verify must catch a correction that truly harms. Per verify cell:
 - the fixed +0.3 off-diagonals (yaw<-surge, yaw<-sway, sway<-yaw) are applied when they raise the true leakage
@@ -68,8 +80,12 @@ the identity is always in the space). Its median over the group is L_best.
 - otherwise (the mixer cannot express them, e.g. rudder and torpedo vehicles, or they lower the leakage, e.g.
   azimuth_boat) the vehicle's own expressible correction is used with its sign flipped: the oracle's (C, C-, trim)
   becomes I - k (C - I), I - k (C- - I), -k trim, with k the first of 1, 2, 4, 8 that raises the true leakage by >= 0.05;
-- if neither harms, the cell is not a G10(b) cell (counted and reported, not scored).
-- Gate: verify says revert in >= 95 % of the harmful cells. G10(a) is unchanged. The analysis reports, per vehicle,
-  which perturbation was used and how many cells it covers.
+- if that cannot reach 0.05 either (the vehicle's correction is close to the identity), the most harmful correction
+  the same space expresses is used (a bounded search maximising the rise) when it reaches >= 0.05;
+- if nothing expressible harms, the cell is not a G10(b) cell. Every vehicle's harmful share is reported; a vehicle
+  with fewer than 90 % harmful verify cells is escalated to the owner rather than silently unscored.
+- Gate: verify says revert in >= 95 % of the harmful cells, pooled and for every vehicle with harmful cells. G10(a)
+  is unchanged. The analysis reports, per vehicle, which perturbations were used and how many cells each covers.
+  Rows from earlier waves (no recorded perturbation kind) are not counted.
 
 These replace the G1 and G10(b) rows above for dev-8 and confirm-2; G2-G9 and G11 are unchanged.

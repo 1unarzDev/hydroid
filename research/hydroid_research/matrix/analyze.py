@@ -5,7 +5,7 @@ import glob
 import json
 import os
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 import numpy as np
 
@@ -29,6 +29,12 @@ def boot_ci(xs, fn=np.median, n=2000, seed=0):
     rng = np.random.default_rng(seed)
     b = [fn(rng.choice(xs, len(xs))) for _ in range(n)]
     return float(np.percentile(b, 5)), float(np.percentile(b, 95))
+
+
+from .oracle import NEVER_WORSE  # noqa: E402  (one constant: the oracle is held to hydroid's own per-axis rule)
+
+G1_EXCLUDED = ('torpedo_bow',)                    # validation.md G1: its mixer can only command surge
+G1_REANCHOR = ('rudder_boat', 'torpedo_fins')     # OP-164 names these; a wider scope needs its own ruling
 
 
 def table(rows):
@@ -60,29 +66,31 @@ def table(rows):
                    f'{med(sh) / max(med(sr), 1e-9):.2f} |')
     # G1 with the physics re-anchor (validation.md, 2026-12-05): where the truth oracle cannot halve the leakage
     # (median best > 0.5 x median raw), hydroid must capture >= 50 % of the achievable reduction; per-axis never-worse
-    out += ['', '## G1 verdict per group (re-anchored where physics-limited)', '',
+    out += ['', '## G1 verdict per group (re-anchored where limited under the per-axis never-worse constraint)', '',
             '| vehicle | plan | path | n | raw | hydroid | oracle search | best known | rule | bound | per-axis rise > 0.02 | '
             'verdict |', '|---|---|---|---|---|---|---|---|---|---|---|---|']
     for (v, p, pa, mx), rs in sorted(grp.items()):
-        if p.startswith('manual') or (pa == 'body' and mx == 'effort'):
-            continue                                       # G5 / G8 cover these
+        if p.startswith('manual') or (pa == 'body' and mx == 'effort') or v in G1_EXCLUDED:
+            continue                                       # G5 / G8 cover these; torpedo_bow: no correction exists
         rb = [r for r in rs if 'leak_best' in r]
         if not rb:
             continue
         raw, hyd = med([r['leak_raw'][0] for r in rb]), med([r['leak_hyd'][0] for r in rb])
         best = med([r['leak_best'][0] for r in rb])
         search = med([r.get('leak_best_search', r['leak_best'][0]) for r in rb])
-        limited = search > 0.5 * raw                       # the limit is proven by the oracle's own search alone
+        # OP-180: only under the strengthened search (every known correction a start); OP-164: only for the vehicles
+        # the ruling names (a wider scope needs its own ruling)
+        limited = v in G1_REANCHOR and best > 0.5 * raw
         bound = best + 0.5 * (raw - best) if limited else 0.5 * raw
         lad = [r['leak_ladder'][0] for r in rb if 'leak_ladder' in r]
         rise = [max(np.max(np.subtract(r['rows_hyd'][0], r['rows_raw'][0])),
                     np.max(np.subtract(r['rows_hyd'][1], r['rows_raw'][1]))) for r in rb if 'rows_hyd' in r]
-        share = np.mean(np.array(rise) > 0.02) if rise else 0.0
+        share = np.mean(np.array(rise) > NEVER_WORSE) if rise else 0.0
         worst = max(rise) if rise else 0.0
         ok_axes = share <= 1 / 30 and worst <= 0.05
         passed = (hyd <= bound if limited else hyd < bound) and (not lad or hyd <= med(lad)) and ok_axes
         out.append(f'| {v} | {p} | {pa}/{mx} | {len(rb)} | {raw:.3f} | {hyd:.3f} | {search:.3f} | {best:.3f} | '
-                   f'{"re-anchored" if limited else "original"} | {bound:.3f} | {share:.2f} (worst {worst:+.3f}) | '
+                   f'{"re-anchored (limited under never-worse)" if limited else "original"} | {bound:.3f} | {share:.2f} (worst {worst:+.3f}) | '
                    f'{"pass" if passed else "FAIL"} |')
     # G3 prediction (thrusters path)
     out += ['', '## Prediction (G3): median NRMSE u, v, r', '', '| vehicle | path | u | v | r |', '|---|---|---|---|---|']
@@ -153,19 +161,22 @@ def table(rows):
         good_rev = np.mean([r['verify_good'] == 'revert' for r in vg])
         helped = [r for r in vg if r['leak_raw'][0] - r['leak_hyd'][0] >= 0.02]
         keep = np.mean([r['verify_good'] == 'keep' for r in helped]) if helped else float('nan')
-        harm = [r for r in vg if 'verify_bad' in r]
+        harm = [r for r in vg if 'verify_bad' in r and r.get('verify_bad_kind', 'none') != 'none']   # legacy rows out
         bad_rev = np.mean([r['verify_bad'] == 'revert' for r in harm]) if harm else float('nan')
         out += ['', '## Verify decides (G10)', '', f'(a) exported -> revert {good_rev:.2f} (gate 0); exported that '
                 f'lowers true leakage by >= 0.02 ({len(helped)} cells) -> keep {keep:.2f} (gate >= 0.90)',
                 f'(b) harmful perturbation -> revert {bad_rev:.2f} over {len(harm)} harmful cells (gate >= 0.95)', '',
-                '| vehicle | perturbation | cells | revert |', '|---|---|---|---|']
+                '| vehicle | perturbations used | verify cells | harmful | harmful share (escalate < 0.90) | revert '
+                '(gate >= 0.95) |', '|---|---|---|---|---|---|']
         per = defaultdict(list)
         for r in vg:
-            kind = r.get('verify_bad_kind', 'offdiag (legacy)')
-            per[(r['vehicle'], kind.split(' ')[0])].append(r.get('verify_bad'))
-        for (v, k), xs in sorted(per.items()):
-            rev = [x == 'revert' for x in xs if x is not None]
-            out.append(f'| {v} | {k} | {len(xs)} | {np.mean(rev):.2f} |' if rev else f'| {v} | {k} | {len(xs)} | - |')
+            if 'verify_bad_kind' in r:
+                per[r['vehicle']].append(r)
+        for v, rs in sorted(per.items()):
+            hs = [r for r in rs if r['verify_bad_kind'] != 'none']
+            kinds = ', '.join(f'{k} {n}' for k, n in sorted(Counter(r['verify_bad_kind'].split(' ')[0] for r in rs).items()))
+            rev = np.mean([r['verify_bad'] == 'revert' for r in hs]) if hs else float('nan')
+            out.append(f'| {v} | {kinds} | {len(rs)} | {len(hs)} | {len(hs) / len(rs):.2f} | {rev:.2f} |')
     # G11 sign check: reversals caught, never judged ok; false alarms on cells with nothing reversed
     rev = [r for r in signs_only + ok if (r.get('signs') or {}).get('kind')]
     clean = [r for r in ok if r.get('signs') and r.get('ablation', 'none') == 'none']
