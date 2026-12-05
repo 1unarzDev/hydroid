@@ -61,8 +61,10 @@ def test_withheld_trim_withholds_the_bias_velocity_too(omni):
     d = X.derive(f, ds)
     d['trim_effort'] = -np.asarray(d['trim_effort'])          # a trim that pushes the wrong way: cannot help
     g = G.gate(f, ds, d, draws=30)
-    assert not g['gate']['trim']['kept']
+    assert not g['gate']['trim']['kept'] and g['gate']['trim']['size'] == 0
     assert np.allclose(g['bias_velocity'], 0)
+    assert np.allclose(g['trim_effort'], 0)
+    assert any(n.startswith('trim withheld (full and half size)') for n in g['notes'])
 
 
 def test_mixer_bootstrap_resamples_holds_not_fragments():
@@ -100,3 +102,23 @@ def test_mixer_bootstrap_resamples_holds_not_fragments():
     assert len(ens) == 40
     worst = max(np.abs(m["Mn"][:, 0] - A[:, 0]).max() for m in ens)
     assert worst < 0.15, worst
+
+
+def test_a_lower_maximum_that_raises_another_row_is_not_an_improvement():
+    """The gate judges every planar row: a correction that lowers the worst row by moving leakage into another row
+    beyond the band, in more than 5 % of the draws, is withheld."""
+    diffs = -0.05 * np.ones(100)                 # the targeted maximum always falls ...
+    rise = np.zeros(100)
+    rise[:10] = G.ROW_MARGIN + 0.01              # ... but another row rises past the band in 10 % of the draws
+    assert not G._verdict(diffs, diffs, rise)['kept']
+    rise[:10] = G.ROW_MARGIN - 0.001
+    assert G._verdict(diffs, diffs, rise)['kept']
+
+
+def test_candidates_try_full_size_first_then_halves_then_parts():
+    c = G._candidates(True, True)
+    assert c[0] == (1.0, 1.0) and (0.5, 0.5) in c and (1.0, 0.0) in c and (0.0, 1.0) in c
+    assert (0.0, 0.0) not in c
+    assert G._candidates(False, True) == [(0.0, 1.0), (0.0, 0.5)]
+    C, Cn, t = G.scaled(2 * np.eye(6), 3 * np.eye(6), np.ones(6), 0.5, 0.25)
+    assert np.allclose(C, 1.5 * np.eye(6)) and np.allclose(Cn, 2 * np.eye(6)) and np.allclose(t, 0.25)

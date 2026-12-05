@@ -42,11 +42,9 @@ def draw_faults(sp, rng):
     return f, cur
 
 
-def leakage(sp, ph, correction=None, level=0.6, mixer='thrust', rows=False):
-    """Effort-equivalent leakage through the vehicle's (corrected) mixer, from the TRUE wrench: for each actuated
-    planar axis pushed at +-level, the largest other-axis wrench divided by that axis's own full-effort gain; and at
-    zero command, the bias (plus trim) the same way. 0.05 = 'pure surge leaks 5 % of a full yaw command'.
-    ``rows``: per planar row (X, Y, N) instead, (cross (3,), still (3,)) (the per-axis never-worse check)."""
+def _pushes(sp, ph, correction, mixer):
+    """push(e) -> (true wrench, thruster commands) through the vehicle's (corrected) mixer, the full-effort scale, the
+    axes the mixer is asked to push and the bias wrench."""
     pl = L.Plant(sp, ph)
     mix = pl.mixer
     mix.space = mixer
@@ -60,6 +58,15 @@ def leakage(sp, ph, correction=None, level=0.6, mixer='thrust', rows=False):
     def push(e):
         a, ang = mix.mix(e)
         return ph.thr.wrench(a, ang), a
+    return push, full, ax, bias6
+
+
+def leakage(sp, ph, correction=None, level=0.6, mixer='thrust', rows=False):
+    """Effort-equivalent leakage through the vehicle's (corrected) mixer, from the TRUE wrench: for each actuated
+    planar axis pushed at +-level, the largest other-axis wrench divided by that axis's own full-effort gain; and at
+    zero command, the bias (plus trim) the same way. 0.05 = 'pure surge leaks 5 % of a full yaw command'.
+    ``rows``: per planar row (X, Y, N) instead, (cross (3,), still (3,)) (the per-axis never-worse check)."""
+    push, full, ax, bias6 = _pushes(sp, ph, correction, mixer)
     if rows:
         return LK.leakage_rows(push, full, ax, bias6, level)
     return LK.leakage(push, full, ax, bias6, level)
@@ -210,7 +217,19 @@ def run(cell):
         # G1 re-anchor and per-axis never-worse (validation.md, 2026-12-05): what any correction could achieve on
         # the truth, and the per-row leakage before and after hydroid's correction
         from . import oracle as O
-        lb, lbs, best_corr, lsearch = O.best(sp, truth, mixer, seed=int(cell['seed']), also=[corr])
+        seed = int(cell['seed'])
+        # the dev-8 oracle (0.02 on every row): the anchor for every other vehicle, and for all vehicles the source
+        # of the G10(b) sign-flipped perturbation (kept as at dev-8, so G10(b) is not changed by the anchor rule)
+        lb, lbs, best_corr, lsearch = O.best(sp, truth, mixer, seed=seed, also=[corr])
+        out['oracle_rule'] = 'band 0.02'
+        if cell['vehicle'] in O.G1_REANCHOR:
+            # OP-422 + (i) (OP-450, the rule of record for the re-anchored vehicles): no still row may rise, and a
+            # trim must lower drift at rest; OP-422 alone is reported beside it (information)
+            out['leak_best_422'] = list(O.best(sp, truth, mixer, seed=seed, also=[corr],
+                                               still_band=O.STILL_BAND_REANCHORED)[:2])
+            lb, lbs, _, lsearch = O.best(sp, truth, mixer, seed=seed, also=[corr], still_band=O.STILL_BAND_REANCHORED,
+                                         trim_lowers_still=True)
+            out['oracle_rule'] = 'OP-422 + (i)'
         out['leak_best'] = [lb, lbs]
         out['leak_best_search'] = lsearch
         out['rows_raw'] = [x.tolist() for x in leakage(sp, truth, mixer=mixer, rows=True)]

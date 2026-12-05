@@ -19,6 +19,11 @@ import numpy as np
 from hydroid import loopback as L
 
 NEVER_WORSE = 0.02   # the per-axis band (validation.md G9, applied to each axis)
+# OP-164 names the re-anchored vehicles; OP-422: their oracle may not raise any still row at all (a correction that
+# adds drift at rest is not one hydroid may export: G2), cross rows keep the band; and (i) a trim must, alone, lower
+# drift at rest. OP-450: OP-422 + (i) is the rule of record; OP-422 alone is reported beside it.
+G1_REANCHOR = ('rudder_boat', 'torpedo_fins')
+STILL_BAND_REANCHORED = 0.0
 BOUND = 1.0          # off-diagonals and trims in [-1, 1] (a mixer pre-matrix entry beyond that is not a correction)
 
 
@@ -39,6 +44,11 @@ def unpack(x, ax):
                     k += 1
     trim[ax] = x[k:k + len(ax)]
     return C, Cn, trim
+
+
+def trim_part(corr):
+    """The trim of a correction alone (identity decoupling): what the candidate anchor rule (OP-444 (i)) judges."""
+    return np.eye(6), np.eye(6), np.asarray(corr[2], float)
 
 
 def from_truth(sp, ph, mixer, level=0.6):
@@ -76,25 +86,31 @@ def pack(corr, ax):
     return np.array([M[i, j] for M in (C, Cn) for j in ax for i in ax if i != j] + [trim[i] for i in ax])
 
 
-def best(sp, ph, mixer, level=0.6, restarts=2, seed=0, also=()):
+def best(sp, ph, mixer, level=0.6, restarts=2, seed=0, also=(), still_band=NEVER_WORSE, trim_lowers_still=False):
     """(cross_best, still_at_best, (C, C-, trim), cross_search) over the mixer's expressible correction space on the
     truth ``ph``: the best known correction (``also`` included) and what the oracle's own search reached without them.
     ``also``: corrections to start from as well (the cell passes hydroid's, so the oracle is never above it: a local
-    search alone can stall in a corner of a 15-dimensional space)."""
+    search alone can stall in a corner of a 15-dimensional space). ``still_band``: the most a still row may rise
+    (the cross rows' band is NEVER_WORSE; OP-422 sets 0 for the re-anchored vehicles). ``trim_lowers_still``: the
+    candidate rule OP-444 (i), awaiting the owner: a correction with a trim is admissible only if that trim, applied
+    alone, lowers the still maximum below uncorrected (what a trim is for). With ``still_band`` below the 0.02 hydroid
+    is held to, hydroid's own correction (in ``also``) may be inadmissible, so the oracle can then sit above it."""
     from scipy.optimize import differential_evolution, minimize
     from .cell import leakage
     ax = _space(sp, ph)
     n = 2 * len(ax) * (len(ax) - 1) + len(ax)
     raw_rows = np.concatenate(leakage(sp, ph, None, level, mixer, rows=True))
+    band = np.array([NEVER_WORSE] * 3 + [still_band] * 3)
     if n == 0:
         raw = leakage(sp, ph, None, level, mixer)
         return raw[0], raw[1], (np.eye(6), np.eye(6), np.zeros(6)), raw[0]
 
     def f(x):
         """Cross leakage, under the same per-axis never-worse rule hydroid is held to: a correction that raises any
-        axis (cross or still) by more than 0.02 is not an admissible answer, so it is penalised by its excess."""
+        axis (cross or still) by more than its band is not an
+        admissible answer, so it is penalised by its excess (``trim_lowers_still`` is checked on the answers only)."""
         rows = np.concatenate(leakage(sp, ph, unpack(np.clip(x, -BOUND, BOUND), ax), level, mixer, rows=True))
-        excess = max(0.0, float(np.max(rows - raw_rows)) - NEVER_WORSE)
+        excess = max(0.0, float(np.max(rows - raw_rows - band)))
         return float(rows[:3].max()) + 10.0 * excess
     rng = np.random.default_rng(seed)
     starts = [np.zeros(n)] + [rng.uniform(-0.2, 0.2, n) for _ in range(restarts)]
@@ -118,8 +134,12 @@ def best(sp, ph, mixer, level=0.6, restarts=2, seed=0, also=()):
         """(cross, still) of correction ``c`` if it obeys the per-axis never-worse rule exactly, else None: the
         penalty only steers the search; the answer must satisfy the rule (no axis above uncorrected + 0.02)."""
         rows = np.concatenate(leakage(sp, ph, c, level, mixer, rows=True))
-        if np.max(rows - raw_rows) > NEVER_WORSE:
+        if np.any(rows - raw_rows > band + 1e-12):
             return None
+        if trim_lowers_still and np.any(np.abs(np.asarray(c[2])) > 1e-9):
+            ts = np.concatenate(leakage(sp, ph, trim_part(c), level, mixer, rows=True))[3:].max()
+            if not ts < raw_rows[3:].max() - 1e-9:                              # a trim must lower drift at rest
+                return None
         return float(rows[:3].max()), float(rows[3:].max())
 
     def pick(cands):

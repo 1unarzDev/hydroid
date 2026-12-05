@@ -101,3 +101,51 @@ in the space.
   Rows from earlier waves (no recorded perturbation kind) are not counted.
 
 These replace the G1 and G10(b) rows above for dev-8 and confirm-2; G2-G9 and G11 are unchanged.
+
+## Amendment 2026-12-05 (2): the G1 anchor's admissible corrections (owner proxy OP-422, OP-444, OP-450)
+
+**Disclosure.** Written after dev-8 was read (dev seeds 1000-1009 only); no confirm-2 cell has run. Scope stays
+rudder_boat and torpedo_fins. g1_anchor.json is not re-frozen: which vehicles are re-anchored was decided on dev-8 and
+still holds. A 2 % own-push rule (OP-424/425) was tried and withdrawn before any wave (OP-444): it forbade genuine bias
+trims on 7 vehicles (any trim t shifts a push by about t/level). Shrinking the oracle's admissible set raises its best
+and so LOOSENS the bound hydroid must meet, and this was decided after dev-8 was read: on the dev-8 matrix rows the
+bound was rudder_boat effort 0.0455 (best 0.0442) and torpedo_fins effort 0.2525 (best 0.2474); under this rule a local
+probe on the same truths gives 0.0459 (0.0450) and 0.2535 (0.2493). The numbers below come from that probe
+(the oracle on the truth, which is plan-independent), not from matrix rows; dev-9 recomputes them in every cell.
+
+**Rule of record (OP-422 + (i), OP-450).** For the two re-anchored vehicles an oracle candidate is admissible only if
+- it raises no still row (X, Y, N at zero command) above uncorrected (band 0; the cross rows keep the 0.02 band), and
+- (i) when it has a trim, that trim applied alone (identity decoupling) lowers the still maximum below uncorrected:
+  what a trim is for, and the test hydroid's export gate already makes on its own trims (in 95 % of draws).
+
+The G1 verdict for those vehicles uses this anchor (`leak_best`, recorded with `oracle_rule`); OP-422 alone is
+computed beside it for information (`leak_best_422`). On dev seeds both give the same medians (raw / best / bound):
+rudder_boat effort 0.0467 / 0.0450 / 0.0459, thrust 0.0519 / 0.0518 / 0.0518; torpedo_fins effort 0.2577 / 0.2493 /
+0.2535, thrust 0.2915 / 0.2843 / 0.2879. A reduction of up to 3.6 % of raw under the G1 metric exists that hydroid's
+identity does not capture, so G1 FAILS for those groups (OP-450: recorded with the numbers; whether it is material is
+the owner's question, default FAIL). Part of that reduction comes from a smaller forward push (below), since G1
+divides by full-effort reach, not by the delivered push; it is reported as "a reduction under the G1 metric", not as
+a genuine decoupling.
+
+**Asymmetry, disclosed.** hydroid may raise a still row by up to 0.02 (G9, and its export gate's ROW_MARGIN), the
+oracle not at all. This makes the oracle stricter (its best higher, the bound looser for hydroid) by at most what
+still-raising trims buy: on dev seeds 0.0008 (rudder effort, 0.0442 -> 0.0450) and 0.0019 (fins effort). hydroid
+exports no correction on these vehicles in dev-8, so its own still rise there is 0. The G10(b) harmful perturbation is
+unchanged: it is still built from the dev-8 oracle (0.02 on every row) for every vehicle.
+
+**Physics note.** Both vehicles' correction space is a surge trim alone (the mixer pushes only surge; the stern surface
+turns the vehicle only with flow). G1 takes the worst axis and sign, normalised by full-effort reach. With the 0.02 band
+on every row the dev-8 oracle reached its best by trimming surge until the still surge row rose by exactly 0.02 (the
+boat creeps at rest), balancing the forward and astern yaw leaks; that contradicts G2 (still < 0.3 x uncorrected), so
+band 0 on the still rows excludes it. Rule (i) further excludes trims that leave drift at rest unchanged (found on
+seed 1001: a trim inside the thruster deadband). It does NOT exclude a trim that lowers the still maximum slightly
+(through the propeller's lever arm against the yaw bias) while also shrinking the forward push (rudder_boat seed 1008:
+20.6 -> 16.9 N); such trims set the remaining reduction above.
+
+**Claim wording.** "On rudder_boat and torpedo_fins hydroid exports no correction; the best correction the stack can
+express that adds no drift at rest lowers the G1 metric by up to 3.6 % (partly by weakening the forward push), which
+hydroid's gate cannot show in 95 % of plausible vehicles: G1 FAIL by that margin."
+
+**Export gate (tool change, not a gate definition).** hydroid's gate now judges the correction as applied (decoupling
+and trim together) on every planar row, cross and still: a part is kept only if in >= 95 % of draws it lowers its target
+and no row rises by more than 0.02 (the G9 band); a half-size correction is tried before withholding.

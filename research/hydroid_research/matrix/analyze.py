@@ -31,10 +31,9 @@ def boot_ci(xs, fn=np.median, n=2000, seed=0):
     return float(np.percentile(b, 5)), float(np.percentile(b, 95))
 
 
-from .oracle import NEVER_WORSE  # noqa: E402  (one constant: the oracle is held to hydroid's own per-axis rule)
+from .oracle import G1_REANCHOR, NEVER_WORSE  # noqa: E402  (the oracle is held to hydroid's own per-axis rule)
 
 G1_EXCLUDED = ('torpedo_bow',)                    # validation.md G1: its mixer can only command surge
-G1_REANCHOR = ('rudder_boat', 'torpedo_fins')     # OP-164 names these; a wider scope needs its own ruling
 ANCHOR_FILE = os.path.join(os.path.dirname(__file__), 'g1_anchor.json')   # frozen from dev-8 (OP-185)
 
 
@@ -111,12 +110,17 @@ def table(rows):
     out += ['', '## G1 verdict per group (re-anchored where limited under the per-axis never-worse constraint)', '',
             f're-anchored vehicles (frozen in g1_anchor.json): {", ".join(sorted(reanchor)) or "none (not frozen)"}',
             '',
+            're-anchored vehicles: best known under OP-422 + (i) (OP-450, the verdict); OP-422 alone beside it '
+            '(information). Rows whose oracle rule is not recorded (earlier waves) are not scored for them.', '',
             '| vehicle | plan | path | n | raw | hydroid | oracle search | best known | rule | bound | per-axis rise > 0.02 | '
-            'verdict |', '|---|---|---|---|---|---|---|---|---|---|---|---|']
+            'verdict | best known (OP-422 alone) | bound (OP-422 alone) | verdict (OP-422 alone) |',
+            '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
     for (v, p, pa, mx), rs in sorted(grp.items()):
         if p.startswith('manual') or (pa == 'body' and mx == 'effort') or v in G1_EXCLUDED:
             continue                                       # G5 / G8 cover these; torpedo_bow: no correction exists
         rb = [r for r in rs if 'leak_best' in r]
+        if v in reanchor:
+            rb = [r for r in rb if r.get('oracle_rule') == 'OP-422 + (i)']
         if not rb:
             continue
         raw, hyd = med([r['leak_raw'][0] for r in rb]), med([r['leak_hyd'][0] for r in rb])
@@ -133,9 +137,16 @@ def table(rows):
         worst = max(rise) if rise else 0.0
         ok_axes = share <= 1 / 30 and worst <= 0.05
         passed = (hyd <= bound if limited else hyd < bound) and (not lad or hyd <= med(lad)) and ok_axes
-        out.append(f'| {v} | {p} | {pa}/{mx} | {len(rb)} | {raw:.3f} | {hyd:.3f} | {search:.3f} | {best:.3f} | '
-                   f'{"re-anchored (limited under never-worse)" if limited else "original"} | {bound:.3f} | {share:.2f} (worst {worst:+.3f}) | '
-                   f'{"pass" if passed else "FAIL"} |')
+        alt = ' | | |'
+        ri = [r['leak_best_422'][0] for r in rb if 'leak_best_422' in r]
+        if limited and len(ri) == len(rb):
+            best_alt = med(ri)
+            bound_alt = best_alt + 0.5 * (raw - best_alt)
+            pass_alt = hyd <= bound_alt and (not lad or hyd <= med(lad)) and ok_axes
+            alt = f' {best_alt:.4f} | {bound_alt:.4f} | {"pass" if pass_alt else "FAIL"} |'
+        out.append(f'| {v} | {p} | {pa}/{mx} | {len(rb)} | {raw:.3f} | {hyd:.3f} | {search:.3f} | {best:.4f} | '
+                   f'{"re-anchored (limited under never-worse)" if limited else "original"} | {bound:.4f} | '
+                   f'{share:.2f} (worst {worst:+.3f}) | {"pass" if passed else "FAIL"} |' + alt)
     # G3 prediction (thrusters path)
     out += ['', '## Prediction (G3): median NRMSE u, v, r', '', '| vehicle | path | u | v | r |', '|---|---|---|---|---|']
     g3 = defaultdict(list)
