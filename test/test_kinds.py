@@ -205,6 +205,17 @@ def test_rudder_fit_recovers_lift_and_cg(rudder):
     assert not [n for n in fb.sol.names if n[:2] in ('Gp', 'Gn') and n[3] == '5']   # yaw effort is the rudder's
 
 
+def test_rudder_card_says_no_sway_or_yaw_correction_exists(rudder):
+    """The thruster pushes surge only and a rudder pushes sway and yaw together and only with flow: no body-level
+    trim or decoupling exists for them, and the notes say so in plain words (not 'withheld: more data')."""
+    from hydroid.export import derive as X
+    sp, tr, pl, prims, ds = rudder
+    d = X.with_uncertainty(F.fit(ds, sp, actuator='thrusters'), ds, draws=20)
+    said = [n for n in d['notes'] if n.startswith('no decoupling or trim exists for sway and yaw')]
+    assert said and 'surfaces' in said[0] and 'never at rest' in said[0]
+    assert d['trim_effort'][1] == 0 and d['trim_effort'][5] == 0
+
+
 @pytest.mark.parametrize('entry,match', [
     ('{joint: nope, area: 0.02}', r"hydroid\.yaml:4: no URDF joint 'nope'"),
     ('{joint: r_joint}', r'hydroid\.yaml:4: area: .* is required'),

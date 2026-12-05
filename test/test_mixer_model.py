@@ -112,3 +112,24 @@ def test_azimuth_mixer_measured_through_its_angles(space):
             want = nom.wrench(*mix.mix(e))
             got = nom.wrench(*MX.mix(law, e))
             assert np.allclose(got, want, atol=0.02 * np.abs(want).max()), (k, sgn, got, want)
+
+
+@pytest.mark.parametrize('space', ['effort', 'thrust'])
+def test_no_correction_through_an_unmeasured_mixer_sign(space):
+    """A person who never drove astern leaves the mixer's negative surge column unmeasured: through it the model
+    predicts nothing, so neither the trim nor a decoupling may use negative surge effort (dev-4 twin_bow_boat
+    manual_hh 1009 exported a full-astern 'free' trim that raised the drift by 0.38)."""
+    sp = S.load(DESC / 'omni_boat')
+    nom = sp.actuators()
+    mix = Mixer(nom.A, (nom.kf + nom.kr) / 2, axes=(0, 1, 5), space=space)
+    ds = operator_log(mix, (0, 1, 5), np.random.default_rng(2), np.zeros(6))
+    keep = ~((np.argmax(np.abs(ds.body), axis=1) == 0) & (ds.body[:, 0] < 0))
+    ds = SimpleNamespace(body=ds.body[keep], thr=ds.thr[keep], dt=DT)
+    mm = X.mixer_model(None, ds)
+    assert not X.measured_column(mm, 0, -1) and X.measured_column(mm, 0, 1)
+    ph = SimpleNamespace(thr=nom)
+    trim = X.trim_numeric(ph, mm, np.array([8.0, 2.0, 1.0]), ['surge', 'sway', 'yaw'])
+    assert trim[0] >= 0 and abs(trim[5]) > 0
+    for sgn, C in zip((1, -1), X.decoupling_numeric(ph, mm, ['surge', 'sway', 'yaw'])):
+        for k in (1, 5):          # surge added to a sway/yaw effort of this sign must stay on the measured side
+            assert C[0, k] * sgn >= -1e-9, (sgn, k, C[0, k])
