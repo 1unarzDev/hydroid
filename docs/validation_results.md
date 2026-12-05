@@ -103,3 +103,26 @@ What this changes: the G5 failure is the bug already fixed on `tool`; pvc_sub an
 limits dev-4 measures; G4 body fnet over-coverage means the body interval scale (3.2) is too wide for net buoyancy and
 is recalibrated on dev seeds only. Worst single-cell rises (G9 table): torpedo_bow manual_hh +0.84 and twin_bow_boat
 dead_thruster +0.72 -- both are checked in dev-4 under the export gate.
+
+### dev-4 (`hydroid-matrix-dev-4`, dev seeds; code from before the next wave; partial: 1970 cells, 133 of 189 jobs)
+
+Used to find failures (dev seeds only). What it showed and what changed before dev-5:
+- G10: the wrong decoupling was reverted in 0.49 of cells. verify only measured yaw holds (the arena cut surge and
+  sway holds below its 3 s minimum). Now verify uses doublets sized to the arena, an inverse-dynamics force per hold,
+  and the worst axis and sign as in the matrix. On a 74-cell dev sample, reverts where the wrong decoupling truly
+  raises leakage went from 0.61 to 0.96.
+- G6 noisy thrusters 1.00 (everything withheld): the gate's mixer bootstrap resampled fragments of return
+  manoeuvres as holds, and "steady" only compared two samples. Fixed (holds >= 1 s, steady over the whole window);
+  dev sample 1.00 -> 0.75. Still above 0.7: the 2.1x interval scale also inflates gains, which no coverage data
+  calibrates yet.
+- azimuth_boat thrusters path exported nothing (steered thrusters were skipped by derive): the mixer is now
+  measured through the recorded angles. Dev sample 1.00 -> 0.13-0.28.
+- pvc_sub G1 0.5-0.9: hull coupled damping was read as a CG-x offset. Per-thruster fits now include coupled
+  damping. Dev sample 0.61-0.93 -> 0.14-0.31.
+- G9 twin_bow_boat manual_hh +0.38: a trim through a mixer sign the operator never drove. No correction may use an
+  unmeasured sign now (that cell: -0.075).
+- Open for the owner (gate definitions, not relaxed): rudder_boat and torpedo_fins cannot halve G1's max-over-axes
+  metric with any correction (a stern surface that cancels yaw leaks as much sway); G10(b) includes vehicles whose
+  mixer cannot carry the wrong decoupling at all (rudder, torpedoes) or where it lowers the true leakage (azimuth).
+- Body path (bluerov2_heavy, pvc_sub) is still limited by identification: yaw effort's push into sway and surge is
+  fitted 2-4x too large.
