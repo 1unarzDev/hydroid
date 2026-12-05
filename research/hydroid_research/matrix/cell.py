@@ -130,6 +130,10 @@ def run(cell):
     flip = int(rng.integers(sp.n)) if cell.get('ablation') in REVERSALS else None
     if cell.get('ablation') == 'reversed_thruster':      # G11: the propeller pushes the other way (handedness/wiring)
         truth.thr.A[:, flip] *= -1
+        st = list(truth.thr.steer or ())
+        if st and st[flip] is not None:                   # a steered thruster pushes along its turned direction
+            st[flip] = st[flip][:2] + (-np.asarray(st[flip][2], float),) + tuple(st[flip][3:])
+            truth.thr.steer = tuple(st)
     sen = L.Sensors()
     if cell.get('ablation') == 'noisy':
         sen = L.Sensors(pos=0.3, yaw=0.02, vel=0.05, rate=0.02, depth=0.05)

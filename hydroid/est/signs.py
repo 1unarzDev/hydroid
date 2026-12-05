@@ -92,8 +92,10 @@ def check_signs(log, spec, z_min=Z_MIN) -> List[SignResult]:
         # thrust: regress y on the acceleration this thruster should give per unit gain (commands as described)
         a = np.zeros((len(ds), spec.n))
         a[:, j] = cj
-        T = thr.thrust(a)[:, j]
-        w6 = np.outer(T, thr.A[:, j])                                   # (N, 6) body wrench, FRD
+        if ds.steer is not None and j in thr.steered:                   # a steered thruster along its measured angle
+            w6 = np.array([thr.wrench(a[i], ds.steer[i]) for i in range(len(ds))])
+        else:
+            w6 = np.outer(thr.thrust(a)[:, j], thr.A[:, j])             # (N, 6) body wrench, FRD
         x = np.zeros((len(ds), rows))
         x[:, :3] = np.linalg.solve(ph.M, w6[:, [0, 1, 5]].T).T
         if vert:
@@ -101,6 +103,10 @@ def check_signs(log, spec, z_min=Z_MIN) -> List[SignResult]:
             x[:, 3:] = w6[:, 2:5] / np.array([v.m_w, v.I_p, v.I_q])
         x = ds.smooth(x)                                                # filtered like the measured side
         xm, ym = x[m], y[m]
+        # only the axes this thruster pushes (an axis it barely touches adds nothing but noise to the regression)
+        sig = np.sqrt(np.mean(xm ** 2, axis=0))
+        pushed = sig >= 0.2 * sig.max() if sig.max() > 0 else np.ones(len(sig), bool)
+        xm, ym = xm[:, pushed], ym[:, pushed]
         scale = np.maximum(np.std(ym, axis=0), 1e-9)                    # rows on a common scale
         xs, ys = (xm / scale).ravel(), (ym / scale).ravel()
         sxx = float(xs @ xs)
