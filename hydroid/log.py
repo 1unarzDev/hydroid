@@ -112,6 +112,14 @@ class Recorder:
         for k, v in fields.items():
             d.setdefault(k, []).append(np.asarray(v, dtype=float))
 
+    def since(self, name, field, t0):
+        """Values (k, ...) of ``field`` in stream ``name`` recorded at t >= t0 (empty when there is none)."""
+        t = self._t.get(name)
+        if not t or field not in self._d[name]:
+            return np.zeros((0,))
+        i = int(np.searchsorted(np.asarray(t), t0))
+        return np.asarray(self._d[name][field][i:], dtype=float)
+
     def log(self):
         return Log(dict(self.meta), {n: Stream(np.array(t), {k: np.array(v) for k, v in self._d[n].items()})
                                      for n, t in self._t.items()})

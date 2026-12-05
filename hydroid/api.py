@@ -88,7 +88,7 @@ def run(vehicle, spec, plan='quick', thrusters=False, minutes=20.0, refit=None, 
     if plan not in PL.PLANS:
         raise ValueError(f'plan must be one of {", ".join(PLANS)}')
     prims = prims if prims is not None else PL.PLANS[plan](spec, thrusters=thrusters)
-    log = R.run(vehicle, prims, meta=dict(plan=plan), axes=spec.axes(), on_segment=on_segment)
+    log = R.run(vehicle, prims, meta=dict(plan=plan), axes=spec.axes(), on_segment=on_segment, unsaturate=True)
     return log, None, {}, {}
 
 

@@ -38,10 +38,55 @@ class Law:
     turn: Optional[Callable] = None
 
 
+def turn(T, n, steered, ranges):
+    """Virtual thrusts -> (per-thruster thrust (n,), steered angles). ``T`` holds the n thrusters' thrust along their
+    zero-angle direction, then, per steered thruster j (``steered``, in order), its thrust at +90 deg; the angle is
+    atan2 of the pair. Out of ``ranges`` [(lo, hi)] the thruster reverses when the opposite angle is in range, else it
+    takes the nearest angle in range and keeps the projection. An azimuth mixer is linear in these virtual thrusts."""
+    T = np.asarray(T, float)
+    Tr, ang = T[:n].copy(), np.zeros(len(steered))
+    for k, j in enumerate(steered):
+        t0, t1 = T[j], T[n + k]
+        mag, th = float(np.hypot(t0, t1)), float(np.arctan2(t1, t0))
+        lo, hi = ranges[k]
+        if mag < 1e-12:
+            th = float(np.clip(0.0, lo, hi))
+        elif not lo <= th <= hi:
+            alt = th - np.pi * np.sign(th)
+            if lo <= alt <= hi:
+                th, mag = float(alt), -mag
+            else:
+                thc = float(np.clip(th, lo, hi))
+                mag, th = mag * float(np.cos(th - thc)), thc
+        Tr[j], ang[k] = mag, th
+    return Tr, ang
+
+
+def virtual(T, ang, steered):
+    """The inverse of ``turn``: per-thruster thrust T (N, n) and measured angles ang (N, n_steered) -> virtual thrusts
+    (N, n + n_steered): a steered thruster's thrust split along its zero-angle and +90 deg directions."""
+    T = np.atleast_2d(np.asarray(T, float))
+    if not steered:
+        return T
+    ang = np.atleast_2d(np.asarray(ang, float))
+    out = T.copy()
+    extra = []
+    for k, j in enumerate(steered):
+        out[:, j] = T[:, j] * np.cos(ang[:, k])
+        extra.append(T[:, j] * np.sin(ang[:, k]))
+    return np.column_stack([out] + extra)
+
+
 def measured(mm) -> Law:
-    """A mixer identified from the readback (dict with space, Mp, Mn (n x 6)): per-component sign."""
+    """A mixer identified from the readback (dict with space, Mp, Mn (n x 6); with steered thrusters also
+    ``steered`` [j] and ``ranges`` [(lo, hi)], the rows of Mp/Mn then being virtual thrusters, see ``turn``)."""
     Mp, Mn = mm['Mp'], mm['Mn']
-    return Law(mm['space'], lambda v: Mp @ np.maximum(v, 0) + Mn @ np.minimum(v, 0))
+    st = list(mm.get('steered') or ())
+    tf = None
+    if st:
+        n, rg = Mp.shape[0] - len(st), list(mm['ranges'])
+        tf = lambda T: turn(T, n, st, rg)
+    return Law(mm['space'], lambda v: Mp @ np.maximum(v, 0) + Mn @ np.minimum(v, 0), turn=tf)
 
 
 def mix(law: Law, e, C=None, Cn=None, trim=None):

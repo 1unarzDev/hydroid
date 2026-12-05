@@ -601,11 +601,23 @@ def information(f, ds):
     return out
 
 
-def fit(ds: Dataset, spec, actuator='auto', cls='diagonal', shape='auto', prior=None, gains='per',
+def fit(ds: Dataset, spec, actuator='auto', cls='auto', shape='auto', prior=None, gains='per',
         current='auto', delays=DELAYS, lags=LAGS, ess=None, vertical=True, bollard=None, body_mixed='drop'):
     """Fit the model. ``bollard``: measured total forward thrust (N) at full surge command, if you have one (it
-    pins the force scale far tighter than the datasheet)."""
+    pins the force scale far tighter than the datasheet).
+
+    ``cls`` (model.planar.CLASSES), 'auto': 'coupled' on per-thruster commands, else 'diagonal'. A hull's coupled
+    damping (yaw moment from sway speed N_v, sway force from yaw rate Y_r) is real; left out, a steady sway hold's
+    N_v v is read as a CG offset along x and a front/rear thruster imbalance (dev-4: pvc_sub cgx 2-3.5 sd off, the
+    decoupling then over-corrects yaw). With the thruster geometry known it is identifiable; with free body gains
+    it is confounded with the cross gains (both scale with the steady state), so a body fit stays diagonal."""
     pr = prior or nominal(spec)
+    if actuator == 'auto':
+        actuator_ = 'thrusters' if ds.thr is not None and np.any(np.abs(ds.thr) > 0.05) else 'body'
+    else:
+        actuator_ = actuator
+    if cls == 'auto':
+        cls = 'coupled' if actuator_ == 'thrusters' else 'diagonal'
     if actuator == 'none':
         return _fit_none(ds, spec, pr, cls, current, ess, vertical)
     if actuator == 'auto':

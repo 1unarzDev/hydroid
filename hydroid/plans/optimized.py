@@ -348,9 +348,9 @@ class Result:
 
 
 def run(veh, spec, minutes=20.0, thrusters=False, refit=None, actuator='auto', say=print, on_segment=None,
-        draws=DRAWS, seed=0):
+        draws=DRAWS, seed=0, unsaturate=True):
     """Run the optimized plan on ``veh``. ``minutes``: water-time budget of the adaptive step (standard and the
-    validation flights come on top). Returns a Result; the card meta is in ``result.meta``."""
+    validation flights come on top). ``unsaturate``: as runner.run (re-run a saturated step lower). Returns a Result; the card meta is in ``result.meta``."""
     from ..est import dataset as D, fit as F
     from ..log import merge
     out = say or (lambda *a, **k: None)
@@ -364,7 +364,8 @@ def run(veh, spec, minutes=20.0, thrusters=False, refit=None, actuator='auto', s
     t0 = veh.now()
     std = PL.standard(spec, prior, arena, thrusters=thrusters)
     say(f'standard: {len(std)} manoeuvres, ~{sum(p.duration for p in std) / 60:.0f} min plus returns', flush=True)
-    log0 = R.run(veh, std, meta=dict(plan='optimized', part='standard'), axes=axes, on_segment=on_segment)
+    log0 = R.run(veh, std, meta=dict(plan='optimized', part='standard'), axes=axes, on_segment=on_segment,
+                 unsaturate=unsaturate)
     water['standard_s'] = veh.now() - t0
     home = log0.meta['home']
     resets = [s['t1'] - s['t0'] for s in log0.meta['segments'] if s['kind'] == 'reset' and 't1' in s]
@@ -395,7 +396,7 @@ def run(veh, spec, minutes=20.0, thrusters=False, refit=None, actuator='auto', s
         say(f'round {len(rounds) + 1}: ' + ', '.join(p.label for p in batch), flush=True)
         t1 = veh.now()
         lg = R.run(veh, batch, meta=dict(plan='optimized', part=f'adaptive {len(rounds) + 1}'), axes=axes,
-                   on_segment=on_segment, home=home)
+                   on_segment=on_segment, home=home, unsaturate=unsaturate)
         used += veh.now() - t1
         logs.append(lg)
         f = F.fit(D.build(merge(logs)), spec, actuator=f.actuator)

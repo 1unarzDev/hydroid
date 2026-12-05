@@ -57,8 +57,8 @@ def gain_from_readback(fit, ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
 
 def mixer_samples(ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
     """Boolean mask of the samples a mixer can be measured from: finite, steady for ``settle_s`` (the readback reflects
-    the command), unsaturated (a desaturated command is scaled by its peak), one axis dominant (others under
-    ``xtalk`` of it). None without a body/readback pair."""
+    the command; measured steer angles too), unsaturated (a desaturated command is scaled by its peak), one axis
+    dominant (others under ``xtalk`` of it). None without a body/readback pair."""
     if ds.body is None or ds.thr is None:
         return None
     e = np.nan_to_num(ds.body)
@@ -66,48 +66,92 @@ def mixer_samples(ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
     k = max(1, int(round(settle_s / ds.dt)))
     lagged = np.vstack([np.repeat(e[:1], k, 0), e[:-k]])
     steady = np.abs(e - lagged).max(axis=1) < wobble
+    steer = getattr(ds, 'steer', None)
+    if steer is not None:                 # an azimuth turns at a finite rate: its angle must have arrived too
+        ok &= np.all(np.isfinite(steer), axis=1)
+        g = np.nan_to_num(steer)
+        steady &= np.abs(g - np.vstack([np.repeat(g[:1], k, 0), g[:-k]])).max(axis=1) < wobble
     mag = np.abs(e)
     main = mag.max(axis=1)
     unsat = np.all(np.abs(np.nan_to_num(ds.thr)) < 0.98, axis=1)
     return ok & steady & unsat & (main > 0.15) & (np.sort(mag, axis=1)[:, -2] < xtalk * main)
 
 
-def mixer_fit(E, a):
+def mixer_fit(E, a, ang=None, steer=None):
     """Fit both mixer families to efforts E (N, 6) and thruster commands a (N, n); keep the smaller residual.
 
     Both are linear in T = a|a| (per-axis parts add in T): thrust space T = M_s e, effort space
     T = sum_k (M_s e_k)|M_s e_k| = sum_k S_s e_k|e_k| with S = M|M|. Fitting this structural form keeps a person's
     stick crosstalk (off-axis effort in a fixed ratio to the main one within a hold) from being folded into the
-    main axis's column; a column is only fitted for an axis that was the main one in enough samples."""
+    main axis's column; a column is only fitted for an axis and sign that was the main one in enough samples.
+
+    Steered thrusters (``steer``: [(j, lo, hi)] in the order of the measured angles ``ang`` (N, n_steered)): T is
+    split into virtual thrusts along the zero-angle and +90 deg directions (mixing.virtual), in which an azimuth
+    mixer is linear too; the returned matrices then map to those (mixing.turn gives commands and angles back)."""
     if len(E) < 30:
         return None
-    T = a * np.abs(a)
+    steer = list(steer or ())
+    st = [j for j, _, _ in steer]
+    T = MX.virtual(a * np.abs(a), ang, st)
+    av = np.sign(T) * np.sqrt(np.abs(T))
     mag = np.abs(E)
     arg = np.argmax(mag, axis=1)
-    used = np.concatenate([np.array([np.sum(arg == k) >= 10 for k in range(6)])] * 2)
+    pos = E[np.arange(len(E)), arg] > 0
+    # a column per axis and sign that was the main one in enough samples (one never driven that way, e.g. never
+    # astern, stays zero: measured_column then says so, rather than a near-zero fit of nothing)
+    used = np.concatenate([np.array([np.sum((arg == k) & pos) >= 10 for k in range(6)]),
+                           np.array([np.sum((arg == k) & ~pos) >= 10 for k in range(6)])])
     best = None
     for space, F in (('effort', E * np.abs(E)), ('thrust', E)):
         X = np.hstack([np.maximum(F, 0), np.minimum(F, 0)])
         sol, *_ = np.linalg.lstsq(X[:, used], T, rcond=None)
         pred = X[:, used] @ sol
         pa = np.sign(pred) * np.sqrt(np.abs(pred))
-        rss = float(np.sum((pa - a) ** 2))
-        full = np.zeros((12, a.shape[1]))
+        rss = float(np.sum((pa - av) ** 2))
+        full = np.zeros((12, T.shape[1]))
         full[used] = sol if space == 'thrust' else np.sign(sol) * np.sqrt(np.abs(sol))
         if best is None or rss < best['rss']:
             best = dict(space=space, Mp=full[:6].T.copy(), Mn=full[6:].T.copy(), rss=rss, n=len(E))
+            if st:
+                best.update(steered=st, ranges=[(lo, hi) for _, lo, hi in steer])
     return best
 
 
-def mixer_model(fit, ds, settle_s=0.5, wobble=0.05, xtalk=0.25):
+def steer_ranges(thr):
+    """[(j, lo, hi)] of a Thrusters' steered thrusters (the order of the measured angles), for mixer_fit."""
+    return [(j, thr.steer[j][3], thr.steer[j][4]) for j in thr.steered]
+
+
+def mixer_model(fit, ds, settle_s=0.5, wobble=0.05, xtalk=0.25, thr=None):
     """The vehicle's own mixer, measured from the per-thruster readback on steady single-axis samples:
     thruster command a = f(M_s e_k) per axis k and sign s, with f = identity ('effort' space: per-axis effort mixing,
     thrust then follows a|a|) or a = sgn sqrt(|M_s e_k|) ('thrust' space: the mixer allocates thrust). Both are
-    fitted; the one with the smaller residual is kept. Returns dict(space, Mp, Mn (n x 6), rss, n) or None."""
+    fitted; the one with the smaller residual is kept. Steered thrusters (``thr``, default the fit's) are measured
+    through their angles (mixer_fit). Returns dict(space, Mp, Mn, rss, n[, steered, ranges]) or None."""
     m = mixer_samples(ds, settle_s, wobble, xtalk)
     if m is None or m.sum() < 30:
         return None
-    return mixer_fit(np.nan_to_num(ds.body)[m], ds.thr[m])
+    thr = thr if thr is not None else (fit.physical().thr if fit is not None else None)
+    steer = steer_ranges(thr) if thr is not None and thr.steered else None
+    if steer and getattr(ds, 'steer', None) is None:
+        return None
+    return mixer_fit(np.nan_to_num(ds.body)[m], ds.thr[m], ds.steer[m] if steer else None, steer)
+
+
+def measured_column(mm, j, sgn):
+    """Whether the measured mixer has a column for body axis j at sign ``sgn`` (an axis never held that way, e.g. a
+    person who never drove backwards, has none: the law then predicts no effect for it)."""
+    return bool(np.any((mm['Mp'] if sgn > 0 else mm['Mn'])[:, j] != 0))
+
+
+def signed_bounds(mm, idx, sgn):
+    """Bounds for added efforts on axes ``idx`` that are multiplied by an effort of sign ``sgn`` (a decoupling
+    column; +1 for a trim): an added effort may only take a sign whose mixer column was measured, since through an
+    unmeasured one the model predicts nothing and the solve would push it to the bound unseen (dev-4 twin_bow_boat
+    manual_hh 1009: never reversed, so a full-astern surge trim was 'free' and raised the drift by 0.38)."""
+    lo = np.array([-1.0 if measured_column(mm, j, -sgn) else 0.0 for j in idx])
+    hi = np.array([1.0 if measured_column(mm, j, sgn) else 0.0 for j in idx])
+    return lo, hi
 
 
 def decoupling_numeric(ph, mm, axes, level=0.6):
@@ -121,7 +165,10 @@ def decoupling_numeric(ph, mm, axes, level=0.6):
     for sgn in (1, -1):
         C = np.eye(6)
         for k in idx:
+            if not measured_column(mm, k, sgn):    # this effort's own mixing was never seen: nothing to solve on
+                continue
             others = [j for j in idx if j != k]
+            lo, hi = signed_bounds(mm, others, sgn)
 
             e = np.zeros(6)
             e[k] = sgn * level
@@ -129,10 +176,9 @@ def decoupling_numeric(ph, mm, axes, level=0.6):
             def resid(c):
                 Ck = np.eye(6)
                 Ck[others, k] = c
-                a, _ = MX.mix(law, e, Ck, Ck)
-                w = ph.thr.wrench(a)
+                w = ph.thr.wrench(*MX.mix(law, e, Ck, Ck))
                 return np.array([w[j] / max(full[j], 1e-9) for j in others])
-            r = least_squares(resid, np.zeros(len(others)), bounds=(-1.0, 1.0))
+            r = least_squares(resid, np.zeros(len(others)), bounds=(lo, hi + 1e-12))
             C[others, k] = r.x
         out.append(C)
     return out
@@ -141,11 +187,14 @@ def decoupling_numeric(ph, mm, axes, level=0.6):
 def trim_numeric(ph, mm, bias, axes, start=None):
     """Constant body effort whose wrench through the measured mixer cancels the bias on the actuated planar axes.
     In an effort-space mixer the trim is mixed as its own part (thrust ~ (M t)|M t|), so a linear solve would be
-    far too small; solved on the model instead."""
+    far too small; solved on the model instead. Only axes whose mixer column was measured are trimmed (an unmeasured
+    column predicts no effect, so a trim on it would be a guess; per sign, see signed_bounds)."""
     from scipy.optimize import least_squares
-    idx = [AX[a] for a in axes if AX[a] in PLANAR]
+    idx = [AX[a] for a in axes if AX[a] in PLANAR and (measured_column(mm, AX[a], 1) or
+                                                        measured_column(mm, AX[a], -1))]
     if not idx:
         return np.zeros(6)
+    lo, hi = signed_bounds(mm, idx, 1)
     b6 = np.zeros(6)
     b6[[0, 1, 5]] = bias
     full = ph.thr.reach()
@@ -155,16 +204,16 @@ def trim_numeric(ph, mm, bias, axes, start=None):
     def wrench(t):
         trim = np.zeros(6)
         trim[idx] = t
-        a, _ = MX.mix(law, np.zeros(6), trim=trim)
-        return ph.thr.wrench(a)
+        return ph.thr.wrench(*MX.mix(law, np.zeros(6), trim=trim))
 
     f = lambda t: (wrench(t) + b6)[idx] / np.maximum(full[idx], 1e-9)
     # a|a| has zero slope at zero effort, so never start there: start from the linear solution and its signed root
     s0 = np.zeros(len(idx)) if start is None else np.asarray(start, float)[idx]
     best = None
     for x0 in (np.sign(s0) * np.sqrt(np.abs(s0)), s0, -0.05 * np.sign(b6[idx] + 1e-12)):
-        x0 = np.clip(np.where(np.abs(x0) < 1e-4, 1e-3, x0), -1, 1)
-        r = least_squares(f, x0, bounds=(-1.0, 1.0))
+        x0 = np.where(np.abs(x0) < 1e-4, 1e-3 * np.where(hi > 0, 1, -1), x0)
+        x0 = np.clip(x0, np.where(lo < 0, lo, 1e-3), np.where(hi > 0, hi, -1e-3))
+        r = least_squares(f, x0, bounds=(np.minimum(lo, x0), np.maximum(hi, x0)))
         if best is None or r.cost < best.cost:
             best = r
     out = np.zeros(6)
@@ -312,10 +361,8 @@ def derive(fit, ds=None):
         Gp, Gn, src = bg.Gp, bg.Gn, 'body fit'
     else:
         g = gain_from_readback(fit, ds) if ds is not None else None
-        # a measured mixer here maps effort -> thruster commands only; with steered thrusters the angles are part of
-        # the mixer too, so it is not measured (no decoupling or trim from this path: never export an unmeasured one)
-        steered = bool(ph.thr.steered)
-        mm = mixer_model(fit, ds) if ds is not None and not steered else None
+        # with steered thrusters the measured angles are part of the mixer (virtual thrusts, mixer_fit)
+        mm = mixer_model(fit, ds, thr=ph.thr) if ds is not None else None
         if g is None:
             from ..est.fit import nominal_body_gain
             Gp, Gn = nominal_body_gain(spec, ph)
@@ -325,12 +372,16 @@ def derive(fit, ds=None):
             src = 'thrusters fit + observed mixer'
     dec_axes = [a for a in axes if a in ('surge', 'sway', 'yaw', 'heave')]
     notes = []
-    steered = fit.actuator == 'thrusters' and bool(ph.thr.steered)
-    if steered:
-        C, Cn = np.eye(6), np.eye(6)
-        notes.append('decoupling and trim not derived from the per-thruster fit: the vehicle steers thrusters and '
-                     'how its mixer sets the angles is not measured; fit on body commands (--actuator body) for them')
-    elif fit.actuator == 'thrusters' and mm is not None:
+    loose = [a for a in ('sway', 'yaw') if a not in axes]
+    if loose:
+        # no correction in body effort reaches an axis nothing pushes alone: say so instead of a 'withheld' reason
+        why = 'no thruster pushes ' + (' or '.join(loose)) + ' alone'
+        if getattr(spec, 'surfaces', None):
+            why += ('; the control surfaces push sway and yaw only together (cancelling a yaw moment with them '
+                    'makes a sideways push) and only with flow, never at rest')
+        notes.append(f'no decoupling or trim exists for {" and ".join(loose)}: {why}. Their drift is reported (bias '
+                     f'force and bias velocity), not corrected')
+    if fit.actuator == 'thrusters' and mm is not None:
         C, Cn = decoupling_numeric(ph, mm, dec_axes)
         src += f' ({mm["space"]}-space, {mm["n"]} samples)'
     elif fit.actuator == 'body' and fit.shape == 'quadratic':
@@ -341,9 +392,7 @@ def derive(fit, ds=None):
                      'has no per-thruster readback; add io.thrusters (e.g. the driver\'s PWM readback) to measure it')
     else:
         C, Cn = decoupling(Gp, Gn, dec_axes)
-    if steered:
-        trim = np.zeros(6)
-    elif fit.actuator == 'thrusters' and mm is not None:
+    if fit.actuator == 'thrusters' and mm is not None:
         trim = trim_numeric(ph, mm, ph.bias, axes, start=trim_effort(Gp, Gn, ph.bias, axes))
     elif fit.actuator == 'body' and fit.shape == 'quadratic':
         # an effort-space mixer mixes a multi-axis trim inside one square: without the mixer (a readback) the trim's
