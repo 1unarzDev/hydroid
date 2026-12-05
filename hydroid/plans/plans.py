@@ -21,7 +21,7 @@ PLANAR_AXES = ('surge', 'sway', 'yaw')
 VERTICAL_AXES = ('heave',)
 
 
-def _time_constants(spec, prior):
+def time_constants(spec, prior):
     """Rough rise and coast times per axis from the prior (sizes holds and coasts)."""
     M = np.diag(prior.M)
     out = {}
@@ -38,7 +38,7 @@ def _time_constants(spec, prior):
     return out
 
 
-def _axes(spec):
+def plan_axes(spec):
     ax = [a for a in PLANAR_AXES if a in spec.axes()]
     if spec.submerged:
         ax += [a for a in VERTICAL_AXES if a in spec.axes()]
@@ -48,15 +48,15 @@ def _axes(spec):
 def quick(spec, prior=None, levels=(0.3, 0.6, 0.9), arena=None, fit_check=True, thrusters=False):
     prior = prior or nominal(spec)
     arena = arena or spec.arena or {}
-    tc = _time_constants(spec, prior)
+    tc = time_constants(spec, prior)
     prims = [PR.still(20.0)]
-    for a in _axes(spec):
+    for a in plan_axes(spec):
         for lvl in levels:
             for sgn in (1, -1):
                 prims.append(PR.step(a, sgn * lvl, hold=tc[a], coast=tc[a]))
     prims += _coupled(spec, tc, levels, thrusters)
     prims.append(PR.still(10.0))
-    return _fit(prims, spec, prior, arena) if fit_check else prims
+    return fit_to_arena(prims, spec, prior, arena) if fit_check else prims
 
 
 def _coupled(spec, tc, levels, thrusters):
@@ -71,18 +71,18 @@ def _coupled(spec, tc, levels, thrusters):
 def standard(spec, prior=None, arena=None, thrusters=False, fit_check=True):
     prior = prior or nominal(spec)
     arena = arena or spec.arena or {}
-    tc = _time_constants(spec, prior)
+    tc = time_constants(spec, prior)
     prims = quick(spec, prior, levels=(0.35, 0.7, 1.0), arena=arena, fit_check=False, thrusters=thrusters)[:-1]
-    for a in _axes(spec):
+    for a in plan_axes(spec):
         for lvl in (0.6, -0.6):
             prims.append(PR.doublet(a, lvl, half=max(1.0, tc[a] / 4), coast=tc[a]))
     for k in A.kinds(spec):
         prims += k.excite(spec, tc, 'standard', thrusters=thrusters)
     prims.append(PR.still(10.0))
-    return _fit(prims, spec, prior, arena) if fit_check else prims
+    return fit_to_arena(prims, spec, prior, arena) if fit_check else prims
 
 
-def _fit(prims, spec, prior, arena):
+def fit_to_arena(prims, spec, prior, arena):
     """Shrink holds until every primitive's pessimistic footprint fits; drop what still cannot."""
     var = PR.variants(spec, prior)
     out = []
@@ -106,7 +106,7 @@ def spin(spec, prior=None, level=0.4, hold=2.0, coast=4.0, arena=None):
     for j, t in enumerate(spec.thrusters):
         for sgn in (1, -1):
             prims.append(PR.pulse(spec.n, j, sgn * level, hold=hold, coast=coast, name=t.name))
-    return _fit(prims, spec, prior, arena if arena is not None else (spec.arena or {}))
+    return fit_to_arena(prims, spec, prior, arena if arena is not None else (spec.arena or {}))
 
 
 PLANS = {'quick': quick, 'standard': standard}

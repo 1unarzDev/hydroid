@@ -28,7 +28,7 @@ STEER_KEYS = ('joint', 'range')
 DATASHEET_SD = 0.15                # relative prior sd of a datasheet thrust
 
 
-def _vec(v, what, n=3):
+def vec(v, what, n=3):
     a = np.asarray(v, dtype=float).reshape(-1)
     if a.shape != (n,):
         raise Y.ConfigError(f'{what}: expected {n} numbers, got {v!r}')
@@ -96,7 +96,7 @@ def table(v, base, what):
     return (c, shape[i]), kf, kr
 
 
-def _gains(d, what):
+def gains(d, what):
     if 'curve' in d:
         if d['curve'] == 'table':
             raise Y.ConfigError(f'{what}: internal: table gains come from the table')
@@ -136,7 +136,7 @@ def parse(td, u, cg_flu, frd):
         d = dict(td)
         d.update(per.get(link, {}))
         T = u.poses[link]
-        axis = _vec(d.get('axis', [1, 0, 0]), f'{Y.where(td)}: axis')
+        axis = vec(d.get('axis', [1, 0, 0]), f'{Y.where(td)}: axis')
         dir_flu = T[:3, :3] @ (axis / np.linalg.norm(axis))
         what = f'{Y.where(per[link] if link in per else td)}: thrusters'
         tab = None
@@ -150,7 +150,7 @@ def parse(td, u, cg_flu, frd):
         else:
             if 'table' in d:
                 raise Y.ConfigError(f'{what}: table: needs curve: table')
-            kf, kr = _gains(d, what)
+            kf, kr = gains(d, what)
         steer = None
         if 'steer' in d:
             steer = _steer(d['steer'], u, frd, frd @ dir_flu, link)
@@ -175,7 +175,7 @@ def _steer(sd, u, frd, dir_frd, link):
     if typ not in ('revolute', 'continuous') or axis is None:
         raise Y.ConfigError(f'{w}: joint {name!r} is {typ}; a steer joint must be revolute (with an <axis>)')
     k = frd @ (u.poses[child][:3, :3] @ (axis / np.linalg.norm(axis)))
-    lo, hi = (float(x) for x in _vec(sd.get('range', [-np.pi / 2, np.pi / 2]), f'{w}: range', 2))
+    lo, hi = (float(x) for x in vec(sd.get('range', [-np.pi / 2, np.pi / 2]), f'{w}: range', 2))
     if not lo < hi:
         raise Y.ConfigError(f'{w}: range must be [lo, hi] with lo < hi (rad), got [{lo:g}, {hi:g}]')
     if np.linalg.norm(np.cross(k, dir_frd)) < 0.5:

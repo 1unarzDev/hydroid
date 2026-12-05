@@ -52,8 +52,8 @@ def describe_vehicle(name, hull, mass, inertia, thrusters, io=None, arena=None, 
         if t.get('curve') == 'table' or 'table' in t:
             tab, kf, kr = KT.table(t['table'], Path.cwd(), what)
         else:
-            kf, kr = KT._gains(t, what)
-        out.append(Thruster(str(t.get('name', j)), KT._vec(t['position'], f'{what}: position'),
+            kf, kr = KT.gains(t, what)
+        out.append(Thruster(str(t.get('name', j)), KT.vec(t['position'], f'{what}: position'),
                             d / np.linalg.norm(d), kf, kr, float(t.get('deadband', 0.0)), float(t.get('lag', 0.05)),
                             tab))
     from .io.sinks import check_io
@@ -115,6 +115,15 @@ def identify(log, spec, plan='fit', actuator='auto', bollard=None, fit=None, met
                          for r in checked}
     card = XC.build(fit, der, plan=plan, log_path=log_path, meta=meta or None)
     return Result(card, log, fit, der, meta)
+
+
+def spin(vehicle, spec, on_segment=None):
+    """The sign check (hydroid check --spin): each thruster alone at +-40 % for 2 s, then whether each pushes and
+    reads back the way the description says. Returns (log, [hydroid.est.signs.SignResult])."""
+    from .est import signs as SG
+    from .plans import plans as PL, runner as R
+    log = R.run(vehicle, PL.spin(spec), meta=dict(plan='spin'), axes=spec.axes(), on_segment=on_segment)
+    return log, SG.check_signs(log, spec)
 
 
 def characterize(vehicle, spec, plan='quick', thrusters=False, actuator='auto', minutes=20.0, refit=None,

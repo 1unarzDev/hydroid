@@ -55,11 +55,11 @@ def plan(spec, prior=None, level=0.6, reps=None):
     """The verify test. ``reps`` fixes the doublets per axis; default: enough for ``HOLD_S`` s per sign (2..6)."""
     from .model.physical import nominal
     prior = prior or nominal(spec)
-    tc = PL._time_constants(spec, prior)
+    tc = PL.time_constants(spec, prior)
     arena = spec.arena or {}
     var = PR.variants(spec, prior)
     per = {}
-    for a in PL._axes(spec):
+    for a in PL.plan_axes(spec):
         if a not in PLANAR3:
             continue
         h = _longest_half(spec, a, level, tc, var, arena)
@@ -71,7 +71,7 @@ def plan(spec, prior=None, level=0.6, reps=None):
             if r < n:
                 prims.append(PR.doublet(a, level if r % 2 == 0 else -level, h, tc[a]))
     prims.append(PR.still(10.0))
-    return PL._fit(prims, spec, prior, arena)
+    return PL.fit_to_arena(prims, spec, prior, arena)
 
 
 def _model(card):

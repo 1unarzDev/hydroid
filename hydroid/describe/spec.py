@@ -32,7 +32,7 @@ import numpy as np
 
 from .. import yamlio as Y
 from ..actuate import surface as KS, thruster as KT
-from ..actuate.thruster import KGF, T200, _vec  # noqa: F401  (stable names)
+from ..actuate.thruster import KGF, T200, vec  # noqa: F401  (stable names)
 from ..frames import FLU_TO_FRD
 from ..io.sinks import check_io as io_check
 from ..model.actuators import AXES, PLANAR, VERTICAL, Mixer, Thrusters
@@ -227,9 +227,9 @@ def load(path):
     mass = float(m.get('mass', mass_u))
     if mass <= 0:
         raise Y.ConfigError(f'{Y.where(m)}: the URDF has no inertials; give mass: (kg) in the vehicle file')
-    cg_flu = _vec(m['cg'], f'{Y.where(m)}: cg') if 'cg' in m else cg_u
+    cg_flu = vec(m['cg'], f'{Y.where(m)}: cg') if 'cg' in m else cg_u
     if 'inertia' in m:
-        I_frd = np.diag(_vec(m['inertia'], f'{Y.where(m)}: inertia'))
+        I_frd = np.diag(vec(m['inertia'], f'{Y.where(m)}: inertia'))
     elif np.trace(I_u) > 0:
         I_frd = FLU_TO_FRD @ I_u @ FLU_TO_FRD * (mass / mass_u if mass_u > 0 else 1.0)
     else:

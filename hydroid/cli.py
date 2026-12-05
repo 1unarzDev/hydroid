@@ -207,8 +207,8 @@ def cmd_check(a):
 
 def spin(sp, a):
     """hydroid check --spin: each thruster alone, then the sign check (hydroid.est.signs)."""
+    from . import api
     from .est import signs as SG
-    from .plans import plans as PL, runner as R
     veh = backend(sp, a.loopback, a.seed)
     if 'thrusters' not in getattr(veh, 'caps', ('body', 'thrusters')):
         raise Fail(f'{sp.source}: --spin drives single thrusters: set io.thrusters_out (or a thrusters sink)')
@@ -217,15 +217,13 @@ def spin(sp, a):
             veh.close() if hasattr(veh, 'close') else None
             return 1
     try:
-        log = R.run(veh, PL.spin(sp), meta=dict(plan='spin'), axes=sp.axes(),
-                    on_segment=lambda i, p: print(f'  - {p.label}', flush=True))
+        _, res = api.spin(veh, sp, on_segment=lambda i, p: print(f'  - {p.label}', flush=True))
     except KeyboardInterrupt:
         print('stopped (the vehicle was sent neutral)')
         return 130
     finally:
         if hasattr(veh, 'close'):
             veh.close()
-    res = SG.check_signs(log, sp)
     for w in SG.words(res):
         print('  ' + w)
     return 2 if any(r.bad for r in res) else 0

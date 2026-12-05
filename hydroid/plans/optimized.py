@@ -143,9 +143,9 @@ def candidates(spec, prior=None, arena=None, thrusters=False):
     """Every primitive the adaptive step may choose from, sized to the arena."""
     prior = prior or nominal(spec)
     arena = arena or spec.arena or {}
-    tc = PL._time_constants(spec, prior)
+    tc = PL.time_constants(spec, prior)
     prims = [PR.still(20.0), PR.still(40.0)]
-    for a in PL._axes(spec):
+    for a in PL.plan_axes(spec):
         for lvl in (0.5, 1.0):
             for sgn in (1, -1):
                 for k in (1.0, 2.0):
@@ -163,7 +163,7 @@ def candidates(spec, prior=None, arena=None, thrusters=False):
         if key not in seen:
             seen.add(key)
             out.append(p)
-    return PL._fit(out, spec, prior, arena)
+    return PL.fit_to_arena(out, spec, prior, arena)
 
 
 def simulate(spec, ph, current, p):
@@ -213,14 +213,14 @@ def validation_plan(spec, prior=None, level=0.6):
     """Fresh straight runs, never fitted: a still, then each actuated planar axis held at +-level once (steps, each
     from rest: ``windows`` judges a step's settled half; verify's doublets serve a different estimator)."""
     prior = prior or nominal(spec)
-    tc = PL._time_constants(spec, prior)
+    tc = PL.time_constants(spec, prior)
     prims = [PR.still(20.0)]
-    for a in PL._axes(spec):
+    for a in PL.plan_axes(spec):
         if a in ('surge', 'sway', 'yaw'):
             for sgn in (1, -1):
                 prims.append(PR.step(a, sgn * level, hold=max(2 * tc[a], 6.0), coast=tc[a]))
     prims.append(PR.still(10.0))
-    return PL._fit(prims, spec, prior, spec.arena or {})
+    return PL.fit_to_arena(prims, spec, prior, spec.arena or {})
 
 
 def _predict(f, ph, bg, act, ds, i0, i1, vs):
