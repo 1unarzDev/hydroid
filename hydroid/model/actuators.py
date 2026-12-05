@@ -51,12 +51,13 @@ def shift_steer(steer, d):
 
 
 def prop_shape(a, deadband=0.0):
-    """Propeller law a|a| with a symmetric deadband (commands inside it give no thrust; outside, the shape starts
-    from zero so thrust is continuous)."""
+    """Propeller law a|a| with a symmetric dead zone: no thrust for |a| <= deadband, the plain a|a| outside it.
+    Chosen by data (Blue Robotics T200 bench curves, 10-20 V): quadratic from neutral fits better at every voltage
+    than a quadratic restarted from the deadband edge (3-8 % vs 5.5-11 % RMS of full thrust); crane uses the same law
+    (its vehicle card's thrust())."""
     a = np.asarray(a, dtype=float)
     deadband = np.asarray(deadband, dtype=float)
-    mag = np.maximum(np.abs(a) - deadband, 0.0) / np.maximum(1.0 - deadband, 1e-9)
-    return np.sign(a) * mag * mag
+    return np.where(np.abs(a) > deadband, a * np.abs(a), 0.0)
 
 
 @dataclass

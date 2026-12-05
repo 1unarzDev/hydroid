@@ -1,7 +1,7 @@
 """Fixed thrusters: per-thruster forward/reverse gains on the per-thruster commands, plus a CG-offset term.
 
 Sidecar section ``thrusters:`` (see hydroid.describe.spec). Thrust T = k s(a) per thruster, k = kf forward / kr reverse,
-s the propeller law a|a| outside a deadband (hydroid.model.actuators.prop_shape); the wrench is A @ T.
+s the propeller law a|a| outside a dead zone (hydroid.model.actuators.prop_shape); the wrench is A @ T.
 
 ``curve: table`` replaces the propeller law by a measured thrust table (``table: [[cmd, N], ...]`` or a csv with two
 columns, relative to the sidecar): piecewise linear, monotone, covering -1..1. Only its *shape* is kept (normalised to
