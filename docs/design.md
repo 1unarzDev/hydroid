@@ -121,3 +121,31 @@ it. Command delay, actuator lag and the water current are profiled; the masses a
 - **`--refit clid`** (`est/clid.py`, jax, off by default): the study's validation-flight refit of the planar masses,
   damping and bias (and body-path row gains) on a first set of flights, judged on a second fresh set. The intervals
   stay the least-squares ones.
+
+## Adding a vehicle
+
+1. A URDF (or xacro) with inertials, and `hydroid.yaml` beside it (`hydroid/describe/spec.py` documents every key).
+2. **Thrust direction.** For each thruster, `axis` (in the thruster link's frame) is the direction of thrust for a
+   **positive** command: positive meaning +1 in thrust-intent space, after the stack has undone its own wiring
+   flips. Propeller handedness is not modelled beyond this sign: forward/reverse asymmetry is fitted (kf, kr). A
+   pusher mounted backwards, or a reversed-pitch propeller, gets `per: {LINK: {axis: [-1, 0, 0]}}`.
+3. **Readback sign.** If `io.thrusters` reads pulses that still carry a wiring flip (e.g. pins with `invert`), list
+   those thrusters in `io.thrusters.reversed` so the readback lands in thrust-intent space.
+4. Run `hydroid check` (nothing moves), then `hydroid check --spin` in clear water. Each thruster runs alone and the
+   check says whether it pushes and reads back as described, printing the exact line to change if not. `run` and
+   `fit` run the same check and stop on a reversed thruster.
+
+## Using hydroid as a library
+
+```python
+import hydroid
+spec = hydroid.load('descriptions/omni_boat')          # or hydroid.describe(...) without a URDF
+res = hydroid.characterize(vehicle, spec, plan='standard')
+res.card                                               # the card dict; hydroid.export.card.write(res.card, path)
+hydroid.compare(card_a, card_b).table()                # per quantity, 90 % intervals, overlap
+hydroid.predict(card, log, spec).nrmse                 # open-loop replay of a log through a card
+```
+
+`vehicle` is anything with the Vehicle interface (`hydroid/io/__init__.py`). crane's twin check passes its
+in-process plant. The import pulls no ROS. `pip install "hydroid @ git+https://github.com/1unarzDev/hydroid@<ref>"`
+installs the core (numpy, scipy, pyyaml). Decisions behind these choices: `docs/adr/`; terms: `docs/GLOSSARY.md`.

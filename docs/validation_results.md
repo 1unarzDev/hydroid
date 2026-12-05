@@ -58,7 +58,7 @@ Findings:
   (inconclusive, 0.0 % change) is right for an unchanged effort lane.
 - `export astro` still wrote `characterization.mechanical_bias = {surge 0.059, sway -0.010, yaw 0.002}`, but the
   truth has no bias and no current. The trim gate withholds the trim effort but not the bias velocity it comes
-  from. The velocity controller would then cancel a bias that does not exist (W1 follow-up).
+  from. The velocity controller would then cancel a bias that does not exist (a follow-up to the never-worse work).
 - The still segments show +0.9 deg/s of yaw with no command, while the truth holds still at rest. This is most
   likely residual motion from the return before the still. The verify still should wait for rest.
 - The old astro ladder on the same truth (crane's `crane run --astro-test`, in-process `ProfileVessel` with a
