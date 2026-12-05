@@ -32,9 +32,11 @@ def boot_ci(xs, fn=np.median, n=2000, seed=0):
 
 
 def table(rows):
-    ok = [r for r in rows if 'error' not in r]
     bad = [r for r in rows if 'error' in r]
-    out = [f'cells {len(rows)}: ok {len(ok)}, failed {len(bad)}', '']
+    signs_only = [r for r in rows if 'error' not in r and 'leak_hyd' not in r]   # G11 cells stop before any fit
+    ok = [r for r in rows if 'error' not in r and 'leak_hyd' in r]
+    out = [f'cells {len(rows)}: ok {len(ok) + len(signs_only)} ({len(signs_only)} sign-check only), failed {len(bad)}',
+           '']
     if bad:
         errs = defaultdict(int)
         for r in bad:
@@ -117,7 +119,8 @@ def table(rows):
         if np.any(v > 0.02):
             out.append(f'| {" | ".join(k)} | {len(v)} | {np.mean(v > 0.02):.2f} | {v.max():+.3f} |')
     allr = np.array([x for v in grp.values() for x in v])
-    out.append(f'\nall cells: {len(allr)}, share > 0.02: {np.mean(allr > 0.02):.3f}, worst rise {allr.max():+.3f}')
+    if len(allr):
+        out.append(f'\nall cells: {len(allr)}, share > 0.02: {np.mean(allr > 0.02):.3f}, worst rise {allr.max():+.3f}')
     # G10 verify
     vg = [r for r in ok if 'verify_good' in r]
     if vg:
@@ -129,7 +132,7 @@ def table(rows):
                 f'(gate >= 0.95); exported -> revert {good_rev:.2f} (gate 0); exported that lowers true leakage by '
                 f'>= 0.02 ({len(helped)} cells) -> keep {keep:.2f} (gate >= 0.90)']
     # G11 sign check: reversals caught, never judged ok; false alarms on cells with nothing reversed
-    rev = [r for r in ok if (r.get('signs') or {}).get('kind')]
+    rev = [r for r in signs_only + ok if (r.get('signs') or {}).get('kind')]
     clean = [r for r in ok if r.get('signs') and r.get('ablation', 'none') == 'none']
     if rev or clean:
         out += ['', '## Sign check (G11): reversals caught (gate >= 0.95 per kind), judged ok (gate 0), false alarms on '
