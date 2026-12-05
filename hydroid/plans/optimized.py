@@ -167,13 +167,18 @@ def candidates(spec, prior=None, arena=None, thrusters=False):
 
 
 def simulate(spec, ph, current, p):
-    """The dataset a primitive would give on the model ``ph`` (noise-free sensors), for scoring it."""
+    """The dataset a primitive would give on the model ``ph`` (noise-free sensors), for scoring it; None when the
+    model cannot run it (a fit whose damping or masses make it diverge: such a model cannot score the manoeuvre)."""
     from ..est import dataset as D
     from ..io import LoopbackVehicle
     from ..loopback import Plant, Sensors
     pl = Plant(spec, ph, current=tuple(np.asarray(current, float)[:2]), sensors=Sensors(0, 0, 0, 0, 0), seed=0,
                dt=0.05)
-    log = R.run(LoopbackVehicle(pl), [copy.deepcopy(p)], axes=spec.axes(), do_reset=False)
+    with np.errstate(over='ignore', invalid='ignore'):
+        log = R.run(LoopbackVehicle(pl), [copy.deepcopy(p)], axes=spec.axes(), do_reset=False)
+    od = log['odom']
+    if not all(np.all(np.isfinite(od[k])) for k in ('pos', 'lin', 'ang')):
+        return None
     return D.build(log)
 
 
@@ -385,6 +390,11 @@ def run(veh, spec, minutes=20.0, thrusters=False, refit=None, actuator='auto', s
     cands = candidates(spec, prior, arena, thrusters=thrusters)
     ph0 = f.physical()
     sims = [simulate(spec, ph0, f.current, p) for p in cands]
+    diverged = sum(x is None for x in sims)
+    if diverged:                     # the standard fit cannot run these: they cannot be scored, so they are not picked
+        say(f'adaptive step: {diverged} of {len(cands)} candidates diverge on the standard fit\'s model; dropped',
+            flush=True)
+        cands, sims = [p for p, x in zip(cands, sims) if x is not None], [x for x in sims if x is not None]
     cost = [p.duration + (0.0 if p.kind == 'still' else reset_s) for p in cands]
     plateau = Plateau()
     plateau.add(width(f))
