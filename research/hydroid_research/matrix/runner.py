@@ -39,7 +39,8 @@ def main(argv=None):
             try:
                 r = C.run(c)
                 ok += 1
-                leak.append(r['leak_hyd'][0])
+                if 'leak_hyd' in r:                      # sign-check cells (G11) stop before any correction
+                    leak.append(r['leak_hyd'][0])
             except Exception as e:                       # noqa: BLE001 - recorded per cell
                 r = dict(c, error=f'{type(e).__name__}: {e}', trace=traceback.format_exc()[-1500:])
                 bad += 1
