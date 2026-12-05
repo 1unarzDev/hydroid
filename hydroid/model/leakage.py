@@ -25,13 +25,13 @@ def cross_of(w, pushed: int, full, rows: Sequence[int]) -> float:
     return max([0.0] + [abs(w[k]) / full[k] for k in rows if k != pushed])
 
 
-def leakage(push: Callable, full, axes: Sequence[int], bias6=None, level: float = 0.6, sat: float = 0.98,
-            halvings: int = 4):
-    """(cross, still) for ``push(e6) -> (wrench6, thruster commands or None)``; ``full`` (6,) per-axis scale;
-    ``axes`` the planar axes to push; ``bias6`` a constant wrench added to every result (the vehicle's bias)."""
+def leakage_rows(push: Callable, full, axes: Sequence[int], bias6=None, level: float = 0.6, sat: float = 0.98,
+                 halvings: int = 4):
+    """Per planar row (X, Y, N): (cross (3,), still (3,)). cross[k] is the largest |w_k| / full_k over every pushed
+    axis other than k; still[k] the zero-command one. ``leakage`` is their maxima."""
     bias6 = np.zeros(6) if bias6 is None else np.asarray(bias6, float)
     rows = [k for k in PLANAR_ROWS if full[k] > 1e-6]
-    cross = 0.0
+    cross, still = np.zeros(3), np.zeros(3)
     for i in axes:
         for sgn in (1, -1):
             lvl = level
@@ -42,8 +42,21 @@ def leakage(push: Callable, full, axes: Sequence[int], bias6=None, level: float 
                 if a is None or np.max(np.abs(a)) < sat:
                     break
                 lvl *= 0.5
-            cross = max(cross, cross_of(w + bias6, i, full, rows))
+            w = w + bias6
+            for r, k in enumerate(PLANAR_ROWS):
+                if k in rows and k != i:
+                    cross[r] = max(cross[r], abs(w[k]) / full[k])
     w0, _ = push(np.zeros(6))
     w0 = w0 + bias6
-    still = max(abs(w0[k]) / full[k] for k in rows)
-    return float(cross), float(still)
+    for r, k in enumerate(PLANAR_ROWS):
+        if k in rows:
+            still[r] = abs(w0[k]) / full[k]
+    return cross, still
+
+
+def leakage(push: Callable, full, axes: Sequence[int], bias6=None, level: float = 0.6, sat: float = 0.98,
+            halvings: int = 4):
+    """(cross, still) for ``push(e6) -> (wrench6, thruster commands or None)``; ``full`` (6,) per-axis scale;
+    ``axes`` the planar axes to push; ``bias6`` a constant wrench added to every result (the vehicle's bias)."""
+    cross, still = leakage_rows(push, full, axes, bias6, level, sat, halvings)
+    return float(cross.max()), float(still.max())

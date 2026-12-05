@@ -42,10 +42,11 @@ def draw_faults(sp, rng):
     return f, cur
 
 
-def leakage(sp, ph, correction=None, level=0.6, mixer='thrust'):
+def leakage(sp, ph, correction=None, level=0.6, mixer='thrust', rows=False):
     """Effort-equivalent leakage through the vehicle's (corrected) mixer, from the TRUE wrench: for each actuated
     planar axis pushed at +-level, the largest other-axis wrench divided by that axis's own full-effort gain; and at
-    zero command, the bias (plus trim) the same way. 0.05 = 'pure surge leaks 5 % of a full yaw command'."""
+    zero command, the bias (plus trim) the same way. 0.05 = 'pure surge leaks 5 % of a full yaw command'.
+    ``rows``: per planar row (X, Y, N) instead, (cross (3,), still (3,)) (the per-axis never-worse check)."""
     pl = L.Plant(sp, ph)
     mix = pl.mixer
     mix.space = mixer
@@ -59,6 +60,8 @@ def leakage(sp, ph, correction=None, level=0.6, mixer='thrust'):
     def push(e):
         a, ang = mix.mix(e)
         return ph.thr.wrench(a, ang), a
+    if rows:
+        return LK.leakage_rows(push, full, ax, bias6, level)
     return LK.leakage(push, full, ax, bias6, level)
 
 
@@ -203,6 +206,15 @@ def run(cell):
         out['bias_velocity_true'] = [float(X.steady_speed(truth.lin[i], truth.quad[i], truth.bias[i])) for i in range(3)]
     out['leak_raw'] = leakage(sp, truth, mixer=mixer)
     out['leak_hyd'] = leakage(sp, truth, corr, mixer=mixer)
+    if cell.get('ablation', 'none') == 'none' or cell.get('verify'):
+        # G1 re-anchor and per-axis never-worse (validation.md, 2026-12-05): what any correction could achieve on
+        # the truth, and the per-row leakage before and after hydroid's correction
+        from . import oracle as O
+        lb, lbs, best_corr, lsearch = O.best(sp, truth, mixer, seed=int(cell['seed']), also=[corr])
+        out['leak_best'] = [lb, lbs]
+        out['leak_best_search'] = lsearch
+        out['rows_raw'] = [x.tolist() for x in leakage(sp, truth, mixer=mixer, rows=True)]
+        out['rows_hyd'] = [x.tolist() for x in leakage(sp, truth, corr, mixer=mixer, rows=True)]
     out['drift_raw'] = straight_run(sp, truth, mixer=mixer)
     out['drift_hyd'] = straight_run(sp, truth, corr, mixer=mixer)
     out['mixer_found'] = d.get('mixer')
@@ -212,8 +224,10 @@ def run(cell):
         from hydroid import verify as V
         from hydroid.export import card as XC
         card = XC.build(fit, d)
-        bad = np.eye(6)
-        bad[5, 0] = bad[5, 1] = bad[1, 5] = 0.3   # pre-registered wrong decoupling (validation.md G10)
+        # G10(b) harmful perturbation by the pre-registered rule (validation.md, 2026-12-05): the fixed +0.3
+        # off-diagonals where they raise the true leakage by >= 0.02, else the oracle's correction sign-flipped
+        kind, harm, rise = O.harmful(sp, truth, mixer, out['leak_raw'], best_corr)
+        out['verify_bad_kind'], out['verify_bad_rise'] = kind, float(rise)
 
         def vrun(c):
             p2 = L.Plant(sp, truth, current=cur, sensors=sen, seed=cell['seed'] + 7)
@@ -223,7 +237,8 @@ def run(cell):
             return V.measure(R.run(LoopbackVehicle(p2), V.plan(sp), axes=sp.axes()), card)
         before = vrun(None)
         out['verify_good'] = V.verdict(before, vrun(corr))['verdict']
-        out['verify_bad'] = V.verdict(before, vrun((bad, bad, np.zeros(6))))['verdict']
+        if harm is not None:
+            out['verify_bad'] = V.verdict(before, vrun(harm))['verdict']
     if cell.get('baseline'):
         from .baseline import ladder
         lc, lw, rep = ladder(sp, truth, cur, seed=cell['seed'], mixer=mixer)

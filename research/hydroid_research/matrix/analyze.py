@@ -58,6 +58,32 @@ def table(rows):
         out.append(f'| {v} | {p} | {pa}/{mx} | {len(rs)} | {med(cr):.3f} | {med(ch):.3f} ({lo:.3f}-{hi:.3f}) | '
                    f'{med(cl):.3f} | {med(ch) / max(med(cr), 1e-9):.2f} | {med(sr):.3f} | {med(sh):.3f} | '
                    f'{med(sh) / max(med(sr), 1e-9):.2f} |')
+    # G1 with the physics re-anchor (validation.md, 2026-12-05): where the truth oracle cannot halve the leakage
+    # (median best > 0.5 x median raw), hydroid must capture >= 50 % of the achievable reduction; per-axis never-worse
+    out += ['', '## G1 verdict per group (re-anchored where physics-limited)', '',
+            '| vehicle | plan | path | n | raw | hydroid | oracle search | best known | rule | bound | per-axis rise > 0.02 | '
+            'verdict |', '|---|---|---|---|---|---|---|---|---|---|---|---|']
+    for (v, p, pa, mx), rs in sorted(grp.items()):
+        if p.startswith('manual') or (pa == 'body' and mx == 'effort'):
+            continue                                       # G5 / G8 cover these
+        rb = [r for r in rs if 'leak_best' in r]
+        if not rb:
+            continue
+        raw, hyd = med([r['leak_raw'][0] for r in rb]), med([r['leak_hyd'][0] for r in rb])
+        best = med([r['leak_best'][0] for r in rb])
+        search = med([r.get('leak_best_search', r['leak_best'][0]) for r in rb])
+        limited = search > 0.5 * raw                       # the limit is proven by the oracle's own search alone
+        bound = best + 0.5 * (raw - best) if limited else 0.5 * raw
+        lad = [r['leak_ladder'][0] for r in rb if 'leak_ladder' in r]
+        rise = [max(np.max(np.subtract(r['rows_hyd'][0], r['rows_raw'][0])),
+                    np.max(np.subtract(r['rows_hyd'][1], r['rows_raw'][1]))) for r in rb if 'rows_hyd' in r]
+        share = np.mean(np.array(rise) > 0.02) if rise else 0.0
+        worst = max(rise) if rise else 0.0
+        ok_axes = share <= 1 / 30 and worst <= 0.05
+        passed = (hyd <= bound if limited else hyd < bound) and (not lad or hyd <= med(lad)) and ok_axes
+        out.append(f'| {v} | {p} | {pa}/{mx} | {len(rb)} | {raw:.3f} | {hyd:.3f} | {search:.3f} | {best:.3f} | '
+                   f'{"re-anchored" if limited else "original"} | {bound:.3f} | {share:.2f} (worst {worst:+.3f}) | '
+                   f'{"pass" if passed else "FAIL"} |')
     # G3 prediction (thrusters path)
     out += ['', '## Prediction (G3): median NRMSE u, v, r', '', '| vehicle | path | u | v | r |', '|---|---|---|---|---|']
     g3 = defaultdict(list)
@@ -121,16 +147,25 @@ def table(rows):
     allr = np.array([x for v in grp.values() for x in v])
     if len(allr):
         out.append(f'\nall cells: {len(allr)}, share > 0.02: {np.mean(allr > 0.02):.3f}, worst rise {allr.max():+.3f}')
-    # G10 verify
+    # G10 verify: (a) the exported correction; (b) a harmful perturbation, on harmful cells only (validation.md)
     vg = [r for r in ok if 'verify_good' in r]
     if vg:
-        bad_rev = np.mean([r['verify_bad'] == 'revert' for r in vg])
         good_rev = np.mean([r['verify_good'] == 'revert' for r in vg])
         helped = [r for r in vg if r['leak_raw'][0] - r['leak_hyd'][0] >= 0.02]
         keep = np.mean([r['verify_good'] == 'keep' for r in helped]) if helped else float('nan')
-        out += ['', '## Verify decides (G10)', '', f'cells {len(vg)}: wrong decoupling -> revert {bad_rev:.2f} '
-                f'(gate >= 0.95); exported -> revert {good_rev:.2f} (gate 0); exported that lowers true leakage by '
-                f'>= 0.02 ({len(helped)} cells) -> keep {keep:.2f} (gate >= 0.90)']
+        harm = [r for r in vg if 'verify_bad' in r]
+        bad_rev = np.mean([r['verify_bad'] == 'revert' for r in harm]) if harm else float('nan')
+        out += ['', '## Verify decides (G10)', '', f'(a) exported -> revert {good_rev:.2f} (gate 0); exported that '
+                f'lowers true leakage by >= 0.02 ({len(helped)} cells) -> keep {keep:.2f} (gate >= 0.90)',
+                f'(b) harmful perturbation -> revert {bad_rev:.2f} over {len(harm)} harmful cells (gate >= 0.95)', '',
+                '| vehicle | perturbation | cells | revert |', '|---|---|---|---|']
+        per = defaultdict(list)
+        for r in vg:
+            kind = r.get('verify_bad_kind', 'offdiag (legacy)')
+            per[(r['vehicle'], kind.split(' ')[0])].append(r.get('verify_bad'))
+        for (v, k), xs in sorted(per.items()):
+            rev = [x == 'revert' for x in xs if x is not None]
+            out.append(f'| {v} | {k} | {len(xs)} | {np.mean(rev):.2f} |' if rev else f'| {v} | {k} | {len(xs)} | - |')
     # G11 sign check: reversals caught, never judged ok; false alarms on cells with nothing reversed
     rev = [r for r in signs_only + ok if (r.get('signs') or {}).get('kind')]
     clean = [r for r in ok if r.get('signs') and r.get('ablation', 'none') == 'none']
