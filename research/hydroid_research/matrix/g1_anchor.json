@@ -1,0 +1,24 @@
+{
+ "rule": "OP-185: re-anchor both only if both limited; a failure analysis for each vehicle not limited",
+ "source": "/home/lunarz/.cache/marine-runs/2026-12/hydroid/cluster/hydroid-matrix-dev-8/results",
+ "commit": "906ba5fc1c3604c5f339cab332045e1c36dd3066",
+ "vehicles": {
+  "rudder_boat": {
+   "cells": 60,
+   "raw": 0.04739683734726591,
+   "best": 0.04490033236828989,
+   "limited": true
+  },
+  "torpedo_fins": {
+   "cells": 60,
+   "raw": 0.27061619382061475,
+   "best": 0.26691883725122284,
+   "limited": true
+  }
+ },
+ "reanchor": [
+  "rudder_boat",
+  "torpedo_fins"
+ ],
+ "failure_analysis_required": []
+}

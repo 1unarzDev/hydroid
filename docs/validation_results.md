@@ -126,3 +126,21 @@ Used to find failures (dev seeds only). What it showed and what changed before d
   mixer cannot carry the wrong decoupling at all (rudder, torpedoes) or where it lowers the true leakage (azimuth).
 - Body path (bluerov2_heavy, pvc_sub) is still limited by identification: yaw effort's push into sway and surge is
   fitted 2-4x too large.
+
+### dev-8 (`hydroid-matrix-dev-8`, dev seeds 1000-1009, code 254121f; 2920 cells, 0 failed; 2026-12-05)
+
+Scored against the 2026-12-05 amendment. Full tables: `docs/validation_dev8.md`. The G1 anchor is frozen from these
+cells (`research/hydroid_research/matrix/g1_anchor.json`). Both rudder_boat (best/raw 0.95) and torpedo_fins (0.99)
+are limited under the per-axis never-worse constraint, so both are re-anchored (OP-185) and no failure analysis is
+required.
+
+| Gate | dev-8 | Note |
+|---|---|---|
+| G1 | FAIL in some groups | thrusters path passes on the main vehicles. Fails: rudder_boat and torpedo_fins re-anchored (hydroid exports nothing, so it captures 0 % of a 2-5 % achievable reduction); twin_bow_boat (per-axis share 0.10 > 1/30, worst +0.021-0.027); the body path on azimuth_boat (never-worse broken, worst +0.12), pvc_sub and table_boat (identification) |
+| G3 | pass | thrusters path at most 0.08 |
+| G4 | FAIL | body yaw bias 0.78 (thrusters 0.90-0.93 pass) |
+| G6 | pass | noisy thrusters 0.68 (was 0.85 at dev-5) |
+| G7 | pass | 0 crashes |
+| G9 | pass | worst rise +0.045 |
+| G10 | (a) pass; (b) FAIL | revert on harmful cells 0.71 pooled. Fails: rudder_boat 0.03, torpedo_fins 0.00, torpedo_bow 0.00, azimuth_boat 0.85. verify judges cross leakage and still yaw only; harm on these vehicles likely shows as translation drift |
+| G11 | pass | both reversal kinds 1.00 caught, 0 judged ok, 0 / 380 false alarms |
