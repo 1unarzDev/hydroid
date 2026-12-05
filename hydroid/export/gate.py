@@ -20,7 +20,8 @@ import copy
 
 import numpy as np
 
-from ..model.actuators import BodyGain
+from ..model import mixing as MX
+from ..model.leakage import leakage
 from . import derive as X
 
 PLANAR3 = {'surge': 0, 'sway': 1, 'yaw': 5}
@@ -59,58 +60,16 @@ def mixer_ensemble(ds, n=30, seed=0):
     return out
 
 
-def _apply(mm, v):
-    return mm['Mp'] @ np.maximum(v, 0) + mm['Mn'] @ np.minimum(v, 0)
-
-
 def through_mixer(ph, mm, e, C, Cn, trim):
     """Thruster commands and wrench of body effort e through a measured mixer with a correction applied the way the
-    vehicle applies it: effort space decouples each axis alone and adds the parts in thrust (the trim is its own
-    part); thrust space decouples the whole effort and allocates thrust."""
-    e = np.asarray(e, float)
-    if mm['space'] == 'effort':
-        T = np.zeros(mm['Mp'].shape[0])
-        for j in range(6):
-            if e[j] != 0:
-                p = _apply(mm, (C if e[j] > 0 else Cn)[:, j] * e[j])
-                T += p * np.abs(p)
-        if np.any(trim):
-            p = _apply(mm, trim)
-            T += p * np.abs(p)
-    else:
-        T = _apply(mm, C @ np.maximum(e, 0) + Cn @ np.minimum(e, 0) + trim)
-    a = np.sign(T) * np.sqrt(np.abs(T))
-    peak = np.max(np.abs(a)) if a.size else 0.0
-    a = a / peak if peak > 1.0 else a
+    vehicle applies it (hydroid.model.mixing)."""
+    a, _ = MX.mix(MX.measured(mm), e, C, Cn, trim)
     return ph.thr.wrench(a), a
 
 
 def through_gain(bg, e, C, Cn, trim):
     e = np.asarray(e, float)
     return bg.wrench(C @ np.maximum(e, 0) + Cn @ np.minimum(e, 0) + trim), None
-
-
-def leakage(wrench, bias6, full, axes, level=0.6):
-    """(cross, still) as in the validation matrix: each actuated planar axis at +-level (halved while the command
-    saturates), the largest other-axis wrench over that axis's full-effort gain; and at zero command."""
-    rows = [k for k in (0, 1, 5) if full[k] > 1e-6]
-    cross = 0.0
-    for i in axes:
-        for sgn in (1, -1):
-            lvl = level
-            for _ in range(4):
-                e = np.zeros(6)
-                e[i] = sgn * lvl
-                w, a = wrench(e)
-                if a is None or np.max(np.abs(a)) < 0.98:
-                    break
-                lvl *= 0.5
-            w = w + bias6
-            cross = max([cross] + [abs(w[k]) / full[k] for k in rows if k != i])
-    w0, _ = wrench(np.zeros(6))
-    w0 = w0 + bias6
-    still = max(abs(w0[k]) / full[k] for k in rows)
-    return float(cross), float(still)
 
 
 def _verdict(diffs, raw):
@@ -169,11 +128,11 @@ def gate(fit, ds, d, draws=100, seed=0, level=0.6):
             bias6 = np.zeros(6)
             bias6[[0, 1, 5]] = ph.bias
             full = ph.reach(spec.top_speed())
-            raw = leakage(lambda e: w(e, I6, I6, zero), bias6, full, axes, level)
+            raw = leakage(lambda e: w(e, I6, I6, zero), full, axes, bias6, level)
             if has_dec:
-                dec.append(leakage(lambda e: w(e, C, Cn, zero), bias6, full, axes, level)[0] - raw[0])
+                dec.append(leakage(lambda e: w(e, C, Cn, zero), full, axes, bias6, level)[0] - raw[0])
             if has_trim:
-                trm.append(leakage(lambda e: w(e, I6, I6, trim), bias6, full, axes, level)[1] - raw[1])
+                trm.append(leakage(lambda e: w(e, I6, I6, trim), full, axes, bias6, level)[1] - raw[1])
         except (np.linalg.LinAlgError, ValueError, FloatingPointError):
             continue
         raw_c.append(raw[0])

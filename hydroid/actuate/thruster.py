@@ -290,13 +290,17 @@ class ThrusterKind(Kind):
                 for lvl in levels:
                     for sgn in (1, -1):
                         if thrusters:
-                            p = PR.pulse(spec.n, j, sgn * lvl, hold=t, coast=t, name=spec.thrusters[j].name)
-                            p.kind = 'step'
-                            out.append(p)
+                            out.append(PR.pulse(spec.n, j, sgn * lvl, hold=t, coast=t, name=spec.thrusters[j].name,
+                                                kind='step'))
                         else:   # body efforts on each touched axis; the vehicle's own mixer decides what it can do
                             out += [PR.step(a, sgn * lvl, hold=t, coast=t) for a in touched if a not in spec.axes()]
         elif plan == 'standard' and thrusters:
             for j, t in enumerate(spec.thrusters):
                 for lvl in (0.5, -0.5):
                     out.append(PR.pulse(spec.n, j, lvl, hold=3.0, coast=4.0, name=t.name))
+        elif plan == 'optimized' and thrusters:      # the adaptive step's candidates: stronger, two hold lengths
+            for j, t in enumerate(spec.thrusters):
+                for lvl in (0.7, -0.7):
+                    for hold in (3.0, 6.0):
+                        out.append(PR.pulse(spec.n, j, lvl, hold=hold, coast=4.0, name=t.name))
         return out

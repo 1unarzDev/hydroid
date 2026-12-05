@@ -148,7 +148,5 @@ class SurfaceKind(Kind):
             t = max(tc.get(a, 5.0), tc.get('surge', 5.0))
             for lvl in levels:
                 for sgn in (1, -1):
-                    e = PR.body('surge', 0.6) + PR.body(a, sgn * lvl)
-                    out.append(PR.Primitive('step', [(t, e, 'hold'), (t, np.zeros(6), 'coast')], a, sgn * lvl,
-                                            meta=dict(at_speed=0.6)))
+                    out.append(PR.step_at_speed(a, sgn * lvl, hold=t, coast=t, speed=0.6))
         return out

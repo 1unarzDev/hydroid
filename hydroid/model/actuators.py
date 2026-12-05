@@ -21,6 +21,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from . import mixing
+
 AXES = ('surge', 'sway', 'heave', 'roll', 'pitch', 'yaw')
 PLANAR = (0, 1, 5)
 VERTICAL = (2, 3, 4)
@@ -255,31 +257,14 @@ class Mixer:
             Tr[j], ang[k] = mag, th
         return Tr, ang
 
-    def mix(self, e):
-        """(thruster commands (n,), steered angles (n_steered,) or None) for body effort e."""
-        e = np.asarray(e, dtype=float)
-        Cn = self.C if self.Cn is None else self.Cn
+    def law(self):
+        """This mixer as a mixing.Law (built per call: ``space`` may be switched after construction)."""
+        ax = list(self.axes)
         if self.space == 'effort':
-            # effort-space mixing: each axis decoupled alone and mixed in effort space; the per-axis thrusts add
-            T = np.zeros(self.Av.shape[1])
-            for j in self.axes:
-                if e[j] == 0:
-                    continue
-                col = (self.C if e[j] > 0 else Cn)[:, j] * e[j]
-                a_ax = self.M_eff @ np.array([col[i] for i in self.axes])
-                T += a_ax * np.abs(a_ax)
-            if self.trim is not None:
-                a_t = self.M_eff @ np.array([self.trim[i] for i in self.axes])
-                T += a_t * np.abs(a_t)
-            T, ang = self._turn(T)
-            a = np.sign(T) * np.sqrt(np.abs(T))
-            peak = np.max(np.abs(a)) if a.size else 0.0
-            return (a / peak if peak > 1.0 else a), ang
-        e = self.C @ np.maximum(e, 0) + Cn @ np.minimum(e, 0)
-        if self.trim is not None:
-            e = e + self.trim
-        w = np.array([e[i] for i in self.axes]) * self.full
-        T, ang = self._turn(self.pinv @ w)
-        a = np.sign(T) * np.sqrt(np.abs(T) / self.k)
-        peak = np.max(np.abs(a)) if a.size else 0.0
-        return (a / peak if peak > 1.0 else a), ang
+            return mixing.Law('effort', lambda v: self.M_eff @ np.asarray(v, float)[ax], self.axes, 1.0, self._turn)
+        return mixing.Law('thrust', lambda v: self.pinv @ (np.asarray(v, float)[ax] * self.full), self.axes, self.k,
+                          self._turn)
+
+    def mix(self, e):
+        """(thruster commands (n,), steered angles (n_steered,) or None) for body effort e (hydroid.model.mixing)."""
+        return mixing.mix(self.law(), e, self.C, self.Cn, self.trim)

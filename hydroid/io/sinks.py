@@ -21,6 +21,7 @@ import numpy as np
 
 from .. import yamlio as Y
 from ..model.actuators import AXES, PLANAR, VERTICAL, Mixer
+from .pwm import PwmMap
 
 SINKS = ('twist', 'thrusters', 'tether', 'mavros_rc')
 IO_KEYS = ('command', 'odom', 'thrusters', 'thrusters_out', 'observed', 'imu', 'depth', 'battery', 'steer',
@@ -111,9 +112,10 @@ def rc_pwm(e, rc=None):
     rc = rc_config() if rc is None else rc
     e = np.clip(np.nan_to_num(np.asarray(e, float)), -1.0, 1.0)
     out = [RC_NOCHANGE] * RC_N
+    m = PwmMap(float(rc['neutral']), float(rc['span']))
     for axis, ch in rc['channels'].items():
         s = RC_SIGN[axis] * (-1.0 if axis in (rc['reversed'] or []) else 1.0)
-        out[ch - 1] = int(round(float(rc['neutral']) + s * float(rc['span']) * e[AXES.index(axis)]))
+        out[ch - 1] = int(round(float(m.to_pwm([s * e[AXES.index(axis)]])[0])))
     return out
 
 

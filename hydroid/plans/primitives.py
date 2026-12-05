@@ -81,11 +81,20 @@ def doublet(axis, level, half, coast):
                                  (coast, np.zeros(6), 'coast')], axis, level)
 
 
-def pulse(n, j, level, hold, coast, name=None):
+def pulse(n, j, level, hold, coast, name=None, kind='pulse'):
+    """Thruster j alone at ``level`` (thrust-intent space) for ``hold`` s, then a coast. ``kind='step'`` labels it as
+    one rung of a step ladder (a coupled thruster's own ladder in the quick plan)."""
     a = np.zeros(n)
     a[j] = level
-    return Primitive('pulse', [(hold, a, 'hold'), (coast, np.zeros(n), 'coast')], None, level, 'thrusters', j,
+    return Primitive(kind, [(hold, a, 'hold'), (coast, np.zeros(n), 'coast')], None, level, 'thrusters', j,
                      meta=dict(name=name or j))
+
+
+def step_at_speed(axis, level, hold, coast, speed=0.6):
+    """``axis`` at ``level`` while driving forward at ``speed`` (a fin or rudder needs flow), then a coast."""
+    e = body('surge', speed) + body(axis, level)
+    return Primitive('step', [(hold, e, 'hold'), (coast, np.zeros(6), 'coast')], axis, level,
+                     meta=dict(at_speed=speed))
 
 
 def multisine(axes, level, seconds, seed=0, coast=4.0):

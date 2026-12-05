@@ -35,6 +35,7 @@ import os
 import numpy as np
 
 from .. import __version__, frames as F
+from ..io.pwm import PwmMap
 from ..model.physical import G, SPEED
 
 PWM_NEUTRAL, PWM_SPAN = 1500.0, 400.0          # crane's PWM law: q = (pwm - 1500 - offset) / 400
@@ -76,13 +77,8 @@ class _Prov:
 
 def _pwm(spec):
     """(neutral, span, reversed[]) of the vehicle's per-thruster readback (crane's defaults when unknown)."""
-    t = spec.io.get('thrusters')
-    neutral, span, rev = PWM_NEUTRAL, PWM_SPAN, [False] * spec.n
-    if isinstance(t, dict):
-        neutral, span = float(t.get('neutral', neutral)), float(t.get('span', span))
-        if t.get('reversed') is not None:
-            rev = [bool(x) for x in t['reversed']]
-    return neutral, span, rev
+    m = PwmMap.of(spec.io.get('thrusters'), spec.n)
+    return m.neutral, m.span, list(m.reversed)
 
 
 def _gains(card, spec):

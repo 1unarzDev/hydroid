@@ -155,11 +155,8 @@ def candidates(spec, prior=None, arena=None, thrusters=False):
     for kd in A.kinds(spec):
         prims += kd.excite(spec, tc, 'quick', (0.5, 1.0), thrusters)
         prims += kd.excite(spec, tc, 'standard', thrusters=thrusters)
-    if thrusters:
-        for j, t in enumerate(spec.thrusters):
-            for lvl in (0.7, -0.7):
-                for hold in (3.0, 6.0):
-                    prims.append(PR.pulse(spec.n, j, lvl, hold=hold, coast=4.0, name=t.name))
+    for kd in A.kinds(spec):
+        prims += kd.excite(spec, tc, 'optimized', thrusters=thrusters)
     seen, out = set(), []
     for p in prims:
         key = (p.label, round(p.duration, 1))

@@ -23,6 +23,7 @@ from hydroid.describe import spec as S
 from hydroid.est import dataset as D, fit as F
 from hydroid.export import derive as X, gate as G
 from hydroid.io import LoopbackVehicle
+from hydroid.model import leakage as LK
 from hydroid.model.actuators import PLANAR
 from hydroid.plans import plans as PL, runner as R
 
@@ -48,25 +49,14 @@ def leakage(sp, ph, correction=None, level=0.6, mixer='thrust'):
     if correction is not None:
         mix.C, mix.Cn, mix.trim = correction
     ax = [i for i in (0, 1, 5) if i in mix.axes]                  # axes the mixer is asked to push
-    full = dict(zip((0, 1, 2, 3, 4, 5), ph.reach(sp.top_speed())))   # surfaces: at top speed
-    rows = [k for k in (0, 1, 5) if full[k] > 1e-6]                # every planar axis any thruster can reach
+    full = ph.reach(sp.top_speed())                                # surfaces: at top speed
     bias6 = np.zeros(6)
     bias6[[0, 1, 5]] = ph.bias
-    cross = 0.0
-    for i in ax:
-        for sgn in (1, -1):
-            lvl = level
-            for _ in range(4):           # within the vehicle's authority: halve while the corrected command saturates
-                e = np.zeros(6)
-                e[i] = sgn * lvl
-                if np.max(np.abs(mix(e))) < 0.98:
-                    break
-                lvl *= 0.5
-            w = ph.thr.wrench(*mix.mix(e)) + bias6
-            cross = max([cross] + [abs(w[k]) / full[k] for k in rows if k != i])
-    w0 = ph.thr.wrench(*mix.mix(np.zeros(6))) + bias6
-    still = max(abs(w0[k]) / full[k] for k in rows)
-    return float(cross), float(still)
+
+    def push(e):
+        a, ang = mix.mix(e)
+        return ph.thr.wrench(a, ang), a
+    return LK.leakage(push, full, ax, bias6, level)
 
 
 def straight_run(sp, ph, correction=None, seconds=8.0, effort=0.6, mixer='thrust'):
