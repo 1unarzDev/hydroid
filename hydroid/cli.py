@@ -29,6 +29,16 @@ def vehicle(path):
         raise Fail(str(e)) from None
 
 
+def sim_time():
+    """True to follow /clock: HYDROID_SIM_TIME, else a workspace's sim flag (astro's ASTRO_SIM_TIME on a sim robot);
+    None leaves the node's default (wall time). A simulator slower than real time then keeps manoeuvres in sim seconds."""
+    for name in ('HYDROID_SIM_TIME', 'ASTRO_SIM_TIME'):
+        value = os.environ.get(name, '').strip().lower()
+        if value:
+            return value in ('1', 'true', 'yes')
+    return None
+
+
 def backend(spec, loopback, seed=0, observe=False):
     if loopback:
         from . import loopback as L
@@ -36,7 +46,7 @@ def backend(spec, loopback, seed=0, observe=False):
         return LoopbackVehicle(L.faulty(spec, seed))
     try:
         from .ros.vehicle import RosVehicle
-        return RosVehicle(spec, observe=observe)
+        return RosVehicle(spec, observe=observe, use_sim_time=sim_time())
     except ImportError:
         raise Fail('ROS 2 is not sourced (rclpy missing): source your ROS setup, or add --loopback to try '
                    'hydroid on a simulated copy of the vehicle') from None

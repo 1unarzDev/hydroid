@@ -77,7 +77,7 @@ class RosSource:
 
             name = 'body' if self.observe else 'body_applied'   # while hydroid drives: what the stack applied
 
-            def on_obs(msg):
+            def on_obs(msg, name=name):           # bound now: the loop below reuses `name`
                 self._put(name, e=CV.twist_to_effort((msg.linear.x, msg.linear.y, msg.linear.z),
                                                      (msg.angular.x, msg.angular.y, msg.angular.z)))
             self.node.create_subscription(Twist, io['observed'], on_obs, qos)
