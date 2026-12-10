@@ -1,0 +1,15 @@
+name: rudder_boat                     # one stern thruster + rudder (hand-authored reference)
+urdf: rudder_boat.urdf
+hull: surface
+thrusters:
+  links: [main_thruster_link]
+  axis: [1, 0, 0]
+  kf: 60                              # N at full forward (estimate)
+  kr: 40
+surfaces:                             # lift ~ cL u|u| delta at the joint pose; the deflection is measured
+  - {joint: rudder_joint, area: 0.04, range: [-0.5, 0.5]}   # hinge = the URDF joint axis (z up)
+io:
+  command: /cmd_vel_effort
+  odom: /odom/local
+  surfaces: /rudder/angle             # Float64MultiArray, rad, per surface in this order
+arena: {x: 40, y: 20}

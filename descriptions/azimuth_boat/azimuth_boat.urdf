@@ -1,0 +1,30 @@
+<?xml version="1.0" ?>
+<!-- azimuth_boat: a small catamaran-sized surface vehicle with two stern azimuth (steerable) thrusters, each turned
+     about its vertical steer joint. Hand-authored reference for hydroid's azimuth kind; not a real vehicle. Mass and
+     inertia are a 40 kg box estimate. -->
+<robot name="azimuth_boat">
+  <link name="base_link">
+    <inertial><origin xyz="0 0 0"/><mass value="40"/>
+      <inertia ixx="2.5" iyy="7.0" izz="8.0" ixy="0" ixz="0" iyz="0"/></inertial>
+  </link>
+  <link name="left_steer_link"/>
+  <joint name="left_steer_joint" type="revolute">
+    <parent link="base_link"/><child link="left_steer_link"/>
+    <origin xyz="-0.8 0.3 -0.15" rpy="0 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-1.57" upper="1.57" effort="10" velocity="1.5"/>
+  </joint>
+  <link name="left_thruster_link"/>
+  <joint name="left_thruster_joint" type="fixed">
+    <parent link="left_steer_link"/><child link="left_thruster_link"/><origin xyz="0 0 -0.1" rpy="0 0 0"/>
+  </joint>
+  <link name="right_steer_link"/>
+  <joint name="right_steer_joint" type="revolute">
+    <parent link="base_link"/><child link="right_steer_link"/>
+    <origin xyz="-0.8 -0.3 -0.15" rpy="0 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-1.57" upper="1.57" effort="10" velocity="1.5"/>
+  </joint>
+  <link name="right_thruster_link"/>
+  <joint name="right_thruster_joint" type="fixed">
+    <parent link="right_steer_link"/><child link="right_thruster_link"/><origin xyz="0 0 -0.1" rpy="0 0 0"/>
+  </joint>
+</robot>

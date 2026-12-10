@@ -1,0 +1,44 @@
+"""ROS <-> hydroid frames, in one place (no rclpy here, so it is tested anywhere).
+
+ROS is REP-103: body FLU (x forward, y left, z up), world ENU-like. hydroid is body FRD, world NED-like. The odom
+frame's axes are whatever the vehicle uses, so the world map is a half turn about x: (x, y, z) -> (x, -y, -z),
+yaw -> -yaw. That keeps hydroid's world right-handed and consistent with its body frame without assuming the odom
+x axis points north or east (only consistency matters for identification). The flips themselves are hydroid.frames.
+"""
+from __future__ import annotations
+
+import math
+
+
+from .. import frames as F
+
+FLIP3 = F.FLIP3
+
+
+def quat_to_rpy(x, y, z, w):
+    sinr = 2 * (w * x + y * z)
+    cosr = 1 - 2 * (x * x + y * y)
+    sinp = max(-1.0, min(1.0, 2 * (w * y - z * x)))
+    siny = 2 * (w * z + x * y)
+    cosy = 1 - 2 * (y * y + z * z)
+    return math.atan2(sinr, cosr), math.asin(sinp), math.atan2(siny, cosy)
+
+
+def odom_to_frd(pos, quat, lin, ang):
+    """nav_msgs/Odometry parts (pose in the odom frame, twist in the child (body) frame) -> hydroid odom fields."""
+    r, p, y = quat_to_rpy(*quat)
+    return dict(pos=F.vec(pos), rpy=F.vec((r, p, y)), lin=F.vec(lin), ang=F.vec(ang))
+
+
+def effort_to_twist(e):
+    """hydroid body effort (6, FRD: X Y Z K M N) -> Twist fields (linear xyz, angular xyz) in FLU."""
+    f = F.six(e)
+    return (f[0], f[1], f[2]), (f[3], f[4], f[5])
+
+
+def twist_to_effort(linear, angular):
+    return F.six([*linear, *angular])
+
+
+def depth_from_pressure(pa, surface=101325.0, rho=1000.0):
+    return (float(pa) - surface) / (rho * 9.80665)

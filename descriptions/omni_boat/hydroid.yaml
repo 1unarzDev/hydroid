@@ -1,0 +1,21 @@
+name: omni_boat                       # vehicle id ("blastoise", the mhseals RoboBoat catamaran)
+urdf: omni_boat.urdf                  # robot description, relative to this file
+hull: surface                         # surface craft: planar channel only (surge, sway, yaw)
+thrusters:                            # 4 x T200 in an X at 45 deg; fully actuated in the plane
+  links: [front_left_thruster_link, front_right_thruster_link, rear_right_thruster_link, rear_left_thruster_link]   # FL FR RR RL: the mixer's and /thrusters/pwm order
+  axis: [0, 0, -1]                    # thrust along link -z for a positive effort (mhseals_hardware thruster_mixer layout)
+  curve: t200                         # Blue Robotics T200 datasheet maxima
+  voltage: 16                         # 4S pack, charged
+io:                                   # mhseals topics
+  command: /cmd_vel_effort            # normalised effort (surge, sway, yaw) in [-1, 1] into the hardware mixer
+  odom: /odom/local                   # local EKF odometry (nav_msgs/Odometry)
+  thrusters: {topic: /thrusters/pwm, type: pwm, neutral: 1500, span: 400}   # per-thruster readback (UInt16MultiArray, FL FR RR RL, us); above 1500 = positive effort unless hardware.yaml reversed[] is set
+  observed: /cmd_vel/applied         # the mux's output (Twist): what the stack actually applied
+arena: {x: 30, y: 15}                 # m of clear water around the start
+mass: 31.0                            # kg, weighed/corpus-fit (planar.py catamaran); the URDF sums to 30.0 (not weighed)
+notes: >-                             # provenance and assumptions
+  Source: crane_ml blastoise.urdf, expanded from astro_dock mhseals_nav description/blastoise/blastoise.xacro
+  (thruster poses identical; mesh geometry stripped). Thrusters sit at x +-0.266, y +-0.343 (REP-103), matching
+  the mixer test layout (0.27, 0.34); research planar.py catamaran() has x and y swapped (0.343, 0.266).
+  Positive effort on every thruster cancels in force (pure yaw); surge is FL, FR negative and RR, RL positive,
+  as in THRUSTER_MIXER. Inertia is the URDF's solid-box estimate scaled to 31 kg (Iz ~4.7; fit uses 4.5).

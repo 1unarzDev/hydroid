@@ -1,0 +1,35 @@
+<?xml version="1.0" ?>
+<!-- torpedo_fins: a slender AUV (1.6 m x 0.2 m) with one stern thruster and four cruciform fins (two rudders, two
+     elevators). Hand-authored reference for hydroid's surface kind and the sway-yaw added-mass coupling; not a real
+     vehicle. Mass and inertia are a 30 kg solid-cylinder estimate. -->
+<robot name="torpedo_fins">
+  <link name="base_link">
+    <inertial><origin xyz="0 0 0"/><mass value="30"/>
+      <inertia ixx="0.15" iyy="6.5" izz="6.5" ixy="0" ixz="0" iyz="0"/></inertial>
+    <collision><geometry><cylinder radius="0.1" length="1.6"/></geometry><origin rpy="0 1.5708 0"/></collision>
+  </link>
+  <link name="stern_thruster_link"/>
+  <joint name="stern_thruster_joint" type="fixed">
+    <parent link="base_link"/><child link="stern_thruster_link"/><origin xyz="-0.85 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="top_fin_link"/>
+  <joint name="top_fin_joint" type="revolute">
+    <parent link="base_link"/><child link="top_fin_link"/><origin xyz="-0.7 0 0.12"/><axis xyz="0 0 1"/>
+    <limit lower="-0.4" upper="0.4" effort="2" velocity="2"/>
+  </joint>
+  <link name="bottom_fin_link"/>
+  <joint name="bottom_fin_joint" type="revolute">
+    <parent link="base_link"/><child link="bottom_fin_link"/><origin xyz="-0.7 0 -0.12"/><axis xyz="0 0 1"/>
+    <limit lower="-0.4" upper="0.4" effort="2" velocity="2"/>
+  </joint>
+  <link name="port_fin_link"/>
+  <joint name="port_fin_joint" type="revolute">
+    <parent link="base_link"/><child link="port_fin_link"/><origin xyz="-0.7 0.12 0"/><axis xyz="0 1 0"/>
+    <limit lower="-0.4" upper="0.4" effort="2" velocity="2"/>
+  </joint>
+  <link name="starboard_fin_link"/>
+  <joint name="starboard_fin_joint" type="revolute">
+    <parent link="base_link"/><child link="starboard_fin_link"/><origin xyz="-0.7 -0.12 0"/><axis xyz="0 1 0"/>
+    <limit lower="-0.4" upper="0.4" effort="2" velocity="2"/>
+  </joint>
+</robot>

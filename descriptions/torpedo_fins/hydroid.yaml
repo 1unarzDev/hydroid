@@ -1,0 +1,18 @@
+name: torpedo_fins                    # slender AUV: stern thruster + cruciform fins (hand-authored reference)
+urdf: torpedo_fins.urdf
+hull: submerged
+thrusters:
+  links: [stern_thruster_link]
+  axis: [1, 0, 0]
+  kf: 40                              # N at full forward (estimate)
+  kr: 30
+surfaces:                             # hinges from the URDF joint axes; deflections measured (io.surfaces)
+  - {joint: top_fin_joint, area: 0.012, range: [-0.4, 0.4]}
+  - {joint: bottom_fin_joint, area: 0.012, range: [-0.4, 0.4]}
+  - {joint: port_fin_joint, area: 0.012, range: [-0.4, 0.4]}
+  - {joint: starboard_fin_joint, area: 0.012, range: [-0.4, 0.4]}
+io:
+  command: /cmd_vel_effort
+  odom: /odom/local
+  surfaces: /fins/angle               # Float64MultiArray, rad, per surface in this order
+arena: {x: 40, y: 20, depth: 5}

@@ -1,0 +1,11 @@
+build/
+.cache/
+*.egg-info/
+install/
+log/
+*.pyc
+__pycache__/
+.pytest_cache/
+.venv/
+results/dashboard.html
+docs/knowledge/papers/

@@ -1,0 +1,16 @@
+name: azimuth_boat                    # twin stern azimuth thrusters (hand-authored reference)
+urdf: azimuth_boat.urdf
+hull: surface
+thrusters:
+  links: [left_thruster_link, right_thruster_link]
+  axis: [1, 0, 0]                     # thrust along link +x at zero steer angle
+  kf: 60                              # N at full forward (estimate)
+  kr: 40                              # N at full reverse (estimate)
+  per:                                # each turns about its URDF steer joint; the angle is measured (io.steer)
+    left_thruster_link: {steer: {joint: left_steer_joint, range: [-1.57, 1.57]}}
+    right_thruster_link: {steer: {joint: right_steer_joint, range: [-1.57, 1.57]}}
+io:
+  command: /cmd_vel_effort
+  odom: /odom/local
+  steer: /azimuth/angles              # Float64MultiArray, rad, per steered thruster in links order
+arena: {x: 30, y: 15}
