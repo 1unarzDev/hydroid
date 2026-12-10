@@ -1,0 +1,458 @@
+{
+ "schema": "crane.underwater.vehicle_profile/v1",
+ "vehicle": "epsilon_auv",
+ "evidenceLabel": "estimated_from_components",
+ "evidenceNote": "World truth plant: a six-pump positively buoyant hover AUV like Epsilon. Mass/volume/inertia/CB/layout/pump envelope from the owner corpus; hydrodynamics are a Lamb-ellipsoid + bluff-frame build-up (labelled estimates), independent of the corpus engineering priors.",
+ "frames": {
+  "world": "NED",
+  "body": "FRD, origin at CG (corpus FLU with y, z negated)"
+ },
+ "sources": {
+  "corpus_eps": {
+   "citation": "Owner field corpus, Epsilon: ~/field_corpus_real_evaluation/epsilon/configs.csv config 40101 and reference/physical_context.md (descriptive; local only). FLU -> FRD."
+  },
+  "lamb1932": {
+   "citation": "H. Lamb, Hydrodynamics, 6th ed. 1932, \u00a7373 (ellipsoid added mass; as in Imlay 1961 DTMB Rep. 1528)"
+  },
+  "hoerner1965": {
+   "citation": "S. F. Hoerner, Fluid-Dynamic Drag, 1965, ch. 3 (2-D cross-flow and bluff-body C_D)"
+  },
+  "fossen2011": {
+   "citation": "T. I. Fossen, Handbook of Marine Craft Hydrodynamics and Motion Control, Wiley 2011"
+  },
+  "crane_derived": {
+   "citation": "Derived in this profile from the cited primary values; derivation in \"location\".",
+   "license": "this repository"
+  },
+  "assumed": {
+   "citation": "ASSUMED: no source; value chosen as stated in \"location\", with a sweep range in \"sweep\". Must be swept and reported (CLAUDE.md)."
+  },
+  "t200": {
+   "citation": "Blue Robotics T200 public performance data 10-20 V (Sept 2019) and BESC30-R3 spec",
+   "url": "https://cad.bluerobotics.com/T200-Public-Performance-Data-10-20V-September-2019.xlsx"
+  }
+ },
+ "rigidBody": {
+  "massKg": {
+   "value": 7.4885,
+   "source": "corpus_eps",
+   "location": "configs.csv 40101 mass_kg"
+  },
+  "gravityMps2": {
+   "value": 9.80665,
+   "source": "crane_derived",
+   "location": "standard gravity"
+  },
+  "buoyancyN": {
+   "value": 78.341,
+   "source": "crane_derived",
+   "location": "rho g displacement (corpus 0.0080126 m3, rho 997): net +4.90 N up (corpus neutral_heave_n -4.904 N)"
+  },
+  "inertiaCgKgM2": {
+   "Ixx": {
+    "value": 0.087603,
+    "source": "corpus_eps",
+    "location": "physical_context inertia_kgm2[0]"
+   },
+   "Iyy": {
+    "value": 0.132485,
+    "source": "corpus_eps",
+    "location": "inertia_kgm2[1]"
+   },
+   "Izz": {
+    "value": 0.1467,
+    "source": "corpus_eps",
+    "location": "inertia_kgm2[2]"
+   }
+  },
+  "rGMeters": {
+   "value": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "source": "corpus_eps",
+   "location": "origin at CG"
+  },
+  "rBMeters": {
+   "value": [
+    0.000279,
+    0.0,
+    -0.022685
+   ],
+   "source": "corpus_eps",
+   "location": "cb_minus_cg_flu_m -> FRD (CB 2.27 cm above CG)"
+  }
+ },
+ "hydrodynamics": {
+  "addedMass": {
+   "u": {
+    "value": 2.61016,
+    "source": "lamb1932",
+    "location": "Lamb ellipsoid inscribed in the corpus frame box (0.318, 0.242, 0.203) m (semi-axes a, b, c), rho 997.0, u entry"
+   },
+   "v": {
+    "value": 4.21135,
+    "source": "lamb1932",
+    "location": "Lamb ellipsoid inscribed in the corpus frame box (0.318, 0.242, 0.203) m (semi-axes a, b, c), rho 997.0, v entry"
+   },
+   "w": {
+    "value": 5.83299,
+    "source": "lamb1932",
+    "location": "Lamb ellipsoid inscribed in the corpus frame box (0.318, 0.242, 0.203) m (semi-axes a, b, c), rho 997.0, w entry"
+   },
+   "p": {
+    "value": 0.000965254,
+    "source": "lamb1932",
+    "location": "Lamb ellipsoid inscribed in the corpus frame box (0.318, 0.242, 0.203) m (semi-axes a, b, c), rho 997.0, p entry"
+   },
+   "q": {
+    "value": 0.00728427,
+    "source": "lamb1932",
+    "location": "Lamb ellipsoid inscribed in the corpus frame box (0.318, 0.242, 0.203) m (semi-axes a, b, c), rho 997.0, q entry"
+   },
+   "r": {
+    "value": 0.00269341,
+    "source": "lamb1932",
+    "location": "Lamb ellipsoid inscribed in the corpus frame box (0.318, 0.242, 0.203) m (semi-axes a, b, c), rho 997.0, r entry"
+   }
+  },
+  "linearDamping": {
+   "u": {
+    "value": 2.8164,
+    "source": "assumed",
+    "location": "low-speed floor = quadratic x 0.1 m/s (sweep 0-0.3 m/s)"
+   },
+   "v": {
+    "value": 3.7552,
+    "source": "assumed",
+    "location": "low-speed floor = quadratic x 0.1 m/s (sweep 0-0.3 m/s)"
+   },
+   "w": {
+    "value": 5.4511,
+    "source": "assumed",
+    "location": "low-speed floor = quadratic x 0.1 m/s (sweep 0-0.3 m/s)"
+   },
+   "p": {
+    "value": 0.0138647,
+    "source": "assumed",
+    "location": "low-speed floor = quadratic x 0.1 m/s (sweep 0-0.3 m/s)"
+   },
+   "q": {
+    "value": 0.0287349,
+    "source": "assumed",
+    "location": "low-speed floor = quadratic x 0.1 m/s (sweep 0-0.3 m/s)"
+   },
+   "r": {
+    "value": 0.0243251,
+    "source": "assumed",
+    "location": "low-speed floor = quadratic x 0.1 m/s (sweep 0-0.3 m/s)"
+   }
+  },
+  "quadraticDamping": {
+   "u": {
+    "value": 28.164,
+    "source": "hoerner1965",
+    "location": "1/2 rho C_D phi A, C_D 1.0 (Hoerner 1965 bluff open frame; sweep 0.7-1.4), solid fraction phi 0.5 ASSUMED (sweep 0.3-0.8), envelope 0.54x0.405x0.279 m"
+   },
+   "v": {
+    "value": 37.552,
+    "source": "hoerner1965",
+    "location": "1/2 rho C_D phi A, C_D 1.0 (Hoerner 1965 bluff open frame; sweep 0.7-1.4), solid fraction phi 0.5 ASSUMED (sweep 0.3-0.8), envelope 0.54x0.405x0.279 m"
+   },
+   "w": {
+    "value": 54.511,
+    "source": "hoerner1965",
+    "location": "1/2 rho C_D phi A, C_D 1.0 (Hoerner 1965 bluff open frame; sweep 0.7-1.4), solid fraction phi 0.5 ASSUMED (sweep 0.3-0.8), envelope 0.54x0.405x0.279 m"
+   },
+   "p": {
+    "value": 0.138647,
+    "source": "hoerner1965",
+    "location": "rotating faces: 1/2 rho C_D phi L (W^4 + H^4)/32"
+   },
+   "q": {
+    "value": 0.287349,
+    "source": "hoerner1965",
+    "location": "1/2 rho C_D phi W (L^4 + H^4)/32"
+   },
+   "r": {
+    "value": 0.243251,
+    "source": "hoerner1965",
+    "location": "1/2 rho C_D phi H (L^4 + W^4)/32"
+   }
+  }
+ },
+ "thrusters": {
+  "model": "world.thrusterModel",
+  "maxForwardN": {
+   "value": 5.15,
+   "source": "corpus_eps",
+   "location": "configs.csv thrust_forward_n/reverse_n"
+  },
+  "maxReverseN": {
+   "value": 4.14,
+   "source": "corpus_eps",
+   "location": "configs.csv thrust_forward_n/reverse_n"
+  },
+  "timeConstantS": {
+   "value": 0.15,
+   "source": "crane_derived",
+   "location": "world.thrusterModel"
+  },
+  "layout": {
+   "value": [
+    {
+     "name": "FL",
+     "positionM": [
+      0.20532,
+      -0.11067,
+      0.00613
+     ],
+     "direction": [
+      0.70710678,
+      0.70710678,
+      0.0
+     ]
+    },
+    {
+     "name": "FR",
+     "positionM": [
+      0.20532,
+      0.11067,
+      0.00613
+     ],
+     "direction": [
+      0.70710678,
+      -0.70710678,
+      0.0
+     ]
+    },
+    {
+     "name": "RL",
+     "positionM": [
+      -0.20436,
+      -0.11067,
+      0.00613
+     ],
+     "direction": [
+      -0.70710678,
+      0.70710678,
+      0.0
+     ]
+    },
+    {
+     "name": "RR",
+     "positionM": [
+      -0.20436,
+      0.11067,
+      0.00613
+     ],
+     "direction": [
+      -0.70710678,
+      -0.70710678,
+      0.0
+     ]
+    },
+    {
+     "name": "VL",
+     "positionM": [
+      0.00048,
+      -0.15925,
+      -0.02616
+     ],
+     "direction": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "name": "VR",
+     "positionM": [
+      0.00048,
+      0.15925,
+      -0.02616
+     ],
+     "direction": [
+      0,
+      0,
+      -1
+     ]
+    }
+   ],
+   "source": "crane_derived",
+   "location": "world.thrusterLayout"
+  }
+ },
+ "world": {
+  "volumeM3": {
+   "value": 0.0080126,
+   "source": "corpus_eps",
+   "location": "configs.csv displacement_m3"
+  },
+  "hydroCenter": {
+   "value": [
+    0.000279,
+    0.0,
+    -0.022685
+   ],
+   "source": "crane_derived",
+   "location": "added mass/linear damping about the volume centroid (CB); Fossen 2011 H(r) transform to the CG origin gives the off-diagonal couplings"
+  },
+  "volumeGeometry": {
+   "value": {
+    "scaleToVolume": true,
+    "parts": [
+     {
+      "kind": "box",
+      "center": [
+       0.000279,
+       0.0,
+       -0.022685
+      ],
+      "size": [
+       0.318,
+       0.242,
+       0.203
+      ],
+      "nx": 4,
+      "ny": 4
+     }
+    ]
+   },
+   "source": "corpus_eps",
+   "location": "frame box 0.318 x 0.242 x 0.203 (physical_context frame_m); columns rescaled to the displacement and centred on the CB"
+  },
+  "contactBox": {
+   "value": {
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.54,
+     0.405,
+     0.279
+    ]
+   },
+   "source": "corpus_eps",
+   "location": "envelope_m"
+  },
+  "thrusterModel": {
+   "value": {
+    "kind": "pump",
+    "db_lo": 1460.0,
+    "db_hi": 1540.0,
+    "dead_time": 0.1,
+    "slew": 5.0,
+    "tau": 0.15,
+    "installed": 1.0,
+    "thrust_scale": 0.108978,
+    "rev_ratio": 0.803883,
+    "current_scale": 0.12,
+    "D": 0.03,
+    "J0": 0.6,
+    "vent_onset_D": 1.0
+   },
+   "source": "corpus_eps",
+   "location": "pumps: T200 law rescaled to 5.15 N fwd at 14.8 V (ASSUMED pack), reverse 4.14 N (corpus engineering envelope); deadband 1460-1540 us, actuator_tau_s 0.15 (corpus); dead time 0.1 s, current_scale 0.12, D 0.03 m, J0 0.6 ASSUMED"
+  },
+  "thrusterLayout": {
+   "value": [
+    {
+     "name": "FL",
+     "pos": [
+      0.20532,
+      -0.11067,
+      0.00613
+     ],
+     "dir": [
+      0.70710678,
+      0.70710678,
+      0.0
+     ]
+    },
+    {
+     "name": "FR",
+     "pos": [
+      0.20532,
+      0.11067,
+      0.00613
+     ],
+     "dir": [
+      0.70710678,
+      -0.70710678,
+      0.0
+     ]
+    },
+    {
+     "name": "RL",
+     "pos": [
+      -0.20436,
+      -0.11067,
+      0.00613
+     ],
+     "dir": [
+      -0.70710678,
+      0.70710678,
+      0.0
+     ]
+    },
+    {
+     "name": "RR",
+     "pos": [
+      -0.20436,
+      0.11067,
+      0.00613
+     ],
+     "dir": [
+      -0.70710678,
+      -0.70710678,
+      0.0
+     ]
+    },
+    {
+     "name": "VL",
+     "pos": [
+      0.00048,
+      -0.15925,
+      -0.02616
+     ],
+     "dir": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "name": "VR",
+     "pos": [
+      0.00048,
+      0.15925,
+      -0.02616
+     ],
+     "dir": [
+      0,
+      0,
+      -1
+     ]
+    }
+   ],
+   "source": "corpus_eps",
+   "location": "thruster_xyz_flu_m / thruster_directions_flu -> FRD; pitch unactuated (allocation rank 5)"
+  },
+  "battery": {
+   "value": {
+    "cells": 4,
+    "capacity_ah": 5.0,
+    "R0": 0.04,
+    "R1": 0.02,
+    "tau1": 30.0,
+    "hotel_a": 1.0
+   },
+   "source": "assumed",
+   "location": "4S 5 Ah pack class for a 7.5 kg AUV (ASSUMED)"
+  }
+ }
+}

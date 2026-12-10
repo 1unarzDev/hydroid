@@ -1,0 +1,522 @@
+{
+ "schema": "crane.underwater.vehicle_profile/v1",
+ "vehicle": "owner_cat",
+ "evidenceLabel": "estimated_from_components",
+ "evidenceNote": "World truth plant: a catamaran ASV like the owner boat. Geometry/mass/inertia/layout from the owner corpus (descriptive files); ALL hydrodynamic coefficients are a cited strip/cross-flow + Clarke 1983 + ITTC-57 estimate, not measurements. Heave/roll/pitch springs come from the volume columns (waterplane), not from coefficients.",
+ "frames": {
+  "world": "NED",
+  "body": "FRD, origin at base_link (corpus FLU base_link with y, z negated)"
+ },
+ "sources": {
+  "corpus_boat": {
+   "citation": "Owner field corpus, boat: ~/field_corpus_real_evaluation/boat/configs.csv config 10101 and reference/{physical_context.md, mass_budget.csv, engineering_supplement.md, analysis_limits.md} (descriptive files; local only, never committed). Frames FLU converted to FRD (y, z negated)."
+  },
+  "clarke1983": {
+   "citation": "D. Clarke, P. Gedling, G. Hine, The application of manoeuvring criteria in hull design using linear theory, Trans. RINA 125 (1983) 45-68; formulas as in Fossen 2011 Handbook [verify transcription]"
+  },
+  "ittc1957": {
+   "citation": "ITTC 1957 model-ship correlation line C_F = 0.075/(log10 Re - 2)^2; form factor per Molland, Turnock & Hudson 2011 Ship Resistance and Propulsion (catamaran demihull 1+beta k ~1.3-1.5)"
+  },
+  "hoerner1965": {
+   "citation": "S. F. Hoerner, Fluid-Dynamic Drag, 1965, ch. 3 (2-D cross-flow and bluff-body C_D)"
+  },
+  "fossen2011": {
+   "citation": "T. I. Fossen, Handbook of Marine Craft Hydrodynamics and Motion Control, Wiley 2011"
+  },
+  "crane_derived": {
+   "citation": "Derived in this profile from the cited primary values; derivation in \"location\".",
+   "license": "this repository"
+  },
+  "assumed": {
+   "citation": "ASSUMED: no source; value chosen as stated in \"location\", with a sweep range in \"sweep\". Must be swept and reported (CLAUDE.md)."
+  },
+  "t200": {
+   "citation": "Blue Robotics T200 public performance data 10-20 V (Sept 2019) and BESC30-R3 spec",
+   "url": "https://cad.bluerobotics.com/T200-Public-Performance-Data-10-20V-September-2019.xlsx"
+  },
+  "molland1996": {
+   "citation": "A. F. Molland, J. F. Wellicome, P. R. Couser, Resistance experiments on a systematic series of high speed displacement catamaran forms, Trans. RINA 138 (1996): wave resistance hump near Fn 0.4-0.5 (shape only; amplitude ASSUMED)"
+  }
+ },
+ "rigidBody": {
+  "massKg": {
+   "value": 30.0,
+   "source": "corpus_boat",
+   "location": "configs.csv 10101 mass_kg (weighed, 0.03 kg)"
+  },
+  "gravityMps2": {
+   "value": 9.80665,
+   "source": "crane_derived",
+   "location": "standard gravity"
+  },
+  "buoyancyN": {
+   "value": 294.2,
+   "source": "crane_derived",
+   "location": "design floating equilibrium B = W; the world computes buoyancy from the hull columns"
+  },
+  "inertiaCgKgM2": {
+   "Ixx": {
+    "value": 2.94505,
+    "source": "corpus_boat",
+    "location": "configs.csv inertia_xx_kgm2 (component budget)"
+   },
+   "Iyy": {
+    "value": 2.55364,
+    "source": "corpus_boat",
+    "location": "configs.csv inertia_yy_kgm2"
+   },
+   "Izz": {
+    "value": 4.42967,
+    "source": "corpus_boat",
+    "location": "configs.csv inertia_zz_kgm2"
+   }
+  },
+  "rGMeters": {
+   "value": [
+    0.00419,
+    -0.00073,
+    0.15603
+   ],
+   "source": "corpus_boat",
+   "location": "configs.csv cg_x/y/z_m (FLU) -> FRD"
+  },
+  "rBMeters": {
+   "value": [
+    0.0,
+    0.0,
+    0.235
+   ],
+   "source": "crane_derived",
+   "location": "nominal; columns decide"
+  }
+ },
+ "hydrodynamics": {
+  "addedMass": {
+   "u": {
+    "value": 1.5,
+    "source": "crane_derived",
+    "location": "X_udot = 0.05 rho nabla (slender hull, Fossen 2011 \u00a76.4; ASSUMED 0.05, sweep 0.02-0.1)"
+   },
+   "v": {
+    "value": 57.1688,
+    "source": "clarke1983",
+    "location": "2 x Clarke Y_vdot(L=1.06, B=0.16, T=0.13, C_B=0.682); interaction ignored"
+   },
+   "w": {
+    "value": 14.5026,
+    "source": "crane_derived",
+    "location": "2-D strip a33 = rho pi B^2/8 C_B per length x 2 hulls (C = 1 ASSUMED, sweep 0.6-1.5)"
+   },
+   "p": {
+    "value": 1.58124,
+    "source": "crane_derived",
+    "location": "heave strip added mass x hull lever^2 (0.3302 m)"
+   },
+   "q": {
+    "value": 1.35792,
+    "source": "crane_derived",
+    "location": "heave strip added mass x L^2/12"
+   },
+   "r": {
+    "value": 3.17884,
+    "source": "clarke1983",
+    "location": "2 x Clarke N_rdot + surge added mass x hull lever^2"
+   }
+  },
+  "linearDamping": {
+   "u": {
+    "value": 2.0,
+    "source": "assumed",
+    "location": "low-speed floor (laminar/wave radiation), sweep 0-6"
+   },
+   "v": {
+    "value": 5.0,
+    "source": "assumed",
+    "location": "low-speed floor, sweep 0-15"
+   },
+   "w": {
+    "value": 115.296,
+    "source": "crane_derived",
+    "location": "2 zeta sqrt(k33 (m + a33)), k33 = rho g A_wp, zeta 0.15 ASSUMED (sweep 0.05-0.3)"
+   },
+   "p": {
+    "value": 11.8674,
+    "source": "crane_derived",
+    "location": "2 zeta sqrt(rho g nabla GM_T (Ixx + a44)), GM_T 1.175 m from the twin-hull waterplane, zeta 0.15 ASSUMED"
+   },
+   "q": {
+    "value": 10.061,
+    "source": "crane_derived",
+    "location": "2 zeta sqrt(rho g nabla GM_L (Iyy + a55)), GM_L 0.977 m, zeta 0.15 ASSUMED"
+   },
+   "r": {
+    "value": 1.0,
+    "source": "assumed",
+    "location": "low-speed floor, sweep 0-5"
+   }
+  },
+  "quadraticDamping": {
+   "u": {
+    "value": 25.2931,
+    "source": "ittc1957",
+    "location": "1/2 rho S_wet (1+k) C_F(1 m/s), S_wet 0.715, 1+k 1.3 + 4 T200 pods (C_D 0.9, 0.00785 m2) + 4 struts (C_D 1.2, 0.0038 m2) (Hoerner 1965); sweep x0.6-1.6"
+   },
+   "v": {
+    "value": 197.615,
+    "source": "hoerner1965",
+    "location": "cross-flow C_D 1.0 on both hulls (0.1880 m2) + pods + struts (C_D 1.2, 0.0342 m2 each); C_D ASSUMED sweep 0.7-1.5"
+   },
+   "w": {
+    "value": 169.219,
+    "source": "hoerner1965",
+    "location": "flat-bottom C_D 1.0 on 2 L B (ASSUMED, sweep 0.7-2)"
+   },
+   "p": {
+    "value": 6.0923,
+    "source": "crane_derived",
+    "location": "Z_w|w| x hull lever^3"
+   },
+   "q": {
+    "value": 6.29822,
+    "source": "crane_derived",
+    "location": "1/2 rho C_D B int|x|^3 dx x 2 hulls"
+   },
+   "r": {
+    "value": 6.82629,
+    "source": "hoerner1965",
+    "location": "cross-flow strip int T(x)|x|^3 dx x 2 hulls + pods/struts at their radii"
+   }
+  }
+ },
+ "thrusters": {
+  "model": "world.thrusterModel",
+  "maxForwardN": {
+   "value": 44.55,
+   "source": "corpus_boat",
+   "location": "physical_context.md forward_n/reverse_n"
+  },
+  "maxReverseN": {
+   "value": 35.25,
+   "source": "corpus_boat",
+   "location": "physical_context.md forward_n/reverse_n"
+  },
+  "timeConstantS": {
+   "value": 0.1,
+   "source": "crane_derived",
+   "location": "world.thrusterModel"
+  },
+  "layout": {
+   "value": [
+    {
+     "name": "FL",
+     "positionM": [
+      0.2664,
+      -0.3431,
+      0.3623
+     ],
+     "direction": [
+      -0.70710678,
+      -0.70710678,
+      0.0
+     ]
+    },
+    {
+     "name": "FR",
+     "positionM": [
+      0.2664,
+      0.3431,
+      0.3623
+     ],
+     "direction": [
+      -0.70710678,
+      0.70710678,
+      0.0
+     ]
+    },
+    {
+     "name": "RR",
+     "positionM": [
+      -0.2663,
+      0.343,
+      0.3623
+     ],
+     "direction": [
+      0.70710678,
+      0.70710678,
+      0.0
+     ]
+    },
+    {
+     "name": "RL",
+     "positionM": [
+      -0.2663,
+      -0.343,
+      0.3623
+     ],
+     "direction": [
+      0.70710678,
+      -0.70710678,
+      0.0
+     ]
+    }
+   ],
+   "source": "crane_derived",
+   "location": "world.thrusterLayout"
+  }
+ },
+ "world": {
+  "surfaceVessel": true,
+  "volumeM3": {
+   "value": 0.0300675,
+   "source": "crane_derived",
+   "location": "design displacement m / rho (corpus 0.0300675 m3)"
+  },
+  "inertiaOffDiagonal": {
+   "Ixy": {
+    "value": -0.00293,
+    "source": "corpus_boat",
+    "location": "inertia_xy_kgm2 FLU -> FRD sign"
+   },
+   "Ixz": {
+    "value": 0.16833,
+    "source": "corpus_boat",
+    "location": "inertia_xz_kgm2 FLU -> FRD sign"
+   },
+   "Iyz": {
+    "value": 0.00233,
+    "source": "corpus_boat",
+    "location": "inertia_yz_kgm2"
+   }
+  },
+  "addedMassOffDiagonal": [
+   {
+    "i": "v",
+    "j": "r",
+    "value": 6.30061,
+    "source": "clarke1983",
+    "location": "-(Y_rdot + N_vdot)/2 x 2 hulls (Clarke gives 5.722 vs 6.879; symmetrised)"
+   }
+  ],
+  "crossTerms": [
+   {
+    "row": "v",
+    "a": "u",
+    "b": "v",
+    "type": "ab",
+    "includesAddedMassCoriolis": true,
+    "value": -70.7599,
+    "source": "clarke1983",
+    "location": "2 x Clarke Y_v (per unit u), total derivative"
+   },
+   {
+    "row": "v",
+    "a": "u",
+    "b": "r",
+    "type": "ab",
+    "includesAddedMassCoriolis": true,
+    "value": 14.9582,
+    "source": "clarke1983",
+    "location": "2 x Clarke Y_r (per unit u)"
+   },
+   {
+    "row": "r",
+    "a": "u",
+    "b": "v",
+    "type": "ab",
+    "includesAddedMassCoriolis": true,
+    "value": -44.6039,
+    "source": "clarke1983",
+    "location": "2 x Clarke N_v (per unit u)"
+   },
+   {
+    "row": "r",
+    "a": "u",
+    "b": "r",
+    "type": "ab",
+    "includesAddedMassCoriolis": true,
+    "value": -12.7061,
+    "source": "clarke1983",
+    "location": "2 x Clarke N_r (per unit u)"
+   }
+  ],
+  "crossflowStrip": {
+   "value": {
+    "lateral": 24
+   },
+   "source": "fossen2011",
+   "location": "\u00a76.4.3 cross-flow principle; strip calibrated to the card Y_v|v|, N_r|r| (f1b (a)), replaces those two entries"
+  },
+  "waveResistance": {
+   "value": {
+    "S": 0.7151,
+    "L": 1.06,
+    "cw": 0.008,
+    "fn0": 0.48,
+    "fnw": 0.15
+   },
+   "source": "molland1996",
+   "location": "C_W(Fn) = cw exp(-((Fn-fn0)/fnw)^2) on S_wet; hump at Fn 0.45-0.5 (shape), cw 0.008 ASSUMED (sweep 0.003-0.015) for a fat demihull (L/nabla^1/3 ~ 4.3)"
+  },
+  "volumeGeometry": {
+   "value": {
+    "scaleToVolume": false,
+    "parts": [
+     {
+      "kind": "box",
+      "center": [
+       0.0,
+       0.3302,
+       0.2
+      ],
+      "size": [
+       1.06,
+       0.16,
+       0.2
+      ],
+      "nx": 14,
+      "ny": 2,
+      "keel": [
+       0.13,
+       2.1447,
+       0.17
+      ]
+     },
+     {
+      "kind": "box",
+      "center": [
+       0.0,
+       -0.3302,
+       0.2
+      ],
+      "size": [
+       1.06,
+       0.16,
+       0.2
+      ],
+      "nx": 14,
+      "ny": 2,
+      "keel": [
+       0.13,
+       2.1447,
+       0.17
+      ]
+     }
+    ]
+   },
+   "source": "corpus_boat",
+   "location": "mass_budget.csv hull boxes 1.06 x 0.16 x 0.20 at y +-0.3302, z -0.2 (FLU); keel rocker T(x) = 0.13 (1 - |2x/L|^n), n = C_B/(1-C_B) so the immersed fullness is the corpus 0.682 at the corpus draft 0.13 m (analysis_limits.md); waterplane stays L x B"
+  },
+  "contactBox": {
+   "value": {
+    "center": [
+     0.0,
+     0.0,
+     0.2
+    ],
+    "size": [
+     1.06,
+     0.86,
+     0.42
+    ]
+   },
+   "source": "corpus_boat",
+   "location": "hull footprint 1.06 x (2 x 0.3302 + 0.16 + struts) and keel/thruster depth"
+  },
+  "windAreas": {
+   "value": {
+    "AF": 0.095,
+    "AL": 0.171,
+    "L": 1.06
+   },
+   "source": "crane_derived",
+   "location": "above-water projections of the mass_budget boxes (hull freeboard 0.07 m, electronics box, mast, lidar, camera)"
+  },
+  "thrusterModel": {
+   "value": {
+    "kind": "T200",
+    "db_lo": 1484.0,
+    "db_hi": 1516.0,
+    "dead_time": 0.2,
+    "slew": 5.0,
+    "tau": 0.1,
+    "installed": 0.85
+   },
+   "source": "corpus_boat",
+   "location": "configs.csv pwm_db_lo/hi 1484/1516; physical_context command_motion_delay_s 0.2, actuator_tau_s 0.1; installed 0.85 ~ corpus forward_n 44.55 N / T200 bench 52 N at 16 V (sweep 0.5-1.0)"
+  },
+  "thrusterLayout": {
+   "value": [
+    {
+     "name": "FL",
+     "pos": [
+      0.2664,
+      -0.3431,
+      0.3623
+     ],
+     "dir": [
+      -0.70710678,
+      -0.70710678,
+      0.0
+     ],
+     "q_per_T": 0.01
+    },
+    {
+     "name": "FR",
+     "pos": [
+      0.2664,
+      0.3431,
+      0.3623
+     ],
+     "dir": [
+      -0.70710678,
+      0.70710678,
+      0.0
+     ],
+     "q_per_T": -0.01
+    },
+    {
+     "name": "RR",
+     "pos": [
+      -0.2663,
+      0.343,
+      0.3623
+     ],
+     "dir": [
+      0.70710678,
+      0.70710678,
+      0.0
+     ],
+     "q_per_T": 0.01
+    },
+    {
+     "name": "RL",
+     "pos": [
+      -0.2663,
+      -0.343,
+      0.3623
+     ],
+     "dir": [
+      0.70710678,
+      -0.70710678,
+      0.0
+     ],
+     "q_per_T": -0.01
+    }
+   ],
+   "source": "corpus_boat",
+   "location": "configs.csv thr_i_x/y/z, thr_i_yaw (FLU) -> FRD; thrust direction (cos yaw, sin yaw) FLU for a positive command; handedness ASSUMED alternating"
+  },
+  "battery": {
+   "value": {
+    "cells": 4,
+    "capacity_ah": 20.0,
+    "R0": 0.02,
+    "R1": 0.01,
+    "tau1": 30.0,
+    "hotel_a": 2.0
+   },
+   "source": "assumed",
+   "location": "two 2.4 kg packs (mass_budget.csv) as 4S 10 Ah each in parallel (ASSUMED)"
+  }
+ }
+}

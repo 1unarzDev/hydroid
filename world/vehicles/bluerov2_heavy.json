@@ -1,0 +1,543 @@
+{
+ "schema": "crane.underwater.vehicle_profile/v1",
+ "vehicle": "bluerov2_heavy",
+ "evidenceLabel": "UNKNOWN",
+ "evidenceNote": "World truth plant (hydroid world/). BlueROV2 Heavy from von Benzon 2022 Table A1; extension block world.* for what the CRANE schema cannot express.",
+ "frames": {
+  "world": "NED",
+  "body": "FRD, origin at CO = CG (von Benzon)"
+ },
+ "sources": {
+  "vonbenzon2022": {
+   "citation": "M. von Benzon, F. F. Sorensen, E. Uth, J. Jouffroy, J. Liniger, S. Pedersen, 'An Open-Source Benchmark Simulator: Control of a BlueROV2 Underwater Robot', J. Mar. Sci. Eng. 10(12):1898, 2022",
+   "doi": "10.3390/jmse10121898",
+   "license": "CC-BY-4.0 (paper); numeric facts cited"
+  },
+  "wu2018": {
+   "citation": "C. Wu, '6-DoF Modelling and Control of a Remotely Operated Vehicle', M.Eng. thesis, Flinders University, 2018 (geometry Table 4.2 only; its coefficients are NOT measurements)"
+  },
+  "crane_derived": {
+   "citation": "Derived in this profile from the cited primary values; derivation in \"location\".",
+   "license": "this repository"
+  },
+  "assumed": {
+   "citation": "ASSUMED: no source; value chosen as stated in \"location\", with a sweep range in \"sweep\". Must be swept and reported (CLAUDE.md)."
+  },
+  "t200": {
+   "citation": "Blue Robotics T200 public performance data 10-20 V (Sept 2019) and BESC30-R3 spec",
+   "url": "https://cad.bluerobotics.com/T200-Public-Performance-Data-10-20V-September-2019.xlsx"
+  },
+  "sources_md": {
+   "citation": "hydroid docs/SOURCES.md (lead-curated values with their primary sources)"
+  },
+  "hoerner1965": {
+   "citation": "S. F. Hoerner, Fluid-Dynamic Drag, 1965, ch. 3 (2-D cross-flow and bluff-body C_D)"
+  },
+  "fossen2011": {
+   "citation": "T. I. Fossen, Handbook of Marine Craft Hydrodynamics and Motion Control, Wiley 2011"
+  }
+ },
+ "rigidBody": {
+  "massKg": {
+   "value": 13.5,
+   "source": "vonbenzon2022",
+   "location": "Table A1, m (Experimental)"
+  },
+  "gravityMps2": {
+   "value": 9.82,
+   "source": "vonbenzon2022",
+   "location": "Table A1, g"
+  },
+  "weightN": {
+   "value": 132.57,
+   "source": "crane_derived",
+   "location": "W = m g"
+  },
+  "buoyancyN": {
+   "value": 131.588,
+   "source": "crane_derived",
+   "location": "B = rho g nabla (von Benzon rho 1000, nabla 0.0134); the world uses its pool rho and the volume columns instead"
+  },
+  "inertiaCgKgM2": {
+   "Ixx": {
+    "value": 0.26,
+    "source": "vonbenzon2022",
+    "location": "Table A1, Ix (CAD)"
+   },
+   "Iyy": {
+    "value": 0.23,
+    "source": "vonbenzon2022",
+    "location": "Table A1, Iy (CAD)"
+   },
+   "Izz": {
+    "value": 0.37,
+    "source": "vonbenzon2022",
+    "location": "Table A1, Iz (CAD)"
+   }
+  },
+  "rGMeters": {
+   "value": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "source": "vonbenzon2022",
+   "location": "Table A1, r_g (Defined)"
+  },
+  "rBMeters": {
+   "value": [
+    0.0,
+    0.0,
+    -0.01
+   ],
+   "source": "vonbenzon2022",
+   "location": "Table A1, r_b (CAD)"
+  }
+ },
+ "hydrodynamics": {
+  "addedMass": {
+   "u": {
+    "value": 6.36,
+    "source": "vonbenzon2022",
+    "location": "Table A1, X_udot (Eidsvik empirical; paper \u00a74.3: 10-20 % error lin)"
+   },
+   "v": {
+    "value": 7.12,
+    "source": "vonbenzon2022",
+    "location": "Table A1, Y_vdot (Eidsvik empirical)"
+   },
+   "w": {
+    "value": 18.68,
+    "source": "vonbenzon2022",
+    "location": "Table A1, Z_wdot (Eidsvik empirical)"
+   },
+   "p": {
+    "value": 0.189,
+    "source": "vonbenzon2022",
+    "location": "Table A1, K_pdot (Eidsvik empirical; 30-100 % error rot)"
+   },
+   "q": {
+    "value": 0.135,
+    "source": "vonbenzon2022",
+    "location": "Table A1, M_qdot (Eidsvik empirical)"
+   },
+   "r": {
+    "value": 0.222,
+    "source": "vonbenzon2022",
+    "location": "Table A1, N_rdot (Eidsvik empirical)"
+   }
+  },
+  "linearDamping": {
+   "u": {
+    "value": 13.7,
+    "source": "vonbenzon2022",
+    "location": "Table A1, X_u (Experimental)"
+   },
+   "v": {
+    "value": 0.0,
+    "source": "vonbenzon2022",
+    "location": "Table A1, Y_v (Experimental)"
+   },
+   "w": {
+    "value": 33.0,
+    "source": "vonbenzon2022",
+    "location": "Table A1, Z_w (Experimental)"
+   },
+   "p": {
+    "value": 0.0,
+    "source": "vonbenzon2022",
+    "location": "Table A1, K_p (Experimental)"
+   },
+   "q": {
+    "value": 0.8,
+    "source": "vonbenzon2022",
+    "location": "Table A1, M_q (Experimental)"
+   },
+   "r": {
+    "value": 0.0,
+    "source": "vonbenzon2022",
+    "location": "Table A1, N_r (Experimental)"
+   }
+  },
+  "quadraticDamping": {
+   "u": {
+    "value": 141.0,
+    "source": "vonbenzon2022",
+    "location": "Table A1, X_u|u| (Experimental)"
+   },
+   "v": {
+    "value": 217.0,
+    "source": "vonbenzon2022",
+    "location": "Table A1, Y_v|v| (Experimental)"
+   },
+   "w": {
+    "value": 190.0,
+    "source": "vonbenzon2022",
+    "location": "Table A1, Z_w|w| (Experimental)"
+   },
+   "p": {
+    "value": 1.19,
+    "source": "vonbenzon2022",
+    "location": "Table A1, K_p|p| (Experimental)"
+   },
+   "q": {
+    "value": 0.47,
+    "source": "vonbenzon2022",
+    "location": "Table A1, M_q|q| (Experimental)"
+   },
+   "r": {
+    "value": 1.5,
+    "source": "vonbenzon2022",
+    "location": "Table A1, N_r|r| (Experimental)"
+   }
+  }
+ },
+ "thrusters": {
+  "model": "world.thrusterModel",
+  "maxForwardN": {
+   "value": 30.4,
+   "source": "crane_derived",
+   "location": "von Benzon eq. 18 at V=1 (30.4 N), reverse 0.78x (T200 data)"
+  },
+  "maxReverseN": {
+   "value": 23.8,
+   "source": "crane_derived",
+   "location": "von Benzon eq. 18 at V=1 (30.4 N), reverse 0.78x (T200 data)"
+  },
+  "timeConstantS": {
+   "value": 0.076,
+   "source": "crane_derived",
+   "location": "world.thrusterModel"
+  },
+  "layout": {
+   "value": [
+    {
+     "name": "T1",
+     "positionM": [
+      0.156,
+      0.111,
+      0.085
+     ],
+     "direction": [
+      0.70710678,
+      -0.70710678,
+      0.0
+     ]
+    },
+    {
+     "name": "T2",
+     "positionM": [
+      0.156,
+      -0.111,
+      0.085
+     ],
+     "direction": [
+      0.70710678,
+      0.70710678,
+      0.0
+     ]
+    },
+    {
+     "name": "T3",
+     "positionM": [
+      -0.156,
+      0.111,
+      0.085
+     ],
+     "direction": [
+      -0.70710678,
+      -0.70710678,
+      0.0
+     ]
+    },
+    {
+     "name": "T4",
+     "positionM": [
+      -0.156,
+      -0.111,
+      0.085
+     ],
+     "direction": [
+      -0.70710678,
+      0.70710678,
+      0.0
+     ]
+    },
+    {
+     "name": "T5",
+     "positionM": [
+      0.12,
+      0.218,
+      0.0
+     ],
+     "direction": [
+      0.0,
+      0.0,
+      -1.0
+     ]
+    },
+    {
+     "name": "T6",
+     "positionM": [
+      0.12,
+      -0.218,
+      0.0
+     ],
+     "direction": [
+      0.0,
+      0.0,
+      -1.0
+     ]
+    },
+    {
+     "name": "T7",
+     "positionM": [
+      -0.12,
+      0.218,
+      0.0
+     ],
+     "direction": [
+      0.0,
+      0.0,
+      -1.0
+     ]
+    },
+    {
+     "name": "T8",
+     "positionM": [
+      -0.12,
+      -0.218,
+      0.0
+     ],
+     "direction": [
+      0.0,
+      0.0,
+      -1.0
+     ]
+    }
+   ],
+   "source": "crane_derived",
+   "location": "world.thrusterLayout"
+  }
+ },
+ "world": {
+  "volumeM3": {
+   "value": 0.0134,
+   "source": "vonbenzon2022",
+   "location": "Table A1, nabla (Experimental)"
+  },
+  "hydroCenter": {
+   "value": [
+    0.0,
+    0.0,
+    -0.01
+   ],
+   "source": "assumed",
+   "location": "added-mass/linear-damping centre at the CB (CAD r_b): Fossen 2011 H(r) transform gives the off-diagonal couplings; sweep r_z -0.03..0",
+   "sweep": [
+    -0.03,
+    0.0
+   ]
+  },
+  "crossflowStrip": {
+   "value": {
+    "lateral": 20,
+    "vertical": 20
+   },
+   "source": "fossen2011",
+   "location": "\u00a76.4.3 cross-flow principle (strip integral of -1/2 rho C_D w|w|), calibrated so pure sway/yaw (heave/pitch) reproduce the card Y_v|v|, N_r|r| (Z_w|w|, M_q|q|) as lab/truth/f1b.py (a)"
+  },
+  "volumeGeometry": {
+   "value": {
+    "scaleToVolume": true,
+    "parts": [
+     {
+      "kind": "box",
+      "center": [
+       0.0,
+       0.0,
+       -0.01
+      ],
+      "size": [
+       0.457,
+       0.575,
+       0.254
+      ],
+      "nx": 4,
+      "ny": 4
+     }
+    ]
+   },
+   "source": "sources_md",
+   "location": "Heavy envelope L 0.457 (Blue Robotics), W 0.575, H 0.254 (docs/SOURCES.md / CRANE generic_rov8 dimensions); columns rescaled to nabla and centred on r_b"
+  },
+  "contactBox": {
+   "value": {
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.457,
+     0.575,
+     0.254
+    ]
+   },
+   "source": "crane_derived",
+   "location": "envelope"
+  },
+  "tetherAttach": {
+   "value": [
+    -0.2,
+    0.0,
+    -0.05
+   ],
+   "source": "assumed",
+   "location": "tether penetrator at the rear top (BlueROV2 layout)"
+  },
+  "thrusterModel": {
+   "value": {
+    "kind": "T200",
+    "db_lo": 1475.0,
+    "db_hi": 1525.0,
+    "dead_time": 0.1,
+    "slew": 5.0,
+    "tau": 0.076,
+    "installed": 0.64
+   },
+   "source": "t200",
+   "location": "T200 + BESC30 (world.thrusters, fitted to the xlsx); deadband 1500+-25 us BESC spec; dead time 0.1 s ASSUMED (sweep 0.05-0.4); installed 0.64 BlueROV2 evidence (docs/SOURCES.md, sweep 0.5-1.0); tau 0.076 s von Benzon eq. 19"
+  },
+  "thrusterLayout": {
+   "value": [
+    {
+     "name": "T1",
+     "pos": [
+      0.156,
+      0.111,
+      0.085
+     ],
+     "dir": [
+      0.70710678,
+      -0.70710678,
+      0.0
+     ],
+     "q_per_T": 0.01
+    },
+    {
+     "name": "T2",
+     "pos": [
+      0.156,
+      -0.111,
+      0.085
+     ],
+     "dir": [
+      0.70710678,
+      0.70710678,
+      0.0
+     ],
+     "q_per_T": -0.01
+    },
+    {
+     "name": "T3",
+     "pos": [
+      -0.156,
+      0.111,
+      0.085
+     ],
+     "dir": [
+      -0.70710678,
+      -0.70710678,
+      0.0
+     ],
+     "q_per_T": 0.01
+    },
+    {
+     "name": "T4",
+     "pos": [
+      -0.156,
+      -0.111,
+      0.085
+     ],
+     "dir": [
+      -0.70710678,
+      0.70710678,
+      0.0
+     ],
+     "q_per_T": -0.01
+    },
+    {
+     "name": "T5",
+     "pos": [
+      0.12,
+      0.218,
+      0.0
+     ],
+     "dir": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "q_per_T": 0.01
+    },
+    {
+     "name": "T6",
+     "pos": [
+      0.12,
+      -0.218,
+      0.0
+     ],
+     "dir": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "q_per_T": -0.01
+    },
+    {
+     "name": "T7",
+     "pos": [
+      -0.12,
+      0.218,
+      0.0
+     ],
+     "dir": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "q_per_T": 0.01
+    },
+    {
+     "name": "T8",
+     "pos": [
+      -0.12,
+      -0.218,
+      0.0
+     ],
+     "dir": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "q_per_T": -0.01
+    }
+   ],
+   "source": "wu2018",
+   "location": "Table 4.2 arms + von Benzon Table A1 directions (as CRANE generic_rov8); handedness alternating (ASSUMED), reaction torque 0.01 m per N"
+  },
+  "battery": {
+   "value": {
+    "cells": 4,
+    "capacity_ah": 15.6,
+    "R0": 0.03,
+    "R1": 0.015,
+    "tau1": 30.0,
+    "hotel_a": 1.5
+   },
+   "source": "assumed",
+   "location": "Blue Robotics 14.8 V 15.6 Ah pack class (capacity), resistances ASSUMED (world.battery SOURCES)"
+  }
+ }
+}

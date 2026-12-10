@@ -1,0 +1,474 @@
+{
+ "schema": "crane.underwater.vehicle_profile/v1",
+ "vehicle": "remus_torpedo",
+ "evidenceLabel": "UNKNOWN",
+ "evidenceNote": "World truth plant: REMUS-100-like torpedo, Prestero 2001 coefficients (secondary source, [UNVERIFIED]); T200-class propeller and RC servos ASSUMED (a hobby-scale torpedo).",
+ "frames": {
+  "world": "NED",
+  "body": "FRD, origin at CB (Prestero)"
+ },
+ "sources": {
+  "prestero2001": {
+   "citation": "T. Prestero, Verification of a six-degree of freedom simulation model for the REMUS AUV, MS thesis MIT/WHOI 2001, ch. 4 and App. tables (values via a secondary source; [UNVERIFIED] per docs/SOURCES.md until the thesis is read)",
+   "url": "https://hdl.handle.net/1912/3040"
+  },
+  "crane_derived": {
+   "citation": "Derived in this profile from the cited primary values; derivation in \"location\".",
+   "license": "this repository"
+  },
+  "assumed": {
+   "citation": "ASSUMED: no source; value chosen as stated in \"location\", with a sweep range in \"sweep\". Must be swept and reported (CLAUDE.md)."
+  },
+  "t200": {
+   "citation": "Blue Robotics T200 public performance data 10-20 V (Sept 2019) and BESC30-R3 spec",
+   "url": "https://cad.bluerobotics.com/T200-Public-Performance-Data-10-20V-September-2019.xlsx"
+  }
+ },
+ "rigidBody": {
+  "massKg": {
+   "value": 30.51,
+   "source": "prestero2001",
+   "location": "Prestero 2001 m = 30.51 kg"
+  },
+  "gravityMps2": {
+   "value": 9.80007,
+   "source": "crane_derived",
+   "location": "W/m = 299/30.51 (Prestero W, m)"
+  },
+  "weightN": {
+   "value": 299.0,
+   "source": "prestero2001",
+   "location": "Prestero 2001 W = 299 N"
+  },
+  "buoyancyN": {
+   "value": 306.0,
+   "source": "prestero2001",
+   "location": "Prestero 2001 B = 306 N (seawater); world: rho_pool g nabla"
+  },
+  "inertiaCgKgM2": {
+   "Ixx": {
+    "value": 0.177,
+    "source": "prestero2001",
+    "location": "Prestero 2001 Ixx"
+   },
+   "Iyy": {
+    "value": 3.45,
+    "source": "prestero2001",
+    "location": "Prestero 2001 Iyy"
+   },
+   "Izz": {
+    "value": 3.45,
+    "source": "prestero2001",
+    "location": "Prestero 2001 Izz"
+   }
+  },
+  "rGMeters": {
+   "value": [
+    0.0,
+    0.0,
+    0.0196
+   ],
+   "source": "prestero2001",
+   "location": "Prestero 2001 z_g = 1.96 cm below CB"
+  },
+  "rBMeters": {
+   "value": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "source": "prestero2001",
+   "location": "Prestero 2001 origin at CB"
+  }
+ },
+ "hydrodynamics": {
+  "addedMass": {
+   "u": {
+    "value": 0.93,
+    "source": "prestero2001",
+    "location": "Prestero 2001 X_udot = -0.93 kg"
+   },
+   "v": {
+    "value": 35.5,
+    "source": "prestero2001",
+    "location": "Prestero 2001 Y_vdot = -35.5 kg"
+   },
+   "w": {
+    "value": 35.5,
+    "source": "prestero2001",
+    "location": "Prestero 2001 Z_wdot = -35.5 kg"
+   },
+   "p": {
+    "value": 0.0704,
+    "source": "prestero2001",
+    "location": "Prestero 2001 K_pdot = -0.0704 kg m2"
+   },
+   "q": {
+    "value": 4.88,
+    "source": "prestero2001",
+    "location": "Prestero 2001 M_qdot = -4.88 kg m2"
+   },
+   "r": {
+    "value": 4.88,
+    "source": "prestero2001",
+    "location": "Prestero 2001 N_rdot = -4.88 kg m2"
+   }
+  },
+  "linearDamping": {
+   "u": {
+    "value": 0.0,
+    "source": "prestero2001",
+    "location": "Prestero 2001: no linear damping terms (lift terms are in world.crossTerms)"
+   },
+   "v": {
+    "value": 0.0,
+    "source": "prestero2001",
+    "location": "Prestero 2001: no linear damping terms (lift terms are in world.crossTerms)"
+   },
+   "w": {
+    "value": 0.0,
+    "source": "prestero2001",
+    "location": "Prestero 2001: no linear damping terms (lift terms are in world.crossTerms)"
+   },
+   "p": {
+    "value": 0.0,
+    "source": "prestero2001",
+    "location": "Prestero 2001: no linear damping terms (lift terms are in world.crossTerms)"
+   },
+   "q": {
+    "value": 0.0,
+    "source": "prestero2001",
+    "location": "Prestero 2001: no linear damping terms (lift terms are in world.crossTerms)"
+   },
+   "r": {
+    "value": 0.0,
+    "source": "prestero2001",
+    "location": "Prestero 2001: no linear damping terms (lift terms are in world.crossTerms)"
+   }
+  },
+  "quadraticDamping": {
+   "u": {
+    "value": 1.62,
+    "source": "prestero2001",
+    "location": "Prestero 2001 X_u|u| = -1.62 kg/m (conflict -3.87 in docs/SOURCES.md; sweep 1.62-3.87)"
+   },
+   "v": {
+    "value": 131.0,
+    "source": "prestero2001",
+    "location": "Prestero 2001 Y_v|v| = -131 kg/m"
+   },
+   "w": {
+    "value": 131.0,
+    "source": "prestero2001",
+    "location": "Prestero 2001 Z_w|w| = -131 kg/m"
+   },
+   "p": {
+    "value": 0.13,
+    "source": "prestero2001",
+    "location": "Prestero 2001 K_p|p| = -0.130 kg m2/rad2 [verify; sweep 0.0013-0.13]"
+   },
+   "q": {
+    "value": 188.0,
+    "source": "prestero2001",
+    "location": "Prestero 2001 M_q|q| = -188 kg m2/rad2"
+   },
+   "r": {
+    "value": 94.0,
+    "source": "prestero2001",
+    "location": "Prestero 2001 N_r|r| = -94 kg m2/rad2"
+   }
+  }
+ },
+ "thrusters": {
+  "model": "world.thrusterModel",
+  "maxForwardN": {
+   "value": 40.0,
+   "source": "assumed",
+   "location": "T200-class propeller (ASSUMED)"
+  },
+  "maxReverseN": {
+   "value": 31.0,
+   "source": "assumed",
+   "location": "T200-class propeller (ASSUMED)"
+  },
+  "timeConstantS": {
+   "value": 0.1,
+   "source": "crane_derived",
+   "location": "world.thrusterModel"
+  },
+  "layout": {
+   "value": [
+    {
+     "name": "prop",
+     "positionM": [
+      -0.72,
+      0.0,
+      0.0
+     ],
+     "direction": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "source": "crane_derived",
+   "location": "world.thrusterLayout"
+  }
+ },
+ "world": {
+  "volumeM3": {
+   "value": 0.0304627,
+   "source": "crane_derived",
+   "location": "B / (rho_sea g) = 306 / (1025 x 9.8); the world uses the pool density, so in fresh water the vehicle is ~0.6 % less buoyant than in Prestero"
+  },
+  "addedMassOffDiagonal": [
+   {
+    "i": "v",
+    "j": "r",
+    "value": -1.93,
+    "source": "prestero2001",
+    "location": "Prestero 2001 Y_rdot = N_vdot = 1.93 kg m -> M_A = -1.93"
+   },
+   {
+    "i": "w",
+    "j": "q",
+    "value": 1.93,
+    "source": "prestero2001",
+    "location": "Prestero 2001 Z_qdot = M_wdot = -1.93 kg m -> M_A = 1.93"
+   }
+  ],
+  "crossTerms": [
+   {
+    "row": "v",
+    "a": "r",
+    "b": "r",
+    "type": "a|b|",
+    "includesAddedMassCoriolis": false,
+    "value": 0.632,
+    "source": "prestero2001",
+    "location": "Prestero 2001 Y_r|r| = 0.632 kg m/rad2"
+   },
+   {
+    "row": "w",
+    "a": "q",
+    "b": "q",
+    "type": "a|b|",
+    "includesAddedMassCoriolis": false,
+    "value": -0.632,
+    "source": "prestero2001",
+    "location": "Prestero 2001 Z_q|q| = -0.632 kg m/rad2"
+   },
+   {
+    "row": "q",
+    "a": "w",
+    "b": "w",
+    "type": "a|b|",
+    "includesAddedMassCoriolis": false,
+    "value": 3.18,
+    "source": "prestero2001",
+    "location": "Prestero 2001 M_w|w| = 3.18 kg"
+   },
+   {
+    "row": "r",
+    "a": "v",
+    "b": "v",
+    "type": "a|b|",
+    "includesAddedMassCoriolis": false,
+    "value": -3.18,
+    "source": "prestero2001",
+    "location": "Prestero 2001 N_v|v| = -3.18 kg"
+   },
+   {
+    "row": "v",
+    "a": "u",
+    "b": "v",
+    "type": "ab",
+    "includesAddedMassCoriolis": true,
+    "value": -28.6,
+    "source": "prestero2001",
+    "location": "Prestero 2001 Y_uv = -28.6 kg/m (body + fin lift; total)"
+   },
+   {
+    "row": "v",
+    "a": "u",
+    "b": "r",
+    "type": "ab",
+    "includesAddedMassCoriolis": true,
+    "value": 5.22,
+    "source": "prestero2001",
+    "location": "Prestero 2001 Y_ur = 5.22 kg/rad (incl. added mass X_udot; total)"
+   },
+   {
+    "row": "w",
+    "a": "u",
+    "b": "w",
+    "type": "ab",
+    "includesAddedMassCoriolis": true,
+    "value": -28.6,
+    "source": "prestero2001",
+    "location": "Prestero 2001 Z_uw = -28.6 kg/m (total)"
+   },
+   {
+    "row": "w",
+    "a": "u",
+    "b": "q",
+    "type": "ab",
+    "includesAddedMassCoriolis": true,
+    "value": -5.22,
+    "source": "prestero2001",
+    "location": "Prestero 2001 Z_uq = -5.22 kg/rad (total)"
+   },
+   {
+    "row": "q",
+    "a": "u",
+    "b": "w",
+    "type": "ab",
+    "includesAddedMassCoriolis": true,
+    "value": 24.0,
+    "source": "prestero2001",
+    "location": "Prestero 2001 M_uw = 24.0 kg (incl. Munk moment; total)"
+   },
+   {
+    "row": "q",
+    "a": "u",
+    "b": "q",
+    "type": "ab",
+    "includesAddedMassCoriolis": true,
+    "value": -2.0,
+    "source": "prestero2001",
+    "location": "Prestero 2001 M_uq = -2.0 kg m/rad (total)"
+   },
+   {
+    "row": "r",
+    "a": "u",
+    "b": "v",
+    "type": "ab",
+    "includesAddedMassCoriolis": true,
+    "value": -24.0,
+    "source": "prestero2001",
+    "location": "Prestero 2001 N_uv = -24.0 kg (incl. Munk moment; total)"
+   },
+   {
+    "row": "r",
+    "a": "u",
+    "b": "r",
+    "type": "ab",
+    "includesAddedMassCoriolis": true,
+    "value": -2.0,
+    "source": "prestero2001",
+    "location": "Prestero 2001 N_ur = -2.0 kg m/rad (total)"
+   }
+  ],
+  "volumeGeometry": {
+   "value": {
+    "scaleToVolume": true,
+    "parts": [
+     {
+      "kind": "myring",
+      "a": 0.191,
+      "b": 0.654,
+      "c": 0.541,
+      "n": 2.0,
+      "theta": 0.436,
+      "d": 0.191,
+      "x_nose": 0.611,
+      "nx": 16,
+      "ny": 3
+     }
+    ]
+   },
+   "source": "prestero2001",
+   "location": "Prestero 2001 Myring hull a 0.191, b 0.654, c 0.541, n 2, theta 0.436 rad, d 0.191, CB 0.611 m aft of the nose [UNVERIFIED]; columns rescaled to nabla and centred on the CB"
+  },
+  "contactBox": {
+   "value": {
+    "center": [
+     -0.08,
+     0.0,
+     0.0
+    ],
+    "size": [
+     1.33,
+     0.191,
+     0.191
+    ]
+   },
+   "source": "prestero2001",
+   "location": "length 1.33 m, diameter 0.191 m"
+  },
+  "servos": {
+   "value": [
+    {
+     "name": "rudder",
+     "row_a": 1,
+     "coef_a": 9.64,
+     "row_b": 5,
+     "coef_b": -6.15,
+     "max_rad": 0.2374,
+     "rate": 3.0,
+     "rad_per_us": 0.0005935
+    },
+    {
+     "name": "elevator",
+     "row_a": 2,
+     "coef_a": -9.64,
+     "row_b": 4,
+     "coef_b": -6.15,
+     "max_rad": 0.2374,
+     "rate": 3.0,
+     "rad_per_us": 0.0005935
+    }
+   ],
+   "source": "prestero2001",
+   "location": "Prestero 2001 Y_uudr 9.64, N_uudr -6.15, Z_uuds -9.64, M_uuds -6.15 (force = coef u|u| delta); max fin angle 13.6 deg [verify]; servo 3 rad/s and 400 us per full deflection ASSUMED"
+  },
+  "thrusterModel": {
+   "value": {
+    "kind": "T200",
+    "db_lo": 1475.0,
+    "db_hi": 1525.0,
+    "dead_time": 0.1,
+    "slew": 5.0,
+    "tau": 0.1,
+    "installed": 0.8,
+    "J0": 0.78
+   },
+   "source": "assumed",
+   "location": "T200-class prop (ASSUMED), reaction torque per thrust from Prestero K_prop/X_prop = -0.543/3.86 m"
+  },
+  "thrusterLayout": {
+   "value": [
+    {
+     "name": "prop",
+     "pos": [
+      -0.72,
+      0.0,
+      0.0
+     ],
+     "dir": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "q_per_T": -0.14067357512953368,
+     "vent": true
+    }
+   ],
+   "source": "prestero2001",
+   "location": "propeller at the tail (x = -0.72 m from the CB)"
+  },
+  "battery": {
+   "value": {
+    "cells": 4,
+    "capacity_ah": 10.0,
+    "R0": 0.03,
+    "R1": 0.015,
+    "tau1": 30.0,
+    "hotel_a": 1.0
+   },
+   "source": "assumed",
+   "location": "world.battery defaults"
+  }
+ }
+}
