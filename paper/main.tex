@@ -1,0 +1,734 @@
+% hydroid paper -- IEEE conference format, <= 10 pages.
+% Build (from the repo root):  .venv/bin/python paper/make_figs.py && (cd paper && tectonic --keep-intermediates main.tex)
+% The source also compiles with pdflatex + bibtex (arXiv): fonts switch on \ifXeTeX below.
+% Numbers: \TODOFINAL{} marks every number that must be replaced after the 10:00Z method freeze.
+%   figures/autonums.tex  -- generated from results/*.csv by make_figs.py (rerun the script, do not edit)
+%   numbers.tex           -- hand-maintained (no CSV yet); each line names its source
+% FINAL=1 paper/build.sh (finalflag.tex) prints the numbers in black and hides TODO notes for the camera-ready PDF.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+  \setmainfont{TeX Gyre Termes}
+\else
+  \usepackage[T1]{fontenc}
+\fi
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{tabularx}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{tfred}{HTML}{C0392B}
+\newif\iffinalnums \finalnumsfalse
+\InputIfFileExists{finalflag.tex}{}{}  % paper/build.sh with FINAL=1 writes \finalnumstrue there
+\newcommand{\TODOFINAL}[1]{\iffinalnums#1\else{\leavevmode\color{tfred}#1}\fi}
+\newcommand{\TODO}[1]{\iffinalnums\else{\leavevmode\color{tfred}[TODO: #1]}\fi}
+\makeatletter\newcommand{\inputrows}[1]{\@@input #1 }\makeatother  % expandable input, usable inside tabular
+\input{figures/autonums.tex}  % generated from result CSVs; read first so it wins
+\input{numbers.tex}            % hand numbers (providecommand): fallbacks and values with no CSV yet
+
+\newcommand{\hyd}{\textsf{hydroid}}
+
+\begin{document}
+
+\title{\hyd: Self-Characterization of Marine Robots in Small Pools from Their Own Sensors}
+
+\author{\IEEEauthorblockN{Liam Bray}
+\IEEEauthorblockA{\TODO{affiliation}\\
+\TODO{city, country}\\
+\TODO{email}}}
+
+\maketitle
+
+\begin{abstract}
+Teams that build underwater and surface robots usually tune them in small pools, from noisy logs, with thrusters
+whose wiring, orientation and strength are not what the vehicle description says. We present \hyd, a tool that
+characterizes a thruster-driven marine vehicle (ROV, AUV or ASV) by itself, from the sensors the vehicle already
+carries and with no velocity truth. It runs the loop that a team would otherwise run by hand. It checks the thruster
+setup, labels the quality of the data, fits a 6-DOF model, finds where the model is weakest for the user's control
+task, and designs the next pool-safe manoeuvre that best reduces that weakness per second of pool time. It stops when
+the posterior ensemble agrees on the task and a fresh validation run lands inside a calibrated prediction band. In
+simulation, the loop reaches \emph{ready} in \ttrAdaptive\,s of pool time, against \ttrFixed\,s for the best fixed
+sequence and \ttrManual\,s for manual driving, with a false-ready rate of \ttrFalse. The components were tested on real
+data. On our own ASV, the setup check caught a thruster channel-order error. On another day it refused to blame the
+thrusters for apparent faults and instead flagged the odometry heading as unreliable, which matched the operator's
+own note that day. The multi-step prediction-error fit beats equation error on manual driving and spins
+(\bagASpinPem{} vs \bagASpinEe\,m median 10\,s error on spins). It also beats a Koopman baseline on manually driven
+runs of a public BlueROV2 Heavy dataset (\dPem{} vs \dKoop). It loses on steady autonomous cruise, where transient data
+leave the drag shape unidentified. That failure is the case the manoeuvre design targets. Parameter-posterior bands
+cover almost none of the real errors, and a split-conformal scale restores \covConfTen--\covConfOne{} coverage of
+nominal 90\,\% bands.
+\end{abstract}
+
+\begin{IEEEkeywords}
+system identification, experiment design, marine robotics, closed-loop identification, fault detection,
+uncertainty calibration
+\end{IEEEkeywords}
+
+%=====================================================================================================================
+\section{Introduction}
+%=====================================================================================================================
+A dynamic model of a marine robot is what turns a controller from a hand-tuned guess into something that can be
+designed, checked and pushed to higher speeds. Yet most student, research and small-company teams never obtain one.
+Their vehicles change from week to week. Masses, centres of gravity and installed thrust are only roughly known.
+Thrusters are wired by hand. Tuning happens in whatever water is available: a backyard pool with a waterfall
+current, a university pool shared with swimmers, a test basin for an afternoon. The sensors that give velocity truth
+in a tank (DVL, motion capture, a tow carriage) are usually absent, or they fail in a pool, where DVLs lose bottom lock
+at low altitude and acoustic positioning suffers from multipath. A team that tunes at high rates in such constrained
+areas is fitting noisy data, and the data were often collected while errors accumulated on the vehicle: a reversed
+motor, a swapped channel, a derated thruster, a battery sagging through the session.
+
+This paper describes \hyd, a tool built for that setting. The aim is a generalizable, automated identification and
+hydrodynamic characterization framework for heterogeneous marine robots (AUVs, ROVs and ASVs) that roboticists can
+actually use, and whose output is an accurate, \emph{control-ready} dynamic model with honest uncertainty. The team
+supplies a rough vehicle description (a URDF or plant card), the pool outline and depth, the sensors the vehicle
+really has, its controller and its task. The input can be live topics, old logs or a session of manual driving.
+\hyd{} then characterizes the vehicle by itself in a closed loop (Fig.~\ref{fig:pipeline}):
+\begin{enumerate}
+\item \emph{check} the thruster and sensor setup, and label each window of data trusted, degraded, suspect or
+invalid, so that evidence collected while something was wrong does not enter the model;
+\item \emph{fit} a 6-DOF model from the vehicle's own sensors, under the team's own controller;
+\item \emph{find the weakest direction}: the parameter combinations whose remaining uncertainty most changes how
+the team's controller will perform on the team's task;
+\item \emph{design the next manoeuvre}: the pool-safe manoeuvre that best reduces that uncertainty per second of
+pool time, run through the team's controller;
+\item \emph{terminate} when the posterior ensemble agrees on the task metric and a fresh validation run lands
+inside the model's calibrated prediction band.
+\end{enumerate}
+It exports the model, its uncertainty, the corrections it found and controller gains. It runs on a poolside laptop
+and offline on logs, never on board. Manually driven and logged data go through the same path, because many teams
+will never run a tuned fixed sequence: the point is to generate the sequence for whatever vehicle and pool are at
+hand.
+
+Each step answers a failure we saw. \emph{Check first:} a misconfigured vehicle poisons every later fit, and
+catching gross assembly errors was, in our experience, among the most useful things any tool did. \emph{Fit what the
+controller experiences, without velocity truth:} data under feedback bias equation-error fits on differentiated pose
+\cite{forssell1999closed}, so the main fit is a prediction-error method with a disturbance model, scored by
+multi-step free runs. \emph{Design for the task, not for the parameters:} on our ASV, manual holds never reached
+steady state, so the drag shape stayed unidentified and the model failed on steady autonomous cruise, a gap that
+more data of the same kind does not close. \emph{Stop on measurable evidence:} readiness cannot be scored against
+an oracle model in a pool, and bands from the textbook parameter posterior must be widened
+\covScaleTen--\covScaleOne-fold to reach nominal coverage on real data, so termination uses calibrated bands on fresh
+validation runs.
+
+\textbf{Contributions.} (1) A closed loop that characterizes a vehicle by itself in a small pool: setup check
+$\to$ fit $\to$ task-weighted weakest direction $\to$ pool-safe next manoeuvre $\to$ termination on measurable
+evidence, evaluated by pool time to ready against fixed sequences and manual driving (Sections~\ref{sec:outer},
+\ref{sec:res-loop}). (2) A setup check that tests each thruster's measured effect column against setup-error
+hypotheses, on tool-driven pulses and on ordinary logs. It refuses to blame thrusters for what a sensor did, using a
+conservative swap gate, a low-speed cross-check and a per-window odometry-heading check, and it states its own
+detection limits (Section~\ref{sec:check}). (3) A multi-step prediction-error fit of a 6-DOF card with disturbance states that needs
+only pose, IMU and logged commands (Section~\ref{sec:fit}). (4) An evaluation of the components on real data from
+our ASV and a public BlueROV2 Heavy dataset, on \genN{} generated vehicles, and of band calibration, reporting the
+losses alongside the wins (Section~\ref{sec:results}). One interface for live, logged and simulated data keeps
+simulated truth structurally out of the estimator (Section~\ref{sec:arch}).
+
+%=====================================================================================================================
+\section{Related Work}
+%=====================================================================================================================
+\textbf{Marine vehicle identification.} Marine craft models follow Fossen's formulation \cite{fossen2011handbook}.
+Field practice for small ROVs identifies damping one axis at a time from steady speeds; von Benzon et al.\ report
+10--15\,\% steady-velocity error for this procedure in a 6.1\,m pool \cite{vonbenzon2022}. Karras et al.\
+\cite{karras2019} automate identification in a tank: a camera/IMU estimator, wall avoidance, one-DOF excitation that
+switches when that DOF's covariance falls below a threshold, and constrained recursive least squares on an
+equation-error regressor. Panetsos and Kyriakopoulos optimise B\'ezier excitation references that a PID tracks inside
+tank bounds, then fit by least squares \cite{panetsos2026excitation}. Prestero's REMUS model \cite{prestero2001} is a
+standard semi-empirical torpedo set. On the KTH Marinarium BlueROV2 Heavy data, a Koopman EDMDc predictor
+\cite{korda2018koopman} is the strongest published baseline \cite{torroba2026marinarium}. \hyd{} differs in that it
+checks the setup first, never assumes velocity measurements, takes manual and closed-loop logs as well as its own
+manoeuvres, and designs and stops its experiment by the user's control task.
+
+\textbf{Closed-loop identification.} Under feedback, the direct prediction-error method is consistent without
+knowledge of the controller only when the noise model is correct \cite{forssell1999closed,ljung1999}. Kristensen et
+al.\ give the continuous--discrete stochastic grey-box form with a likelihood from filter innovations
+\cite{kristensen2004greybox}. Closed-loop output error (CLOE) \cite{landau1997cloe} and its robot version DIDIM
+\cite{gautier2013didim} simulate the plant in the loop with a known controller. Instrumental variables built from
+closed-loop simulation \cite{janot2014iv} give a consistency check. Multi-step simulation errors smooth the cost
+landscape of nonlinear identification \cite{ribeiro2020smoothness}. Kinematic data-compatibility checks before
+aerodynamic fitting are standard in flight testing \cite{klein2006aircraft}.
+
+\textbf{Experiment design and termination.} Closed-loop informativity needs a sufficiently rich external reference
+\cite{gevers2009informative}. Orthogonal multisines suit short live runs on several inputs \cite{morelli2003multiple},
+and real-time frequency-domain estimation provides Cram\'er--Rao bounds as data arrive, which gives a cheap
+stopping rule \cite{morelli2000realtime}. Least-costly \cite{bombois2006leastcostly} and application-oriented designs
+\cite{hjalmarsson2005,larsson2016dual} spend excitation only where the control objective is sensitive. Our design
+score and termination rule follow that line, with the team's controller and task as the objective and with the
+pool walls as hard constraints.
+
+\textbf{Thruster configuration and faults.} Doniec et al.\ estimate thruster configurations of modular underwater
+robots from motion \cite{doniec2014thruster}. Panetsos and Kyriakopoulos diagnose faults with a moving-horizon
+lumped-disturbance estimate and a GLRT \cite{panetsos2026fault}. ArduSub's motor detection pulses each motor at rest
+and reverses it if the frame reacts the wrong way \cite{ardusub_motordetect}. It checks only thrusters acting on
+roll, pitch and yaw, and it assumes the channel order is right.
+
+\textbf{Calibrated uncertainty.} Split-conformal prediction gives distribution-free coverage under exchangeability
+\cite{lei2018conformal,vovk2022alrw}. Our data are time series, so we calibrate on earlier windows, score on later
+ones, and report the coverage we measure.
+
+%=====================================================================================================================
+\section{System}\label{sec:arch}
+%=====================================================================================================================
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize, node distance=3mm and 2.2mm,
+  box/.style={draw, rounded corners=1.5pt, align=center, minimum height=6.5mm, inner sep=1.8pt, fill=white},
+  real/.style={box, fill=blue!8}, sim/.style={box, dashed, fill=gray!8},
+  arr/.style={-{Latex[length=1.5mm]}, thin}]
+\node[box] (log) {Log\\[-1pt]{\tiny live / log /}\\[-2pt]{\tiny manual / sim}};
+\node[real, right=of log] (chk) {setup\\check};
+\node[sim, right=of chk] (q) {quality\\labels};
+\node[real, right=of q] (fit) {fit: EE $\to$\\multi-step PEM};
+\node[real, right=of fit] (band) {calibrated\\bands};
+\node[sim, below=4.5mm of band] (ready) {ready?\\[-1pt]{\tiny (a)(b)(c)}};
+\node[sim, left=of ready] (weak) {weakest\\direction};
+\node[sim, left=of weak] (next) {next manoeuvre\\[-1pt]{\tiny pool-safe}};
+\node[box, left=of next] (run) {run via team\\controller};
+\node[box, below=2.5mm of ready] (exp) {export};
+\draw[arr] (log) -- (chk); \draw[arr] (chk) -- (q); \draw[arr] (q) -- (fit); \draw[arr] (fit) -- (band);
+\draw[arr] (band) -- (ready);
+\draw[arr] (ready) -- node[above, font=\tiny]{no} (weak);
+\draw[arr] (weak) -- (next); \draw[arr] (next) -- (run); \draw[arr] (run) -| (log);
+\draw[arr] (ready) -- node[right, font=\tiny]{yes} (exp);
+\end{tikzpicture}}
+\caption{The \hyd{} loop. Shaded: components evaluated on real data in this paper. Dashed: outer-loop components,
+evaluated in simulation (Section~\ref{sec:res-loop}). The product reads only a \emph{Log}; simulated truth exists only
+on the benchmark side.}
+\label{fig:pipeline}
+\end{figure}
+
+\textbf{One interface.} Everything the product sees is a \emph{Log}: named streams at their native rates, each with
+its own timestamps and, where known, receipt times. Alongside it come a vehicle description, a controller card, a task
+and a pool outline. A ROS bag, a live session, a manual-driving session and a simulated run all arrive in this form.
+The product never imports the simulator, and only the benchmark scorer reads simulated truth; tests enforce both
+rules. An earlier research prototype, which shared modules between estimator and simulator, ended up fitting with
+parameters anchored to their true values. With this layering such a truth leak cannot happen, whatever discipline
+the developer keeps.
+
+\textbf{Inputs.} The minimum is body effort or thruster PWM plus the team's odometry. IMU, depth, GNSS and the
+controller setpoint are optional, and no stream has to carry velocity. On our ASV, PWM arrives at 20--50\,Hz, the IMU
+at 100\,Hz, and odometry from the team's EKF at 30--100\,Hz with up to 80\,ms age. In one session dead-reckoned
+odometry drifted by up to 11\,m while GNSS moved by 0.1--1.7\,m.
+
+\textbf{Model card.} The card is the 6-DOF model \cite{fossen2011handbook}
+\begin{equation}
+M\dot\nu + C(\nu)\nu + D(\nu)\nu + g(\eta) = \tau(u_{t-\delta}) + M b, \qquad \dot\eta = J(\eta)\nu ,
+\label{eq:card}
+\end{equation}
+with $M = M_{RB} + M_A$, where mass, CG and inertia are unknown and estimated. $D(\nu)$ holds linear and quadratic
+damping plus the speed-dependent sway--yaw terms $Y_{uv}, Y_{ur}, N_{uv}, N_{ur}$ of linear manoeuvring theory
+\cite{fossen2011handbook}, and $g$ holds the restoring terms (a waterplane for ASVs). The thrust map $\tau(u)$ has a
+per-unit forward and reverse gain, the described deadband, dead time $\delta$ and a first-order lag. The disturbance
+$b$ is an acceleration. A planar ASV card is the 3-DOF restriction of the same card.
+
+\textbf{Scale symmetry is kept on purpose.} Multiplying masses, damping, restoring and thrust gains by one factor
+changes no prediction from motion data. Every term in the fit respects this, including the disturbance, which is why
+it is an acceleration and not a force. Only priors, a bollard pull or a weighed mass set the force scale, and its
+reported uncertainty is honest.
+
+\textbf{Quality labels.}\label{sec:quality} Every window of a log receives one of four labels: \emph{trusted},
+\emph{degraded}, \emph{suspect} or \emph{invalid}, each with its evidence in plain words. Only what the product sees is
+used. The evidence is: stream gaps and receipt-age outliers; clock stamps that run backwards; odometry jumps
+(EKF resets) and battery swaps; thruster saturation; battery sag; proximity to walls, floor or surface (added mass and
+drag change there); sudden pushes the commands cannot explain (wall contact) and commanded thrust with no motion
+(pushing against a wall); disturbances while commands are steady (wakes, gusts, current, tether); and command--response
+inconsistency, for example pulses that never reached the ESCs. A window takes the worst label of its evidence.
+Labels set the fit weight (trusted 1, degraded \qDegraded, suspect and invalid 0; suspect windows are still used by
+the setup check) and are part of the output. A change of operator or driving style is noted but is not treated as bad
+data. On held-out world seeds \qSeeds{} (\qSessions{} sessions with injected faults; dev), flags have precision
+\qPrecCI{} (\qPrecPoseCI{} when a pool-frame pose gives wall distance) and fire on \qFalse\,\% of clean windows
+(\qFalsePose\,\%). Recall is \qRecReset{} for EKF resets, \qRecGap{} for gaps, \qRecDrop{} for dropouts, \qRecWall{}
+for wall contact, \qRecSag{} for battery sag and \qRecHead{} for a constant heading offset, but only \qRecGust{} for
+gusts. Weighting by label lowers the held-out 10\,s PEM error from \qPemBeforeCI{} to \qPemAfterCI\,m and the yaw error
+from \qYawBefore{} to \qYawAfter\,rad. The gain is small, and one seed goes the wrong way. On our ASV the labels
+found a constant \qBoatHead$^\circ$ heading offset on one day (Sec.~\ref{sec:res-check}) and marked one recording
+invalid because its odometry timestamps run backwards.
+
+%=====================================================================================================================
+\section{Setup Check}\label{sec:check}
+%=====================================================================================================================
+Before any hydrodynamic model, \hyd{} asks whether each thruster does what the description says. No hydrodynamic
+model is used in this step.
+
+\textbf{Effect columns.} For every measured body row $i$ (surge to yaw, at the CG) we regress measured acceleration on
+described thrust:
+\begin{equation}
+a_i(t) = \textstyle\sum_j b_{ij}\, \hat u_j(t) + \sum_k c_{ik}\, \phi_k(t) + e_i(t),
+\end{equation}
+where $\hat u_j$ is channel $j$'s thrust from the described propeller law and deadband, delayed and lagged. The
+nuisance regressors $\phi_k$ are a constant and slow cosines (IMU bias walk, current, gravity-removal error), body
+velocities and their products ($|v|v$, added-mass Coriolis), and roll and pitch sines (restoring). Delay, lag and
+thrust exponent are profiled on a grid. Huber reweighting removes wall bumps and spikes, and the column covariance is
+heteroscedasticity- and autocorrelation-consistent. Thrust falls with inflow along the thruster axis. A
+linear-$K_T(J)$ inflow loss \cite{fossen2011handbook} is available as an option, but it is off by default because it
+raised false alarms on development vehicles. A heading offset of the velocity estimate is profiled per 20\,s window,
+because a distorted compass or a bad odometry heading rotates the velocity into the wrong body axes. When the
+per-window offsets span more than \headSpread$^\circ$, the check reports ``odometry heading unreliable'' and does not
+attribute the resulting inconsistency to the thrusters. The same regression covers tool-driven single-thruster pulses (columns nearly
+orthogonal) and manual or closed-loop logs (all channels mixed). Only the conditioning differs, and the covariance
+reports it. The column idea follows Doniec et al.\ \cite{doniec2014thruster}, extended to 6-DOF, mixed driving and
+profiled actuator dynamics.
+
+\textbf{Hypothesis test.} The description predicts $b_j = D A_j g_j$. $A_j$ is the described allocation column, $D$
+an unknown inverse effective inertia shared by all channels (so it cannot hide one channel's fault), and $g_j$ a gain
+normalised within each group of channels that share body rows (which removes installed thrust and battery level).
+Each channel is tested against six hypotheses: \emph{ok} (described direction within a 3$^\circ$ cone,
+$g\in[0.85,1.6]$), \emph{derated} ($g\in[0.15,0.85]$), \emph{dead} ($|g|<0.12$), \emph{reversed}, \emph{misoriented}
+(axis rotated 6--60$^\circ$) and \emph{permuted} (the channel drives another slot). Each hypothesis gets a marginal
+likelihood with the gain integrated analytically over its range. Permutations are assigned jointly over channels
+with the Hungarian algorithm, so one swap is explained once and consistently. Swaps are gated conservatively. A
+channel is called \emph{permuted} only if its log-likelihood margin over the described wiring is at least
+\swapMargin$\times$ the residual dispersion and at most half of the other channels are faulty or abstaining. Otherwise
+the check reports ``possible swap: pulse each alone''. A relative model-error floor keeps an
+imperfectly described vehicle from lighting up. A poorly excited gain gives \emph{inconclusive}, with a request to
+pulse that thruster alone. When the log has both slow and fast stretches, the test is repeated on low-inflow samples
+(below 0.25\,m/s axial inflow on every thruster). A channel whose verdict changes at low speed is reported as
+\emph{depends on speed}, not as a fault.
+
+\textbf{Sensors and health.} The same stage estimates clock offsets between streams, IMU mount rotation, lever arm
+(from the centripetal signature) and compass distortion, from kinematics only, as in flight-path reconstruction
+\cite{klein2006aircraft}. Per-window thruster health repeats the column fit on short windows, because a fault present
+in only some trials averages away when trials are pooled. A reversed, permuted, misoriented or dead verdict blocks
+termination (criterion (c) in Section~\ref{sec:outer}) until it is resolved; a derate is absorbed by the per-unit
+gains.
+
+%=====================================================================================================================
+\section{Fitting the Model}\label{sec:fit}
+%=====================================================================================================================
+\textbf{Stage 1: equation error (EE).} A bounded least-squares fit of \eqref{eq:card} on differentiated odometry
+gives the initial point in seconds. Delay and lag are profiled, the solves run on per-equation QR factors, and active
+bounds (damping $\ge 0$, mass $\ge 0.5\times$ rigid, gains $\ge 0$) are reported, e.g.\ ``sway quadratic damping
+pinned at 0: the data do not support it''. EE is also our main baseline, because it is what a team would usually
+do. It is biased under feedback and by noise in the regressors.
+
+\textbf{Stage 2: multi-step prediction error (PEM).} The main fit is a continuous--discrete stochastic grey box
+\cite{kristensen2004greybox}. The filter state $x=[\eta, \nu, b, b_g]$ holds pose and velocity on the active DOFs, a
+random-walk body disturbance acceleration $b$ (current, tether, wakes, wall effects) and a gyro bias. Each sensor
+stream is a measurement block at its own sample times: pose, gyro, specific force through the dynamics and lever arm,
+and depth. Velocity is never measured; it is a filter state.
+
+The textbook version, minimising the one-step innovation likelihood over all parameters, failed on our simulated
+catamaran: 10\,s held-out error \wOneStep{}\,m against \wEeSeedOne{}\,m for EE (dev seed). The cause is generic. With
+50--100\,Hz pose and IMU, the one-step likelihood is dominated by 20\,ms accelerations (ESC ramp, waves, vibration)
+that the card cannot and need not explain. The disturbance absorbs them, its intensity grows to
+0.3--1\,m/s$^2/\sqrt{\text{s}}$ whatever the prior, and the slow dynamics that decide a 10\,s prediction get no
+weight. We therefore split the fit. (a) The filter likelihood fits the noise and bias coordinates with the dynamics
+fixed. (b) The filter supplies start states. (c) The dynamics coordinates are fitted to open-loop free runs of $h$
+seconds ($h\approx$ the use horizon, 6\,s here) started every second from the filtered states, with the disturbance
+set to zero as it will be at prediction time:
+\begin{equation}
+\hat\theta_{\text{dyn}} = \arg\min_\theta \textstyle\sum_{k}\sum_{s=1}^{h/\Delta}
+\|e_{k,s}(\theta)\|^2_{R^{-1}} - \log p(\theta),
+\end{equation}
+where $e_{k,s}(\theta) = y_{t_k+s\Delta} - \hat y_\theta(t_k+s\Delta \mid \hat x_{t_k}, u)$ is the error of the free
+run started from the filtered state $\hat x_{t_k}$ and driven by the logged commands $u$. On the same seed this cut
+the 10\,s error to \wMultiStep{}\,m, and the speed-dependent sway--yaw terms cut it further
+(Section~\ref{sec:res-gen}). Multi-step losses smooth the landscape of nonlinear identification
+\cite{ribeiro2020smoothness}; here they also put the weight on the horizon the controller uses. Planar cards level
+the accelerometer with the pose stream's roll and pitch, since $g\sin 0.6^\circ\approx 0.1$\,m/s$^2$ otherwise leaks
+into surge and sway.
+
+\textbf{Speed.} Levenberg--Marquardt runs on the stacked residuals (multi-step errors and normalised innovations).
+The covariance is the Gauss--Newton information; a refit warm-starts from the previous card, and an
+unconverged fit falls back to it. On the simulated catamaran a warm refit takes \warmS\,s and a cold fit \coldS\,s on four threads, so
+the loop can refit after every batch. A full 6-DOF ROV fit converges but takes \rovMin\,min; inside the loop, 6-DOF
+cards therefore use the EE fit. PEM also runs in the product's watch mode, refitting as a session is recorded; on
+a real recording a warm refit takes \watchLo--\watchHi\,s with other jobs running (dev).
+
+\textbf{Stage 3 (prototype).} When the setpoint is logged and a replica of the controller passes a replay check,
+the model can also be fitted in the loop with that controller (nonlinear CLOE \cite{landau1997cloe,gautier2013didim}).
+Our ASV's logs lack the setpoint, so CLOE is not evaluated here.
+
+\textbf{Bands.} A band is the spread of free runs from \loopDraws{} parameter-posterior draws, scaled per horizon by a
+split-conformal factor \cite{vovk2022alrw,lei2018conformal}. With scores $s_i=\|e_i\|/r_{90,i}$ on $n$ earlier
+held-back windows ($r_{90}$ is the raw band radius), the factor is the $\lceil (n+1)\,0.9\rceil$-th smallest score,
+the finite-sample quantile that gives at least 90\,\% coverage under exchangeability. The card reports a horizon as
+calibrated only with enough held-back anchors: \minAnchThree{} at 3\,s and \minAnchTen{} at 10\,s (about
+\minAnchTenS\,s of driving); below that it says ``not calibrated''.
+
+%=====================================================================================================================
+\section{The Outer Loop: Weakest Direction, Next Manoeuvre, Termination}\label{sec:outer}
+%=====================================================================================================================
+After each fit, the loop asks where the model is weak \emph{for the task}, picks the manoeuvre that best fixes that
+per second of pool time, runs it through the team's controller, and refits. The user supplies a task (a reference,
+e.g.\ a docking sequence or a figure-8, and an error budget per axis) and the controller card.
+
+\textbf{Task-relevant parameters.} For design and termination, each posterior draw is reduced, per controlled axis,
+to the parameters the task feels: $\varphi = (m_e, d_{1e}, d_{2e}, \tau)$ in
+$m_e \dot v = u(t-\tau) - d_{1e} v - d_{2e}|v|v$. These are effective inertia, linear and quadratic damping in
+effort units through the team's own mixer, and total delay plus lag. A standard controller tuned from each draw (PID
+by pole placement with a delay-limited bandwidth and feed-forward, or the team's own card) flies the task in a
+closed-loop simulation. The task metric $J$ is the RMS tracking error per axis.
+
+\textbf{Weakest direction.} With $S$ the posterior covariance of $\varphi$ and $H$ the Hessian of the normalised
+mean-square task error in $\varphi$ (secant differences at the posterior's own scale), the expected task loss from
+parameter uncertainty is $\tfrac12\operatorname{tr}(HS)$ \cite{hjalmarsson2005}. Its leading eigen-directions are the
+parameter combinations whose uncertainty the controller would feel most, for example the split between linear and
+quadratic drag when the task runs at speeds the data never held steady.
+
+\textbf{Next manoeuvre.} Candidates are steps at three levels with two hold lengths, doublets, steady two-speed
+staircases (to separate linear from quadratic drag), and multi-axis multisines \cite{morelli2003multiple}. Each runs
+as a reference through the team's controller, which keeps the closed loop informative
+\cite{gevers2009informative}. Each candidate is simulated on pessimistic models, namely posterior draws and variants
+with damping $\times0.5$ and thrust $\times1.4$, including the coast to rest. If its path leaves the walls minus a
+margin, its holds are shortened, and if it still does not fit it is dropped. A candidate's information $I$ (the
+sensitivities of its predicted velocities, one residual per second at the measured residual level) gives
+$S' = (S^{-1}+I)^{-1}$. The score is $\tfrac12\operatorname{tr}(H(S-S'))$ per second of pool time, in the spirit of
+least-costly and application-oriented design \cite{bombois2006leastcostly,larsson2016dual}. A greedy batch of up to
+\loopBatch\,s of pool time is run, then the model is refitted. The report also says what the arena cannot provide,
+such as axes that cannot reach the task speed in steady state, or where two steady speeds do not fit inside the
+walls.
+
+\textbf{Termination.} The model is \emph{ready} when three conditions hold. (a) The ensemble agrees: on every
+controlled axis, the 10--90\,\% spread of the predicted task error is at most \loopAgree{} of the error budget. (b) A
+fresh validation run, never fitted before the verdict, lands inside the calibrated band: at least \loopCover{} of its
+\loopHval\,s free-run windows fall within the conformally scaled 90\,\% band. The scale comes from prequential
+errors, i.e.\ each batch predicted by the model fitted before it. (c) No reversed, permuted, misoriented or dead
+verdict from the setup check is unresolved. Otherwise the loop stops at the pool-time budget. Every quantity is
+measurable in the pool. Readiness is never scored against an oracle model, which cannot be computed there.
+
+%=====================================================================================================================
+\section{Evaluation Setup}\label{sec:setup}
+%=====================================================================================================================
+\textbf{Simulated world.} The world is a batched 6-DOF Fossen simulator \cite{fossen2011handbook} extended with the
+conditions that make pool identification hard. Thrusters follow T200 data \cite{t200data}: asymmetric deadband,
+reverse/forward ratio about 0.78, voltage dependence, PWM quantization, 0.1--0.6\,s dead time, lag, unit spread and
+ventilation. A 4S battery sags under load. Pools range from 3$\times$2$\times$2 to 40$\times$25$\times$1.8\,m with wall
+and surface effects, currents including a waterfall jet, ROV tether, and wind and waves for ASVs. Sensors have IMU
+bias and mount error, compass distortion, GNSS latency and lever arm, mocap gaps, and per-stream clocks with skew and
+dropouts. The odometry the tool reads comes from a team EKF running on those sensors, so it lags and drifts like real
+odometry. Faults cover reversed, misoriented, remapped, dead, derated and pulse-dropping thrusters and CG/buoyancy
+errors. Vehicles are a BlueROV2 Heavy \cite{vonbenzon2022}, a catamaran like our ASV, a hovering AUV and a
+REMUS-like torpedo \cite{prestero2001}, at 121--156$\times$ real time on one core. A generator adds
+\genFamilies{} families and \genLayouts{} layouts (\genThrLo--\genThrHi{} thrusters plus fins,
+\genMassLo--\genMassHi\,kg), each with assembly faults and an imperfect description.
+
+\textbf{Simulation results are upper bounds.} The world's truths belong to the same Fossen family as the card, so a
+win in simulation is partly circular. We treat world numbers as evidence that the loop works as designed and real data
+as the test of the components. An independent-truth tier (non-Fossen cross-flow, fluid memory, jet losses, wall
+images) and a sim-to-real calibration of the simulated ASV were in progress at the time of writing. The first
+comparison shows simulated yaw rates at \simYaw$\times$ and early surge acceleration at \simAcc$\times$ those of
+our ASV. It also found two sensor effects the world lacked: our ASV's IMU is mounted tilted (\tiltRoll$^\circ$ roll,
+\tiltPitch$^\circ$ pitch, from gravity at rest) and its odometry heading drifts (s.d.\ about \headDriftSd$^\circ$).
+Both are now modelled in the world, and the product is gaining a tilt estimate.
+
+\textbf{Real data: our ASV.} The vehicle is a catamaran ASV with four Blue Robotics T200 thrusters in a vectored X
+layout. In November 2026 it was driven by hand through \hyd's watch mode (surge, sway and yaw holds, spins up to
+1.3\,rad/s) on four days, plus one run under the ROS~2 Nav2 autonomy stack. The tool reads the team EKF's local
+odometry, thruster PWM and IMU. The scoring reference is the GNSS-fused global odometry, which the tool never sees.
+From anchors every 4\,s, each model predicts 10\,s ahead from the logged PWM, starting from its own state estimate.
+Anchors are labelled \emph{spin} ($|r|>0.8$\,rad/s), \emph{turn} or \emph{straight}. Two splits keep the plant fixed
+(Section~\ref{sec:res-check} explains why that matters). Split~A fits the first two bags of the last day
+(\bagAFitS\,s) and predicts the three later bags, two manual and one Nav2 (\bagAAllN{} anchors). Split~B fits two days
+(\bagBFitS\,s) and predicts the third (\bagBAllN{} anchors). Raw data are not released.
+
+\textbf{Real data: public BlueROV2 Heavy.} The KTH Marinarium data \cite{torroba2026marinarium} have mocap pose and
+eight thruster commands at 50\,Hz. The published Table~2 is in-sample: we reproduced it to the digit with the fit
+set equal to the test set. We therefore score on the chronological 80/20 split that the authors' code also logs,
+with their metric (endpoint RMSE over 12 raw-unit states at $H$ steps). Every method gets the same causal start
+state: pose plus velocity from the previous 0.2\,s of pose. \hyd{} fits from pose and commands only, with datasheet
+T200 thrust \cite{t200data} and no tuning.
+
+\textbf{Baselines.} For the loop: the product's fixed \emph{quick} and \emph{standard} plans; the standard plan cut to
+the loop's own pool time on each seed (equal pool time); a manual-driving operator model; and the team's original
+gains with no model. For the fit: hold-still, constant velocity, EE with the same card and prior, and the D2
+baselines (nominal Fossen \cite{vonbenzon2022}, double-integrator LS, Koopman EDMDc
+\cite{korda2018koopman,torroba2026marinarium}). For the check: ArduSub-style motor detection
+\cite{ardusub_motordetect}, stock and with thresholds tuned on our development seeds with the same budget.
+
+\begin{table*}[t]
+\centering
+\caption{Held-out provenance. ``Held out from'' names the last method version that never saw the test data; results
+marked \emph{dev} come from data that were looked at while the method changed and are not paper numbers until rerun
+as stated. World tag \worldtag; method tag \methodtag.}
+\label{tab:prov}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+result & test data & held out from & status at this draft \\
+\midrule
+Time to ready (Table~\ref{tab:outer}) & frozen world \worldtag, fresh seeds \TODOFINAL{100+} and fresh generated configs & \methodtag{} & \TODO{pending: final runs after 10:00Z} \\
+Setup check, simulated (Table~\ref{tab:detection}) & v1: seeds \detSeeds; current: seeds 30--39; tuning on seeds 1000--1005 & v1; current check \chkCommit{} (30--39 looked at once) & dev; \TODO{final: current check on fresh seeds \finalSeeds{} after \methodtag} \\
+Detection limits & 3 vehicles $\times$ 3 seeds per cell & -- & dev \\
+Setup check, our ASV & November logs; no ground truth (findings) & -- & dev: found during development; qualitative; heading finding cross-checked in simulation \\
+Per-trial health, our ASV & earlier sessions, deliberate derate & -- & dev \\
+Prediction, our ASV (Table~\ref{tab:bags}) & later bags (split A), later day (split B) & fit data only & dev: method changed while viewing these days; \TODO{final rerun on \methodtag{} with bootstrap intervals} \\
+Prediction, BlueROV2 Heavy (Table~\ref{tab:d2}) & chronological last 20\,\% & fit data only & dev: test split scored once per method version; \TODO{rerun on \methodtag} \\
+Generality (Fig.~\ref{fig:generality}) & \genN{} generated configs, fresh set (seeds \genSeeds) & \methodtag{} & \TODO{final runs after 10:00Z} \\
+Band coverage (Fig.~\ref{fig:coverage}) & later half of split A; the other day (cross-day) & conformal scale only & dev; \TODO{rerun on \methodtag} \\
+Quality labels (Sec.~\ref{sec:quality}) & world seeds \qSeeds{}, injected faults; our ASV's November logs & label rules & dev, pre-freeze; \TODO{final from the harness} \\
+External ROV, DFKI (Sec.~\ref{sec:res-pred}) & standard BlueROV2, 2-fold cross-fitting by run & everything: never inspected, protocol fixed before any fit & \TODO{pending: one run on \methodtag} \\
+External ROV, OSL (Sec.~\ref{sec:res-pred}) & later-dated runs & fit runs only; external, previously examined (dev scores exist) & dev look was a loss; \TODO{final run on \methodtag} \\
+Model $\to$ retune $\to$ true plant (Sec.~\ref{sec:res-loop}) & seeds 0--1, held-out flight seed+500 (configs tuned on seed 7) & tuning rule v2 & dev; true-parameter check passes on the catamaran only \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\textbf{Protocol.} Table~\ref{tab:prov} records, for each result, what it is held out from. The world was frozen at
+\worldtag{} before the method sprint, and the method at \methodtag{} before the final runs. Paper numbers are those
+measured after the method tag on data and seeds it never saw. Intervals are 95\,\% bootstrap intervals: over seeds or generated configurations in simulation, and on real data
+a two-stage cluster bootstrap with recordings as clusters and 10\,s blocks within them.
+The DFKI BlueROV2 data \cite{khanmeh2025rovtether} were never fitted or inspected during development and are
+scored once on \methodtag. Free-running ship tests and our next pool sessions are reserved for later milestone runs. \TODO{Fill the status column after the final runs; drop rows that are not used.}
+
+%=====================================================================================================================
+\section{Results}\label{sec:results}
+%=====================================================================================================================
+\subsection{The closed loop in simulation}\label{sec:res-loop}
+\textbf{Does a better fit give a control-ready model?} Before the full loop, we fixed the excitation and asked
+whether each method's model makes the team's controller work (2 seeds; dev). Each model retunes the controller with
+the same rule (phase and gain margins plus an effort limit), and the result is flown on the \emph{true} plant. On
+catamaran docking in an 8$\times$8\,m pool, the EE and PEM retunes capture all docks on both seeds, as do the team's
+own gains. The Karras-style and field-protocol models capture none. On a fast BlueROV2 figure-8 in an
+18$\times$12\,m pool, no method meets the 0.2\,m target. True-plant RMS is \mRovEe\,m with EE, \mRovPem\,m with
+PEM, \mRovTeam\,m with the team's gains, \mRovKarras\,m with Karras-style and \mRovField\,m with the field protocol.
+PEM predicts better there (5\,s: \mRovPredPem{} vs \mRovPredEe\,m) but EE's retune tracks better, so the better
+predictor is not always the better controller model. On depth and heading steps of a hovering AUV, RMS is \mAuvEe\,m
+with EE, \mAuvPem\,m with PEM and \mAuvTeam\,m with the team's gains. PEM is the only fit that identifies the AUV's
+yaw damping (5\,s yaw prediction \mAuvYawPem{} vs \mAuvYawEe\,rad for EE), and it captures \mAuvGoalsPem/6 goals
+against EE's \mAuvGoalsEe/6. A check that passes the true parameters through the same rule succeeds only on the
+catamaran. On the ROV and AUV the true-parameter model form does not describe the world well enough, and EE even beats
+it on the ROV, so those results are relative rankings only.
+
+\begin{table}[t]
+\centering
+\caption{Pool time to ready, \ttrScen{} scenarios $\times$ \ttrSeeds{} fresh seeds on the frozen world; budget
+\loopBudget\,s. Ready = criteria (a)--(c); a run that never becomes ready counts at the budget. False ready = ready
+declared but the retuned controller fails the task on the true plant. Means with 95\,\% bootstrap intervals over
+seeds. \TODO{Placeholder until the time-to-ready runs land.}}
+\label{tab:outer}
+\scriptsize\setlength{\tabcolsep}{2.5pt}
+\input{figures/tab_ttr.tex}
+\end{table}
+
+\textbf{Time to ready.} \TODO{Result paragraph from bench/time\_to\_ready.py: pool time to ready of the loop vs the
+fixed plans and manual driving (medians, intervals), false-ready rate, task success on the true plant, whether the
+designed sequence beats a fixed one of the same length, which manoeuvres the loop chose and why (e.g.\ two-speed
+staircases when the drag split dominated $\operatorname{tr}(HS)$), what the arena could not provide in the smallest
+pools, and every scenario where the loop lost.} Table~\ref{tab:outer} summarizes the comparison.
+
+\subsection{Setup check}\label{sec:res-check}
+\begin{table*}[t]
+\centering
+\caption{Thruster setup errors, simulated vehicles (BlueROV2 Heavy, hovering AUV, catamaran), held-out seeds
+\detSeeds{} plus 5 healthy runs per vehicle. Precision/recall per channel and fault type; FA = healthy vehicles with
+any thruster flagged. Pulses: the tool pulses each thruster (median \detPool\,s of pool time). Manual log: no
+tool-driven motion. Small print: 95\,\% bootstrap intervals over seeds (FA: rate). First version of the check
+(before \chkCommit); dev. \TODO{replace with the current check on fresh seeds \finalSeeds{} after the method tag.}}
+\label{tab:detection}
+\footnotesize\setlength{\tabcolsep}{5pt}
+\input{figures/tab_detection.tex}
+\end{table*}
+
+\textbf{Simulated vehicles.} Table~\ref{tab:detection} shows the first version of the check on held-out seeds
+\detSeeds: any-fault precision \detPCI{} and recall \detRCI{} with tool-driven pulses and \detManP/\detManR{} from manual-style
+logs, against \detMdP/\detMdR{} for motor detection with tuned thresholds. The current version (\chkCommit) adds the
+conservative swap gate, which cut false ``permuted'' verdicts on held-out seeds from \falsePermBefore{} to
+\falsePermAfter{} at a cost in recall. On seeds it had not seen it reaches \vtwoP/\vtwoR{} with pulses and
+\vtwoManP/\vtwoManR{} from manual logs, against \vtwoMdP/\vtwoMdR{} (false alarms \vtwoMdFA) for tuned motor detection.
+That margin on ``any fault'' is small. By design, motor detection cannot see permutations, dead units, derates or
+misorientation, and the benchmark's faults are mostly small. Final numbers on fresh seeds \finalSeeds{} will replace
+these after the method tag. \TODO{At the freeze the table is the current check: drop the v1/v2 split in
+this paragraph and quote \texttt{det*CI} only.}
+
+\textbf{Detection limits.} The bare recalls are low because most of the benchmark's fault draws lie below what the
+check can resolve: derates to gains of 0.5--0.85 and misorientations of 7--20$^\circ$. Measured on the current code
+(3 world vehicles $\times$ 3 seeds per cell; dev), a derate is found reliably at \flDerFull\,\% thrust loss or more
+(pulses \flDerPul, manual logs \flDerMan{} at gain 0.45). At 40\,\% loss detection drops to about \flDerFortyPul\,\%
+with pulses and \flDerFortyMan\,\% from manual logs, and at 25\,\% loss to about \flDerTwentyFive\,\%.
+Misorientation is found from about 30$^\circ$ (\flMisThirty\,\% at 30$^\circ$, about \flMisSixty\,\% at
+60$^\circ$), and below 20$^\circ$ it is essentially undetected. A 15\,\% derate overlaps the unit-to-unit thrust
+spread, which is also where the remaining healthy-vehicle false alarms come from. Clock offsets were found in all
+injected cases (median error \clockErr\,ms), and so were IMU mount errors; compass distortion was found in only 2 of 6.
+
+\textbf{Our ASV: channel order.} On the first bag \hyd{} ingested, the check called the front-right thruster
+``reversed'' and the rear-right one ``permuted (looks like front-right)''. The PWM topic was published in physical
+channel order rather than in the description's order. With the order corrected to (0,2,1,3), all four channels read
+``ok'', which matches the channel map in the boat's configuration record. Nobody had told the tool to look for this.
+
+\textbf{Our ASV: a sensor fault, not a thruster fault.} On every bag of the last test day, the first version of
+the check reported the rear thruster pair as misoriented or derated, mostly at speed. The current check finds no
+wiring change: rewiring, sign and channel alternatives lose by \altWorse{} log-likelihood units on every bag, and the
+effort-to-PWM mixer was identical on all days. Instead it reports ``odometry heading unreliable'', with per-window
+heading offsets of the velocity estimate between \headLo{} and \headHi$^\circ$. This is consistent with the
+operator's note that day that the GNSS course ran 35--40$^\circ$ clockwise of heading. In the simulated ASV,
+injecting a \headSim$^\circ$ heading error reproduces the false ``derated at speed'' verdicts. What remains is the rear
+pair reading low on \rearLow{} recordings, which we have not confirmed. The check refused to blame the thrusters for a
+sensor fault, and it said which sensor. The episode also confounds any split that fits earlier days and predicts the
+last one, so the prediction results below use splits within one day or across days whose checks agree.
+
+\textbf{Per-trial health (dev).} In earlier sessions of the same boat, one thruster was deliberately derated on
+\boatTrialsDer{} of \boatTrials{} dock trials. The per-trial health check recovered a gain ratio of \boatRatio{}
+(injected \boatInj), AUC \boatAUC, and flagged \boatFlag\,\% of derated trials at \boatFA\,\% false alarms. With the
+sessions pooled, the same check called every thruster ``ok'', which is why health is assessed per window. These
+sessions were used during development, so this is a dev result.
+
+\subsection{Prediction on real data}\label{sec:res-pred}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_bags.pdf}
+\caption{Our ASV, split~A (fit two bags of one day, predict three later bags of the same day). (a) Median 10\,s
+free-run position error per regime against the GNSS-fused reference, which the tool never saw. (b) Median yaw error
+over the prediction horizon. Held out from the fit; dev for the method (Table~\ref{tab:prov}).}
+\label{fig:bags}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Our ASV, same-plant splits: median 10\,s free-run position error (m), yaw error (rad) and mean position
+error, with 95\,\% bootstrap intervals (bags as clusters, blocks within bags). Last column: median over 10\,s
+blocks of the paired difference PEM$-$EE (negative favours PEM). Bold: better of EE and PEM. Split~B has few
+anchors.}
+\label{tab:bags}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+split, anchors (n), unit & EE & PEM & PEM$-$EE \\
+\midrule
+\inputrows{figures/tab_bagsA.tex}
+% per-bag rows: no CSV yet (numbers.tex); bold set by hand -- recheck after the final run
+A, manual bag 1, m & \bagManOneEe & \textbf{\bagManOnePem} & \\
+A, manual bag 2, m & \bagManTwoEe & \textbf{\bagManTwoPem} & \\
+A, Nav2 cruise, m & \textbf{\bagNavEe} & \bagNavPem & \\
+\midrule
+\inputrows{figures/tab_bagsB.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Our ASV.} On split~A the two fits tie on median position (EE \bagAAllEeCI, PEM \bagAAllPemCI\,m; paired
+difference \bagAAllDiffPosCI), but PEM has the lower mean (\bagAAllPemMean{} vs \bagAAllEeMean) and the lower yaw
+error (\bagAAllPemYawCI{} vs \bagAAllEeYawCI\,rad) (Fig.~\ref{fig:bags}, Table~\ref{tab:bags}). It wins both manual
+bags, spins (\bagASpinPemCI{} vs \bagASpinEeCI\,m) and turns (\bagATurnPem{} vs \bagATurnEe). On split~B, a held-out
+day, it wins clearly (\bagBAllPemCI{} vs \bagBAllEeCI), though on only \bagBAllN{} anchors.
+\TODO{Recheck every comparison word in this paragraph against the final intervals.} Constant velocity is strong on straights, and so is holding still for yaw at
+10\,s, because much of the test data is gentle cruising.
+
+\textbf{The loss that motivates the loop: steady Nav2 cruise.} PEM loses the Nav2 run (\bagNavPem{} vs
+\bagNavEe\,m), and with it the straights. Nav2 holds a steady \navU\,m/s at \navEff{} normalised effort on every
+heading. The PEM card's steady speed at that effort is \navPemU\,m/s, because its surge damping (linear term
+\navDone\,N\,s/m) was set by manual holds that never reached steady state. Transient data cannot separate linear from
+quadratic drag, so the split came from the prior and from transient errors. EE ``wins'' this run by accident: on that
+day its rear-thruster gains are pinned near zero and a 4.3\,N surge bias makes its steady speed almost flat in effort.
+In-sample on the fit days PEM beats EE on straights (\inFitPemStr{} vs \inFitEeStr\,m), so this is a data-design
+failure, not an estimator failure. It is exactly the weakest direction the loop is built to find: the drag split
+dominates $\operatorname{tr}(HS)$ for a cruise task, and a two-speed staircase resolves it.
+
+\begin{table}[t]
+\centering
+\caption{Public BlueROV2 Heavy data (KTH Marinarium \cite{torroba2026marinarium}), held-out chronological 20\,\%.
+Endpoint RMSE over 12 raw-unit states at $H$ steps (50\,Hz), causal start state from pose for every method.
+``Stabilized'' runs with the PX4 attitude loop engaged.}
+\label{tab:d2}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\input{figures/tab_d2.tex}
+\end{table}
+
+\textbf{Public BlueROV2 Heavy.} On the manual recording (Table~\ref{tab:d2}) the multi-step PEM, fitted from pose and
+commands alone, has the lowest error at $H=10$ and $H=100$ (at 2\,s: PEM \dPemCI, Koopman \dKoopCI, hold-still
+\dHold; paired difference over 10\,s blocks \dDiffKoopCI, PEM better on \dDiffKoopWins).
+\TODO{Recheck ``lowest at $H=10$'' against the final table.}
+The Koopman predictor was trained on mocap velocities. On the \emph{stabilized} recording every physics fit loses
+(PEM \dStabPem{} vs Koopman \dStabKoop{} and hold \dStabHold): the PX4 attitude loop inside the log is learned as
+plant, and EE returns a 1\,kg mass and negative rotational damping. On a third recording (pitch up to 89$^\circ$,
+fast yaw) our filter diverges and the fit fails. A ``controller inside the log'' check and a quaternion free run are
+needed first.
+
+\textbf{External ROVs.} A tethered standard-frame BlueROV2 from DFKI \cite{khanmeh2025rovtether} (\dOneRuns{}
+runs, mocap and tether tension, CC BY 4.0) was never fitted or inspected during development and was scored once on
+\methodtag, under a protocol fixed before any fit: 2-fold cross-fitting by run, the scoring of Table~\ref{tab:d2},
+intervals over runs. Fits start from the BlueROV2 Heavy description's mass and inertia as a prior. At $H=\dOneH$ PEM
+reaches \dOnePemCI{} against Koopman \dOneKoopCI, EE \dOneEeCI{} and hold-still \dOneHoldCI{}
+(paired PEM$-$Koopman \dOneDiffKoopCI, PEM better on \dOneDiffKoopWins). \TODO{Verdict from the single run, win or
+loss; the tether is not in the card.} The Heriot-Watt OSL BlueROV2 tank set \cite{osl2024bluerov2} (no licence file; used with the authors' permission)
+is external but previously examined: \hyd{} was scored on its held-out split during development. Fitted on \oslTrain{} runs and tested on \oslTest{} later-dated runs, the
+median 10\,s drift is \oslPemCI\,m for PEM against \oslPriorCI{} for the unfitted prior, \oslEeCI{} for EE and
+\oslLinCI{} for a per-axis linear model (hold still \oslZeroCI). \TODO{Verdict from the final run; if PEM still
+loses to the prior or the linear model, say so and why.}
+
+\subsection{Generality across generated vehicles}\label{sec:res-gen}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_generality.pdf}
+\caption{\genN{} generated vehicles: 10\,s held-out displacement error, PEM vs EE (log axes). Points below the
+diagonal are PEM wins. Unsupported configurations (\genUnsupported; the card has no control surfaces) are missing and
+count as PEM losses.
+Simulated truths are Fossen-family, so these are upper bounds; dev (Table~\ref{tab:prov}).}
+\label{fig:generality}
+\end{figure}
+
+Each generated vehicle is fitted on 300\,s of random per-thruster holds and predicts a separate 180\,s piloted
+session. Across \genN{} configurations (seeds \genSeeds), PEM beats EE on \genWins{} (Fig.~\ref{fig:generality});
+a crash or an unsupported configuration counts as a PEM loss. The median 10\,s error is \genPemCI{} for PEM against
+\genEeCI\,m for EE (paired difference \genDiffCI\,m), and PEM beats holding still on \genBeatZeroPem/\genN{} vehicles
+against \genBeatZeroEe/\genN{} for EE. The losses are informative. Finned torpedoes are unsupported.
+\TODO{Per-family losses from the final set (dev: four-thruster monohulls split 2/4, from per-thruster gain over-fit
+and heel coupling).} The worst PEM fits are silent failures (an abnormal optimizer exit with NaN standard deviations; a gimbal
+flip in the Euler free run). The fallback added since is meant to catch them, but this has not been re-measured. These numbers mix model class and fit method: the card has speed-dependent terms that the default EE fit
+leaves off, because one-step EE fits them badly.
+
+\subsection{Calibrated bands}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_coverage.pdf}
+\caption{Coverage of nominal 90\,\% position bands on the later half (by time) of split~A's anchors. Grey: spread of
+\loopDraws{} parameter-posterior draws. Blue: the same spread scaled by a split-conformal factor per horizon,
+calibrated on the earlier half. Dev (Table~\ref{tab:prov}).}
+\label{fig:coverage}
+\end{figure}
+
+Bands from the PEM card's parameter posterior cover \covRawAllOne, \covRawAllThree{} and \covRawAllTen{} of real 1, 3
+and 10\,s errors over all \covN{} anchors (Fig.~\ref{fig:coverage}). The median band radius is
+\covRatioLo--\covRatioHi$\times$ smaller than the median error (\covRadiusTen{} vs \covErrTen\,m at 10\,s). Parameter
+uncertainty is not what limits prediction here; model-form error and the disturbance, which is zero at prediction
+time, are. A split-conformal factor per horizon (\covScaleOne, \covScaleThree{} and \covScaleTen$\times$; the
+finite-sample quantile of Sec.~\ref{sec:fit}), calibrated on the first \covNcal{} anchors by time, gives coverage of
+\covConfOneCI, \covConfThreeCI{} and \covConfTenCI{} on the remaining \covNtest. That half is mostly the Nav2 run,
+so the scale carried over from manual driving to autonomy within the day. This is the calibration that termination
+criterion (b) relies on. Across days (scale calibrated on one day, tested on the other) the 10\,s coverage is
+\covXdayABCI{} and \covXdayBACI. \TODO{Rewrite once final: if below nominal, report it as a loss (the card must be
+recalibrated per day).} The exchangeability behind conformal guarantees does not strictly hold for time series.
+
+%=====================================================================================================================
+\section{Discussion and Limitations}
+%=====================================================================================================================
+\textbf{What the evidence supports.} Without being asked, the setup check caught a channel-order error on our
+ASV and traced apparent thruster faults to an unreliable odometry heading. The multi-step PEM beats EE on manual driving and spins of our ASV, and beats the strongest published
+baseline on public BlueROV2 manual data without velocity measurements. The real-data failure on steady cruise is the
+kind of gap the loop's design score targets. \TODO{One sentence on what Table~\ref{tab:outer} supports.}
+
+\textbf{What it does not yet support.} The loop is evaluated only in simulation, whose truths share the card's
+Fossen structure, so its numbers are upper bounds until it runs in a real pool. Real-data margins are smaller and
+mixed. The setup check misses derates below about 40\,\% and misorientations below about 30$^\circ$. Steady autonomous cruise is lost. Data containing an inner attitude loop are learned as plant. \TODO{OSL clause from the final run (dev: a loss to
+the prior and a per-axis linear model).} Real-data statistics are medians over a few hundred
+anchors from one vehicle. A full 6-DOF PEM fit is too slow for the loop, which falls back to EE for 6-DOF cards.
+Finned vehicles are unsupported, because the card has no control surfaces.
+
+%=====================================================================================================================
+\section{Conclusion}
+%=====================================================================================================================
+\hyd{} characterizes a marine robot by itself, from its own sensors, in the conditions in which teams actually tune
+their vehicles: small pools, no velocity truth, imperfect assemblies and noisy logs. It checks the setup, fits by
+multi-step prediction error with disturbance states, designs the next manoeuvre for the user's control task inside
+the walls, and stops on measurable evidence. On real data, checking first caught a wiring-order error and named a
+sensor fault instead of blaming thrusters, the fit predicted better
+than equation error on manual driving and public ROV data, and measured coverage showed that posterior bands must be
+calibrated before termination can rely on them. \emph{Still in progress:} the loop's first real-pool sessions, the
+independent-truth and sim-to-real tiers of the simulator, closed-loop output error on real data, a fast reduced
+6-DOF refit, and validation on external data held out from all development.
+
+\TODO{Acknowledgments, if any.}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

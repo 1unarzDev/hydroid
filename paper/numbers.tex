@@ -1,0 +1,185 @@
+% numbers.tex -- hand-maintained numbers that have no CSV in results/ (they come from results/*.md or docs/LOG.md /
+% docs/BENCHMARKS.md). Every one is wrapped in \TODOFINAL{} and must be replaced by the post-freeze (10:00Z) value.
+% Numbers that DO have a CSV are generated into figures/autonums.tex by make_figs.py; do not duplicate them here.
+% Source of each value in the trailing comment. "dev" = the method was changed while looking at these data.
+
+% ---- owner's boat, November logs (docs/BENCHMARKS.md "same plant"; per-bag numbers have no CSV yet)
+\providecommand{\bagAFitS}{\TODOFINAL{1033}}          % s driven in the two fit bags, Nov 28
+\providecommand{\bagBFitS}{\TODOFINAL{1868}}          % s driven, Nov 24/25 fit set
+\providecommand{\bagManOneEe}{\TODOFINAL{1.93}}       % manual bag 1 (164902), 10 s median pos m, EE
+\providecommand{\bagManOnePem}{\TODOFINAL{1.21}}      %   ... PEM
+\providecommand{\bagManTwoEe}{\TODOFINAL{1.43}}       % manual bag 2 (171518), EE
+\providecommand{\bagManTwoPem}{\TODOFINAL{1.07}}      %   ... PEM
+\providecommand{\bagNavEe}{\TODOFINAL{0.97}}          % nav2 autonomy bag, EE
+\providecommand{\bagNavPem}{\TODOFINAL{1.85}}         %   ... PEM (loss)
+\providecommand{\navU}{\TODOFINAL{0.39}}              % nav2 steady speed m/s at ...
+\providecommand{\navEff}{\TODOFINAL{0.24}}            % ... normalised effort
+\providecommand{\navPemU}{\TODOFINAL{0.17}}           % PEM card's steady speed at that effort, m/s
+\providecommand{\navDone}{\TODOFINAL{24}}             % PEM surge linear damping N s/m
+\providecommand{\inFitPemStr}{\TODOFINAL{0.76}}       % in-sample straights PEM (cross-day fit), m
+\providecommand{\inFitEeStr}{\TODOFINAL{1.33}}        % in-sample straights EE, m
+
+% ---- setup check on the boat (docs/LOG.md 12-06; results/boat_health.md = earlier boat sessions: DEV data,
+%      lead 12-06: corpus re-allowed by Liam, keep and mark as dev)
+\providecommand{\boatTrials}{\TODOFINAL{387}}         % dock trials, 4 fit sessions
+\providecommand{\boatTrialsDer}{\TODOFINAL{193}}      % of which with the deliberate front-left derate
+\providecommand{\boatRatio}{\TODOFINAL{0.68}}         % median recovered gain ratio
+\providecommand{\boatInj}{\TODOFINAL{0.65}}           % injected ratio
+\providecommand{\boatAUC}{\TODOFINAL{0.95}}
+\providecommand{\boatFlag}{\TODOFINAL{73}}            % % derated trials flagged
+\providecommand{\boatFA}{\TODOFINAL{1}}               % % healthy trials flagged
+\providecommand{\headLo}{\TODOFINAL{$-35$}}           % deg, per-window odometry heading offset range, Nov 28 (LOG 12-06, check v2)
+\providecommand{\headHi}{\TODOFINAL{$+49$}}
+\providecommand{\headSim}{\TODOFINAL{36}}             % deg heading error that reproduces false "derated at speed" in the world
+\providecommand{\rearLow}{\TODOFINAL{3 of 5}}         % recordings on which the rear pair still reads low (unconfirmed)
+\providecommand{\altWorse}{\TODOFINAL{7--22}}         % log-likelihood units by which rewiring/sign alternatives lose
+
+% ---- sensor checks, world held-out seeds (results/detection.md lower table; no CSV split yet)
+\providecommand{\clockErr}{\TODOFINAL{3}}             % ms median abs clock-offset error, mocap suite
+
+% ---- world catamaran, held-out seeds 21-25 (docs/BENCHMARKS.md; dev for the PEM speed change)
+\providecommand{\wPem}{\TODOFINAL{0.68}}
+\providecommand{\wPemYaw}{\TODOFINAL{0.56}}
+\providecommand{\wEe}{\TODOFINAL{1.34}}
+\providecommand{\wEeYaw}{\TODOFINAL{1.14}}
+\providecommand{\wOneStep}{\TODOFINAL{1.96}}          % one-step PEM, seed 1 (dev)
+\providecommand{\wMultiStep}{\TODOFINAL{0.97}}        % multi-step PEM without speed terms, seed 1 (dev)
+\providecommand{\wEeSeedOne}{\TODOFINAL{0.95}}        % EE, seed 1 (dev)
+
+% ---- PEM speed (docs/BENCHMARKS.md "PEM speed path")
+\providecommand{\warmS}{\TODOFINAL{7.7--8.4}}
+\providecommand{\coldS}{\TODOFINAL{42--83}}
+\providecommand{\rovMin}{\TODOFINAL{16--30}}
+
+% ---- M1 control readiness v2 (results/m1.md, rule v2, committed c937902; 2 seeds; dev)
+\providecommand{\mRovEe}{\TODOFINAL{0.45}}            % ROV figure-8 true-plant RMS m
+\providecommand{\mRovPem}{\TODOFINAL{0.50}}
+\providecommand{\mRovTeam}{\TODOFINAL{0.87}}
+\providecommand{\mRovKarras}{\TODOFINAL{1.00}}
+\providecommand{\mRovField}{\TODOFINAL{0.99}}
+\providecommand{\mRovPredPem}{\TODOFINAL{0.85}}       % ROV 5 s prediction m
+\providecommand{\mRovPredEe}{\TODOFINAL{1.65}}
+\providecommand{\mAuvEe}{\TODOFINAL{0.19}}            % AUV depth/heading steps true-plant RMS m
+\providecommand{\mAuvPem}{\TODOFINAL{0.22}}
+\providecommand{\mAuvTeam}{\TODOFINAL{0.30}}
+\providecommand{\mAuvYawPem}{\TODOFINAL{0.26}}        % AUV 5 s yaw prediction rad
+\providecommand{\mAuvYawEe}{\TODOFINAL{0.62}}
+\providecommand{\mAuvGoalsPem}{\TODOFINAL{5}}         % of 6 goals captured (mean over seeds)
+\providecommand{\mAuvGoalsEe}{\TODOFINAL{4}}
+
+% ---- setup check v2 (commit 07fb688; docs/SOURCES.md 11, docs/LOG.md 12-06): pre-freeze, dev
+\providecommand{\chkCommit}{\TODOFINAL{\texttt{07fb688}}}
+\providecommand{\swapMargin}{\TODOFINAL{8}}           % swap gate: margin >= x residual dispersion
+\providecommand{\falsePermBefore}{\TODOFINAL{$\ge$11}} % false "permuted" on held-out seeds 30-39, v1
+\providecommand{\falsePermAfter}{\TODOFINAL{0}}       %   ... v2
+\providecommand{\headSpread}{\TODOFINAL{30}}          % deg: "odometry heading unreliable" when window offsets span more
+\providecommand{\vtwoP}{\TODOFINAL{0.75}}             % v2 any-fault P/R pulses/imu, held-out seeds 30-39 (looked at once)
+\providecommand{\vtwoR}{\TODOFINAL{0.62}}
+\providecommand{\vtwoManP}{\TODOFINAL{0.65}}          % v2 manual/imu
+\providecommand{\vtwoManR}{\TODOFINAL{0.58}}
+\providecommand{\vtwoMdP}{\TODOFINAL{0.71}}           % MOTORDETECT tuned, same seeds
+\providecommand{\vtwoMdR}{\TODOFINAL{0.58}}
+\providecommand{\vtwoMdFA}{\TODOFINAL{4/15}}
+% detection floor (final code, 3 world vehicles x 3 seeds per cell)
+\providecommand{\flDerFull}{\TODOFINAL{55}}           % % thrust loss found reliably ...
+\providecommand{\flDerPul}{\TODOFINAL{9/9}}           % ... pulses at gain 0.45
+\providecommand{\flDerMan}{\TODOFINAL{8/9}}           % ... manual
+\providecommand{\flDerFortyPul}{\TODOFINAL{80}}       % % at 40 % loss, pulses
+\providecommand{\flDerFortyMan}{\TODOFINAL{45}}       % % at 40 % loss, manual
+\providecommand{\flDerTwentyFive}{\TODOFINAL{20}}     % % at 25 % loss
+\providecommand{\flMisThirty}{\TODOFINAL{65}}         % % at 30 deg
+\providecommand{\flMisSixty}{\TODOFINAL{80}}          % % at 60 deg
+\providecommand{\finalSeeds}{\TODOFINAL{100--119}}    % final detection seeds after the method tag
+
+% ---- world vs real boat (results/boat_sim2real_base.md, first table)
+\providecommand{\simYaw}{\TODOFINAL{0.70--0.86}}
+\providecommand{\simAcc}{\TODOFINAL{2.5--4}}
+
+% ---- tags (held-out provenance)
+\providecommand{\worldtag}{\TODOFINAL{\texttt{paper-world-v1}}}     % world freeze tag (SYSTEM 8), 01:00-02:00Z
+\providecommand{\methodtag}{\texttt{paper-method-v1}}   % method freeze tag, 10:00Z (confirmed by lead)
+
+% ---- outer loop thresholds (hydroid/plans/loop.py constants; method parameters, may change before the freeze)
+\providecommand{\loopDraws}{\TODOFINAL{48}}           % DRAWS
+\providecommand{\loopAgree}{\TODOFINAL{0.25}}         % AGREE: q90-q10 of predicted task error <= x error budget
+\providecommand{\loopCover}{\TODOFINAL{0.8}}          % COVER: validation windows inside the calibrated 90 % band
+\providecommand{\loopHval}{\TODOFINAL{3}}             % H_VAL s, validation window horizon
+\providecommand{\loopBatch}{\TODOFINAL{120}}          % BATCH_S pool s per designed batch
+\providecommand{\loopBudget}{\TODOFINAL{1200}}        % pool-time budget s (bench.m1 / time_to_ready)
+
+% ---- quality labels (hydroid/quality.py WEIGHT)
+\providecommand{\qDegraded}{\TODOFINAL{0.3}}          % fit weight of a degraded window
+
+% ---- time to ready (bench/time_to_ready.py; results due ~04:00Z; final on fresh seeds after the method tag)
+\providecommand{\ttrAdaptive}{\TODOFINAL{XX}}         % median pool s to ready, hydroid loop
+\providecommand{\ttrFixed}{\TODOFINAL{XX}}            % median pool s to ready, best fixed plan
+\providecommand{\ttrManual}{\TODOFINAL{XX}}           % median pool s to ready, manual driving
+\providecommand{\ttrFalse}{\TODOFINAL{XX}}            % false-ready rate, hydroid loop
+\providecommand{\ttrScen}{\TODOFINAL{XX}}             % number of scenarios
+\providecommand{\ttrSeeds}{\TODOFINAL{XX}}            % seeds per scenario
+
+% ---- interval companions for hand numbers that make_figs.py generates once the final CSVs exist
+\providecommand{\ttrAdaptiveCI}{\ttrAdaptive}
+\providecommand{\ttrFixedCI}{\ttrFixed}
+\providecommand{\ttrManualCI}{\ttrManual}
+\providecommand{\ttrFalseCI}{\ttrFalse}
+\providecommand{\mRovEeCI}{\mRovEe}
+\providecommand{\mRovPemCI}{\mRovPem}
+\providecommand{\mRovTeamCI}{\mRovTeam}
+\providecommand{\mAuvEeCI}{\mAuvEe}
+\providecommand{\mAuvPemCI}{\mAuvPem}
+\providecommand{\mAuvTeamCI}{\mAuvTeam}
+\providecommand{\covXdayABCI}{\TODOFINAL{--}}
+\providecommand{\covXdayBACI}{\TODOFINAL{--}}
+\providecommand{\genSeeds}{\TODOFINAL{5000--5059}}
+
+% ---- quality labels (lead, dev/pre-freeze; held-out world seeds 100-113; no CSV yet)
+\providecommand{\qSeeds}{\TODOFINAL{100--113}}
+\providecommand{\qSessions}{\TODOFINAL{140}}
+\providecommand{\qPrec}{\TODOFINAL{0.82}}
+\providecommand{\qPrecPose}{\TODOFINAL{0.95}}
+\providecommand{\qFalse}{\TODOFINAL{15}}
+\providecommand{\qFalsePose}{\TODOFINAL{4.9}}
+\providecommand{\qRecReset}{\TODOFINAL{0.93}}
+\providecommand{\qRecGap}{\TODOFINAL{1.00}}
+\providecommand{\qRecDrop}{\TODOFINAL{0.85}}
+\providecommand{\qRecWall}{\TODOFINAL{0.88}}
+\providecommand{\qRecSag}{\TODOFINAL{0.95}}
+\providecommand{\qRecHead}{\TODOFINAL{0.94}}
+\providecommand{\qRecGust}{\TODOFINAL{0.48}}
+\providecommand{\qPemBefore}{\TODOFINAL{1.47}}
+\providecommand{\qPemAfter}{\TODOFINAL{1.38}}
+\providecommand{\qYawBefore}{\TODOFINAL{1.13}}
+\providecommand{\qYawAfter}{\TODOFINAL{0.95}}
+\providecommand{\qBoatHead}{\TODOFINAL{$-$36}}
+% ---- PEM watch mode, card band calibration (lead; hydroid/est/bands.py MIN_ANCHORS)
+\providecommand{\watchLo}{\TODOFINAL{13}}
+\providecommand{\watchHi}{\TODOFINAL{25}}
+\providecommand{\minAnchThree}{20}
+\providecommand{\minAnchTen}{60}
+\providecommand{\minAnchTenS}{240}
+% ---- sim-to-real: our ASV's IMU mount and odometry heading (lead; bench/imu_tilt.py)
+\providecommand{\tiltRoll}{\TODOFINAL{$-$6.4}}
+\providecommand{\tiltPitch}{\TODOFINAL{$-$6.1}}
+\providecommand{\headDriftSd}{\TODOFINAL{20}}
+% ---- D1: DFKI BlueROV2 + tether, external, scored once on the method tag (make_figs.py d1() fills these)
+\providecommand{\dOnePemCI}{\TODOFINAL{--}}
+\providecommand{\dOneEeCI}{\TODOFINAL{--}}
+\providecommand{\dOneKoopCI}{\TODOFINAL{--}}
+\providecommand{\dOneHoldCI}{\TODOFINAL{--}}
+\providecommand{\dOneDiffKoopCI}{\TODOFINAL{--}}
+\providecommand{\dOneDiffKoopWins}{\TODOFINAL{--}}
+\providecommand{\dOneH}{\TODOFINAL{100}}
+\providecommand{\dOneRuns}{\TODOFINAL{14}}
+\providecommand{\qPrecCI}{\qPrec}
+\providecommand{\qPrecPoseCI}{\qPrecPose}
+\providecommand{\qPemBeforeCI}{\qPemBefore}
+\providecommand{\qPemAfterCI}{\qPemAfter}
+% ---- OSL BlueROV2 tank set (make_figs.py osl() fills these from osl.csv)
+\providecommand{\oslPemCI}{\TODOFINAL{--}}
+\providecommand{\oslEeCI}{\TODOFINAL{--}}
+\providecommand{\oslPriorCI}{\TODOFINAL{--}}
+\providecommand{\oslZeroCI}{\TODOFINAL{--}}
+\providecommand{\oslLinCI}{\TODOFINAL{--}}
+\providecommand{\oslTrain}{\TODOFINAL{--}}
+\providecommand{\oslTest}{\TODOFINAL{--}}
