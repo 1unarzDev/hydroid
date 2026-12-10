@@ -1,0 +1,37 @@
+comparison,n,n_missing,n_fail_a,n_fail_b,n_excluded,wins_a,wins_b,ties,med_diff,med_diff_lo,med_diff_hi,mean_diff,mean_diff_lo,mean_diff_hi,mean_diff_strict,n_units,method
+manual/imu vs motordetect_tuned: wrong verdicts per run (any_fp + any_fn),1800,0,0,0,0,340,461,999,0.0,0.0,0.0,0.11222,0.04042,0.18604,0.11222,400,cluster
+manual/imu vs motordetect_tuned: reversed miss rate per run (1 - recall),615,0,0,0,0,51,221,343,0.0,0.0,0.0,0.23848,0.19804,0.27863,0.23848,248,cluster
+manual/imu vs motordetect_tuned: permuted miss rate per run (1 - recall),138,0,0,0,0,37,0,101,0.0,0.0,0.0,-0.26812,-0.34559,-0.19424,-0.26812,120,cluster
+manual/imu vs motordetect_tuned: dead miss rate per run (1 - recall),323,0,0,0,0,202,0,121,-1.0,-1.0,-1.0,-0.5983,-0.65207,-0.54385,-0.5983,223,cluster
+manual/imu vs motordetect_tuned: derated miss rate per run (1 - recall),637,0,0,0,0,182,0,455,0.0,0.0,0.0,-0.24647,-0.27822,-0.21599,-0.24647,364,cluster
+manual/imu vs motordetect_tuned: misoriented miss rate per run (1 - recall),549,0,0,0,0,14,0,535,0.0,0.0,0.0,-0.01821,-0.02834,-0.00914,-0.01821,287,cluster
+manual/pose vs motordetect_tuned: wrong verdicts per run (any_fp + any_fn),1800,0,0,0,0,351,435,1014,0.0,0.0,0.0,0.03278,-0.02901,0.0954,0.03278,400,cluster
+manual/pose vs motordetect_tuned: reversed miss rate per run (1 - recall),615,0,0,0,0,64,162,389,0.0,0.0,0.0,0.13225,0.09199,0.17308,0.13225,248,cluster
+manual/pose vs motordetect_tuned: permuted miss rate per run (1 - recall),138,0,0,0,0,47,0,91,0.0,0.0,0.0,-0.33333,-0.41603,-0.25532,-0.33333,120,cluster
+manual/pose vs motordetect_tuned: dead miss rate per run (1 - recall),323,0,0,0,0,205,0,118,-1.0,-1.0,-1.0,-0.60965,-0.66126,-0.55909,-0.60965,223,cluster
+manual/pose vs motordetect_tuned: derated miss rate per run (1 - recall),637,0,0,0,0,193,0,444,0.0,0.0,0.0,-0.25392,-0.28692,-0.22266,-0.25392,364,cluster
+manual/pose vs motordetect_tuned: misoriented miss rate per run (1 - recall),549,0,0,0,0,10,0,539,0.0,0.0,0.0,-0.01123,-0.01928,-0.00457,-0.01123,287,cluster
+pulses/imu vs motordetect_tuned: wrong verdicts per run (any_fp + any_fn),1800,0,0,0,0,419,299,1082,0.0,0.0,0.0,-0.14278,-0.20312,-0.08087,-0.14278,400,cluster
+pulses/imu vs motordetect_tuned: reversed miss rate per run (1 - recall),615,0,0,0,0,60,116,439,0.0,0.0,0.0,0.07588,0.0392,0.11295,0.07588,248,cluster
+pulses/imu vs motordetect_tuned: permuted miss rate per run (1 - recall),138,0,0,0,0,90,0,48,-1.0,-1.0,-1.0,-0.63043,-0.70742,-0.55072,-0.63043,120,cluster
+pulses/imu vs motordetect_tuned: dead miss rate per run (1 - recall),323,0,0,0,0,301,0,22,-1.0,-1.0,-1.0,-0.92183,-0.9506,-0.89059,-0.92183,223,cluster
+pulses/imu vs motordetect_tuned: derated miss rate per run (1 - recall),637,0,0,0,0,262,0,375,0.0,0.0,0.0,-0.35557,-0.39331,-0.31929,-0.35557,364,cluster
+pulses/imu vs motordetect_tuned: misoriented miss rate per run (1 - recall),549,0,0,0,0,42,0,507,0.0,0.0,0.0,-0.05798,-0.076,-0.04107,-0.05798,287,cluster
+pulses/pose vs motordetect_tuned: wrong verdicts per run (any_fp + any_fn),1800,0,0,0,0,429,279,1092,0.0,0.0,0.0,-0.19333,-0.24959,-0.13457,-0.19333,400,cluster
+pulses/pose vs motordetect_tuned: reversed miss rate per run (1 - recall),615,0,0,0,0,67,97,451,0.0,0.0,0.0,0.03496,0.00027,0.06942,0.03496,248,cluster
+pulses/pose vs motordetect_tuned: permuted miss rate per run (1 - recall),138,0,0,0,0,98,0,40,-1.0,-1.0,-1.0,-0.69565,-0.76786,-0.62222,-0.69565,120,cluster
+pulses/pose vs motordetect_tuned: dead miss rate per run (1 - recall),323,0,0,0,0,306,0,17,-1.0,-1.0,-1.0,-0.94169,-0.96514,-0.91642,-0.94169,223,cluster
+pulses/pose vs motordetect_tuned: derated miss rate per run (1 - recall),637,0,0,0,0,270,0,367,0.0,0.0,0.0,-0.36094,-0.39732,-0.32526,-0.36094,364,cluster
+pulses/pose vs motordetect_tuned: misoriented miss rate per run (1 - recall),549,0,0,0,0,62,0,487,0.0,0.0,0.0,-0.09047,-0.11524,-0.06703,-0.09047,287,cluster
+pulses_half/imu vs motordetect_tuned: wrong verdicts per run (any_fp + any_fn),1800,0,0,0,0,415,288,1097,0.0,0.0,0.0,-0.15833,-0.21694,-0.09665,-0.15833,400,cluster
+pulses_half/imu vs motordetect_tuned: reversed miss rate per run (1 - recall),615,0,0,0,0,61,107,447,0.0,0.0,0.0,0.05989,0.02423,0.09653,0.05989,248,cluster
+pulses_half/imu vs motordetect_tuned: permuted miss rate per run (1 - recall),138,0,0,0,0,92,0,46,-1.0,-1.0,-1.0,-0.64493,-0.72183,-0.56597,-0.64493,120,cluster
+pulses_half/imu vs motordetect_tuned: dead miss rate per run (1 - recall),323,0,0,0,0,306,0,17,-1.0,-1.0,-1.0,-0.93705,-0.96262,-0.91018,-0.93705,223,cluster
+pulses_half/imu vs motordetect_tuned: derated miss rate per run (1 - recall),637,0,0,0,0,270,0,367,0.0,0.0,0.0,-0.35701,-0.39415,-0.32086,-0.35701,364,cluster
+pulses_half/imu vs motordetect_tuned: misoriented miss rate per run (1 - recall),549,0,0,0,0,47,0,502,0.0,0.0,0.0,-0.068,-0.09012,-0.0478,-0.068,287,cluster
+pulses_half/pose vs motordetect_tuned: wrong verdicts per run (any_fp + any_fn),1800,0,0,0,0,435,264,1101,0.0,0.0,0.0,-0.21667,-0.27308,-0.15676,-0.21667,400,cluster
+pulses_half/pose vs motordetect_tuned: reversed miss rate per run (1 - recall),615,0,0,0,0,69,86,460,0.0,0.0,0.0,0.02019,-0.01474,0.05538,0.02019,248,cluster
+pulses_half/pose vs motordetect_tuned: permuted miss rate per run (1 - recall),138,0,0,0,0,97,0,41,-1.0,-1.0,-1.0,-0.68478,-0.76277,-0.60294,-0.68478,120,cluster
+pulses_half/pose vs motordetect_tuned: dead miss rate per run (1 - recall),323,0,0,0,0,308,0,15,-1.0,-1.0,-1.0,-0.94298,-0.96553,-0.91928,-0.94298,223,cluster
+pulses_half/pose vs motordetect_tuned: derated miss rate per run (1 - recall),637,0,0,0,0,280,0,357,0.0,0.0,0.0,-0.38082,-0.41916,-0.34404,-0.38082,364,cluster
+pulses_half/pose vs motordetect_tuned: misoriented miss rate per run (1 - recall),549,0,0,0,0,61,0,488,0.0,0.0,0.0,-0.08986,-0.11517,-0.06581,-0.08986,287,cluster

@@ -1,0 +1,9 @@
+claim,file,what,comparison,n,n_fail_a,n_fail_b,wins,losses,ties,med_lr,med_lr_lo,med_lr_hi,ratio_med,mean_lr,mean_lr_lo,mean_lr_hi,ci_method,value,value_lo,value_hi
+H1,h1_strong.csv,"strong truth, thruster-steered, all families, 10 s displacement, median log-ratio PEM/EE",pem vs ee,300,184,184,81,35,184,0.0,0.0,0.0,1.0,-0.01992,-0.08111,0.04873,iid,,,
+H2,h2_d1_paired.csv,"D1, 10 s, causal start, block median displacement, median log-ratio PEM/EE (two-stage bootstrap)",hydroid_pem vs hydroid_ee,333,0,0,231,102,0,-0.24591,-0.36109,-0.10561,0.78199,-0.23049,-0.34998,-0.11863,two-stage,,,
+H3,h3_matched.csv,"pulses/imu vs motordetect_tuned, any fault, detection difference at the baseline's false-alarm rate",pulses/imu vs motordetect_tuned,2744,,,,,,,,,,,,,,0.1690962099125365,0.14952,0.19288
+H6 (G2 select),g2_select_paired.csv,"strong truth, verify vs rules, 10 s displacement, median log-ratio",verify vs rules,361,189,189,95,27,239,0.0,0.0,0.0,1.0,0.0542,-0.06645,0.27443,iid,,,
+H6 (G1 prior),g1_prior_paired.csv,"strong truth, PEM, 10 s displacement, median log-ratio variant (learned prior) / base (default prior)",pem: variant vs base,361,251,245,75,41,245,0.0,0.0,0.0,1.0,0.03142,-0.03141,0.10007,iid,,,
+H5,h5_bands.csv,"generality strong truth, all families, 10 s, split-conformal coverage vs truth",coverage vs nominal 0.9,168,,,,,,,,,,,,,cluster,0.85714,0.77381,0.94048
+H4,,no data (headline cell not produced),,,,,,,,,,,,,,,,,,
+H7,h7_labels.csv,"pool frame, label trusted, precision (hydroid)",,,,,,,,,,,,,,,,0.90215,0.88629,0.91784

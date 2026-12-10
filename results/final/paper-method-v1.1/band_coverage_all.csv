@@ -1,0 +1,37 @@
+case,horizon,n,n_cal,n_test,raw_coverage,raw_coverage_test_half,conformal_scale,conformal_coverage_test_half,conformal_coverage_lo,conformal_coverage_hi,median_r90_m,median_err_m,n_bags,ci_method
+bb_28 ref: first half -> second half,1.0,295,147,148,0.0,0.0,47.78061,0.91892,0.84783,0.98214,0.00347,0.03712,2,two-stage
+bb_28 ref: first half -> second half,3.0,295,147,148,0.01356,0.00676,25.23757,0.89865,0.83333,0.95536,0.02442,0.1646,2,two-stage
+bb_28 ref: first half -> second half,10.0,294,146,148,0.01701,0.00676,19.15034,0.91216,0.85526,0.96711,0.15288,0.95439,2,two-stage
+bb_28 own>ref: first half -> second half,1.0,295,147,148,0.0,0.0,44.04615,0.91216,0.83333,0.98214,0.00347,0.03712,2,two-stage
+bb_28 own>ref: first half -> second half,3.0,295,147,148,0.01356,0.00676,23.39415,0.88514,0.81757,0.94595,0.02442,0.1646,2,two-stage
+bb_28 own>ref: first half -> second half,10.0,294,146,148,0.01701,0.00676,18.1765,0.90541,0.84821,0.95833,0.15288,0.95439,2,two-stage
+bb_27 ref: first half -> second half,1.0,27,13,14,0.0,0.0,79.93058,0.78571,0.66667,0.875,0.0046,0.11551,1,cluster
+bb_27 ref: first half -> second half,3.0,27,13,14,0.0,0.0,54.11089,0.85714,0.66667,1.0,0.0219,0.31216,1,cluster
+bb_27 ref: first half -> second half,10.0,27,13,14,0.0,0.0,27.43526,0.71429,0.5,0.875,0.07807,1.01627,1,cluster
+bb_27 own>ref: first half -> second half,1.0,27,13,14,0.0,0.0,74.96122,0.78571,0.66667,0.875,0.0046,0.11551,1,cluster
+bb_27 own>ref: first half -> second half,3.0,27,13,14,0.0,0.0,42.24874,0.78571,0.66667,0.875,0.0219,0.31216,1,cluster
+bb_27 own>ref: first half -> second half,10.0,27,13,14,0.0,0.0,24.64259,0.64286,0.33333,0.875,0.07807,1.01627,1,cluster
+bb_x28 ref: first half -> second half,1.0,506,253,253,0.0,0.0,135.1876,0.98024,0.96154,1.0,0.0029,0.09809,3,two-stage
+bb_x28 ref: first half -> second half,3.0,506,253,253,0.0,0.0,69.8611,0.92885,0.86243,1.0,0.01554,0.51435,3,two-stage
+bb_x28 ref: first half -> second half,10.0,505,253,252,0.0,0.0,47.26261,0.70635,0.6246,1.0,0.05909,2.68841,3,two-stage
+bb_x28 own>ref: first half -> second half,1.0,506,253,253,0.0,0.0,60.6037,0.87747,0.79787,1.0,0.0029,0.09809,3,two-stage
+bb_x28 own>ref: first half -> second half,3.0,506,253,253,0.0,0.0,36.2614,0.6917,0.62222,1.0,0.01554,0.51435,3,two-stage
+bb_x28 own>ref: first half -> second half,10.0,505,253,252,0.0,0.0,34.55801,0.41667,0.17127,1.0,0.05909,2.68841,3,two-stage
+card bb_28 own>ref: 11-28 held-out -> 11-27,1.0,27,295,27,0.0,0.0,40.33612,0.88889,0.78125,1.0,0.00792,0.12684,1,cluster
+card bb_28 own>ref: 11-28 held-out -> 11-27,3.0,27,295,27,0.0,0.0,24.06668,0.92593,0.875,1.0,0.0416,0.4222,1,cluster
+card bb_28 own>ref: 11-28 held-out -> 11-27,10.0,27,294,27,0.0,0.0,17.5823,0.92593,0.875,1.0,0.2763,1.60791,1,cluster
+card bb_27 own>ref: 11-27 held-out -> 11-28,1.0,295,27,295,0.0,0.0,74.96122,0.89153,0.83045,0.93274,0.00224,0.07867,3,two-stage
+card bb_27 own>ref: 11-27 held-out -> 11-28,3.0,295,27,295,0.00339,0.00339,48.49567,0.6339,0.48812,0.84073,0.01134,0.51531,3,two-stage
+card bb_27 own>ref: 11-27 held-out -> 11-28,10.0,294,27,294,0.0,0.0,42.02241,0.42177,0.2314,0.63514,0.04266,2.19434,3,two-stage
+D2 2025_11_06_manual: test first half -> second half,1.0,43,21,22,0.09302,0.04545,6.84439,1.0,1.0,1.0,0.01431,0.03678,1,cluster
+D2 2025_11_06_manual: test first half -> second half,3.0,43,21,22,0.11628,0.09091,8.43064,0.95455,0.875,1.0,0.05575,0.18008,1,cluster
+D2 2025_11_06_manual: test first half -> second half,10.0,43,21,22,0.18605,0.31818,7.1293,1.0,1.0,1.0,0.23522,0.62342,1,cluster
+D2 2025_11_06_manual: train windows not used by the fit -> test,1.0,43,120,43,0.09302,0.09302,5.50286,0.86047,0.7907,0.94737,0.01431,0.03678,1,cluster
+D2 2025_11_06_manual: train windows not used by the fit -> test,3.0,43,120,43,0.11628,0.11628,5.99028,0.88372,0.81395,0.95349,0.05575,0.18008,1,cluster
+D2 2025_11_06_manual: train windows not used by the fit -> test,10.0,43,120,43,0.18605,0.18605,4.11028,0.69767,0.47368,0.90698,0.23522,0.62342,1,cluster
+D2 2025_11_06_stabilized: test first half -> second half,1.0,43,21,22,0.39535,0.54545,2.82873,0.95455,0.875,1.0,0.04324,0.05345,1,cluster
+D2 2025_11_06_stabilized: test first half -> second half,3.0,43,21,22,0.27907,0.31818,4.44908,1.0,1.0,1.0,0.12674,0.18902,1,cluster
+D2 2025_11_06_stabilized: test first half -> second half,10.0,43,21,22,0.27907,0.36364,3.64874,0.86364,0.5,1.0,0.72596,0.9158,1,cluster
+D2 2025_11_06_stabilized: train windows not used by the fit -> test,1.0,43,120,43,0.39535,0.39535,2.98796,0.95349,0.90698,1.0,0.04324,0.05345,1,cluster
+D2 2025_11_06_stabilized: train windows not used by the fit -> test,3.0,43,120,43,0.27907,0.27907,3.6822,0.83721,0.69767,0.97674,0.12674,0.18902,1,cluster
+D2 2025_11_06_stabilized: train windows not used by the fit -> test,10.0,43,120,43,0.27907,0.27907,3.72507,0.90698,0.81395,0.97917,0.72596,0.9158,1,cluster

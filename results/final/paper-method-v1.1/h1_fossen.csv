@@ -1,0 +1,148 @@
+truth,tier_role,steering,group,horizon,quantity,role,n_missing_records,comparison,n,n_fail_a,n_fail_b,n_excluded,wins,losses,ties,med_lr,med_lr_lo,med_lr_hi,ratio_med,mean_lr,mean_lr_lo,mean_lr_hi,mean_lr_strict,n_units,ci_method
+fossen,context,thruster_steered,ALL,1.0,pos_m,H1 metric,356,pem vs ee,360,356,356,0,4,0,356,0.0,0.0,0.0,1.0,-0.00226,-0.00616,-3e-05,-0.00226,360,iid
+fossen,context,thruster_steered,ALL,1.0,pos_m,reference,356,pem vs zero,360,356,356,0,4,0,356,0.0,0.0,0.0,1.0,-0.01389,-0.02879,-0.00264,-0.01389,360,iid
+fossen,context,thruster_steered,ALL,1.0,pos_m,reference,356,pem vs const_vel,360,356,356,0,4,0,356,0.0,0.0,0.0,1.0,-0.00524,-0.01088,-0.00105,-0.00524,360,iid
+fossen,context,thruster_steered,ALL,1.0,pos_m,reference: oracle (true plant),356,pem vs truth,360,356,356,0,0,4,356,0.0,0.0,0.0,1.0,0.00651,0.00079,0.01565,0.00651,360,iid
+fossen,context,thruster_steered,ALL,1.0,pos_m,reference,356,ee vs zero,360,356,356,0,4,0,356,0.0,0.0,0.0,1.0,-0.01163,-0.02537,-0.00092,-0.01163,360,iid
+fossen,context,thruster_steered,ALL,1.0,pos_m,reference,356,ee vs const_vel,360,356,356,0,3,1,356,0.0,0.0,0.0,1.0,-0.00298,-0.00701,6e-05,-0.00298,360,iid
+fossen,context,thruster_steered,ALL,1.0,pos_m,reference: oracle (true plant),356,ee vs truth,360,356,356,0,0,4,356,0.0,0.0,0.0,1.0,0.00877,0.00084,0.0215,0.00877,360,iid
+fossen,context,thruster_steered,ALL,3.0,pos_m,H1 metric,356,pem vs ee,360,356,356,0,4,0,356,0.0,0.0,0.0,1.0,-0.00237,-0.00551,-2e-05,-0.00237,360,iid
+fossen,context,thruster_steered,ALL,3.0,pos_m,reference,356,pem vs zero,360,356,356,0,4,0,356,0.0,0.0,0.0,1.0,-0.0105,-0.0225,-0.00128,-0.0105,360,iid
+fossen,context,thruster_steered,ALL,3.0,pos_m,reference,356,pem vs const_vel,360,356,356,0,4,0,356,0.0,0.0,0.0,1.0,-0.00771,-0.01614,-0.00128,-0.00771,360,iid
+fossen,context,thruster_steered,ALL,3.0,pos_m,reference: oracle (true plant),356,pem vs truth,360,356,356,0,0,4,356,0.0,0.0,0.0,1.0,0.01276,0.00199,0.02747,0.01276,360,iid
+fossen,context,thruster_steered,ALL,3.0,pos_m,reference,356,ee vs zero,360,356,356,0,4,0,356,0.0,0.0,0.0,1.0,-0.00813,-0.01828,-0.00019,-0.00813,360,iid
+fossen,context,thruster_steered,ALL,3.0,pos_m,reference,356,ee vs const_vel,360,356,356,0,4,0,356,0.0,0.0,0.0,1.0,-0.00534,-0.01202,-0.00018,-0.00534,360,iid
+fossen,context,thruster_steered,ALL,3.0,pos_m,reference: oracle (true plant),356,ee vs truth,360,356,356,0,0,4,356,0.0,0.0,0.0,1.0,0.01514,0.00236,0.03265,0.01514,360,iid
+fossen,context,thruster_steered,ALL,10.0,pos_m,H1 metric,356,pem vs ee,360,356,356,0,4,0,356,0.0,0.0,0.0,1.0,-0.00311,-0.00647,-0.00061,-0.00311,360,iid
+fossen,context,thruster_steered,ALL,10.0,pos_m,reference,356,pem vs zero,360,356,356,0,3,1,356,0.0,0.0,0.0,1.0,-0.00494,-0.0116,0.00032,-0.00494,360,iid
+fossen,context,thruster_steered,ALL,10.0,pos_m,reference,356,pem vs const_vel,360,356,356,0,4,0,356,0.0,0.0,0.0,1.0,-0.00922,-0.01964,-0.00121,-0.00922,360,iid
+fossen,context,thruster_steered,ALL,10.0,pos_m,reference: oracle (true plant),356,pem vs truth,360,356,356,0,0,4,356,0.0,0.0,0.0,1.0,0.01897,0.00316,0.03957,0.01897,360,iid
+fossen,context,thruster_steered,ALL,10.0,pos_m,reference,356,ee vs zero,360,356,356,0,3,1,356,0.0,0.0,0.0,1.0,-0.00183,-0.00646,0.00244,-0.00183,360,iid
+fossen,context,thruster_steered,ALL,10.0,pos_m,reference,356,ee vs const_vel,360,356,356,0,4,0,356,0.0,0.0,0.0,1.0,-0.00611,-0.01355,-0.00031,-0.00611,360,iid
+fossen,context,thruster_steered,ALL,10.0,pos_m,reference: oracle (true plant),356,ee vs truth,360,356,356,0,0,4,356,0.0,0.0,0.0,1.0,0.02208,0.00404,0.04557,0.02208,360,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,1.0,pos_m,H1 metric,0,pem vs ee,1,0,0,0,1,0,0,-0.61931,nan,nan,0.53832,-0.61931,nan,nan,-0.61931,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,1.0,pos_m,reference,0,pem vs zero,1,0,0,0,1,0,0,-0.94974,nan,nan,0.38684,-0.94974,nan,nan,-0.94974,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,1.0,pos_m,reference,0,pem vs const_vel,1,0,0,0,1,0,0,-0.59669,nan,nan,0.55063,-0.59669,nan,nan,-0.59669,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,1.0,pos_m,reference: oracle (true plant),0,pem vs truth,1,0,0,0,0,1,0,1.35017,nan,nan,3.8581,1.35017,nan,nan,1.35017,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,1.0,pos_m,reference,0,ee vs zero,1,0,0,0,1,0,0,-0.33043,nan,nan,0.71861,-0.33043,nan,nan,-0.33043,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,1.0,pos_m,reference,0,ee vs const_vel,1,0,0,0,0,1,0,0.02262,nan,nan,1.02287,0.02262,nan,nan,0.02262,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,1.0,pos_m,reference: oracle (true plant),0,ee vs truth,1,0,0,0,0,1,0,1.96948,nan,nan,7.16694,1.96948,nan,nan,1.96948,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,3.0,pos_m,H1 metric,0,pem vs ee,1,0,0,0,1,0,0,-0.39453,nan,nan,0.674,-0.39453,nan,nan,-0.39453,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,3.0,pos_m,reference,0,pem vs zero,1,0,0,0,1,0,0,-0.46237,nan,nan,0.62979,-0.46237,nan,nan,-0.46237,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,3.0,pos_m,reference,0,pem vs const_vel,1,0,0,0,1,0,0,-0.46094,nan,nan,0.63069,-0.46094,nan,nan,-0.46094,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,3.0,pos_m,reference: oracle (true plant),0,pem vs truth,1,0,0,0,0,1,0,1.86926,nan,nan,6.48347,1.86926,nan,nan,1.86926,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,3.0,pos_m,reference,0,ee vs zero,1,0,0,0,1,0,0,-0.06784,nan,nan,0.93441,-0.06784,nan,nan,-0.06784,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,3.0,pos_m,reference,0,ee vs const_vel,1,0,0,0,1,0,0,-0.06641,nan,nan,0.93574,-0.06641,nan,nan,-0.06641,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,3.0,pos_m,reference: oracle (true plant),0,ee vs truth,1,0,0,0,0,1,0,2.26378,nan,nan,9.6194,2.26378,nan,nan,2.26378,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,10.0,pos_m,H1 metric,0,pem vs ee,1,0,0,0,1,0,0,-0.32344,nan,nan,0.72365,-0.32344,nan,nan,-0.32344,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,10.0,pos_m,reference,0,pem vs zero,1,0,0,0,0,1,0,0.11654,nan,nan,1.1236,0.11654,nan,nan,0.11654,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,10.0,pos_m,reference,0,pem vs const_vel,1,0,0,0,1,0,0,-0.43611,nan,nan,0.64655,-0.43611,nan,nan,-0.43611,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,10.0,pos_m,reference: oracle (true plant),0,pem vs truth,1,0,0,0,0,1,0,1.81257,nan,nan,6.12614,1.81257,nan,nan,1.81257,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,10.0,pos_m,reference,0,ee vs zero,1,0,0,0,0,1,0,0.43998,nan,nan,1.55268,0.43998,nan,nan,0.43998,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,10.0,pos_m,reference,0,ee vs const_vel,1,0,0,0,1,0,0,-0.11267,nan,nan,0.89345,-0.11267,nan,nan,-0.11267,1,iid
+fossen,context,thruster_steered,named:bluerov2_heavy,10.0,pos_m,reference: oracle (true plant),0,ee vs truth,1,0,0,0,0,1,0,2.13601,nan,nan,8.46556,2.13601,nan,nan,2.13601,1,iid
+fossen,context,thruster_steered,named:cybership2,1.0,pos_m,H1 metric,0,pem vs ee,1,0,0,0,1,0,0,-0.01032,nan,nan,0.98974,-0.01032,nan,nan,-0.01032,1,iid
+fossen,context,thruster_steered,named:cybership2,1.0,pos_m,reference,0,pem vs zero,1,0,0,0,1,0,0,-1.47688,nan,nan,0.22835,-1.47688,nan,nan,-1.47688,1,iid
+fossen,context,thruster_steered,named:cybership2,1.0,pos_m,reference,0,pem vs const_vel,1,0,0,0,1,0,0,-0.37894,nan,nan,0.68458,-0.37894,nan,nan,-0.37894,1,iid
+fossen,context,thruster_steered,named:cybership2,1.0,pos_m,reference: oracle (true plant),0,pem vs truth,1,0,0,0,0,1,0,0.30612,nan,nan,1.35815,0.30612,nan,nan,0.30612,1,iid
+fossen,context,thruster_steered,named:cybership2,1.0,pos_m,reference,0,ee vs zero,1,0,0,0,1,0,0,-1.46656,nan,nan,0.23072,-1.46656,nan,nan,-1.46656,1,iid
+fossen,context,thruster_steered,named:cybership2,1.0,pos_m,reference,0,ee vs const_vel,1,0,0,0,1,0,0,-0.36863,nan,nan,0.69168,-0.36863,nan,nan,-0.36863,1,iid
+fossen,context,thruster_steered,named:cybership2,1.0,pos_m,reference: oracle (true plant),0,ee vs truth,1,0,0,0,0,1,0,0.31644,nan,nan,1.37223,0.31644,nan,nan,0.31644,1,iid
+fossen,context,thruster_steered,named:cybership2,3.0,pos_m,H1 metric,0,pem vs ee,1,0,0,0,1,0,0,-0.00657,nan,nan,0.99345,-0.00657,nan,nan,-0.00657,1,iid
+fossen,context,thruster_steered,named:cybership2,3.0,pos_m,reference,0,pem vs zero,1,0,0,0,1,0,0,-1.15181,nan,nan,0.31606,-1.15181,nan,nan,-1.15181,1,iid
+fossen,context,thruster_steered,named:cybership2,3.0,pos_m,reference,0,pem vs const_vel,1,0,0,0,1,0,0,-0.67988,nan,nan,0.50668,-0.67988,nan,nan,-0.67988,1,iid
+fossen,context,thruster_steered,named:cybership2,3.0,pos_m,reference: oracle (true plant),0,pem vs truth,1,0,0,0,0,1,0,0.98138,nan,nan,2.66813,0.98138,nan,nan,0.98138,1,iid
+fossen,context,thruster_steered,named:cybership2,3.0,pos_m,reference,0,ee vs zero,1,0,0,0,1,0,0,-1.14524,nan,nan,0.31815,-1.14524,nan,nan,-1.14524,1,iid
+fossen,context,thruster_steered,named:cybership2,3.0,pos_m,reference,0,ee vs const_vel,1,0,0,0,1,0,0,-0.67331,nan,nan,0.51002,-0.67331,nan,nan,-0.67331,1,iid
+fossen,context,thruster_steered,named:cybership2,3.0,pos_m,reference: oracle (true plant),0,ee vs truth,1,0,0,0,0,1,0,0.98795,nan,nan,2.68571,0.98795,nan,nan,0.98795,1,iid
+fossen,context,thruster_steered,named:cybership2,10.0,pos_m,H1 metric,0,pem vs ee,1,0,0,0,1,0,0,-0.21949,nan,nan,0.80293,-0.21949,nan,nan,-0.21949,1,iid
+fossen,context,thruster_steered,named:cybership2,10.0,pos_m,reference,0,pem vs zero,1,0,0,0,1,0,0,-0.75304,nan,nan,0.47093,-0.75304,nan,nan,-0.75304,1,iid
+fossen,context,thruster_steered,named:cybership2,10.0,pos_m,reference,0,pem vs const_vel,1,0,0,0,1,0,0,-0.96929,nan,nan,0.37935,-0.96929,nan,nan,-0.96929,1,iid
+fossen,context,thruster_steered,named:cybership2,10.0,pos_m,reference: oracle (true plant),0,pem vs truth,1,0,0,0,0,1,0,2.09283,nan,nan,8.10786,2.09283,nan,nan,2.09283,1,iid
+fossen,context,thruster_steered,named:cybership2,10.0,pos_m,reference,0,ee vs zero,1,0,0,0,1,0,0,-0.53355,nan,nan,0.58652,-0.53355,nan,nan,-0.53355,1,iid
+fossen,context,thruster_steered,named:cybership2,10.0,pos_m,reference,0,ee vs const_vel,1,0,0,0,1,0,0,-0.7498,nan,nan,0.47246,-0.7498,nan,nan,-0.7498,1,iid
+fossen,context,thruster_steered,named:cybership2,10.0,pos_m,reference: oracle (true plant),0,ee vs truth,1,0,0,0,0,1,0,2.31232,nan,nan,10.09783,2.31232,nan,nan,2.31232,1,iid
+fossen,context,thruster_steered,named:otter,1.0,pos_m,H1 metric,0,pem vs ee,1,0,0,0,1,0,0,-0.01898,nan,nan,0.9812,-0.01898,nan,nan,-0.01898,1,iid
+fossen,context,thruster_steered,named:otter,1.0,pos_m,reference,0,pem vs zero,1,0,0,0,1,0,0,-1.2955,nan,nan,0.27376,-1.2955,nan,nan,-1.2955,1,iid
+fossen,context,thruster_steered,named:otter,1.0,pos_m,reference,0,pem vs const_vel,1,0,0,0,1,0,0,-0.39415,nan,nan,0.67425,-0.39415,nan,nan,-0.39415,1,iid
+fossen,context,thruster_steered,named:otter,1.0,pos_m,reference: oracle (true plant),0,pem vs truth,1,0,0,0,0,1,0,0.28404,nan,nan,1.32848,0.28404,nan,nan,0.28404,1,iid
+fossen,context,thruster_steered,named:otter,1.0,pos_m,reference,0,ee vs zero,1,0,0,0,1,0,0,-1.27652,nan,nan,0.27901,-1.27652,nan,nan,-1.27652,1,iid
+fossen,context,thruster_steered,named:otter,1.0,pos_m,reference,0,ee vs const_vel,1,0,0,0,1,0,0,-0.37517,nan,nan,0.68717,-0.37517,nan,nan,-0.37517,1,iid
+fossen,context,thruster_steered,named:otter,1.0,pos_m,reference: oracle (true plant),0,ee vs truth,1,0,0,0,0,1,0,0.30302,nan,nan,1.35394,0.30302,nan,nan,0.30302,1,iid
+fossen,context,thruster_steered,named:otter,3.0,pos_m,H1 metric,0,pem vs ee,1,0,0,0,1,0,0,-0.13172,nan,nan,0.87659,-0.13172,nan,nan,-0.13172,1,iid
+fossen,context,thruster_steered,named:otter,3.0,pos_m,reference,0,pem vs zero,1,0,0,0,1,0,0,-1.13557,nan,nan,0.32124,-1.13557,nan,nan,-1.13557,1,iid
+fossen,context,thruster_steered,named:otter,3.0,pos_m,reference,0,pem vs const_vel,1,0,0,0,1,0,0,-0.70057,nan,nan,0.4963,-0.70057,nan,nan,-0.70057,1,iid
+fossen,context,thruster_steered,named:otter,3.0,pos_m,reference: oracle (true plant),0,pem vs truth,1,0,0,0,0,1,0,0.71624,nan,nan,2.04672,0.71624,nan,nan,0.71624,1,iid
+fossen,context,thruster_steered,named:otter,3.0,pos_m,reference,0,ee vs zero,1,0,0,0,1,0,0,-1.00385,nan,nan,0.36646,-1.00385,nan,nan,-1.00385,1,iid
+fossen,context,thruster_steered,named:otter,3.0,pos_m,reference,0,ee vs const_vel,1,0,0,0,1,0,0,-0.56886,nan,nan,0.56617,-0.56886,nan,nan,-0.56886,1,iid
+fossen,context,thruster_steered,named:otter,3.0,pos_m,reference: oracle (true plant),0,ee vs truth,1,0,0,0,0,1,0,0.84795,nan,nan,2.33486,0.84795,nan,nan,0.84795,1,iid
+fossen,context,thruster_steered,named:otter,10.0,pos_m,H1 metric,0,pem vs ee,1,0,0,0,1,0,0,-0.31733,nan,nan,0.72809,-0.31733,nan,nan,-0.31733,1,iid
+fossen,context,thruster_steered,named:otter,10.0,pos_m,reference,0,pem vs zero,1,0,0,0,1,0,0,-0.7532,nan,nan,0.47086,-0.7532,nan,nan,-0.7532,1,iid
+fossen,context,thruster_steered,named:otter,10.0,pos_m,reference,0,pem vs const_vel,1,0,0,0,1,0,0,-1.02087,nan,nan,0.36028,-1.02087,nan,nan,-1.02087,1,iid
+fossen,context,thruster_steered,named:otter,10.0,pos_m,reference: oracle (true plant),0,pem vs truth,1,0,0,0,0,1,0,1.13631,nan,nan,3.11526,1.13631,nan,nan,1.13631,1,iid
+fossen,context,thruster_steered,named:otter,10.0,pos_m,reference,0,ee vs zero,1,0,0,0,1,0,0,-0.43587,nan,nan,0.6467,-0.43587,nan,nan,-0.43587,1,iid
+fossen,context,thruster_steered,named:otter,10.0,pos_m,reference,0,ee vs const_vel,1,0,0,0,1,0,0,-0.70353,nan,nan,0.49483,-0.70353,nan,nan,-0.70353,1,iid
+fossen,context,thruster_steered,named:otter,10.0,pos_m,reference: oracle (true plant),0,ee vs truth,1,0,0,0,0,1,0,1.45364,nan,nan,4.27867,1.45364,nan,nan,1.45364,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,1.0,pos_m,H1 metric,0,pem vs ee,1,0,0,0,1,0,0,-0.16505,nan,nan,0.84785,-0.16505,nan,nan,-0.16505,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,1.0,pos_m,reference,0,pem vs zero,1,0,0,0,1,0,0,-1.27979,nan,nan,0.2781,-1.27979,nan,nan,-1.27979,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,1.0,pos_m,reference,0,pem vs const_vel,1,0,0,0,1,0,0,-0.51817,nan,nan,0.59561,-0.51817,nan,nan,-0.51817,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,1.0,pos_m,reference: oracle (true plant),0,pem vs truth,1,0,0,0,0,1,0,0.40178,nan,nan,1.49449,0.40178,nan,nan,0.40178,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,1.0,pos_m,reference,0,ee vs zero,1,0,0,0,1,0,0,-1.11474,nan,nan,0.328,-1.11474,nan,nan,-1.11474,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,1.0,pos_m,reference,0,ee vs const_vel,1,0,0,0,1,0,0,-0.35313,nan,nan,0.70249,-0.35313,nan,nan,-0.35313,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,1.0,pos_m,reference: oracle (true plant),0,ee vs truth,1,0,0,0,0,1,0,0.56683,nan,nan,1.76267,0.56683,nan,nan,0.56683,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,3.0,pos_m,H1 metric,0,pem vs ee,1,0,0,0,1,0,0,-0.32185,nan,nan,0.72481,-0.32185,nan,nan,-0.32185,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,3.0,pos_m,reference,0,pem vs zero,1,0,0,0,1,0,0,-1.03204,nan,nan,0.35628,-1.03204,nan,nan,-1.03204,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,3.0,pos_m,reference,0,pem vs const_vel,1,0,0,0,1,0,0,-0.93556,nan,nan,0.39236,-0.93556,nan,nan,-0.93556,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,3.0,pos_m,reference: oracle (true plant),0,pem vs truth,1,0,0,0,0,1,0,1.02796,nan,nan,2.79537,1.02796,nan,nan,1.02796,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,3.0,pos_m,reference,0,ee vs zero,1,0,0,0,1,0,0,-0.71019,nan,nan,0.49155,-0.71019,nan,nan,-0.71019,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,3.0,pos_m,reference,0,ee vs const_vel,1,0,0,0,1,0,0,-0.61371,nan,nan,0.54134,-0.61371,nan,nan,-0.61371,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,3.0,pos_m,reference: oracle (true plant),0,ee vs truth,1,0,0,0,0,1,0,1.34982,nan,nan,3.85671,1.34982,nan,nan,1.34982,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,10.0,pos_m,H1 metric,0,pem vs ee,1,0,0,0,1,0,0,-0.25899,nan,nan,0.77183,-0.25899,nan,nan,-0.25899,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,10.0,pos_m,reference,0,pem vs zero,1,0,0,0,1,0,0,-0.38783,nan,nan,0.67853,-0.38783,nan,nan,-0.38783,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,10.0,pos_m,reference,0,pem vs const_vel,1,0,0,0,1,0,0,-0.89329,nan,nan,0.40931,-0.89329,nan,nan,-0.89329,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,10.0,pos_m,reference: oracle (true plant),0,pem vs truth,1,0,0,0,0,1,0,1.78774,nan,nan,5.97593,1.78774,nan,nan,1.78774,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,10.0,pos_m,reference,0,ee vs zero,1,0,0,0,1,0,0,-0.12884,nan,nan,0.87911,-0.12884,nan,nan,-0.12884,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,10.0,pos_m,reference,0,ee vs const_vel,1,0,0,0,1,0,0,-0.6343,nan,nan,0.53031,-0.6343,nan,nan,-0.6343,1,iid
+fossen,context,thruster_steered,named:roboboat_cat,10.0,pos_m,reference: oracle (true plant),0,ee vs truth,1,0,0,0,0,1,0,2.04673,nan,nan,7.74255,2.04673,nan,nan,2.04673,1,iid
+fossen,context,fin_steered,ALL,1.0,pos_m,H1 metric,0,pem vs ee,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,ALL,1.0,pos_m,reference,0,pem vs zero,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,ALL,1.0,pos_m,reference,0,pem vs const_vel,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,ALL,1.0,pos_m,reference: oracle (true plant),0,pem vs truth,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,ALL,1.0,pos_m,reference,0,ee vs zero,1,0,0,0,1,0,0,-1.31099,nan,nan,0.26955,-1.31099,nan,nan,-1.31099,1,iid
+fossen,context,fin_steered,ALL,1.0,pos_m,reference,0,ee vs const_vel,1,0,0,0,1,0,0,-0.02504,nan,nan,0.97527,-0.02504,nan,nan,-0.02504,1,iid
+fossen,context,fin_steered,ALL,1.0,pos_m,reference: oracle (true plant),0,ee vs truth,1,0,0,0,0,1,0,0.95214,nan,nan,2.59124,0.95214,nan,nan,0.95214,1,iid
+fossen,context,fin_steered,ALL,3.0,pos_m,H1 metric,0,pem vs ee,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,ALL,3.0,pos_m,reference,0,pem vs zero,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,ALL,3.0,pos_m,reference,0,pem vs const_vel,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,ALL,3.0,pos_m,reference: oracle (true plant),0,pem vs truth,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,ALL,3.0,pos_m,reference,0,ee vs zero,1,0,0,0,1,0,0,-1.36518,nan,nan,0.25534,-1.36518,nan,nan,-1.36518,1,iid
+fossen,context,fin_steered,ALL,3.0,pos_m,reference,0,ee vs const_vel,1,0,0,0,1,0,0,-0.39839,nan,nan,0.6714,-0.39839,nan,nan,-0.39839,1,iid
+fossen,context,fin_steered,ALL,3.0,pos_m,reference: oracle (true plant),0,ee vs truth,1,0,0,0,0,1,0,1.01741,nan,nan,2.76602,1.01741,nan,nan,1.01741,1,iid
+fossen,context,fin_steered,ALL,10.0,pos_m,H1 metric,0,pem vs ee,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,ALL,10.0,pos_m,reference,0,pem vs zero,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,ALL,10.0,pos_m,reference,0,pem vs const_vel,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,ALL,10.0,pos_m,reference: oracle (true plant),0,pem vs truth,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,ALL,10.0,pos_m,reference,0,ee vs zero,1,0,0,0,1,0,0,-1.27026,nan,nan,0.28076,-1.27026,nan,nan,-1.27026,1,iid
+fossen,context,fin_steered,ALL,10.0,pos_m,reference,0,ee vs const_vel,1,0,0,0,1,0,0,-1.0063,nan,nan,0.36557,-1.0063,nan,nan,-1.0063,1,iid
+fossen,context,fin_steered,ALL,10.0,pos_m,reference: oracle (true plant),0,ee vs truth,1,0,0,0,0,1,0,1.09953,nan,nan,3.00275,1.09953,nan,nan,1.09953,1,iid
+fossen,context,fin_steered,named:remus100,1.0,pos_m,H1 metric,0,pem vs ee,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,named:remus100,1.0,pos_m,reference,0,pem vs zero,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,named:remus100,1.0,pos_m,reference,0,pem vs const_vel,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,named:remus100,1.0,pos_m,reference: oracle (true plant),0,pem vs truth,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,named:remus100,1.0,pos_m,reference,0,ee vs zero,1,0,0,0,1,0,0,-1.31099,nan,nan,0.26955,-1.31099,nan,nan,-1.31099,1,iid
+fossen,context,fin_steered,named:remus100,1.0,pos_m,reference,0,ee vs const_vel,1,0,0,0,1,0,0,-0.02504,nan,nan,0.97527,-0.02504,nan,nan,-0.02504,1,iid
+fossen,context,fin_steered,named:remus100,1.0,pos_m,reference: oracle (true plant),0,ee vs truth,1,0,0,0,0,1,0,0.95214,nan,nan,2.59124,0.95214,nan,nan,0.95214,1,iid
+fossen,context,fin_steered,named:remus100,3.0,pos_m,H1 metric,0,pem vs ee,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,named:remus100,3.0,pos_m,reference,0,pem vs zero,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,named:remus100,3.0,pos_m,reference,0,pem vs const_vel,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,named:remus100,3.0,pos_m,reference: oracle (true plant),0,pem vs truth,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,named:remus100,3.0,pos_m,reference,0,ee vs zero,1,0,0,0,1,0,0,-1.36518,nan,nan,0.25534,-1.36518,nan,nan,-1.36518,1,iid
+fossen,context,fin_steered,named:remus100,3.0,pos_m,reference,0,ee vs const_vel,1,0,0,0,1,0,0,-0.39839,nan,nan,0.6714,-0.39839,nan,nan,-0.39839,1,iid
+fossen,context,fin_steered,named:remus100,3.0,pos_m,reference: oracle (true plant),0,ee vs truth,1,0,0,0,0,1,0,1.01741,nan,nan,2.76602,1.01741,nan,nan,1.01741,1,iid
+fossen,context,fin_steered,named:remus100,10.0,pos_m,H1 metric,0,pem vs ee,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,named:remus100,10.0,pos_m,reference,0,pem vs zero,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,named:remus100,10.0,pos_m,reference,0,pem vs const_vel,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,named:remus100,10.0,pos_m,reference: oracle (true plant),0,pem vs truth,1,1,0,0,0,1,0,inf,nan,nan,inf,nan,nan,nan,inf,1,iid
+fossen,context,fin_steered,named:remus100,10.0,pos_m,reference,0,ee vs zero,1,0,0,0,1,0,0,-1.27026,nan,nan,0.28076,-1.27026,nan,nan,-1.27026,1,iid
+fossen,context,fin_steered,named:remus100,10.0,pos_m,reference,0,ee vs const_vel,1,0,0,0,1,0,0,-1.0063,nan,nan,0.36557,-1.0063,nan,nan,-1.0063,1,iid
+fossen,context,fin_steered,named:remus100,10.0,pos_m,reference: oracle (true plant),0,ee vs truth,1,0,0,0,0,1,0,1.09953,nan,nan,3.00275,1.09953,nan,nan,1.09953,1,iid

@@ -1,0 +1,9 @@
+method,units,missing_healthy,missing_faulty
+pulses/imu,1800,0,0
+pulses_half/imu,1800,0,0
+manual/imu,1800,0,0
+pulses/pose,1800,0,0
+pulses_half/pose,1800,0,0
+manual/pose,1800,0,0
+motordetect,1800,0,0
+motordetect_tuned,1800,0,0

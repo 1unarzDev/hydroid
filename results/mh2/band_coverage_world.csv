@@ -1,0 +1,13 @@
+case,n_cal,n_test,raw,scale_ratio,cov_ratio,scale_abs_m,cov_abs
+world seed 21: own held-back -> held-out session vs truth,32 / 32 / 32,83 / 83 / 83,0.00 / 0.01 / 0.02,16.01 / 11.54 / 24.34,0.94 / 0.83 / 0.92,0.11 / 0.64 / 2.16,0.83 / 0.76 / 0.77
+world seed 21: own held-back -> held-out session own odom,32 / 32 / 32,83 / 83 / 83,0.02 / 0.00 / 0.04,16.01 / 11.54 / 24.34,0.93 / 0.84 / 0.92,0.11 / 0.64 / 2.16,0.78 / 0.77 / 0.82
+world seed 22: own held-back -> held-out session vs truth,32 / 32 / 32,83 / 83 / 83,0.07 / 0.10 / 0.10,10.16 / 8.58 / 6.03,0.94 / 0.96 / 0.92,0.12 / 0.45 / 0.99,0.98 / 0.95 / 0.76
+world seed 22: own held-back -> held-out session own odom,32 / 32 / 32,83 / 83 / 83,0.10 / 0.06 / 0.05,10.16 / 8.58 / 6.03,0.95 / 0.94 / 0.92,0.12 / 0.45 / 0.99,0.96 / 0.94 / 0.78
+world seed 23: own held-back -> held-out session vs truth,32 / 32 / 32,83 / 83 / 83,0.05 / 0.05 / 0.05,7.96 / 8.23 / 6.90,0.76 / 0.86 / 0.81,0.08 / 0.26 / 1.88,0.83 / 0.77 / 0.95
+world seed 23: own held-back -> held-out session own odom,32 / 32 / 32,83 / 83 / 83,0.06 / 0.08 / 0.07,7.96 / 8.23 / 6.90,0.72 / 0.84 / 0.81,0.08 / 0.26 / 1.88,0.84 / 0.77 / 0.95
+world seed 24: own held-back -> held-out session vs truth,32 / 32 / 32,83 / 83 / 83,0.01 / 0.06 / 0.02,8.50 / 8.51 / 9.77,0.86 / 0.72 / 0.83,0.17 / 0.80 / 2.29,0.86 / 0.86 / 0.86
+world seed 24: own held-back -> held-out session own odom,32 / 32 / 32,83 / 83 / 83,0.05 / 0.05 / 0.01,8.50 / 8.51 / 9.77,0.83 / 0.76 / 0.84,0.17 / 0.80 / 2.29,0.84 / 0.84 / 0.86
+world seed 25: own held-back -> held-out session vs truth,32 / 32 / 32,83 / 83 / 83,0.06 / 0.05 / 0.05,7.85 / 7.02 / 4.85,0.83 / 0.81 / 0.61,0.09 / 0.34 / 1.07,0.90 / 0.93 / 0.75
+world seed 25: own held-back -> held-out session own odom,32 / 32 / 32,83 / 83 / 83,0.01 / 0.00 / 0.05,7.85 / 7.02 / 4.85,0.83 / 0.83 / 0.64,0.09 / 0.34 / 1.07,0.89 / 0.90 / 0.76
+world pooled seeds: own held-back -> held-out vs truth,160 / 160 / 160,415 / 415 / 415,0.04 / 0.05 / 0.05,8.24 / 8.23 / 9.77,0.83 / 0.83 / 0.89,0.12 / 0.61 / 1.83,0.89 / 0.90 / 0.84
+world pooled seeds: own held-back -> held-out own odom,160 / 160 / 160,415 / 415 / 415,0.05 / 0.04 / 0.04,8.24 / 8.23 / 9.77,0.81 / 0.83 / 0.89,0.12 / 0.61 / 1.83,0.89 / 0.89 / 0.85

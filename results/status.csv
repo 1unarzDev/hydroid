@@ -1,0 +1,18 @@
+component,state,note
+Product tool (tool branch),done,"merged 12-06; 221 tests pass (planar fit, sign check, mixer ID, exports, verify)"
+World: sensors / clocks / team EKF,done,26 tests; boat-suite odometry drifts 2.5-10 m in 10 min vs GNSS ~0.2 m (owner saw 11 m)
+World: plant / thrusters / battery / pool / faults,done,71 world tests; 4 vehicles; 121-156x real time on one core
+6-DOF card + prediction-error fit,build,held-out world seeds 21-25: 10 s error 0.68 m vs EE 1.34 (5/5); boat cfg 10101 0.40 vs 0.45; D2 manual 0.167 vs Koopman 0.226; seed 14 loss open; ~15 min per fit
+Owner boat held-out check,retired,old corpus not used (owner 12-06); last: product fit 0.45 m @10 s vs zero 2.2
+D1 / D2 / OSL public BlueROV2 data,done,D2 Table 2 reproduced (in-sample); held-out bar Koopman 0.227; OSL harness; hydroid rows: worker
+Closed-loop output error (CLOE),build,"cat dock: param error halves (M_Y 90 vs truth 87; PEM 49), 10 s CL 0.034 vs 0.106 m; ROV needs joint OL term; seed-1 divergence fixed (stiff substeps), rerun pending; boat: no setpoint logged"
+Misconfiguration detection,done,hydroid/check: P/R 0.82/0.70 vs MOTORDETECT 0.67/0.67; boat FL derate 73 % at 1 % FA; 3/15 healthy false flags (open)
+Next-manoeuvre design + readiness,next,"task-targeted, pool-safe"
+World scenarios + closed-loop runner,done,"7 dev scenarios, controller cards, setpoint stream, world_check"
+M1 readiness benchmark + Karras / field baselines,done,cat dock: PEM retune only one without yaw limit cycle (capture 11.4 s vs team 15.1); ROV: tuning-rule confound being fixed (v2 worker)
+Product EE fit,done,"10-80x faster (boat pooled 23 s, OSL 16 s), bounded constraints with reported active set; boat 0.445 m @10 s"
+Epsilon 6-DOF held-out,retired,old corpus not used (owner 12-06); open finding was trim sink (fits lose to zero at 10 s)
+PEM speed (poolside 30 s refit),done,"warm refit ~8 s, cold 42-83 s (world, 4 threads, loaded box); ROV 6-DOF converges but 16-30 min; accuracy unchanged"
+Owner November bags (spins),build,"same plant within 11-28: PEM = EE 1.36 m median @10 s (mean 1.38 vs 1.68), yaw 0.42 vs 0.57, spins 1.66 vs 2.78, manual bags PEM wins, nav2 cruise loses (D1); 11-27: 0.96 vs 2.94; rear thrusters changed 11-28 (check found it)"
+Generality benchmark (generated vehicles),build,"generator: cat/mono ASV, ROV, torpedo, hover AUV; 2-8 thrusters; EE vs PEM held-out; worker"
+Bag reader robustness,done,cut MCAP recordings read up to the cut; thruster channel order option; fit envelope report

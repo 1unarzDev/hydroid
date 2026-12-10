@@ -1,0 +1,61 @@
+bench,arm,role,horizon,quantity,stat,unit,n,n_inf,n_missing_records,n_deferred,n_timeout,value,value_lo,value_hi
+generality/strong,rules,headline,1.0,pos,median,m,361,189,189,0,0,inf,0.5356,inf
+generality/strong,rules,headline,1.0,yaw,median,rad,361,189,189,0,0,inf,0.89335,inf
+generality/strong,rules,headline,3.0,pos,median,m,361,189,189,0,0,inf,2.14136,inf
+generality/strong,rules,headline,3.0,yaw,median,rad,361,189,189,0,0,inf,1.38956,inf
+generality/strong,rules,headline,10.0,pos,median,m,361,189,189,0,0,inf,9.5503,inf
+generality/strong,rules,headline,10.0,yaw,median,rad,361,189,189,0,0,inf,1.68682,inf
+generality/strong,verify,headline,1.0,pos,median,m,361,189,189,50,0,inf,0.49392,inf
+generality/strong,verify,headline,1.0,yaw,median,rad,361,189,189,50,0,inf,0.80327,inf
+generality/strong,verify,headline,3.0,pos,median,m,361,189,189,50,0,inf,2.10843,inf
+generality/strong,verify,headline,3.0,yaw,median,rad,361,189,189,50,0,inf,1.48238,inf
+generality/strong,verify,headline,10.0,pos,median,m,361,189,189,50,0,inf,9.5503,inf
+generality/strong,verify,headline,10.0,yaw,median,rad,361,189,189,50,0,inf,1.70883,inf
+generality/strong,verify_card,headline,1.0,pos,median,m,361,189,189,50,0,inf,0.53826,inf
+generality/strong,verify_card,headline,1.0,yaw,median,rad,361,189,189,50,0,inf,0.9405,inf
+generality/strong,verify_card,headline,3.0,pos,median,m,361,189,189,50,0,inf,2.10843,inf
+generality/strong,verify_card,headline,3.0,yaw,median,rad,361,189,189,50,0,inf,1.42387,inf
+generality/strong,verify_card,headline,10.0,pos,median,m,361,189,189,50,0,inf,9.5503,inf
+generality/strong,verify_card,headline,10.0,yaw,median,rad,361,189,189,50,0,inf,1.71403,inf
+generality/strong,fixed,headline,1.0,pos,median,m,361,189,189,0,0,inf,0.53892,inf
+generality/strong,fixed,headline,1.0,yaw,median,rad,361,189,189,0,0,inf,0.84999,inf
+generality/strong,fixed,headline,3.0,pos,median,m,361,189,189,0,0,inf,2.10843,inf
+generality/strong,fixed,headline,3.0,yaw,median,rad,361,189,189,0,0,inf,1.49997,inf
+generality/strong,fixed,headline,10.0,pos,median,m,361,189,189,0,0,inf,9.5503,inf
+generality/strong,fixed,headline,10.0,yaw,median,rad,361,189,189,0,0,inf,1.64746,inf
+generality/strong,oracle,context only: oracle in hindsight (truth),1.0,pos,median,m,361,239,189,0,0,inf,inf,inf
+generality/strong,oracle,context only: oracle in hindsight (truth),1.0,yaw,median,rad,361,239,189,0,0,inf,inf,inf
+generality/strong,oracle,context only: oracle in hindsight (truth),3.0,pos,median,m,361,239,189,0,0,inf,inf,inf
+generality/strong,oracle,context only: oracle in hindsight (truth),3.0,yaw,median,rad,361,239,189,0,0,inf,inf,inf
+generality/strong,oracle,context only: oracle in hindsight (truth),10.0,pos,median,m,361,239,189,0,0,inf,inf,inf
+generality/strong,oracle,context only: oracle in hindsight (truth),10.0,yaw,median,rad,361,239,189,0,0,inf,inf,inf
+pem_world,rules,headline,1.0,pos,median,m,20,0,0,0,0,0.08648,0.08051,0.09474
+pem_world,rules,headline,1.0,yaw,median,rad,20,0,0,0,0,0.08474,0.07585,0.09562
+pem_world,rules,headline,3.0,pos,median,m,20,0,0,0,0,0.31216,0.28753,0.32364
+pem_world,rules,headline,3.0,yaw,median,rad,20,0,0,0,0,0.33123,0.26638,0.38728
+pem_world,rules,headline,10.0,pos,median,m,20,0,0,0,0,1.06678,1.01117,1.1911
+pem_world,rules,headline,10.0,yaw,median,rad,20,0,0,0,0,0.82575,0.75916,0.96708
+pem_world,verify,headline,1.0,pos,median,m,20,0,0,0,0,0.08497,0.08269,0.09313
+pem_world,verify,headline,1.0,yaw,median,rad,20,0,0,0,0,0.07813,0.06768,0.08798
+pem_world,verify,headline,3.0,pos,median,m,20,0,0,0,0,0.28265,0.26221,0.31535
+pem_world,verify,headline,3.0,yaw,median,rad,20,0,0,0,0,0.30467,0.27509,0.36344
+pem_world,verify,headline,10.0,pos,median,m,20,0,0,0,0,1.02977,0.9457,1.14199
+pem_world,verify,headline,10.0,yaw,median,rad,20,0,0,0,0,0.82369,0.77262,0.94287
+pem_world,verify_card,headline,1.0,pos,median,m,20,0,0,0,0,0.08687,0.081,0.09454
+pem_world,verify_card,headline,1.0,yaw,median,rad,20,0,0,0,0,0.08201,0.07459,0.09376
+pem_world,verify_card,headline,3.0,pos,median,m,20,0,0,0,0,0.31309,0.28577,0.32701
+pem_world,verify_card,headline,3.0,yaw,median,rad,20,0,0,0,0,0.31369,0.26692,0.37789
+pem_world,verify_card,headline,10.0,pos,median,m,20,0,0,0,0,1.06804,1.00064,1.17348
+pem_world,verify_card,headline,10.0,yaw,median,rad,20,0,0,0,0,0.83572,0.76132,0.94119
+pem_world,fixed,headline,1.0,pos,median,m,20,0,0,0,0,0.08687,0.081,0.09454
+pem_world,fixed,headline,1.0,yaw,median,rad,20,0,0,0,0,0.08201,0.07459,0.09376
+pem_world,fixed,headline,3.0,pos,median,m,20,0,0,0,0,0.31309,0.28577,0.32701
+pem_world,fixed,headline,3.0,yaw,median,rad,20,0,0,0,0,0.31369,0.26692,0.37789
+pem_world,fixed,headline,10.0,pos,median,m,20,0,0,0,0,1.06804,1.00064,1.17348
+pem_world,fixed,headline,10.0,yaw,median,rad,20,0,0,0,0,0.83572,0.76132,0.94119
+pem_world,oracle,context only: oracle in hindsight (truth),1.0,pos,median,m,20,0,0,0,0,0.089,0.08273,0.10267
+pem_world,oracle,context only: oracle in hindsight (truth),1.0,yaw,median,rad,20,0,0,0,0,0.07802,0.06887,0.09777
+pem_world,oracle,context only: oracle in hindsight (truth),3.0,pos,median,m,20,0,0,0,0,0.31884,0.29699,0.35197
+pem_world,oracle,context only: oracle in hindsight (truth),3.0,yaw,median,rad,20,0,0,0,0,0.31609,0.29146,0.35013
+pem_world,oracle,context only: oracle in hindsight (truth),10.0,pos,median,m,20,0,0,0,0,1.06278,0.9943,1.17348
+pem_world,oracle,context only: oracle in hindsight (truth),10.0,yaw,median,rad,20,0,0,0,0,0.85415,0.77301,1.00788

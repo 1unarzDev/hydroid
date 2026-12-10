@@ -1,0 +1,25 @@
+truth,group,horizon,comparison,n,n_missing,n_fail_a,n_fail_b,n_excluded,wins_a,wins_b,ties,med_diff,med_diff_lo,med_diff_hi,mean_diff,mean_diff_lo,mean_diff_hi,mean_diff_strict,n_units,method
+indep,ALL,10.0,pem vs ee (10 s pos; PEM crash/unsupported = loss),5,1,1,0,0,3,2,0,-0.2752,-1.8926,inf,-0.23002,-1.24564,0.90024,inf,5,iid
+indep,ALL,10.0,pem vs zero (10 s pos; PEM crash/unsupported = loss),5,1,1,0,0,3,2,0,-0.7033,-4.5539,inf,-0.28164,-2.8039,2.3816,inf,5,iid
+indep,ALL,10.0,ee vs zero (10 s pos; PEM crash/unsupported = loss),5,0,0,0,0,4,1,0,-1.0711,-2.6613,1.2469,-0.7981,-1.89662,0.3197,-0.7981,5,iid
+indep,ALL,10.0,pem vs const_vel (10 s pos; PEM crash/unsupported = loss),5,1,1,0,0,4,1,0,-1.4166,-5.0593,inf,-1.24696,-3.68684,2.06236,inf,5,iid
+indep,named:bluerov2_heavy,10.0,pem vs ee (10 s pos; PEM crash/unsupported = loss),1,0,0,0,0,1,0,0,-0.9014,nan,nan,-0.9014,nan,nan,-0.9014,1,iid
+indep,named:bluerov2_heavy,10.0,pem vs zero (10 s pos; PEM crash/unsupported = loss),1,0,0,0,0,0,1,0,0.3455,nan,nan,0.3455,nan,nan,0.3455,1,iid
+indep,named:bluerov2_heavy,10.0,ee vs zero (10 s pos; PEM crash/unsupported = loss),1,0,0,0,0,0,1,0,1.2469,nan,nan,1.2469,nan,nan,1.2469,1,iid
+indep,named:bluerov2_heavy,10.0,pem vs const_vel (10 s pos; PEM crash/unsupported = loss),1,0,0,0,0,1,0,0,-1.4166,nan,nan,-1.4166,nan,nan,-1.4166,1,iid
+indep,named:cybership2,10.0,pem vs ee (10 s pos; PEM crash/unsupported = loss),1,0,0,0,0,0,1,0,0.0265,nan,nan,0.0265,nan,nan,0.0265,1,iid
+indep,named:cybership2,10.0,pem vs zero (10 s pos; PEM crash/unsupported = loss),1,0,0,0,0,1,0,0,-1.0504,nan,nan,-1.0504,nan,nan,-1.0504,1,iid
+indep,named:cybership2,10.0,ee vs zero (10 s pos; PEM crash/unsupported = loss),1,0,0,0,0,1,0,0,-1.0769,nan,nan,-1.0769,nan,nan,-1.0769,1,iid
+indep,named:cybership2,10.0,pem vs const_vel (10 s pos; PEM crash/unsupported = loss),1,0,0,0,0,1,0,0,-1.3687,nan,nan,-1.3687,nan,nan,-1.3687,1,iid
+indep,named:otter,10.0,pem vs ee (10 s pos; PEM crash/unsupported = loss),1,0,0,0,0,1,0,0,-1.8926,nan,nan,-1.8926,nan,nan,-1.8926,1,iid
+indep,named:otter,10.0,pem vs zero (10 s pos; PEM crash/unsupported = loss),1,0,0,0,0,1,0,0,-4.5539,nan,nan,-4.5539,nan,nan,-4.5539,1,iid
+indep,named:otter,10.0,ee vs zero (10 s pos; PEM crash/unsupported = loss),1,0,0,0,0,1,0,0,-2.6613,nan,nan,-2.6613,nan,nan,-2.6613,1,iid
+indep,named:otter,10.0,pem vs const_vel (10 s pos; PEM crash/unsupported = loss),1,0,0,0,0,1,0,0,-5.0593,nan,nan,-5.0593,nan,nan,-5.0593,1,iid
+indep,named:remus100,10.0,pem vs ee (10 s pos; PEM crash/unsupported = loss),1,1,1,0,0,0,1,0,inf,nan,nan,nan,nan,nan,inf,1,iid
+indep,named:remus100,10.0,pem vs zero (10 s pos; PEM crash/unsupported = loss),1,1,1,0,0,0,1,0,inf,nan,nan,nan,nan,nan,inf,1,iid
+indep,named:remus100,10.0,ee vs zero (10 s pos; PEM crash/unsupported = loss),1,0,0,0,0,1,0,0,-1.0711,nan,nan,-1.0711,nan,nan,-1.0711,1,iid
+indep,named:remus100,10.0,pem vs const_vel (10 s pos; PEM crash/unsupported = loss),1,1,1,0,0,0,1,0,inf,nan,nan,nan,nan,nan,inf,1,iid
+indep,named:roboboat_cat,10.0,pem vs ee (10 s pos; PEM crash/unsupported = loss),1,0,0,0,0,1,0,0,-0.2752,nan,nan,-0.2752,nan,nan,-0.2752,1,iid
+indep,named:roboboat_cat,10.0,pem vs zero (10 s pos; PEM crash/unsupported = loss),1,0,0,0,0,1,0,0,-0.7033,nan,nan,-0.7033,nan,nan,-0.7033,1,iid
+indep,named:roboboat_cat,10.0,ee vs zero (10 s pos; PEM crash/unsupported = loss),1,0,0,0,0,1,0,0,-0.4281,nan,nan,-0.4281,nan,nan,-0.4281,1,iid
+indep,named:roboboat_cat,10.0,pem vs const_vel (10 s pos; PEM crash/unsupported = loss),1,0,0,0,0,1,0,0,-3.4495,nan,nan,-3.4495,nan,nan,-3.4495,1,iid

@@ -1,0 +1,22 @@
+{
+ "arms": {
+  "generality/strong": {
+   "bench": "generality",
+   "base": "default",
+   "variant": "learned",
+   "gen_version": 2,
+   "truth": "strong",
+   "source": "labgen",
+   "fit_s": null
+  }
+ },
+ "fingerprints": {
+  "generality/strong": {
+   "n_fp_match": 110,
+   "n_fp_mismatch": 0,
+   "n_fp_missing": 0,
+   "fp_mismatch_units": "",
+   "fp_missing_units": ""
+  }
+ }
+}

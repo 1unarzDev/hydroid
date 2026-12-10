@@ -1,0 +1,12 @@
+bench,unit,note,horizon,quantity,host_a,host_b,machine_a,machine_b,cpu_a,cpu_b,same_machine,session_match,primary_a,primary_b,value_a,value_b,abs_diff,rel_diff
+generality,6000000,only one host ran this unit,,,,,,,,,,,,,,,,
+generality,6000002,only one host ran this unit,,,,,,,,,,,,,,,,
+generality,6000003,only one host ran this unit,,,,,,,,,,,,,,,,
+generality,6000004,only one host ran this unit,,,,,,,,,,,,,,,,
+generality,6000006,only one host ran this unit,,,,,,,,,,,,,,,,
+pem_world,8300000,,10.0,pos,box2,box5,07c7c7ecc97a,f4c9ecd72025,AMD EPYC 7B12 64-Core Processor,AMD EPYC 7B12 64-Core Processor,False,True,pem,pem,0.92855,0.92855,0.0,0.0
+pem_world,8300000,,10.0,yaw,box2,box5,07c7c7ecc97a,f4c9ecd72025,AMD EPYC 7B12 64-Core Processor,AMD EPYC 7B12 64-Core Processor,False,True,pem,pem,0.61266,0.61266,0.0,0.0
+pem_world,8300000,,3.0,pos,box2,box5,07c7c7ecc97a,f4c9ecd72025,AMD EPYC 7B12 64-Core Processor,AMD EPYC 7B12 64-Core Processor,False,True,pem,pem,0.31842,0.31842,0.0,0.0
+pem_world,8300001,,10.0,pos,box2,box5,07c7c7ecc97a,f4c9ecd72025,AMD EPYC 7B12 64-Core Processor,AMD EPYC 7B12 64-Core Processor,False,True,pem,pem,1.13436,1.13436,0.0,0.0
+pem_world,8300001,,10.0,yaw,box2,box5,07c7c7ecc97a,f4c9ecd72025,AMD EPYC 7B12 64-Core Processor,AMD EPYC 7B12 64-Core Processor,False,True,pem,pem,0.83022,0.83022,0.0,0.0
+pem_world,8300001,,3.0,pos,box2,box5,07c7c7ecc97a,f4c9ecd72025,AMD EPYC 7B12 64-Core Processor,AMD EPYC 7B12 64-Core Processor,False,True,pem,pem,0.31152,0.31152,0.0,0.0
